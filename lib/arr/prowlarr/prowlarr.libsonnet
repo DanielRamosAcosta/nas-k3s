@@ -21,7 +21,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   container.withVolumeMounts([
                     volumeMount.new('config', '/config'),
                   ]) +
-                  u.probes.http('/ping', 9696),
+                  u.probes.http('/ping', 9696, host='localhost'),
                 ]) +
                 // Cardigann custom definitions (p. ej. Torrentio) se copian al hostPath
                 // en vez de montarse read-only dentro de /config: el entrypoint de hotio

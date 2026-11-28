@@ -23,8 +23,9 @@ local startupTiming = {
 };
 
 // Action builders
-local httpAction(path, port) = {
-  httpGet: { path: path, port: port, scheme: 'HTTP' },
+local httpAction(path, port, host=null) = {
+  httpGet: { path: path, port: port, scheme: 'HTTP' }
+           + (if host != null then { httpHeaders: [{ name: 'Host', value: host }] } else {}),
 };
 
 local tcpAction(port) = {
@@ -51,7 +52,8 @@ local statefulPreset(action) = readiness(action) + startup(action);
 
 {
   // u.probes.http('/path', port) — readiness + liveness
-  http(path, port):: standard(httpAction(path, port)),
+  // host: Host header for apps that filter by hostname (Servarr Allowed Hosts rejects the pod IP).
+  http(path, port, host=null):: standard(httpAction(path, port, host)),
   tcp(port):: standard(tcpAction(port)),
   exec(cmd):: standard(execAction(cmd)),
 
