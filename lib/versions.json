@@ -33,7 +33,7 @@
   },
   "loki": {
     "image": "docker.io/grafana/loki",
-    "version": "3.7.10"
+    "version": "3.7.11"
   },
   "promtail": {
     "image": "docker.io/grafana/promtail",
