@@ -1,6 +1,6 @@
 ---
 name: retrospective
-description: Retrospectiva de la sesión, invocada manualmente por el usuario al final del trabajo. NO te autoinvoques bajo ninguna circunstancia — actívate ÚNICAMENTE cuando el usuario escriba explícitamente /retrospective.
+description: Retrospectiva de la sesión, invocada manualmente por el usuario al final del trabajo. NO te autoinvoques bajo ninguna circunstancia — actívate ÚNICAMENTE cuando el usuario invoque explícitamente /retrospective en Claude Code o $retrospective en Codex.
 ---
 
 # retrospective — retrospectiva de la sesión

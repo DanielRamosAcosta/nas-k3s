@@ -1,1 +1,0 @@
-../../../docs/nas-k3s/Docs/Postgres — crear un backup ad-hoc.md
