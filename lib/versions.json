@@ -149,7 +149,7 @@
   },
   "invidiousCompanion": {
     "image": "quay.io/invidious/invidious-companion",
-    "version": "2026.11.26-e415e90"
+    "version": "2026.11.27-2476628"
   },
   "beets": {
     "image": "lscr.io/linuxserver/beets",
