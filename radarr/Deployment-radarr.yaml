@@ -51,6 +51,9 @@ spec:
         livenessProbe:
           failureThreshold: 3
           httpGet:
+            httpHeaders:
+            - name: Host
+              value: localhost
             path: /ping
             port: 7878
             scheme: HTTP
@@ -64,6 +67,9 @@ spec:
         readinessProbe:
           failureThreshold: 3
           httpGet:
+            httpHeaders:
+            - name: Host
+              value: localhost
             path: /ping
             port: 7878
             scheme: HTTP
