@@ -1,6 +1,6 @@
 ---
 title: "Proxy smart bypass LaLiga para los arr"
-status: To Do
+status: In Progress
 priority: 2
 labels: [arr, networking, laliga, proxy]
 parent:
