@@ -27,7 +27,7 @@ spec:
               name: postgres-sealed-secret
         image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
         imagePullPolicy: IfNotPresent
-        name: create-user
+        name: create-user-immich
         volumeMounts:
         - mountPath: /mnt/scripts/postgres.create-user.sh
           name: postgres-create-user-sh
