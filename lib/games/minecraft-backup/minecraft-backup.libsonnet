@@ -16,7 +16,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                container.withEnv(
                  u.envVars.fromConfigMap(self.configEnv) +
                  u.envVars.fromSealedSecret(self.sealedSecret) +
-                 [envVar.fromSecretRef('RCON_PASSWORD', 'minecraft-rcon', 'RCON_PASSWORD')]
+                 [envVar.fromSecretRef('RCON_PASSWORD', 'minecraft-rcon-sealed-secret', 'RCON_PASSWORD')]
                ) +
                container.withVolumeMounts([
                  volumeMount.new('data', '/data', true),
@@ -34,7 +34,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                volume.fromHostPath('backups', '/cold-data/minecraft'),
              ]),
 
-    sealedSecret: u.sealedSecret.forEnvNamed('minecraft-restic', secrets.minecraftRestic),
+    sealedSecret: u.sealedSecret.forEnvNamed('minecraft-restic-sealed-secret', secrets.minecraftRestic),
 
     configEnv: u.configMap.forEnv(self.cronJob, {
       BACKUP_METHOD: 'restic',

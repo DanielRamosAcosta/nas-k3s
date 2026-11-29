@@ -47,7 +47,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     configuration: u.configMap.forFile('victoriametrics.yml', configuration),
 
-    sealedSecretLicense: u.sealedSecret.forFile('vm-license', secrets.victoriametrics.LICENSE),
+    sealedSecretLicense: u.sealedSecret.forFile('vm-license', secrets.victoriametrics.LICENSE) + { metadata+: { name: 'victoriametrics-license-sealed-secret' } },
 
     rbac: u.rbac('victoriametrics', 'monitoring', rules=[
       policyRule.withApiGroups(['']) +

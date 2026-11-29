@@ -25,6 +25,6 @@ local secrets = import 'monitoring/immich-exporter/immich-exporter.secrets.json'
       IMMICH_HOST: 'http://immich.media.svc.cluster.local:2283',
     }),
 
-    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.immichExporter),
+    sealedSecret: u.sealedSecret.forEnvNamed('exporters-immich-sealed-secret', secrets.immichExporter),
   },
 }
