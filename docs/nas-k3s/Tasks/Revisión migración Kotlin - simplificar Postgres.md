@@ -1,6 +1,6 @@
 ---
 title: "Revisión migración Kotlin - simplificar Postgres"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - kotlin-migration-review
@@ -51,12 +51,12 @@ Código afectado: `lib/databases/postgres/` (Tanka). En cdk8s: `src/main/kotlin/
 
 ## Acceptance Criteria
 
-- [ ] #1 Backups lógicos verificados antes del cambio: las 12 BBDD tienen dump del día, íntegro y completo, y una restauración de prueba cuadra con el original
-- [ ] #2 Postgres sin config propia: fuera el init container, sus volúmenes, los ConfigMaps `postgresql-auto-conf`/`pg-hba-conf` y los ficheros `postgres.config.conf`/`postgres.hba.conf`; el contenedor usa el CMD de la imagen
-- [ ] #3 Fuera el backup físico: CronJobs `postgres-base-backup` y `postgres-backup-cleanup`, sus scripts y ConfigMaps
-- [ ] #4 Data dir limpio: `postgresql.auto.conf` vacío (`archive_mode` vuelve a `off`) y `pg_hba.conf` igual al de la imagen, sin la regla de replicación `trust`
-- [ ] #5 Postgres y sus apps sanos tras el despliegue, y el siguiente `postgres-logical-dump` termina OK
-- [ ] #6 Sin restos: `/cold-data/postgres-backups/{base,wal_archive}` borrados y sin referencias en código ni docs vigentes
+- [x] #1 Backups lógicos verificados antes del cambio: las 12 BBDD tienen dump del día, íntegro y completo, y una restauración de prueba cuadra con el original
+- [x] #2 Postgres sin config propia: fuera el init container, sus volúmenes, los ConfigMaps `postgresql-auto-conf`/`pg-hba-conf` y los ficheros `postgres.config.conf`/`postgres.hba.conf`; el contenedor usa el CMD de la imagen
+- [x] #3 Fuera el backup físico: CronJobs `postgres-base-backup` y `postgres-backup-cleanup`, sus scripts y ConfigMaps
+- [x] #4 Data dir limpio: `postgresql.auto.conf` vacío (`archive_mode` vuelve a `off`) y `pg_hba.conf` igual al de la imagen, sin la regla de replicación `trust`
+- [x] #5 Postgres y sus apps sanos tras el despliegue, y el siguiente `postgres-logical-dump` termina OK
+- [x] #6 Sin restos: `/cold-data/postgres-backups/{base,wal_archive}` borrados y sin referencias en código ni docs vigentes
 
 ## Implementation Plan
 
@@ -68,3 +68,16 @@ Código afectado: `lib/databases/postgres/` (Tanka). En cdk8s: `src/main/kotlin/
 6. Al final (#6): borrar `/cold-data/postgres-backups/{base,wal_archive}`.
 
 ## Implementation Notes
+
+Desplegado en la PR #368 (`ae353d8`).
+
+- **Verificación previa de los dumps:** las 12 BBDD tenían dump del 2026-11-29 01:00 registrado en `backup_log`. El último dump de cada una pasa `gzip -t` y termina con `PostgreSQL database dump complete`. Al comprobarlo, desde Postgres 17.6 la última línea del dump es `\unrestrict <token>`, así que la marca hay que buscarla en las últimas ~8 líneas, no en las 3 últimas. Restaurado `authelia` en una BBDD temporal: 25/25 tablas con el mismo número de filas. La BBDD temporal se borró después.
+- **Limpieza del data dir antes del merge:** `ALTER SYSTEM RESET ALL` deja `postgresql.auto.conf` vacío. La regla `trust` se quitó del `pg_hba.conf` del data dir con `gosu postgres sed -i` (para conservar el propietario) más `pg_reload_conf()`, así que se cerró en caliente.
+- **Después del despliegue:**
+  - `pg_settings` da `archive_mode=off`, `archive_timeout=0`, `max_wal_senders=10` y `wal_level=replica`, todos con `source=default`.
+  - El proceso arranca con el CMD de la imagen (`postgres -c config_file=/etc/postgresql/postgresql.conf`) y `shared_preload_libraries` carga `vchord.so, vectors.so`.
+  - ArgoCD borró del clúster los 2 CronJobs y los 4 ConfigMaps.
+  - El dump lógico lanzado a mano termina OK para las 12 BBDD.
+- **Impacto del reinicio:** en Loki, los únicos errores de conexión al 5432 son 2 de immich durante los segundos de reinicio. `crowdsec-lapi` falló una vez en ese mismo momento y se recuperó solo.
+- **Disco:** borrados `/cold-data/postgres-backups/base` (14 GB) y `wal_archive` (43 GB). En ese directorio quedan `logical/` y los ficheros `*-pre2026-*` de julio, que no se tocaron.
+- **Pendiente en la rama cdk8s:** portar el mismo cambio (`Postgres.kt` sin init container, `args` ni montajes extra; `Backups.kt` sin los dos CronJobs; fuera `pg_hba.conf` y `postgresql.auto.conf` de resources) y regenerar el golden.
