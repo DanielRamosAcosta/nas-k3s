@@ -11,7 +11,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local volumeMount = k.core.v1.volumeMount,
   local configMap = k.core.v1.configMap,
 
-  local dataVolumeName = 'data',
+  local dataVolumeName = 'loki',
 
   local configuration = importstr './loki.config.yml',
 

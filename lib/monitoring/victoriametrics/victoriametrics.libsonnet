@@ -11,7 +11,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local volumeMount = k.core.v1.volumeMount,
   local policyRule = k.rbac.v1.policyRule,
 
-  local dataVolumeName = 'data',
+  local dataVolumeName = 'victoria-metrics-data',
 
   local configuration = importstr './victoriametrics.yml',
 

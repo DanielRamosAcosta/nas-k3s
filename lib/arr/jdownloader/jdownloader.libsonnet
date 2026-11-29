@@ -21,13 +21,13 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('config', '/config'),
-                    volumeMount.new('downloads', '/output'),
+                    volumeMount.new('output', '/output'),
                   ]) +
                   u.probes.http('/', 5800),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromHostPath('config', '/data/jdownloader/config'),
-                  u.volume.fromHostPath('downloads', '/cold-data/downloads'),
+                  u.volume.fromHostPath('output', '/cold-data/downloads'),
                 ]),
 
     service: k.util.serviceFor(self.deployment),

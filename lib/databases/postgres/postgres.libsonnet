@@ -98,7 +98,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                            u.envVars.fromSealedSecret(self.backupSecrets)
                          ) +
                          container.withVolumeMounts([
-                           volumeMount.new('backup-storage', '/backups'),
+                           volumeMount.new('backups', '/backups'),
                            u.volumeMount.fromFile(self.dumpScriptConfigMap, '/mnt/scripts'),
                          ]),
                        ]
@@ -108,7 +108,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                      cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
                      cronJob.spec.withFailedJobsHistoryLimit(3) +
                      cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                       volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
+                       volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                        u.volume.fromConfigMap(self.dumpScriptConfigMap),
                      ]),
 
@@ -120,7 +120,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                           container.new('prune', u.image(versions.postgres.image, versions.postgres.version)) +
                           container.withCommand(['/bin/bash', '/mnt/scripts/postgres.dump-prune.sh']) +
                           container.withVolumeMounts([
-                            volumeMount.new('backup-storage', '/backups'),
+                            volumeMount.new('backups', '/backups'),
                             u.volumeMount.fromFile(self.pruneScriptConfigMap, '/mnt/scripts'),
                           ]),
                         ]
@@ -130,7 +130,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                       cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
                       cronJob.spec.withFailedJobsHistoryLimit(3) +
                       cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                        volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
+                        volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                         u.volume.fromConfigMap(self.pruneScriptConfigMap),
                       ]),
 
@@ -147,7 +147,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                        [{ name: 'POD_NAME', valueFrom: { fieldRef: { fieldPath: 'metadata.name' } } }]
                      ) +
                      container.withVolumeMounts([
-                       volumeMount.new('backup-storage', '/backups'),
+                       volumeMount.new('backups', '/backups'),
                        u.volumeMount.fromFile(self.restoreScriptConfigMap, '/mnt/scripts'),
                      ]),
                    ]
@@ -158,7 +158,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
                  cronJob.spec.withFailedJobsHistoryLimit(3) +
                  cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                   volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
+                   volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                    u.volume.fromConfigMap(self.restoreScriptConfigMap),
                  ]),
 

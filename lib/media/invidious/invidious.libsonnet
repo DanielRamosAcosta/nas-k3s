@@ -63,12 +63,12 @@ local invidiousConfig = import './invidious.config.json';
                              u.envVars.fromSealedSecret(self.companion_sealed_secret)
                            ) +
                            container.withVolumeMounts([
-                             volumeMount.new('cache', '/var/tmp/youtubei.js'),
+                             volumeMount.new('youtubei-js', '/var/tmp/youtubei.js'),
                            ]) +
                            u.probes.tcp(8282),
                          ]) +
                          deployment.spec.template.spec.withVolumes([
-                           volume.fromHostPath('cache', '/data/invidious/companion-cache') + volume.hostPath.withType('DirectoryOrCreate'),
+                           volume.fromHostPath('youtubei-js', '/data/invidious/companion-cache') + volume.hostPath.withType('DirectoryOrCreate'),
                          ]) +
                          deployment.spec.template.spec.withEnableServiceLinks(false),
 

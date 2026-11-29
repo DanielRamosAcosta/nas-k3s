@@ -22,13 +22,13 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    }),
                  ]) +
                  container.withVolumeMounts([
-                   volumeMount.new('device-plugin', '/var/lib/kubelet/device-plugins'),
+                   volumeMount.new('device-plugins', '/var/lib/kubelet/device-plugins'),
                    volumeMount.new('dev', '/dev'),
                  ]) +
                  container.securityContext.withPrivileged(true),
                ]) +
                daemonSet.spec.template.spec.withVolumes([
-                 volume.fromHostPath('device-plugin', '/var/lib/kubelet/device-plugins') + volume.hostPath.withType('Directory'),
+                 volume.fromHostPath('device-plugins', '/var/lib/kubelet/device-plugins') + volume.hostPath.withType('Directory'),
                  volume.fromHostPath('dev', '/dev') + volume.hostPath.withType('Directory'),
                ]),
   },
