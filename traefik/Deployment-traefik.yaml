@@ -86,7 +86,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: CF_DNS_API_TOKEN
-              name: traefik-cf-dns-api-token
+              name: traefik-cf-dns-api-token-sealed-secret
         image: docker.io/traefik:v3.6.10
         imagePullPolicy: IfNotPresent
         lifecycle: null
@@ -141,7 +141,7 @@ spec:
         - mountPath: /data
           name: data
         - mountPath: /etc/crowdsec-bouncer
-          name: crowdsec-bouncer-key
+          name: crowdsec-bouncer-key-sealed-secret
           readOnly: true
       hostNetwork: false
       priorityClassName: system-cluster-critical
@@ -168,8 +168,8 @@ spec:
           path: /data/traefik
           type: DirectoryOrCreate
         name: data
-      - name: crowdsec-bouncer-key
+      - name: crowdsec-bouncer-key-sealed-secret
         secret:
-          secretName: crowdsec-bouncer-key
+          secretName: crowdsec-bouncer-key-sealed-secret
       - emptyDir: {}
         name: plugins

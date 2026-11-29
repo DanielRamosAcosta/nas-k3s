@@ -21,7 +21,7 @@ spec:
     metadata:
       annotations:
         checksum/lapi-configmap: 019312792dae271706ab52bb85f26bec484ac2afe0e1a9262dd06468ea123be2
-        checksum/lapi-secret: 92855e21083d909890f1be506a318d1594d85624a0524b40cfe67f56f0f8527e
+        checksum/lapi-secret: 9f17e8c38fb54fc7442d61f3eb025232dbfdba2e57c8cc4bb98baef3fac894f6
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
@@ -63,12 +63,12 @@ spec:
           valueFrom:
             secretKeyRef:
               key: CROWDSEC_CONSOLE_ENROLLMENT_KEY
-              name: crowdsec-console
+              name: crowdsec-console-sealed-secret
         - name: BOUNCER_KEY_traefik
           valueFrom:
             secretKeyRef:
               key: BOUNCER_KEY
-              name: crowdsec-bouncer-key
+              name: crowdsec-bouncer-key-sealed-secret
         image: crowdsecurity/crowdsec:v1.7.7
         imagePullPolicy: IfNotPresent
         livenessProbe:

@@ -159,7 +159,7 @@ spec:
           readOnly: true
           subPath: users_database.yml
         - mountPath: /config/secrets/oidc/jwks/rsa.2048.key
-          name: rsa-2048-key-sealed-secret
+          name: authelia-rsa-2048-key-sealed-secret
           subPath: rsa.2048.key
       enableServiceLinks: false
       initContainers:
@@ -172,37 +172,37 @@ spec:
           valueFrom:
             secretKeyRef:
               key: USER_ADMIN_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_ALEX_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_ALEX_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_ALE_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_ALE_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_ANA_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_ANA_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_CRIS_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_CRIS_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_DANI_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_DANI_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         - name: USER_GABRIEL_PASSWORD
           valueFrom:
             secretKeyRef:
               key: USER_GABRIEL_PASSWORD
-              name: authelia-user-passwords
+              name: authelia-user-passwords-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
         name: render-users
@@ -216,9 +216,9 @@ spec:
       - configMap:
           name: configuration-yml
         name: configuration-yml
-      - name: rsa-2048-key-sealed-secret
+      - name: authelia-rsa-2048-key-sealed-secret
         secret:
-          secretName: rsa-2048-key-sealed-secret
+          secretName: authelia-rsa-2048-key-sealed-secret
       - configMap:
           name: users-database-yml
         name: users-database-yml

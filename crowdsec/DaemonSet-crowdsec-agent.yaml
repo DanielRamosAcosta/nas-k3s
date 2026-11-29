@@ -51,12 +51,12 @@ spec:
           valueFrom:
             secretKeyRef:
               key: MAXMIND_ACCOUNT_ID
-              name: crowdsec-maxmind
+              name: crowdsec-maxmind-sealed-secret
         - name: MAXMIND_LICENCE_KEY
           valueFrom:
             secretKeyRef:
               key: MAXMIND_LICENCE_KEY
-              name: crowdsec-maxmind
+              name: crowdsec-maxmind-sealed-secret
         image: crowdsecurity/crowdsec:v1.7.7
         imagePullPolicy: IfNotPresent
         livenessProbe:
