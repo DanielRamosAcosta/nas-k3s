@@ -7,23 +7,17 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local statefulSet = k.apps.v1.statefulSet,
   local container = k.core.v1.container,
   local containerPort = k.core.v1.containerPort,
-  local secret = k.core.v1.secret,
   local volume = k.core.v1.volume,
   local volumeMount = k.core.v1.volumeMount,
-  local configMap = k.core.v1.configMap,
   local cronJob = k.batch.v1.cronJob,
 
   local dataVolumeName = 'data',
 
   local createUserMigration = importstr './postgres.create-user.sh',
   local createMonitoringUserMigration = importstr './postgres.create-monitoring-user.sh',
-  local backupConfigContent = importstr './postgres.config.conf',
-  local backupScript = importstr './postgres.backup.sh',
-  local cleanupScript = importstr './postgres.cleanup.sh',
   local dumpScript = importstr './postgres.dump.sh',
   local pruneScript = importstr './postgres.dump-prune.sh',
   local restoreScript = importstr './postgres.restore.sh',
-  local pgHbaContent = importstr './postgres.hba.conf',
 
   new():: {
     statefulSet: statefulSet.new('postgres', replicas=1, containers=[
@@ -36,23 +30,10 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       ) +
       container.withVolumeMounts([
         volumeMount.new(dataVolumeName, '/var/lib/postgresql/data'),
-        volumeMount.new('backup-storage', '/backups'),
       ]) +
       u.probes.stateful.tcp(5432),
-    ]) + statefulSet.spec.template.spec.withInitContainers([
-      container.new('setup-postgres-config', u.image(versions.busybox.image, versions.busybox.version)) +
-      container.withCommand(['/bin/sh', '-c', 'cat /config/postgresql.auto.conf > /var/lib/postgresql/data/postgresql.auto.conf && cat /pg_hba/pg_hba.conf > /var/lib/postgresql/data/pg_hba.conf']) +
-      container.withVolumeMounts([
-        volumeMount.new(dataVolumeName, '/var/lib/postgresql/data'),
-        volumeMount.new('backup-config-vol', '/config'),
-        volumeMount.new('pg-hba-vol', '/pg_hba'),
-      ]) +
-      { securityContext: { runAsUser: 999, runAsGroup: 999 } },
     ]) + statefulSet.spec.template.spec.withVolumes([
       volume.fromHostPath(dataVolumeName, '/data/postgres/data'),
-      volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
-      { name: 'backup-config-vol', configMap: { name: 'postgresql-auto-conf' } },
-      { name: 'pg-hba-vol', configMap: { name: 'pg-hba-conf' } },
     ]),
 
     service: k.util.serviceFor(self.statefulSet),
@@ -97,45 +78,14 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                              ]),
 
     // Backup scripts ConfigMaps
-    backupScriptConfigMap: u.configMap.forFile('postgres.backup.sh', backupScript),
-    cleanupScriptConfigMap: u.configMap.forFile('postgres.cleanup.sh', cleanupScript),
     dumpScriptConfigMap: u.configMap.forFile('postgres.dump.sh', dumpScript),
     pruneScriptConfigMap: u.configMap.forFile('postgres.dump-prune.sh', pruneScript),
     restoreScriptConfigMap: u.configMap.forFile('postgres.restore.sh', restoreScript),
-
-    // PostgreSQL configuration
-    backupConfig: u.configMap.forFile('postgresql.auto.conf', backupConfigContent),
-    pgHbaConfig: u.configMap.forFile('pg_hba.conf', pgHbaContent),
 
     // Sealed secret for backup CronJobs
     backupSecrets: u.sealedSecret.wide.forEnvNamed('postgres-backup-sealed-secret', {
       PGPASSWORD: secrets.postgres.POSTGRES_PASSWORD,
     }),
-
-    // Base Backup CronJob - runs daily at 2 AM
-    baseBackupCron: cronJob.new(
-                      name='postgres-base-backup',
-                      schedule='0 2 * * *',
-                      containers=[
-                        container.new('backup', u.image(versions.postgres.image, versions.postgres.version)) +
-                        container.withCommand(['/bin/bash', '/mnt/scripts/postgres.backup.sh']) +
-                        container.withEnv(
-                          u.envVars.fromSealedSecret(self.backupSecrets)
-                        ) +
-                        container.withVolumeMounts([
-                          volumeMount.new('backup-storage', '/backups'),
-                          u.volumeMount.fromFile(self.backupScriptConfigMap, '/mnt/scripts'),
-                        ]),
-                      ]
-                    ) +
-                    cronJob.spec.jobTemplate.spec.template.spec.withRestartPolicy('OnFailure') +
-                    cronJob.spec.withConcurrencyPolicy('Forbid') +
-                    cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
-                    cronJob.spec.withFailedJobsHistoryLimit(3) +
-                    cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                      volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
-                      u.volume.fromConfigMap(self.backupScriptConfigMap),
-                    ]),
 
     // Logical Dump CronJob - runs daily at 1 AM (pg_dump per-DB, SQL + gzip)
     logicalDumpCron: cronJob.new(
@@ -210,26 +160,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
                    volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
                    u.volume.fromConfigMap(self.restoreScriptConfigMap),
-                 ]),
-
-    // Cleanup CronJob - runs daily at 3 AM (after backup)
-    cleanupCron: cronJob.new(
-                   name='postgres-backup-cleanup',
-                   schedule='0 3 * * *',
-                   containers=[
-                     container.new('cleanup', u.image(versions.busybox.image, versions.busybox.version)) +
-                     container.withCommand(['sh', '/mnt/scripts/postgres.cleanup.sh']) +
-                     container.withVolumeMounts([
-                       volumeMount.new('backup-storage', '/backups'),
-                       u.volumeMount.fromFile(self.cleanupScriptConfigMap, '/mnt/scripts'),
-                     ]),
-                   ]
-                 ) +
-                 cronJob.spec.jobTemplate.spec.template.spec.withRestartPolicy('OnFailure') +
-                 cronJob.spec.withConcurrencyPolicy('Forbid') +
-                 cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                   volume.fromHostPath('backup-storage', '/cold-data/postgres-backups'),
-                   u.volume.fromConfigMap(self.cleanupScriptConfigMap),
                  ]),
 
     createUser(name, password, configMap, secret):: {

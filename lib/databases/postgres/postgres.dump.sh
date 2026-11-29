@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Backup lógico por BBDD (pg_dump SQL plano + gzip). Complementa al pg_basebackup
-# físico: permite restaurar UNA sola BBDD sin tocar el resto del clúster.
+# Backup lógico por BBDD (pg_dump SQL plano + gzip): permite restaurar UNA sola
+# BBDD sin tocar el resto del clúster.
 # PGPASSWORD llega por el entorno (sealed secret postgres-backup-sealed-secret).
 
 PGHOST="${PGHOST:-postgres.databases.svc.cluster.local}"
