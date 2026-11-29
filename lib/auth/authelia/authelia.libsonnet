@@ -59,9 +59,9 @@ local usersDatabase = importstr './users_database.yml';
       X_AUTHELIA_CONFIG_FILTERS: 'template',
     }),
 
-    sealedJwksKey: u.sealedSecret.forFile('rsa.2048.key', secrets.jwksKey),
+    sealedJwksKey: u.sealedSecret.forFile('rsa.2048.key', secrets.jwksKey) + { metadata+: { name: 'authelia-rsa-2048-key-sealed-secret' } },
 
-    sealedUserPasswords: u.sealedSecret.forEnvNamed('authelia-user-passwords', secrets.userPasswords),
+    sealedUserPasswords: u.sealedSecret.forEnvNamed('authelia-user-passwords-sealed-secret', secrets.userPasswords),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.authelia),
 

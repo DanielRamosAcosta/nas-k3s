@@ -44,11 +44,11 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
           { name: 'ENROLL_INSTANCE_NAME', value: 'nas-k3s' },
           {
             name: 'ENROLL_KEY',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-console', key: 'CROWDSEC_CONSOLE_ENROLLMENT_KEY' } },
+            valueFrom: { secretKeyRef: { name: 'crowdsec-console-sealed-secret', key: 'CROWDSEC_CONSOLE_ENROLLMENT_KEY' } },
           },
           {
             name: 'BOUNCER_KEY_traefik',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-bouncer-key', key: 'BOUNCER_KEY' } },
+            valueFrom: { secretKeyRef: { name: 'crowdsec-bouncer-key-sealed-secret', key: 'BOUNCER_KEY' } },
           },
         ],
 
@@ -97,11 +97,11 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
           },
           {
             name: 'MAXMIND_ACCOUNT_ID',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind', key: 'MAXMIND_ACCOUNT_ID' } },
+            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind-sealed-secret', key: 'MAXMIND_ACCOUNT_ID' } },
           },
           {
             name: 'MAXMIND_LICENCE_KEY',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind', key: 'MAXMIND_LICENCE_KEY' } },
+            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind-sealed-secret', key: 'MAXMIND_LICENCE_KEY' } },
           },
         ],
         resources: {
@@ -111,14 +111,14 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
       },
     },
   }) + {
-    maxmindSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-maxmind', {
+    maxmindSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-maxmind-sealed-secret', {
       MAXMIND_ACCOUNT_ID: secrets.maxmindAccountId,
       MAXMIND_LICENCE_KEY: secrets.maxmindLicenceKey,
     }),
-    consoleEnrollmentSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-console', {
+    consoleEnrollmentSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-console-sealed-secret', {
       CROWDSEC_CONSOLE_ENROLLMENT_KEY: secrets.crowdsecConsoleEnrollmentKey,
     }),
-    bouncerKeySealedSecret: u.sealedSecret.forEnvNamed('crowdsec-bouncer-key', {
+    bouncerKeySealedSecret: u.sealedSecret.forEnvNamed('crowdsec-bouncer-key-sealed-secret', {
       BOUNCER_KEY: secrets.bouncerKey,
     }),
     postgresPasswordSealedSecret: u.sealedSecret.wide.forEnvNamed('crowdsec-shared-sealed-secret', {

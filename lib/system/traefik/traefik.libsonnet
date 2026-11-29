@@ -64,7 +64,7 @@ local helm = tanka.helm.new(std.thisFile);
           name: 'CF_DNS_API_TOKEN',
           valueFrom: {
             secretKeyRef: {
-              name: 'traefik-cf-dns-api-token',
+              name: 'traefik-cf-dns-api-token-sealed-secret',
               key: 'CF_DNS_API_TOKEN',
             },
           },
@@ -93,8 +93,8 @@ local helm = tanka.helm.new(std.thisFile);
             // a SealedSecret in the `system` namespace. The plugin
             // reads the key from this file (crowdsecLapiKeyFile in
             // the Middleware CR), keeping it out of ConfigMap/CR YAML.
-            name: 'crowdsec-bouncer-key',
-            secret: { secretName: 'crowdsec-bouncer-key' },
+            name: 'crowdsec-bouncer-key-sealed-secret',
+            secret: { secretName: 'crowdsec-bouncer-key-sealed-secret' },
           },
         ],
       },
@@ -104,7 +104,7 @@ local helm = tanka.helm.new(std.thisFile);
           mountPath: '/data',
         },
         {
-          name: 'crowdsec-bouncer-key',
+          name: 'crowdsec-bouncer-key-sealed-secret',
           mountPath: '/etc/crowdsec-bouncer',
           readOnly: true,
         },
@@ -193,7 +193,7 @@ local helm = tanka.helm.new(std.thisFile);
       'danielramos.me',
       ['*.danielramos.me'],
     ),
-    cfDnsApiTokenSealedSecret: u.sealedSecret.forEnvNamed('traefik-cf-dns-api-token', {
+    cfDnsApiTokenSealedSecret: u.sealedSecret.forEnvNamed('traefik-cf-dns-api-token-sealed-secret', {
       CF_DNS_API_TOKEN: secrets.cfDnsApiToken,
     }),
   },
