@@ -70,7 +70,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       migrationJob: k.batch.v1.job.new('mariadb-create-user-' + name) +
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
-                      container.new('create-user', u.image(versions.mariadb.image, versions.mariadb.version)) +
+                      container.new('create-user-' + name, u.image(versions.mariadb.image, versions.mariadb.version)) +
                       container.withCommand(['/bin/bash', '/mnt/scripts/mariadb.create-user.sh']) +
                       container.withEnv(
                         [k.core.v1.envVar.new('USER_NAME', name)] +
