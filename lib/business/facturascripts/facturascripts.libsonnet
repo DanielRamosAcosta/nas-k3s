@@ -64,7 +64,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       APACHE_RUN_GROUP: '#1000',
     }),
 
-    sealedSecret: u.sealedSecret.wide.forEnvNamed('facturascripts-db', secrets.facturascripts),
+    sealedSecret: u.sealedSecret.wide.forEnvNamed('facturascripts-shared-sealed-secret', secrets.facturascripts),
 
     ingressRoute: u.ingressRoute.from(self.service, 'facturas.danielramos.me'),
 

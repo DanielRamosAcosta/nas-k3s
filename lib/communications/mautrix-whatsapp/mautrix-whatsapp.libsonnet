@@ -63,6 +63,6 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
     registrationConfig: u.configMap.forFile('registration.yaml', registrationTemplate) + { metadata+: { name: 'mautrix-whatsapp-registration-tpl' } },
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.mautrixWhatsapp),
-    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('mautrix-whatsapp-db-sealed-secret', { DB_PASSWORD: postgresSecrets.userMautrixWhatsapp }),
+    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { DB_PASSWORD: postgresSecrets.userMautrixWhatsapp }),
   },
 }
