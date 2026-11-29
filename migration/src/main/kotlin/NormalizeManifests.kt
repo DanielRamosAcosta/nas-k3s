@@ -1,0 +1,54 @@
+// TODO: temporary Tanka → cdk8s migration tooling, delete with the migration/ directory.
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.SerializationFeature
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
+import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator
+import java.io.File
+
+private val yaml =
+    ObjectMapper(
+            YAMLFactory()
+                .disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
+                .enable(YAMLGenerator.Feature.MINIMIZE_QUOTES)
+        )
+        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+
+private data class Resource(val app: String, val kind: String, val name: String, val body: Any)
+
+private fun readResources(dir: File): List<Resource> =
+    dir.walk()
+        .filter { it.isFile && (it.extension == "yaml" || it.extension == "yml") }
+        .flatMap { file ->
+          yaml.readerFor(Map::class.java).readValues<Map<String, Any?>>(file).readAll()
+        }
+        .filterNotNull()
+        .map { doc ->
+          val metadata = doc["metadata"] as? Map<*, *> ?: emptyMap<String, Any>()
+          val labels = metadata["labels"] as? Map<*, *> ?: emptyMap<String, Any>()
+          Resource(
+              app = labels["app"]?.toString() ?: "_unlabeled",
+              kind = doc["kind"].toString(),
+              name = metadata["name"].toString(),
+              body = doc,
+          )
+        }
+        .toList()
+
+private fun write(resources: List<Resource>, out: File) {
+  resources.forEach {
+    val file = out.resolve("${it.app}/${it.kind}-${it.name}.yaml")
+    file.parentFile.mkdirs()
+    file.writeText(yaml.writeValueAsString(it.body))
+  }
+}
+
+// Usage: goldenDir actualDir outDir [apps] (apps default to those present in actualDir)
+fun main(args: Array<String>) {
+  val (goldenDir, actualDir, outDir) = args.take(3).map(::File)
+  val actual = readResources(actualDir)
+  val apps = args.drop(3).toSet().ifEmpty { actual.map { it.app }.toSet() }
+
+  write(readResources(goldenDir).filter { it.app in apps }, outDir.resolve("golden"))
+  write(actual.filter { it.app in apps }, outDir.resolve("actual"))
+  outDir.resolve("apps.txt").writeText(apps.sorted().joinToString("\n", postfix = "\n"))
+}

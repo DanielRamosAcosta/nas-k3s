@@ -1,0 +1,4 @@
+language: java
+app: ./gradlew -q run
+imports:
+  - k8s@1.33.0

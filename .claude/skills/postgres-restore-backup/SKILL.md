@@ -1,1 +1,0 @@
-../../../docs/nas-k3s/Docs/Postgres — restaurar desde un backup.md
