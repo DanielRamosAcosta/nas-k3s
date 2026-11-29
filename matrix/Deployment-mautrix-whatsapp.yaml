@@ -67,7 +67,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: DB_PASSWORD
-              name: mautrix-whatsapp-db-sealed-secret
+              name: matrix-mautrix-whatsapp-shared-sealed-secret
         - name: AS_TOKEN
           valueFrom:
             secretKeyRef:

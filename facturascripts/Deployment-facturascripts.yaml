@@ -97,7 +97,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: FS_DB_PASS
-              name: facturascripts-db
+              name: facturascripts-shared-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
         name: render-config
@@ -119,6 +119,6 @@ spec:
       - configMap:
           name: config-php
         name: config-php
-      - name: facturascripts-db
+      - name: facturascripts-shared-sealed-secret
         secret:
-          secretName: facturascripts-db
+          secretName: facturascripts-shared-sealed-secret

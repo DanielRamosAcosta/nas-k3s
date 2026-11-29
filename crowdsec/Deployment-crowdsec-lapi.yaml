@@ -21,7 +21,7 @@ spec:
     metadata:
       annotations:
         checksum/lapi-configmap: 019312792dae271706ab52bb85f26bec484ac2afe0e1a9262dd06468ea123be2
-        checksum/lapi-secret: 38657b35fedff9e24120c5be51d8fcf51f3af73c0443f3d71d642fba6cf86df7
+        checksum/lapi-secret: ec1e7e422eae7fbc7345fea133b40e0946b8ce5c2542bea54105a4cfeba102b5
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
@@ -56,7 +56,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: USER_PASSWORD
-              name: crowdsec-postgres-password
+              name: crowdsec-shared-sealed-secret
         - name: ENROLL_INSTANCE_NAME
           value: nas-k3s
         - name: ENROLL_KEY

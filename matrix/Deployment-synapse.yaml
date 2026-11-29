@@ -27,7 +27,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: SYNAPSE_DB_PASSWORD
-              name: synapse-db-sealed-secret
+              name: matrix-synapse-shared-sealed-secret
         image: ghcr.io/element-hq/synapse:v1.166.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
