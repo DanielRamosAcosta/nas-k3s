@@ -9,6 +9,15 @@ Añadir un nuevo usuario y base de datos lógica al Postgres compartido del clú
 
 El usuario te debe haber dicho el nombre de la app (se usa como nombre de usuario y de base de datos). Si no lo ha dicho, pregúntalo antes de empezar.
 
+## Regla: la contraseña se sella una sola vez
+
+La contraseña de un usuario de BD tiene **una única fuente de verdad**: se sella **una sola vez**, en ámbito **cluster-wide**, y **el mismo texto cifrado** se usa en los dos secretos:
+
+- `<db>-create-user-<user>-sealed-secret` (clave `USER_PASSWORD`): lo consume el Job que crea el usuario en la BD.
+- `<app>-shared-sealed-secret` (una sola clave, con el nombre de variable que espera la app): lo consume la app.
+
+Para el segundo, el texto cifrado se **copia** del primero o se referencia desde Jsonnet (`postgresSecrets.userNombreApp`). **Nunca se sella dos veces**: aunque la contraseña sea la misma, cada sellado produce un texto cifrado distinto, y los dos lados dejan de coincidir. Esto vale igual para MariaDB.
+
 ## Paso 1 — Generar contraseña y cifrar en un solo pipeline
 
 **Nunca imprimas ni captures la contraseña en claro — ni en stdout, ni en el contexto de Claude.**
@@ -47,6 +56,18 @@ userNombreApp: self.createUser('nombreapp', secrets.userNombreApp, self.createUs
 ```
 
 El primer argumento es el nombre del rol y la base de datos que se crearán en Postgres.
+
+## Paso 4b — Secreto de la app con el mismo texto cifrado
+
+En el libsonnet de la app, crea su `<app>-shared-sealed-secret` reutilizando **el mismo valor cifrado**. No vuelvas a sellar la contraseña:
+
+```jsonnet
+local postgresSecrets = import 'databases/postgres/postgres.secrets.json';
+// ...
+sealedSecretShared: u.sealedSecret.wide.forEnvNamed('nombreapp-shared-sealed-secret', {
+  NOMBRE_VARIABLE_DE_LA_APP: postgresSecrets.userNombreApp,
+}),
+```
 
 ## Paso 5 — Validar compilación
 
