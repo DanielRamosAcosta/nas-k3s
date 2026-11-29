@@ -17,7 +17,7 @@ local sftpgoConfig = importstr './sftpgo.config.json';
     deployment: deployment.new('sftpgo', replicas=1, containers=[
                   container.new('sftpgo', u.image(versions.sftpgo.image, versions.sftpgo.version)) +
                   container.withPorts([
-                    containerPort.new('server', 8080),
+                    containerPort.new('http', 8080),
                     containerPort.new('metrics', 9219),
                   ]) +
                   container.withEnv(
@@ -34,8 +34,8 @@ local sftpgoConfig = importstr './sftpgo.config.json';
                 deployment.spec.template.spec.securityContext.withRunAsGroup(0) +
                 deployment.spec.template.spec.securityContext.withFsGroup(0) +
                 deployment.spec.template.spec.withVolumes([
-                  u.injectFile(self.configuration),
                   volume.fromHostPath('sftpgo', '/cold-data/sftpgo/data'),
+                  u.injectFile(self.configuration),
                 ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9219', path='/metrics'),
