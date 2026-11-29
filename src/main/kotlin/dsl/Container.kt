@@ -1,27 +1,29 @@
 package dsl
 
+import imports.k8s.Capabilities
 import imports.k8s.Container
 import imports.k8s.ContainerPort
 import imports.k8s.EnvVar
-import imports.k8s.EnvVarSource
-import imports.k8s.ObjectFieldSelector
 import imports.k8s.Probe
-import imports.k8s.SecretKeySelector
 import imports.k8s.SecurityContext
 import imports.k8s.VolumeMount
 
 data class NamedPort(val name: String, val number: Int)
 
-internal class MountPoint(val volume: Volume, val path: String, val subPath: String? = null)
-
 @K8sDsl
-class ContainerScope internal constructor(internal val name: String, private val image: String) {
+class ContainerScope
+internal constructor(
+    internal val app: AppScope,
+    internal val workload: String,
+    internal val name: String,
+    private val image: String,
+) {
   var imagePullPolicy = "IfNotPresent"
 
   internal val ports = mutableListOf<NamedPort>()
   private var command: List<String>? = null
   private var args: List<String>? = null
-  private val env = mutableListOf<EnvVar>()
+  internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
   private var securityContext: SecurityContext? = null
   private var readiness: Probe? = null
@@ -36,63 +38,31 @@ class ContainerScope internal constructor(internal val name: String, private val
     this.args = args.toList()
   }
 
-  fun Port(number: Int) = Port(name, number)
+  fun Port(number: Int) = Port("http", number)
 
   fun Port(name: String, number: Int) {
     ports += NamedPort(name, number)
   }
 
-  fun Env(name: String, value: String) {
-    env += EnvVar.builder().name(name).value(value).build()
+  fun Env(content: EnvScope.() -> Unit) {
+    EnvScope(this).content()
   }
 
-  fun Env(secret: SealedSecretRef) {
-    env += secret.keys.map { key -> secretEnv(key, secret, key) }
-  }
-
-  private fun secretEnv(name: String, secret: SealedSecretRef, key: String): EnvVar =
-      EnvVar.builder()
-          .name(name)
-          .valueFrom(
-              EnvVarSource.builder()
-                  .secretKeyRef(SecretKeySelector.builder().name(secret.name).key(key).build())
-                  .build()
-          )
-          .build()
-
-  fun Env(name: String, secret: SealedSecretRef, key: String) {
-    require(key in secret.keys) { "Secret '${secret.name}' has no key '$key'" }
-    env += secretEnv(name, secret, key)
-  }
-
-  fun PodNameEnv() {
-    env +=
-        EnvVar.builder()
-            .name("POD_NAME")
-            .valueFrom(
-                EnvVarSource.builder()
-                    .fieldRef(ObjectFieldSelector.builder().fieldPath("metadata.name").build())
-                    .build()
-            )
-            .build()
-  }
-
-  fun Mount(volume: Volume, path: String) {
-    mounts += MountPoint(volume, path)
-  }
-
-  fun MountFile(configMap: ConfigMapRef, directory: String) {
-    mounts +=
-        MountPoint(configMap.asVolume(), "$directory/${configMap.fileName}", configMap.fileName)
+  fun Mounts(content: MountsScope.() -> Unit) {
+    MountsScope(this).content()
   }
 
   fun RunScript(script: ConfigMapRef, shell: String = "/bin/bash") {
-    MountFile(script, "/mnt/scripts")
+    Mounts { File(script, "/mnt/scripts") }
     Command(shell, "/mnt/scripts/${script.fileName}")
   }
 
-  fun RunAs(user: Int, group: Int) {
-    securityContext = SecurityContext.builder().runAsUser(user).runAsGroup(group).build()
+  fun Unprivileged() {
+    securityContext =
+        SecurityContext.builder()
+            .allowPrivilegeEscalation(false)
+            .capabilities(Capabilities.builder().drop(listOf("ALL")).build())
+            .build()
   }
 
   fun Readiness(action: ProbeAction) {
@@ -144,6 +114,7 @@ class ContainerScope internal constructor(internal val name: String, private val
                         .name(volumeName(it.volume))
                         .mountPath(it.path)
                         .subPath(it.subPath)
+                        .readOnly(if (it.readOnly) true else null)
                         .build()
                   }
                   .ifEmpty { null }

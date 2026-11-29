@@ -15,16 +15,20 @@ internal fun Users(image: String, admin: SealedSecretRef) {
             clusterWide = true,
         )
     ScriptJob("create-user-${user.role}", image, script = "postgres.create-user.sh") {
-      Env("USER_NAME", user.role)
-      Env(password)
-      Env(admin)
+      Env {
+        Value("USER_NAME", user.role)
+        Secret(password)
+        Secret(admin)
+      }
     }
   }
 
   // postgres-exporter reuses this password as DATA_SOURCE_PASS.
   val monitoring = SealedSecret("monitoring", Secrets.monitoring)
   ScriptJob("create-monitoring-user", image) {
-    Env(monitoring)
-    Env(admin)
+    Env {
+      Secret(monitoring)
+      Secret(admin)
+    }
   }
 }

@@ -12,6 +12,7 @@ internal constructor(internal val chart: Chart, internal val name: String, names
   internal val resourceDir = "${namespace.value}/$name"
 
   internal val configMaps = mutableMapOf<String, ConfigMapRef>()
+  internal val sealedSecrets = mutableMapOf<String, Pair<Map<String, String>, SealedSecretRef>>()
 }
 
 fun render(content: RootScope.() -> Unit) {

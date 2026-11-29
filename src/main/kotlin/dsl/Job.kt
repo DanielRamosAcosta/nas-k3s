@@ -21,7 +21,7 @@ fun Job(
     content: PodScope.() -> Unit,
 ) {
   val name = "${scope.name}-$purpose"
-  val pod = PodScope(purpose).apply(content)
+  val pod = PodScope(scope, name, purpose).apply(content)
 
   KubeJob(
       scope.chart,
@@ -38,7 +38,9 @@ fun Job(
 }
 
 @K8sDsl
-class CronJobScope internal constructor(name: String, schedule: Schedule) : PodScope(name) {
+class CronJobScope
+internal constructor(app: AppScope, workload: String, containerName: String, schedule: Schedule) :
+    PodScope(app, workload, containerName) {
   private val manual = schedule == Schedule.manual
   var restartPolicy = if (manual) RestartPolicy.NEVER else RestartPolicy.ON_FAILURE
   var suspend: Boolean? = if (manual) true else null
@@ -48,7 +50,7 @@ class CronJobScope internal constructor(name: String, schedule: Schedule) : PodS
 context(scope: AppScope)
 fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Unit) {
   val name = "${scope.name}-$purpose"
-  val cron = CronJobScope(purpose, schedule).apply(content)
+  val cron = CronJobScope(scope, name, purpose, schedule).apply(content)
 
   KubeCronJob(
       scope.chart,

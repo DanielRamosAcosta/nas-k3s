@@ -12,7 +12,7 @@ fun Valkey(image: String) =
     App("valkey", Namespace.DATABASES) {
       val deployment = Deployment {
         Container(image) {
-          Port(6379)
+          Port("valkey", 6379)
           StatefulProbes(tcp(6379))
         }
       }

@@ -2,23 +2,23 @@ package databases.postgres
 
 import dsl.AppScope
 import dsl.ContainerScope
+import dsl.EnvScope
 import dsl.Schedule
 import dsl.ScriptCronJob
 import dsl.SealedSecretRef
-import dsl.hostPath
-
-private val backupStorage = hostPath("/cold-data/postgres-backups")
 
 context(_: AppScope)
 internal fun Backups(image: String, admin: SealedSecretRef) {
-  BackupScript("logical-dump", Schedule.daily(hour = 1), image) { PgPasswordEnv(admin) }
+  BackupScript("logical-dump", Schedule.daily(hour = 1), image) { Env { PgPassword(admin) } }
   BackupScript("logical-prune", Schedule.daily(hour = 4), image)
 
   // The target database and dump are parsed from the job (pod) name:
   // kubectl -n databases create job restore-<db>-<latest|YYYYMMDD> --from=cronjob/postgres-restore
   BackupScript("restore", Schedule.manual, image) {
-    PgPasswordEnv(admin)
-    PodNameEnv()
+    Env {
+      PgPassword(admin)
+      PodName()
+    }
   }
 }
 
@@ -30,10 +30,10 @@ private fun BackupScript(
     content: ContainerScope.() -> Unit = {},
 ) =
     ScriptCronJob(purpose, schedule, image) {
-      Mount(backupStorage, "/backups")
+      Mounts { HostPath("/cold-data/postgres-backups", at = "/backups") }
       content()
     }
 
 /** libpq reads `PGPASSWORD`; the admin secret stores it as `POSTGRES_PASSWORD`. */
-private fun ContainerScope.PgPasswordEnv(admin: SealedSecretRef) =
-    Env("PGPASSWORD", admin, key = "POSTGRES_PASSWORD")
+private fun EnvScope.PgPassword(admin: SealedSecretRef) =
+    Secret("PGPASSWORD", admin, key = "POSTGRES_PASSWORD")

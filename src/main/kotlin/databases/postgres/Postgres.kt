@@ -6,8 +6,10 @@ import dsl.RootScope
 import dsl.SealedSecret
 import dsl.ServiceFor
 import dsl.StatefulSet
-import dsl.hostPath
 import dsl.tcp
+
+const val POSTGRES_HOST = "postgres.databases.svc.cluster.local"
+const val POSTGRES_PORT = 5432
 
 context(_: RootScope)
 fun Postgres(image: String) =
@@ -16,10 +18,10 @@ fun Postgres(image: String) =
 
       val postgres = StatefulSet {
         Container(image) {
-          Port(5432)
-          Env(admin)
-          Mount(hostPath("/data/postgres/data"), "/var/lib/postgresql/data")
-          StatefulProbes(tcp(5432))
+          Port("postgres", POSTGRES_PORT)
+          Env { Secret(admin) }
+          Mounts { HostPath("/data/postgres/data", at = "/var/lib/postgresql/data") }
+          StatefulProbes(tcp(POSTGRES_PORT))
         }
       }
       ServiceFor(postgres)

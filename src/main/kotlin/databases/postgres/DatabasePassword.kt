@@ -1,9 +1,10 @@
 package databases.postgres
 
-import dsl.AppScope
+import dsl.EnvScope
 import dsl.SealedSecret
-import dsl.SealedSecretRef
 
-context(_: AppScope)
-fun DatabasePassword(user: PostgresUser, env: String): SealedSecretRef =
-    SealedSecret("shared", mapOf(env to user.sealedPassword), clusterWide = true)
+fun EnvScope.DatabasePassword(name: String, user: PostgresUser) {
+  val secret =
+      with(app) { SealedSecret("shared", mapOf(name to user.sealedPassword), clusterWide = true) }
+  Secret(secret)
+}

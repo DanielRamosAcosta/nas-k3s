@@ -24,6 +24,11 @@ private fun sealedSecret(
     encryptedData: Map<String, String>,
     clusterWide: Boolean,
 ): SealedSecretRef {
+  scope.sealedSecrets[name]?.let { (data, ref) ->
+    check(data == encryptedData) { "SealedSecret '$name' declared twice with different data" }
+    return ref
+  }
+
   val annotations =
       if (clusterWide) mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true") else null
 
@@ -38,5 +43,7 @@ private fun sealedSecret(
       )
       .addJsonPatch(JsonPatch.add("/spec", mapOf("encryptedData" to encryptedData)))
 
-  return SealedSecretRef(name, encryptedData.keys.sorted())
+  return SealedSecretRef(name, encryptedData.keys.sorted()).also {
+    scope.sealedSecrets[name] = encryptedData to it
+  }
 }

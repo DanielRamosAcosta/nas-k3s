@@ -1,24 +1,35 @@
 package dsl
 
 import imports.k8s.ObjectMeta
+import imports.k8s.PodSecurityContext
 import imports.k8s.PodSpec
 import imports.k8s.PodTemplateSpec
 
 @K8sDsl
-open class PodScope internal constructor(private val defaultName: String) {
+open class PodScope
+internal constructor(
+    private val app: AppScope,
+    private val workload: String,
+    private val defaultName: String,
+) {
   internal val containers = mutableListOf<ContainerScope>()
   private val initContainers = mutableListOf<ContainerScope>()
+  private var securityContext: PodSecurityContext? = null
+
+  fun RunAs(user: Int, group: Int) {
+    securityContext = PodSecurityContext.builder().runAsUser(user).runAsGroup(group).build()
+  }
 
   fun Container(image: String, content: ContainerScope.() -> Unit = {}) =
       Container(defaultName, image, content)
 
   fun Container(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
     check(containers.none { it.name == name }) { "Duplicate container name '$name'" }
-    containers += ContainerScope(name, image).apply(content)
+    containers += ContainerScope(app, workload, name, image).apply(content)
   }
 
   fun InitContainer(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
-    initContainers += ContainerScope(name, image).apply(content)
+    initContainers += ContainerScope(app, workload, name, image).apply(content)
   }
 
   internal fun buildSpec(restartPolicy: String? = null): PodSpec {
@@ -28,6 +39,7 @@ open class PodScope internal constructor(private val defaultName: String) {
         .initContainers(initContainers.map { it.build(volumeNames::getValue) }.ifEmpty { null })
         .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
         .restartPolicy(restartPolicy)
+        .securityContext(securityContext)
         .build()
   }
 

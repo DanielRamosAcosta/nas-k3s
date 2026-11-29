@@ -22,13 +22,14 @@ internal constructor(
 private val reloaderAnnotation = mapOf("reloader.stakater.com/auto" to "true")
 
 @K8sDsl
-class DeploymentScope internal constructor(name: String) : PodScope(name) {
+class DeploymentScope internal constructor(app: AppScope, name: String) :
+    PodScope(app, name, name) {
   var replicas = 1
 }
 
 context(scope: AppScope)
 fun Deployment(name: String = scope.name, content: DeploymentScope.() -> Unit): Workload {
-  val deployment = DeploymentScope(name).apply(content)
+  val deployment = DeploymentScope(scope, name).apply(content)
   val workload = Workload(name, deployment.containers)
 
   KubeDeployment(
@@ -52,7 +53,7 @@ fun Deployment(name: String = scope.name, content: DeploymentScope.() -> Unit): 
 
 context(scope: AppScope)
 fun StatefulSet(name: String = scope.name, content: PodScope.() -> Unit): Workload {
-  val pod = PodScope(name).apply(content)
+  val pod = PodScope(scope, name, name).apply(content)
   val workload = Workload(name, pod.containers)
 
   KubeStatefulSet(
