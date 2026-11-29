@@ -25,9 +25,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
         [
           k.core.v1.envVar.new('PUID', '1000'),
           k.core.v1.envVar.new('PGID', '1000'),
-          k.core.v1.envVar.new('TZ', 'Atlantic/Canary'),
         ] +
-        u.envVars.fromSealedSecret(self.sealedSecret)
+        u.envVars.fromSealedSecret(self.sealedSecret) +
+        [u.envVars.tz()]
       ) +
       container.withVolumeMounts([
         volumeMount.new(dataVolumeName, '/config'),

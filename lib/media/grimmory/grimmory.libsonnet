@@ -17,7 +17,8 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
       container.withPorts([containerPort.new('http', 6060)]) +
       container.withEnv(
         u.envVars.fromConfigMap(self.configEnv) +
-        u.envVars.fromSealedSecret(self.sealedSecret),
+        u.envVars.fromSealedSecret(self.sealedSecret) +
+        [u.envVars.tz()],
       ) +
       container.withVolumeMounts([
         volumeMount.new('data', '/app/data'),
@@ -39,7 +40,6 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
     configEnv: u.configMap.forEnv(self.deployment, {
       USER_ID: '0',
       GROUP_ID: '0',
-      TZ: 'Atlantic/Canary',
       DATABASE_URL: 'jdbc:mariadb://mariadb.databases.svc.cluster.local:3306/grimmory',
       DATABASE_USERNAME: 'grimmory',
       LOGGING_CONFIG: '/config/logback-spring.xml',

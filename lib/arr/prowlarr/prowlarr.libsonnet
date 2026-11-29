@@ -16,7 +16,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                     containerPort.new('http', 9696),
                   ]) +
                   container.withEnv(
-                    u.envVars.fromConfigMap(self.configEnv)
+                    u.envVars.fromConfigMap(self.configEnv) +
+                    [u.envVars.tz()]
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('config', '/config'),
@@ -45,7 +46,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       PUID: '1000',
       PGID: '100',
       UMASK: '002',
-      TZ: 'Atlantic/Canary',
       PROWLARR__LOG__CONSOLEFORMAT: 'Clef',
     }),
 

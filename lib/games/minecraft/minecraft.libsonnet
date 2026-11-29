@@ -19,7 +19,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    ]) +
                    container.withEnv(
                      u.envVars.fromConfigMap(self.configEnv) +
-                     u.envVars.fromSealedSecret(self.sealedSecret)
+                     u.envVars.fromSealedSecret(self.sealedSecret) +
+                     [u.envVars.tz()]
                    ) +
                    container.withVolumeMounts([
                      volumeMount.new('data', '/data'),
@@ -78,7 +79,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       MOTD: '§c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la',
       MODRINTH_PROJECTS: 'squaremap',
       RCON_PORT: '25575',
-      TZ: 'Atlantic/Canary',
     }),
   },
 }

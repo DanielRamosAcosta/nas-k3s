@@ -19,7 +19,8 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       container.new('facturascripts', u.image(versions.facturascripts.image, versions.facturascripts.version)) +
       container.withPorts([containerPort.new('http', 80)]) +
       container.withEnv(
-        u.envVars.fromConfigMap(self.configEnv),
+        u.envVars.fromConfigMap(self.configEnv) +
+        [u.envVars.tz()],
       ) +
       container.withVolumeMounts([
         volumeMount.new(configVolumeName, '/var/www/html/config.php') + volumeMount.withSubPath('config.php'),
@@ -59,7 +60,6 @@ local configPhpTemplate = importstr './facturascripts.config.php';
     configTemplate: u.configMap.forFile('config.php', configPhpTemplate),
 
     configEnv: u.configMap.forEnv(self.deployment, {
-      TZ: 'Atlantic/Canary',
       APACHE_RUN_USER: '#1000',
       APACHE_RUN_GROUP: '#1000',
     }),
