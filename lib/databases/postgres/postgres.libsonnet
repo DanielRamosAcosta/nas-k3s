@@ -161,7 +161,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       migrationJob: k.batch.v1.job.new('postgres-create-user-' + name) +
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
-                      container.new('create-user', u.image(versions.postgres.image, versions.postgres.version)) +
+                      container.new('create-user-' + name, u.image(versions.postgres.image, versions.postgres.version)) +
                       container.withCommand(['/bin/bash', '/mnt/scripts/postgres.create-user.sh']) +
                       container.withEnv(
                         [k.core.v1.envVar.new('USER_NAME', name)] +
