@@ -64,16 +64,16 @@ spec:
           name: victoriametrics-yml
           subPath: victoriametrics.yml
         - mountPath: /etc/vm-license/vm-license
-          name: vm-license-sealed-secret
+          name: victoriametrics-license-sealed-secret
           subPath: vm-license
       serviceAccount: victoriametrics
       volumes:
       - configMap:
           name: victoriametrics-yml
         name: victoriametrics-yml
-      - name: vm-license-sealed-secret
+      - name: victoriametrics-license-sealed-secret
         secret:
-          secretName: vm-license-sealed-secret
+          secretName: victoriametrics-license-sealed-secret
       - hostPath:
           path: /data/victoriametrics/data
         name: victoria-metrics-data

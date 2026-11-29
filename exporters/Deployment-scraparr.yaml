@@ -70,22 +70,22 @@ spec:
           valueFrom:
             secretKeyRef:
               key: JELLYFIN_API_KEY
-              name: scraparr-sealed-secret
+              name: exporters-scraparr-sealed-secret
         - name: LIDARR_API_KEY
           valueFrom:
             secretKeyRef:
               key: LIDARR_API_KEY
-              name: scraparr-sealed-secret
+              name: exporters-scraparr-sealed-secret
         - name: RADARR_API_KEY
           valueFrom:
             secretKeyRef:
               key: RADARR_API_KEY
-              name: scraparr-sealed-secret
+              name: exporters-scraparr-sealed-secret
         - name: SONARR_API_KEY
           valueFrom:
             secretKeyRef:
               key: SONARR_API_KEY
-              name: scraparr-sealed-secret
+              name: exporters-scraparr-sealed-secret
         image: ghcr.io/thecfu/scraparr:3.2.0
         imagePullPolicy: IfNotPresent
         livenessProbe:

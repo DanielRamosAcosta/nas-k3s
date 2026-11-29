@@ -48,10 +48,10 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /etc/mysqld-exporter/my.cnf
-          name: my-cnf-sealed-secret
+          name: mariadb-exporter-my-cnf-sealed-secret
           subPath: my.cnf
       volumes:
-      - name: my-cnf-sealed-secret
+      - name: mariadb-exporter-my-cnf-sealed-secret
         secret:
           defaultMode: 420
-          secretName: my-cnf-sealed-secret
+          secretName: mariadb-exporter-my-cnf-sealed-secret

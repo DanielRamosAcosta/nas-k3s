@@ -71,12 +71,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   key: RESTIC_PASSWORD
-                  name: minecraft-restic
+                  name: minecraft-restic-sealed-secret
             - name: RCON_PASSWORD
               valueFrom:
                 secretKeyRef:
                   key: RCON_PASSWORD
-                  name: minecraft-rcon
+                  name: minecraft-rcon-sealed-secret
             image: docker.io/itzg/mc-backup:2026.11.2
             imagePullPolicy: IfNotPresent
             name: backup

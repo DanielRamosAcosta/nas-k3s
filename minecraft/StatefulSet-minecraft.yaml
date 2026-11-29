@@ -98,7 +98,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: RCON_PASSWORD
-              name: minecraft-rcon
+              name: minecraft-rcon-sealed-secret
         image: docker.io/itzg/minecraft-server:java25
         imagePullPolicy: IfNotPresent
         lifecycle:

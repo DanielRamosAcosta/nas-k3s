@@ -30,7 +30,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: DELUGE_PASSWORD
-              name: deluge-exporter-sealed-secret
+              name: exporters-deluge-sealed-secret
         image: docker.io/ngosang/deluge-exporter:1.0.2
         imagePullPolicy: IfNotPresent
         livenessProbe:
