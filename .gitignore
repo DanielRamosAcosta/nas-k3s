@@ -13,4 +13,6 @@ charts
 dist-*
 .playwright-mcp
 .golden
-.AGENTS
+
+# Secreto temporal (API key en claro) — nunca commitear
+TORRENTCLAW_APIKEY.txt
