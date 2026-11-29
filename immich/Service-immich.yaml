@@ -15,5 +15,8 @@ spec:
   - name: immich-http
     port: 2283
     targetPort: 2283
+  - name: immich-metrics
+    port: 8081
+    targetPort: 8081
   selector:
     name: immich

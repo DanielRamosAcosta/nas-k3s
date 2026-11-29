@@ -27,7 +27,7 @@ spec:
               name: mariadb-sealed-secret
         image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
         imagePullPolicy: IfNotPresent
-        name: create-user
+        name: create-user-grimmory
         volumeMounts:
         - mountPath: /mnt/scripts/mariadb.create-user.sh
           name: mariadb-create-user-sh
