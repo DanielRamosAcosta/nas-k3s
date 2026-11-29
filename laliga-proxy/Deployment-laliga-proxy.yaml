@@ -38,6 +38,16 @@ spec:
             configMapKeyRef:
               key: LALIGA_PROXY_FAIL_MODE
               name: laliga-proxy-config-env
+        - name: LALIGA_PROXY_HAYAHORA_ISPS
+          valueFrom:
+            configMapKeyRef:
+              key: LALIGA_PROXY_HAYAHORA_ISPS
+              name: laliga-proxy-config-env
+        - name: LALIGA_PROXY_HAYAHORA_NETWORKS
+          valueFrom:
+            configMapKeyRef:
+              key: LALIGA_PROXY_HAYAHORA_NETWORKS
+              name: laliga-proxy-config-env
         - name: LALIGA_PROXY_HEALTH_LISTEN
           valueFrom:
             configMapKeyRef:
@@ -73,7 +83,7 @@ spec:
             configMapKeyRef:
               key: LALIGA_PROXY_UPSTREAM
               name: laliga-proxy-config-env
-        image: ghcr.io/danielramosacosta/laliga-proxy:main-9aa66d5
+        image: ghcr.io/danielramosacosta/laliga-proxy:main-5023803
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
