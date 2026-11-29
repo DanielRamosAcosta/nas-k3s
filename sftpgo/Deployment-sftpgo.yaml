@@ -50,7 +50,7 @@ spec:
         name: sftpgo
         ports:
         - containerPort: 8080
-          name: server
+          name: http
         - containerPort: 9219
           name: metrics
         readinessProbe:
@@ -73,9 +73,9 @@ spec:
         runAsGroup: 0
         runAsUser: 0
       volumes:
-      - configMap:
-          name: sftpgo-json
-        name: sftpgo-json
       - hostPath:
           path: /cold-data/sftpgo/data
         name: sftpgo
+      - configMap:
+          name: sftpgo-json
+        name: sftpgo-json
