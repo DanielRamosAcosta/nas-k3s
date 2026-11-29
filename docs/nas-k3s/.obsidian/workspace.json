@@ -1,0 +1,223 @@
+{
+  "main": {
+    "id": "c0288fcf2c6e6e23",
+    "type": "split",
+    "children": [
+      {
+        "id": "b113dae080fee744",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "214600ae9b082461",
+            "type": "leaf",
+            "state": {
+              "type": "bases",
+              "state": {
+                "file": "Tasks.base",
+                "viewName": "Vista"
+              },
+              "icon": "lucide-kanban-square",
+              "title": "Tasks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "cb833e6366464131",
+    "type": "split",
+    "children": [
+      {
+        "id": "f4818d65d3c6acb0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "da7277796ffabf9c",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de archivos"
+            }
+          },
+          {
+            "id": "94ddaedda7d6f70c",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "booklore",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Buscar"
+            }
+          },
+          {
+            "id": "00d936db860fe9d1",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 330.640625
+  },
+  "right": {
+    "id": "44bbf225cacba270",
+    "type": "split",
+    "children": [
+      {
+        "id": "304efb8b8015ff99",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "78ac630405c0deb6",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Tareas.base",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Enlaces entrantes"
+            }
+          },
+          {
+            "id": "b8022eff4d234cc3",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Tareas.base",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Enlaces salientes"
+            }
+          },
+          {
+            "id": "3303a2db2341a799",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "502e7a26b72c54ed",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas las propiedades"
+            }
+          },
+          {
+            "id": "fb573615c7d8f477",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Tareas.base",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Esquema"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir selector rápido": false,
+      "graph:Abrir vista gráfica": false,
+      "canvas:Crear nuevo lienzo": false,
+      "daily-notes:Abrir la nota de hoy": false,
+      "templates:Insertar plantilla": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Crear nueva base": false
+    }
+  },
+  "active": "214600ae9b082461",
+  "lastOpenFiles": [
+    "Tasks/Página de error personalizada para Traefik.md",
+    "Tasks.base",
+    "Tasks/Añadir backup lógico con pg_dump pg_dumpall.md",
+    "Tasks/Create trip photo albums in Immich.md",
+    "Tasks/Habilitar forward-auth Authelia + Middleware Traefik genérico reutilizable.md",
+    "Tasks/Verificar X-Forwarded-For e IP real en logs Traefik para servicios naranjas.md",
+    "Tasks/Retirar legacy cloudflare-origin-cert SealedSecret de Traefik.md",
+    "Tasks/Activar backups automáticos de VictoriaMetrics con vmbackupmanager.md",
+    "Tasks/Añadir CronJob de backup para CouchDB.md",
+    "Tasks/Añadir git hook que ejecute los checks de CI localmente antes de pushear.md",
+    "Tasks/Simplificar protección brute-force de CouchDB con lockout nativo (peer_header).md",
+    "Tasks/Migrar auth de wger a OIDC nativo (django-allauth).md",
+    "Tasks/Refactorizar u.Environment() para soportar agrupación de apps por label.md",
+    "Tasks/Configurar downsampling en VictoriaMetrics (requiere licencia Enterprise).md",
+    "Tasks/Montar SMTP relay interno para centralizar credenciales de correo.md",
+    "Tasks/Migrar a cdk8s.md",
+    "Tasks/Refactorizar config de Synapse eliminar envsubst usando secretos nativos por path.md",
+    "Tasks/Proxy smart bypass LaLiga para los arr.md",
+    "Tasks/Imagen propia de seerr con OIDC (PR 2715).md",
+    "Tasks/Desplegar seerr en el NAS con OIDC.md",
+    "Tasks/Migrar todos los client_id de OIDC a identificadores legibles.md",
+    "Tasks/Simplificar protección brute-force de CouchDB con lockout nativo (peer_header) tras 3.6.0.md/Simplificar protección brute-force de CouchDB con lockout nativo (peer_header) tras 3.6.md",
+    "Tasks/Simplificar protección brute-force de CouchDB con lockout nativo (peer_header) tras 3.6.0.md",
+    "Tasks/Separar Immich y ArgoCD en DBs lógicas distintas de Valkey (colisión en 0).md",
+    "Docs/Auditoría de credenciales en el historial de git y su mitigación.md",
+    "Docs/Flujo de equipo de agentes para completar y etiquetar la librería de música.md",
+    "Docs",
+    "Templates",
+    "Tasks",
+    "Tareas.base"
+  ]
+}
