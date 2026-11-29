@@ -9,7 +9,7 @@ set -euo pipefail
 # Restaura SOBRE la BBDD existente a propósito: un pg_dump por-BBDD NO incluye
 # roles/globals ni las propiedades a nivel de BBDD (colación C, template, ACLs
 # de create-user.sh), así que se asume que la BBDD y su role ya existen con la
-# colación/permisos correctos. PGPASSWORD llega por el sealed secret de backup.
+# colación/permisos correctos. PGPASSWORD llega de postgres-sealed-secret (POSTGRES_PASSWORD).
 
 PGHOST="${PGHOST:-postgres.databases.svc.cluster.local}"
 PGPORT="${PGPORT:-5432}"
