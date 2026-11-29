@@ -46,39 +46,9 @@ spec:
         volumeMounts:
         - mountPath: /var/lib/postgresql/data
           name: data
-        - mountPath: /backups
-          name: backup-storage
-      initContainers:
-      - command:
-        - /bin/sh
-        - -c
-        - cat /config/postgresql.auto.conf > /var/lib/postgresql/data/postgresql.auto.conf
-          && cat /pg_hba/pg_hba.conf > /var/lib/postgresql/data/pg_hba.conf
-        image: busybox:1.38.0
-        imagePullPolicy: IfNotPresent
-        name: setup-postgres-config
-        securityContext:
-          runAsGroup: 999
-          runAsUser: 999
-        volumeMounts:
-        - mountPath: /var/lib/postgresql/data
-          name: data
-        - mountPath: /config
-          name: backup-config-vol
-        - mountPath: /pg_hba
-          name: pg-hba-vol
       volumes:
       - hostPath:
           path: /data/postgres/data
         name: data
-      - hostPath:
-          path: /cold-data/postgres-backups
-        name: backup-storage
-      - configMap:
-          name: postgresql-auto-conf
-        name: backup-config-vol
-      - configMap:
-          name: pg-hba-conf
-        name: pg-hba-vol
   updateStrategy:
     type: RollingUpdate
