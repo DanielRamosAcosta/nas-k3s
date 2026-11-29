@@ -70,7 +70,7 @@ spec:
         name: navidrome
         ports:
         - containerPort: 4533
-          name: server
+          name: http
         readinessProbe:
           failureThreshold: 3
           httpGet:

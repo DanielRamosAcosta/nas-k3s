@@ -8,7 +8,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: seerr-server
+  - name: seerr-http
     port: 5055
     targetPort: 5055
   selector:

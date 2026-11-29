@@ -80,7 +80,7 @@ spec:
         name: immich
         ports:
         - containerPort: 2283
-          name: server
+          name: http
         readinessProbe:
           failureThreshold: 3
           httpGet:

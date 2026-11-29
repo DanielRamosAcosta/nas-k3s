@@ -8,7 +8,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: grimmory-server
+  - name: grimmory-http
     port: 6060
     targetPort: 6060
   selector:

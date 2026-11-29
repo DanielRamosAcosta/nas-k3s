@@ -12,7 +12,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: immich-server
+  - name: immich-http
     port: 2283
     targetPort: 2283
   selector:

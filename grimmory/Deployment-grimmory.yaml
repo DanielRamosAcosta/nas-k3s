@@ -70,7 +70,7 @@ spec:
         name: grimmory
         ports:
         - containerPort: 6060
-          name: server
+          name: http
         readinessProbe:
           failureThreshold: 3
           httpGet:
