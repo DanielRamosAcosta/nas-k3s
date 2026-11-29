@@ -13,7 +13,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   new():: {
     deployment: deployment.new('seerr', replicas=1, containers=[
                   container.new('seerr', u.image(versions.seerr.image, versions.seerr.version)) +
-                  container.withPorts([containerPort.new('server', 5055)]) +
+                  container.withPorts([containerPort.new('http', 5055)]) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
                     u.envVars.fromSealedSecret(self.sealedSecretShared),
