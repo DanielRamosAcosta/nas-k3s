@@ -25,6 +25,6 @@ local secrets = import 'monitoring/deluge-exporter/deluge-exporter.secrets.json'
       DELUGE_URL: 'http://deluge.arr.svc.cluster.local:8112',
     }),
 
-    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.delugeExporter),
+    sealedSecret: u.sealedSecret.forEnvNamed('exporters-deluge-sealed-secret', secrets.delugeExporter),
   },
 }
