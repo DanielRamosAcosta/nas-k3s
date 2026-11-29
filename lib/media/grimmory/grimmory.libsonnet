@@ -14,7 +14,7 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
   new():: {
     deployment: deployment.new('grimmory', replicas=1, containers=[
       container.new('grimmory', u.image(versions.grimmory.image, versions.grimmory.version)) +
-      container.withPorts([containerPort.new('server', 6060)]) +
+      container.withPorts([containerPort.new('http', 6060)]) +
       container.withEnv(
         u.envVars.fromConfigMap(self.configEnv) +
         u.envVars.fromSealedSecret(self.sealedSecret),

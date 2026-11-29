@@ -15,7 +15,7 @@ local secrets = import 'media/navidrome/navidrome.secrets.json';
     deployment: deployment.new('navidrome', replicas=1, containers=[
                   container.new('navidrome', u.image(versions.navidrome.image, versions.navidrome.version)) +
                   container.withPorts(
-                    [containerPort.new('server', 4533)]
+                    [containerPort.new('http', 4533)]
                   ) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +

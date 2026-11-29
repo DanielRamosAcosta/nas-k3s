@@ -20,7 +20,7 @@ local immichConfig = importstr './immich.config.json';
     deployment: deployment.new('immich', replicas=1, containers=[
                   container.new('immich', u.image(versions.immich.image, versions.immich.version)) +
                   container.withPorts(
-                    [containerPort.new('server', 2283)]
+                    [containerPort.new('http', 2283)]
                   ) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
