@@ -45,10 +45,10 @@ La convención para el placeholder es `$USER_<NOMBRE_EN_MAYUSCULAS>_PASSWORD`.
 ## Paso 3 — Encriptar el hash como SealedSecret
 
 ```bash
-echo -n '$argon2id$v=19$m=...<hash-completo>' | ./scripts/encrypt-secret.sh auth authelia-user-passwords
+echo -n '$argon2id$v=19$m=...<hash-completo>' | ./scripts/encrypt-secret.sh auth authelia-user-passwords-sealed-secret
 ```
 
-Scope **strict** (namespace `auth`, nombre `authelia-user-passwords`).
+Scope **strict** (namespace `auth`, nombre `authelia-user-passwords-sealed-secret`).
 
 ## Paso 4 — Añadir al fichero de secrets
 

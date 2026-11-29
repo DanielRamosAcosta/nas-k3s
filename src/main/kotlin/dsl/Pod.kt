@@ -1,0 +1,65 @@
+package dsl
+
+import imports.k8s.ObjectMeta
+import imports.k8s.PodSpec
+import imports.k8s.PodTemplateSpec
+
+@K8sDsl
+open class PodScope internal constructor(private val defaultName: String) {
+  internal val containers = mutableListOf<ContainerScope>()
+  private val initContainers = mutableListOf<ContainerScope>()
+
+  fun Container(image: String, content: ContainerScope.() -> Unit = {}) =
+      Container(defaultName, image, content)
+
+  fun Container(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
+    check(containers.none { it.name == name }) { "Duplicate container name '$name'" }
+    containers += ContainerScope(name, image).apply(content)
+  }
+
+  fun InitContainer(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
+    initContainers += ContainerScope(name, image).apply(content)
+  }
+
+  internal fun buildSpec(restartPolicy: String? = null): PodSpec {
+    val volumeNames = resolveVolumeNames()
+    return PodSpec.builder()
+        .containers(containers.map { it.build(volumeNames::getValue) })
+        .initContainers(initContainers.map { it.build(volumeNames::getValue) }.ifEmpty { null })
+        .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
+        .restartPolicy(restartPolicy)
+        .build()
+  }
+
+  private fun resolveVolumeNames(): Map<Volume, String> {
+    val names = linkedMapOf<Volume, String>()
+    (containers + initContainers)
+        .flatMap { it.mounts }
+        .forEach { mount ->
+          names.getOrPut(mount.volume) { mount.volume.name ?: nameAfterMountPath(mount.path) }
+        }
+    names.values
+        .groupingBy { it }
+        .eachCount()
+        .filterValues { it > 1 }
+        .keys
+        .forEach { error("Several volumes resolve to the name '$it': name them explicitly") }
+    return names
+  }
+
+  private fun nameAfterMountPath(path: String) =
+      toDnsLabel(path.trimEnd('/').substringAfterLast('/'))
+
+  internal fun buildTemplate(
+      labels: Map<String, String>? = null,
+      annotations: Map<String, String>? = null,
+      restartPolicy: String? = null,
+  ): PodTemplateSpec =
+      PodTemplateSpec.builder()
+          .metadata(
+              if (labels == null && annotations == null) null
+              else ObjectMeta.builder().labels(labels).annotations(annotations).build()
+          )
+          .spec(buildSpec(restartPolicy))
+          .build()
+}
