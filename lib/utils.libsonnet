@@ -34,6 +34,7 @@ local volumeMountMod = import 'utils/volumeMount.libsonnet';
   sealedSecret: sealedSecret,
   configMap: configMap,
   envVars: envVars,
+  timezone:: envVars.timezone,
   labels: labels,
   ingressRoute: ingressRoute,
   rbac(name, namespace, rules):: rbac.new(name, namespace, rules),

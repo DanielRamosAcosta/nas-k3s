@@ -1,6 +1,8 @@
 local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
 
 {
+  timezone:: 'Atlantic/Canary',
+
   local extractConfig(configMapName, keys) = [
     k.core.v1.envVar.withName(key) +
     k.core.v1.envVar.valueFrom.configMapKeyRef.withKey(key) +
@@ -20,4 +22,5 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   fromSealedSecretKey(envName, sealedSecret, key)::
     assert std.objectHas(sealedSecret.spec.encryptedData, key) : 'SealedSecret %s has no key %s' % [sealedSecret.metadata.name, key];
     k.core.v1.envVar.fromSecretRef(envName, sealedSecret.metadata.name, key),
+  tz():: k.core.v1.envVar.new('TZ', self.timezone),
 }

@@ -39,7 +39,8 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   local commonEnv(this) =
     u.envVars.fromConfigMap(this.configEnv) +
     u.envVars.fromSealedSecret(this.sealedSecret) +
-    u.envVars.fromSealedSecret(this.sealedSecretShared),
+    u.envVars.fromSealedSecret(this.sealedSecretShared) +
+    [u.envVars.tz()],
 
   new():: {
     local this = self,
@@ -131,8 +132,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
     }),
 
     configEnv: u.configMap.forEnv(self.deployment, {
-      TIME_ZONE: 'Europe/Madrid',
-      TZ: 'Europe/Madrid',
+      TIME_ZONE: u.timezone,
       SITE_URL: 'https://gym.danielramos.me',
       CSRF_TRUSTED_ORIGINS: 'https://gym.danielramos.me',
       X_FORWARDED_PROTO_HEADER_SET: 'True',

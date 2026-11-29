@@ -17,7 +17,8 @@ local beetsConfig = import './beets.config.json';
                     containerPort.new('http', 8337),
                   ]) +
                   container.withEnv(
-                    u.envVars.fromConfigMap(self.configEnv)
+                    u.envVars.fromConfigMap(self.configEnv) +
+                    [u.envVars.tz()]
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('data', '/data'),
@@ -38,7 +39,6 @@ local beetsConfig = import './beets.config.json';
       PUID: '1000',
       PGID: '100',
       UMASK: '002',
-      TZ: 'Atlantic/Canary',
     }),
 
     configFile: u.configMap.forFile('config.yaml', std.manifestYamlDoc(beetsConfig)),

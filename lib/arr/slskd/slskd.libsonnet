@@ -21,7 +21,8 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
                   ]) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
-                    u.envVars.fromSealedSecret(self.sealedSecret)
+                    u.envVars.fromSealedSecret(self.sealedSecret) +
+                    [u.envVars.tz()]
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('app', '/app'),
@@ -47,7 +48,6 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
     configEnv: u.configMap.forEnv(self.deployment, {
       SLSKD_REMOTE_CONFIGURATION: 'false',
       SLSKD_SHARED_DIR: '/music',
-      TZ: 'Atlantic/Canary',
     }),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.slskd),
