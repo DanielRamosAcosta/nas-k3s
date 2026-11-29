@@ -87,9 +87,9 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /var/spool/postfix
-          name: spool
+          name: postfix
       volumes:
       - hostPath:
           path: /data/smtp-relay
           type: DirectoryOrCreate
-        name: spool
+        name: postfix

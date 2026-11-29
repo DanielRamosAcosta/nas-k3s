@@ -139,7 +139,7 @@ spec:
         - mountPath: /plugins-storage
           name: plugins
         - mountPath: /data
-          name: acme
+          name: data
         - mountPath: /etc/crowdsec-bouncer
           name: crowdsec-bouncer-key
           readOnly: true
@@ -167,7 +167,7 @@ spec:
       - hostPath:
           path: /data/traefik
           type: DirectoryOrCreate
-        name: acme
+        name: data
       - name: crowdsec-bouncer-key
         secret:
           secretName: crowdsec-bouncer-key

@@ -34,7 +34,7 @@ spec:
             name: restore
             volumeMounts:
             - mountPath: /backups
-              name: backup-storage
+              name: backups
             - mountPath: /mnt/scripts/postgres.restore.sh
               name: postgres-restore-sh
               subPath: postgres.restore.sh
@@ -42,7 +42,7 @@ spec:
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
-            name: backup-storage
+            name: backups
           - configMap:
               name: postgres-restore-sh
             name: postgres-restore-sh

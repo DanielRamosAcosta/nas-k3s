@@ -48,10 +48,10 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /var/tmp/youtubei.js
-          name: cache
+          name: youtubei-js
       enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/invidious/companion-cache
           type: DirectoryOrCreate
-        name: cache
+        name: youtubei-js

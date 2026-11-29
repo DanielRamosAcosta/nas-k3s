@@ -92,7 +92,7 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /app
-          name: data
+          name: app
         - mountPath: /music
           name: music
         - mountPath: /downloads
@@ -105,7 +105,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/arr/slskd
-        name: data
+        name: app
       - hostPath:
           path: /cold-data/media/music/library/all
         name: music

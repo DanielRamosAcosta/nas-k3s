@@ -81,11 +81,11 @@ spec:
         - mountPath: /config
           name: config
         - mountPath: /output
-          name: downloads
+          name: output
       volumes:
       - hostPath:
           path: /data/jdownloader/config
         name: config
       - hostPath:
           path: /cold-data/downloads
-        name: downloads
+        name: output

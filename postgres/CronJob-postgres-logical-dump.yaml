@@ -30,7 +30,7 @@ spec:
             name: dump
             volumeMounts:
             - mountPath: /backups
-              name: backup-storage
+              name: backups
             - mountPath: /mnt/scripts/postgres.dump.sh
               name: postgres-dump-sh
               subPath: postgres.dump.sh
@@ -38,7 +38,7 @@ spec:
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
-            name: backup-storage
+            name: backups
           - configMap:
               name: postgres-dump-sh
             name: postgres-dump-sh

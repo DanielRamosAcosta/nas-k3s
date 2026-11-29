@@ -58,9 +58,9 @@ spec:
           name: promtail-yaml
           subPath: promtail.yaml
         - mountPath: /host/var/log
-          name: logs
+          name: log
         - mountPath: /etc/machine-id
-          name: machineid
+          name: machine-id
           readOnly: true
       serviceAccount: promtail
       tolerations:
@@ -72,10 +72,10 @@ spec:
         name: promtail-yaml
       - hostPath:
           path: /var/log
-        name: logs
+        name: log
       - hostPath:
           path: /etc/machine-id
           type: File
-        name: machineid
+        name: machine-id
   updateStrategy:
     type: RollingUpdate

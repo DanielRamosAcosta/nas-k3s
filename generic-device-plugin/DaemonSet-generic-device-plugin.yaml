@@ -28,7 +28,7 @@ spec:
           privileged: true
         volumeMounts:
         - mountPath: /var/lib/kubelet/device-plugins
-          name: device-plugin
+          name: device-plugins
         - mountPath: /dev
           name: dev
       tolerations:
@@ -38,7 +38,7 @@ spec:
       - hostPath:
           path: /var/lib/kubelet/device-plugins
           type: Directory
-        name: device-plugin
+        name: device-plugins
       - hostPath:
           path: /dev
           type: Directory

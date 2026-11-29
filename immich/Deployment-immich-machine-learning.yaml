@@ -74,9 +74,9 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /cache
-          name: model-cache
+          name: cache
       enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/immich/ml-cache
-        name: model-cache
+        name: cache

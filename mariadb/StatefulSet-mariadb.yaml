@@ -51,10 +51,10 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /config
-          name: data
+          name: config
       volumes:
       - hostPath:
           path: /data/mariadb/data
-        name: data
+        name: config
   updateStrategy:
     type: RollingUpdate

@@ -47,7 +47,7 @@ spec:
         - mountPath: /dev
           name: dev
         - mountPath: /run/udev
-          name: run-udev
+          name: udev
           readOnly: true
       tolerations:
       - effect: NoSchedule
@@ -60,6 +60,6 @@ spec:
       - hostPath:
           path: /run/udev
           type: Directory
-        name: run-udev
+        name: udev
   updateStrategy:
     type: RollingUpdate

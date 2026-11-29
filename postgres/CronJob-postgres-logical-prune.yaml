@@ -24,7 +24,7 @@ spec:
             name: prune
             volumeMounts:
             - mountPath: /backups
-              name: backup-storage
+              name: backups
             - mountPath: /mnt/scripts/postgres.dump-prune.sh
               name: postgres-dump-prune-sh
               subPath: postgres.dump-prune.sh
@@ -32,7 +32,7 @@ spec:
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
-            name: backup-storage
+            name: backups
           - configMap:
               name: postgres-dump-prune-sh
             name: postgres-dump-prune-sh

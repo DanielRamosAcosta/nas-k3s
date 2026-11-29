@@ -47,7 +47,7 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /host
-          name: root
+          name: host
           readOnly: true
         - mountPath: /host/proc
           name: proc
@@ -64,7 +64,7 @@ spec:
       - hostPath:
           path: /
           type: Directory
-        name: root
+        name: host
       - hostPath:
           path: /proc
           type: Directory
