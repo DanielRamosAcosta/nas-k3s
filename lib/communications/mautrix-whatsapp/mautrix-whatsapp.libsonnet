@@ -15,10 +15,10 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
   local volume = k.core.v1.volume,
   local volumeMount = k.core.v1.volumeMount,
 
-  // AS/HS tokens are owned by Synapse (SealedSecret whatsapp-appservice-sealed-secret).
+  // AS/HS tokens are owned by Synapse (SealedSecret matrix-whatsapp-appservice-sealed-secret).
   // Reference that Secret by name so the appservice tokens match on both sides.
   local appserviceTokensRef = {
-    metadata: { name: 'whatsapp-appservice-sealed-secret' },
+    metadata: { name: 'matrix-whatsapp-appservice-sealed-secret' },
     spec: { encryptedData: { AS_TOKEN: '', HS_TOKEN: '' } },
   },
 
@@ -62,7 +62,7 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
     configTemplate: u.configMap.forFile('config.yaml', configTemplate) + { metadata+: { name: 'mautrix-whatsapp-config-tpl' } },
     registrationConfig: u.configMap.forFile('registration.yaml', registrationTemplate) + { metadata+: { name: 'mautrix-whatsapp-registration-tpl' } },
 
-    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.mautrixWhatsapp),
+    sealedSecret: u.sealedSecret.forEnvNamed('matrix-mautrix-whatsapp-sealed-secret', secrets.mautrixWhatsapp),
     sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { DB_PASSWORD: postgresSecrets.userMautrixWhatsapp }),
   },
 }
