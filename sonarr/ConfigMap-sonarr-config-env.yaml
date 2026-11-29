@@ -3,7 +3,6 @@ data:
   PGID: "100"
   PUID: "1000"
   SONARR__LOG__CONSOLEFORMAT: Clef
-  TZ: Atlantic/Canary
   UMASK: "002"
 kind: ConfigMap
 metadata:

@@ -41,11 +41,6 @@ spec:
             configMapKeyRef:
               key: LOGGING_CONFIG
               name: grimmory-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: grimmory-config-env
         - name: USER_ID
           valueFrom:
             configMapKeyRef:
@@ -56,6 +51,8 @@ spec:
             secretKeyRef:
               key: DATABASE_PASSWORD
               name: grimmory-shared-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: grimmory/grimmory:v3.5.1
         imagePullPolicy: IfNotPresent
         livenessProbe:

@@ -41,16 +41,13 @@ spec:
             configMapKeyRef:
               key: KEEP_APP_RUNNING
               name: jdownloader-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: jdownloader-config-env
         - name: USER_ID
           valueFrom:
             configMapKeyRef:
               key: USER_ID
               name: jdownloader-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: docker.io/jlesage/jdownloader-2:v26.11.2
         imagePullPolicy: IfNotPresent
         livenessProbe:

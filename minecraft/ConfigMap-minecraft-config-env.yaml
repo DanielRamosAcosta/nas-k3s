@@ -12,7 +12,6 @@ data:
   PAPER_CHANNEL: experimental
   RCON_PORT: "25575"
   TYPE: PAPER
-  TZ: Atlantic/Canary
   USE_AIKAR_FLAGS: "true"
   VERSION: "26.3"
 kind: ConfigMap

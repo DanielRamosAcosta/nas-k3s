@@ -31,16 +31,13 @@ spec:
             configMapKeyRef:
               key: PUID
               name: beets-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: beets-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: beets-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: lscr.io/linuxserver/beets:2.6.1-ls311
         imagePullPolicy: IfNotPresent
         livenessProbe:

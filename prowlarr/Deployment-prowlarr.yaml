@@ -36,16 +36,13 @@ spec:
             configMapKeyRef:
               key: PUID
               name: prowlarr-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: prowlarr-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: prowlarr-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: ghcr.io/hotio/prowlarr:release-2.7.0.5723
         imagePullPolicy: IfNotPresent
         livenessProbe:

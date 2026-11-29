@@ -31,11 +31,6 @@ spec:
             configMapKeyRef:
               key: SLSKD_SHARED_DIR
               name: slskd-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: slskd-config-env
         - name: SLSKD_API_KEY
           valueFrom:
             secretKeyRef:
@@ -51,6 +46,8 @@ spec:
             secretKeyRef:
               key: SLSKD_SLSK_USERNAME
               name: slskd-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: slskd/slskd:0.26.2
         imagePullPolicy: IfNotPresent
         livenessProbe:

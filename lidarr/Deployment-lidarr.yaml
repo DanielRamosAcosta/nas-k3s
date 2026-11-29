@@ -36,16 +36,13 @@ spec:
             configMapKeyRef:
               key: PUID
               name: lidarr-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: lidarr-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: lidarr-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: ghcr.io/hotio/lidarr:release-3.1.6.5079
         imagePullPolicy: IfNotPresent
         livenessProbe:

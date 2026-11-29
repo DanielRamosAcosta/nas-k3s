@@ -43,10 +43,7 @@ spec:
               key: APACHE_RUN_USER
               name: facturascripts-config-env
         - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: facturascripts-config-env
+          value: Atlantic/Canary
         image: docker.io/facturascripts/facturascripts:2026.72
         imagePullPolicy: IfNotPresent
         livenessProbe:

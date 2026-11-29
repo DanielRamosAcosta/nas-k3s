@@ -229,11 +229,6 @@ spec:
             configMapKeyRef:
               key: TIME_ZONE
               name: wger-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: wger-config-env
         - name: USE_CELERY
           valueFrom:
             configMapKeyRef:
@@ -279,6 +274,8 @@ spec:
             secretKeyRef:
               key: DJANGO_DB_PASSWORD
               name: wger-shared-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: docker.io/wger/server:2.7
         imagePullPolicy: IfNotPresent
         name: provision-oidc

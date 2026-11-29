@@ -36,16 +36,13 @@ spec:
             configMapKeyRef:
               key: SONARR__LOG__CONSOLEFORMAT
               name: sonarr-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: sonarr-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: sonarr-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: ghcr.io/hotio/sonarr:release-4.0.20.3014
         imagePullPolicy: IfNotPresent
         livenessProbe:

@@ -4,7 +4,6 @@ data:
   DATABASE_USERNAME: grimmory
   GROUP_ID: "0"
   LOGGING_CONFIG: /config/logback-spring.xml
-  TZ: Atlantic/Canary
   USER_ID: "0"
 kind: ConfigMap
 metadata:

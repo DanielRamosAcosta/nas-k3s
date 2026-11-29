@@ -35,8 +35,7 @@ data:
   SYNC_EXERCISE_VIDEOS_CELERY: "False"
   SYNC_EXERCISES_CELERY: "True"
   SYNC_INGREDIENTS_CELERY: "False"
-  TIME_ZONE: Europe/Madrid
-  TZ: Europe/Madrid
+  TIME_ZONE: Atlantic/Canary
   USE_CELERY: "True"
   WGER_INSTANCE: https://wger.de
   WGER_SOCIAL_PROVIDERS: openid_connect

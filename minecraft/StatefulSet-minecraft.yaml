@@ -79,11 +79,6 @@ spec:
             configMapKeyRef:
               key: TYPE
               name: minecraft-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: minecraft-config-env
         - name: USE_AIKAR_FLAGS
           valueFrom:
             configMapKeyRef:
@@ -99,6 +94,8 @@ spec:
             secretKeyRef:
               key: RCON_PASSWORD
               name: minecraft-rcon-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: docker.io/itzg/minecraft-server:java25
         imagePullPolicy: IfNotPresent
         lifecycle:

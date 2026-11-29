@@ -36,16 +36,13 @@ spec:
             configMapKeyRef:
               key: RADARR__LOG__CONSOLEFORMAT
               name: radarr-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: radarr-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: radarr-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: ghcr.io/hotio/radarr:release-7.0.3.10918
         imagePullPolicy: IfNotPresent
         livenessProbe:

@@ -46,16 +46,13 @@ spec:
             configMapKeyRef:
               key: DB_USER
               name: seerr-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: seerr-config-env
         - name: DB_PASS
           valueFrom:
             secretKeyRef:
               key: DB_PASS
               name: seerr-shared-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: ghcr.io/danielramosacosta/seerr:sha-d2a5a2b
         imagePullPolicy: IfNotPresent
         livenessProbe:

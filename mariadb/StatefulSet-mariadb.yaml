@@ -23,13 +23,13 @@ spec:
           value: "1000"
         - name: PGID
           value: "1000"
-        - name: TZ
-          value: Atlantic/Canary
         - name: MYSQL_ROOT_PASSWORD
           valueFrom:
             secretKeyRef:
               key: MYSQL_ROOT_PASSWORD
               name: mariadb-sealed-secret
+        - name: TZ
+          value: Atlantic/Canary
         image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
         imagePullPolicy: IfNotPresent
         name: mariadb

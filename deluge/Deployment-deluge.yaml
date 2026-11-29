@@ -36,16 +36,13 @@ spec:
             configMapKeyRef:
               key: PUID
               name: deluge-config-env
-        - name: TZ
-          valueFrom:
-            configMapKeyRef:
-              key: TZ
-              name: deluge-config-env
         - name: UMASK
           valueFrom:
             configMapKeyRef:
               key: UMASK
               name: deluge-config-env
+        - name: TZ
+          value: Atlantic/Canary
         image: docker.io/linuxserver/deluge:2.2.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
