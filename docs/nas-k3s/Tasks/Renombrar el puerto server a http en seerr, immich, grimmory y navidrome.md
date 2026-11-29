@@ -22,12 +22,13 @@ Alineación de nombres para la migración a cdk8s, sin efecto funcional: los Ing
 
 ## ⚙️ Contexto técnico
 
-Se cambia `containerPort.new('server', …)` → `containerPort.new('http', …)` en el contenedor principal de cada app. sftpgo también tiene un puerto `server` (8080), pero queda fuera del alcance.
+Se cambia `containerPort.new('server', …)` → `containerPort.new('http', …)` en el contenedor principal de cada app. Ampliado después a sftpgo (puerto `server` → `http` y orden de `volumes`).
 
 ## Acceptance Criteria
 
 - [ ] #1 El puerto del contenedor principal de las 4 apps se llama `http`, y el de su Service `<contenedor>-http`
 - [ ] #2 Las 4 apps responden por su dominio después del despliegue
+- [ ] #3 sftpgo: puerto `server` (8080) → `http` (Service `sftpgo-http`/`sftpgo-metrics`) y `volumes` en el mismo orden que sus `volumeMounts` (hostPath `sftpgo` y después ConfigMap `sftpgo-json`); `cloud.` responde y Prometheus sigue recogiendo `:9219`
 
 ## Implementation Plan
 
