@@ -17,4 +17,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
   fromConfigMap(configMap):: extractConfig(configMap.metadata.name, std.objectFieldsAll(configMap.data)),
   fromSealedSecret(sealedSecret):: extractSecrets(sealedSecret.metadata.name, std.objectFields(sealedSecret.spec.encryptedData)),
+  fromSealedSecretKey(envName, sealedSecret, key)::
+    assert std.objectHas(sealedSecret.spec.encryptedData, key) : 'SealedSecret %s has no key %s' % [sealedSecret.metadata.name, key];
+    k.core.v1.envVar.fromSecretRef(envName, sealedSecret.metadata.name, key),
 }

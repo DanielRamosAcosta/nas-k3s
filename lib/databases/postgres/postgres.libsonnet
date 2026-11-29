@@ -15,8 +15,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
   local createUserMigration = importstr './postgres.create-user.sh',
   local createMonitoringUserMigration = importstr './postgres.create-monitoring-user.sh',
-  local dumpScript = importstr './postgres.dump.sh',
-  local pruneScript = importstr './postgres.dump-prune.sh',
+  local logicalDumpScript = importstr './postgres.logical-dump.sh',
+  local logicalPruneScript = importstr './postgres.logical-prune.sh',
   local restoreScript = importstr './postgres.restore.sh',
 
   new():: {
@@ -78,28 +78,23 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                              ]),
 
     // Backup scripts ConfigMaps
-    dumpScriptConfigMap: u.configMap.forFile('postgres.dump.sh', dumpScript),
-    pruneScriptConfigMap: u.configMap.forFile('postgres.dump-prune.sh', pruneScript),
+    logicalDumpScriptConfigMap: u.configMap.forFile('postgres.logical-dump.sh', logicalDumpScript),
+    logicalPruneScriptConfigMap: u.configMap.forFile('postgres.logical-prune.sh', logicalPruneScript),
     restoreScriptConfigMap: u.configMap.forFile('postgres.restore.sh', restoreScript),
-
-    // Sealed secret for backup CronJobs
-    backupSecrets: u.sealedSecret.wide.forEnvNamed('postgres-backup-sealed-secret', {
-      PGPASSWORD: secrets.postgres.POSTGRES_PASSWORD,
-    }),
 
     // Logical Dump CronJob - runs daily at 1 AM (pg_dump per-DB, SQL + gzip)
     logicalDumpCron: cronJob.new(
                        name='postgres-logical-dump',
                        schedule='0 1 * * *',
                        containers=[
-                         container.new('dump', u.image(versions.postgres.image, versions.postgres.version)) +
-                         container.withCommand(['/bin/bash', '/mnt/scripts/postgres.dump.sh']) +
-                         container.withEnv(
-                           u.envVars.fromSealedSecret(self.backupSecrets)
-                         ) +
+                         container.new('logical-dump', u.image(versions.postgres.image, versions.postgres.version)) +
+                         container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-dump.sh']) +
+                         container.withEnv([
+                           u.envVars.fromSealedSecretKey('PGPASSWORD', self.sealedSecret, 'POSTGRES_PASSWORD'),
+                         ]) +
                          container.withVolumeMounts([
                            volumeMount.new('backups', '/backups'),
-                           u.volumeMount.fromFile(self.dumpScriptConfigMap, '/mnt/scripts'),
+                           u.volumeMount.fromFile(self.logicalDumpScriptConfigMap, '/mnt/scripts'),
                          ]),
                        ]
                      ) +
@@ -109,7 +104,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                      cronJob.spec.withFailedJobsHistoryLimit(3) +
                      cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
                        volume.fromHostPath('backups', '/cold-data/postgres-backups'),
-                       u.volume.fromConfigMap(self.dumpScriptConfigMap),
+                       u.volume.fromConfigMap(self.logicalDumpScriptConfigMap),
                      ]),
 
     // Logical Prune CronJob - runs daily at 4 AM (GFS retention over logical dumps)
@@ -117,11 +112,11 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                         name='postgres-logical-prune',
                         schedule='0 4 * * *',
                         containers=[
-                          container.new('prune', u.image(versions.postgres.image, versions.postgres.version)) +
-                          container.withCommand(['/bin/bash', '/mnt/scripts/postgres.dump-prune.sh']) +
+                          container.new('logical-prune', u.image(versions.postgres.image, versions.postgres.version)) +
+                          container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-prune.sh']) +
                           container.withVolumeMounts([
                             volumeMount.new('backups', '/backups'),
-                            u.volumeMount.fromFile(self.pruneScriptConfigMap, '/mnt/scripts'),
+                            u.volumeMount.fromFile(self.logicalPruneScriptConfigMap, '/mnt/scripts'),
                           ]),
                         ]
                       ) +
@@ -131,7 +126,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                       cronJob.spec.withFailedJobsHistoryLimit(3) +
                       cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
                         volume.fromHostPath('backups', '/cold-data/postgres-backups'),
-                        u.volume.fromConfigMap(self.pruneScriptConfigMap),
+                        u.volume.fromConfigMap(self.logicalPruneScriptConfigMap),
                       ]),
 
     // Restore CronJob - SUSPENDED (molde reutilizable, nunca se ejecuta solo).
@@ -143,7 +138,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                      container.new('restore', u.image(versions.postgres.image, versions.postgres.version)) +
                      container.withCommand(['/bin/bash', '/mnt/scripts/postgres.restore.sh']) +
                      container.withEnv(
-                       u.envVars.fromSealedSecret(self.backupSecrets) +
+                       [u.envVars.fromSealedSecretKey('PGPASSWORD', self.sealedSecret, 'POSTGRES_PASSWORD')] +
                        [{ name: 'POD_NAME', valueFrom: { fieldRef: { fieldPath: 'metadata.name' } } }]
                      ) +
                      container.withVolumeMounts([
