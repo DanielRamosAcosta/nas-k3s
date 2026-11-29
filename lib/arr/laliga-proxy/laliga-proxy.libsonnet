@@ -29,6 +29,11 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       LALIGA_PROXY_HEALTH_LISTEN: '0.0.0.0:9090',
       // When LaLiga is blocking, chain through gluetun's HTTP proxy (VPN egress).
       LALIGA_PROXY_UPSTREAM: 'gluetun.system.svc.cluster.local:8888',
+      // hayahora.futbol monitors thousands of IPs per ISP; only consider the ones
+      // that matter: our ISP and the Cloudflare range hosting api.radarr.video,
+      // torrentio, etc. (~16-18/20 blocked during matches, 0/20 otherwise).
+      LALIGA_PROXY_HAYAHORA_ISPS: 'Vodafone',
+      LALIGA_PROXY_HAYAHORA_NETWORKS: '188.114.96.0/23',
       LALIGA_PROXY_POLL_INTERVAL: '30',
       LALIGA_PROXY_BLOCK_THRESHOLD: '0.5',
       // Switch to the VPN fast, switch back to direct conservatively.
