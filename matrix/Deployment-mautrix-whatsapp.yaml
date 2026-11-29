@@ -62,7 +62,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: PICKLE_KEY
-              name: mautrix-whatsapp-sealed-secret
+              name: matrix-mautrix-whatsapp-sealed-secret
         - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -72,12 +72,12 @@ spec:
           valueFrom:
             secretKeyRef:
               key: AS_TOKEN
-              name: whatsapp-appservice-sealed-secret
+              name: matrix-whatsapp-appservice-sealed-secret
         - name: HS_TOKEN
           valueFrom:
             secretKeyRef:
               key: HS_TOKEN
-              name: whatsapp-appservice-sealed-secret
+              name: matrix-whatsapp-appservice-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
         name: config-init

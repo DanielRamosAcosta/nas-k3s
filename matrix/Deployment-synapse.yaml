@@ -66,12 +66,12 @@ spec:
         - mountPath: /config
           name: synapse-config
         - mountPath: /secrets
-          name: synapse-secrets
+          name: matrix-synapse-sealed-secret
         - mountPath: /keys/signing.key
-          name: signing-key-sealed-secret
+          name: matrix-signing-key-sealed-secret
           subPath: signing.key
         - mountPath: /appservice/registration.yaml
-          name: registration-yaml-sealed-secret
+          name: matrix-registration-sealed-secret
           subPath: registration.yaml
         - mountPath: /media
           name: media
@@ -82,15 +82,15 @@ spec:
       - configMap:
           name: synapse-config
         name: synapse-config
-      - name: synapse-secrets
+      - name: matrix-synapse-sealed-secret
         secret:
-          secretName: synapse-secrets
-      - name: signing-key-sealed-secret
+          secretName: matrix-synapse-sealed-secret
+      - name: matrix-signing-key-sealed-secret
         secret:
-          secretName: signing-key-sealed-secret
-      - name: registration-yaml-sealed-secret
+          secretName: matrix-signing-key-sealed-secret
+      - name: matrix-registration-sealed-secret
         secret:
-          secretName: registration-yaml-sealed-secret
+          secretName: matrix-registration-sealed-secret
       - hostPath:
           path: /cold-data/synapse/media
         name: media
