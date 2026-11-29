@@ -36,7 +36,7 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
             name: 'DB_PASSWORD',
             valueFrom: {
               secretKeyRef: {
-                name: 'crowdsec-postgres-password',
+                name: 'crowdsec-shared-sealed-secret',
                 key: 'USER_PASSWORD',
               },
             },
@@ -121,7 +121,7 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
     bouncerKeySealedSecret: u.sealedSecret.forEnvNamed('crowdsec-bouncer-key', {
       BOUNCER_KEY: secrets.bouncerKey,
     }),
-    postgresPasswordSealedSecret: u.sealedSecret.wide.forEnvNamed('crowdsec-postgres-password', {
+    postgresPasswordSealedSecret: u.sealedSecret.wide.forEnvNamed('crowdsec-shared-sealed-secret', {
       USER_PASSWORD: postgresSecrets.userCrowdsec,
     }),
   },

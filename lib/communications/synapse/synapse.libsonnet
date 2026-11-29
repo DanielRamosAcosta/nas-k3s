@@ -56,7 +56,7 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
     secretFiles: u.sealedSecret.forEnvNamed('synapse-secrets', secrets.synapseSecrets),
     registrationFile: u.sealedSecret.forFile('registration.yaml', secrets.registrationFile),
     signingKey: u.sealedSecret.forFile('signing.key', secrets.signingKey),
-    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('synapse-db-sealed-secret', { SYNAPSE_DB_PASSWORD: postgresSecrets.userSynapse }),
+    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-synapse-shared-sealed-secret', { SYNAPSE_DB_PASSWORD: postgresSecrets.userSynapse }),
     appserviceSecret: u.sealedSecret.forEnvNamed('whatsapp-appservice-sealed-secret', secrets.whatsappAppservice),
   },
 }
