@@ -1,0 +1,15 @@
+package namespaces.databases.postgres
+
+// Values sealed with kubeseal: ciphertext, safe to commit.
+internal object Secrets {
+  val admin =
+      mapOf(
+          "POSTGRES_PASSWORD" to
+              "AgCCJaz4hpiQenZ6ZmVGIfTGS4EeiQpuAlX6kecyDZFkOj+/yw363WfaYKdhmC+QcEskhqQmvRSQCWuy3+SUBwAksyJcro9IicMT9lwU7B1YQtM8wNZk8MAnJzofsd1wG1EGRd5ytBYlSY6wxWtFbbJotR2DU28o2lim4u/uherl07aPZ4a9Oyg7nhowoQW4Z4d8786hzXgZXdJ+N9ZZJglHI2U1C9BNjlHHUIidi+rM4EHKhUMq27I5OVby/c9A1ZwqW6Kuhq2iEaH155VVIN9u5MnOxRD14UN9mO2oO6vEaBOHao5/1OBTxJ6ZmkgoklGjXrgQi+hLMUv1lK4E+TwXCay3eU9ye7oec2JNGYZQRacre5eoMAkT8mFUC5Y+yY9BT9C3k3pkYR7lBQjr96DxS/aZ6o81eum3fQK0Zfy89OqzF+qHlPjdFHarAgrY1nWYbtv3+RHyjV+CfEPNuyiboFto1CCfFypHQHIeDOwUXYDke0cd3mnarzZMU7i1nMJPyj4m78MIIoWhIk00oVshcYrgPgheeKUUqzdO1zJjR5GxHEN9a0MuEIfAMA6CmQ9GbzVFv73tazxj+nqWsGLEhV20joKHG/ETjQz/kuQe0e/U5gUvDWqJqziJvjWNenlsBbx4J8DYHVZ1tJ4U+xRWuodqoiGKIN0FXyNJi+OopNKfYFgMQ1R1eMji9cm/qIorwXrMdRIblfjrvnF+G9VRZKDBygYqAzpf6wsZ1kq7M+0eBUc="
+      )
+  val monitoring =
+      mapOf(
+          "USER_PASSWORD" to
+              "AgBN/EkBZR2nBJ1t59RQ6eVRCTKsTiyIfA+uy5kEKoDzODmQMh8lCYQCuC8JfzaxB5BkXiZ2Xx4wbmswUdnZiMAaQNHWELsAZ/eU4U4hI1r9LoTpNzXMMB3jz6YwbS2OLqYPnjBn5IlP2ztsDvK4zGtQVX+JErAd7Kh6IakbIwJJHbyAtHN4JlmdTy0AXonkxEeHxliJ4JO1RpPlS3HdmNWFSnmzZdlwNEZwglemfNrjfxm+zIF5BR/swTl897uGjuEO8O6Sc0azPvaJCFdKpbJDSqjmkYrcmEVjipp0rbY2RjavqvBJFq4ZnywiLMHUltSNfv6si9MJAM5+ueh9feqXsWSn0nH2cnVmYWahdKLHd5iLGEJrCdZOEfQEhQH3DUxnxaAz7JEhpXO0yqRs+dTRJuUxsSFsSBoEiDf0x6AEBGVx17OmWj2AvDWMxb4MFa6zKDoI+n8MfeLziQu5rtd8etSs0B3+xCt5C7wYrK25qTHiD6snERVQQ/p2FpR4jevZ7E5dMdr7Wjm+TmhCHw26SSvRJaBRu6kQqD11K2PgXJsavTMGnn9SmbZNe4H1U1B7VeexqJty9C8p7hg2iAZ4meuOzgyMsgHcDwJW4ZjFsix9k/3UPZTk6sz0VThyq7/rzs5qESY+loyLZKZIJM3yI1Rjf+PuoYT4Hh9bOmE0AoBNwrCKgBmqrDeWIRC/SVr/KkfjaspfgCCrA6zqqiOjwfWIbGym4OvpK5yPg/fGcQ=="
+      )
+}
