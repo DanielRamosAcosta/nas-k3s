@@ -19,12 +19,12 @@ local secrets = import 'system/smtp-relay/smtp-relay.secrets.json';
                     + u.envVars.fromConfigMap(self.config)
                   )
                   + container.withVolumeMounts([
-                    volumeMount.new('spool', '/var/spool/postfix'),
+                    volumeMount.new('postfix', '/var/spool/postfix'),
                   ])
                   + u.probes.exec(['/scripts/healthcheck.sh']),
                 ])
                 + deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('spool', '/data/smtp-relay')
+                  volume.fromHostPath('postfix', '/data/smtp-relay')
                   + volume.hostPath.withType('DirectoryOrCreate'),
                 ])
                 + deployment.spec.strategy.withType('Recreate'),

@@ -10,7 +10,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local volume = k.core.v1.volume,
   local volumeMount = k.core.v1.volumeMount,
 
-  local dataVolumeName = 'data',
+  local dataVolumeName = 'config',
 
   local createUserMigration = importstr './mariadb.create-user.sh',
   local createMonitoringUserMigration = importstr './mariadb.create-monitoring-user.sh',

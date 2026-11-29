@@ -25,7 +25,7 @@ local sftpgoConfig = importstr './sftpgo.config.json';
                     u.envVars.fromSealedSecret(self.sealedSecretShared),
                   ) +
                   container.withVolumeMounts([
-                    volumeMount.new('data', '/srv/sftpgo'),
+                    volumeMount.new('sftpgo', '/srv/sftpgo'),
                     u.volumeMount.fromFile(self.configuration, '/etc/sftpgo'),
                   ]) +
                   u.probes.http('/healthz', 8080),
@@ -35,7 +35,7 @@ local sftpgoConfig = importstr './sftpgo.config.json';
                 deployment.spec.template.spec.securityContext.withFsGroup(0) +
                 deployment.spec.template.spec.withVolumes([
                   u.injectFile(self.configuration),
-                  volume.fromHostPath('data', '/cold-data/sftpgo/data'),
+                  volume.fromHostPath('sftpgo', '/cold-data/sftpgo/data'),
                 ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9219', path='/metrics'),

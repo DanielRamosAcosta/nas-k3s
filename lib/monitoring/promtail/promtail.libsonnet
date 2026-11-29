@@ -27,8 +27,8 @@ local configuration = importstr './promtail.config.yml';
                  container.securityContext.withReadOnlyRootFilesystem(true) +
                  container.withVolumeMounts([
                    u.volumeMount.fromFile(self.configuration, '/etc/promtail'),
-                   k.core.v1.volumeMount.new('logs', '/host/var/log'),
-                   k.core.v1.volumeMount.new('machineid', '/etc/machine-id', true),
+                   k.core.v1.volumeMount.new('log', '/host/var/log'),
+                   k.core.v1.volumeMount.new('machine-id', '/etc/machine-id', true),
                  ]) +
                  u.probes.http('/ready', 9080),
                ]) +
@@ -39,8 +39,8 @@ local configuration = importstr './promtail.config.yml';
                daemonSet.spec.template.spec.withServiceAccount('promtail') +
                daemonSet.spec.template.spec.withVolumes([
                  u.volume.fromConfigMap(self.configuration),
-                 volume.fromHostPath('logs', '/var/log'),
-                 volume.fromHostPath('machineid', '/etc/machine-id') + volume.hostPath.withType('File'),
+                 volume.fromHostPath('log', '/var/log'),
+                 volume.fromHostPath('machine-id', '/etc/machine-id') + volume.hostPath.withType('File'),
                ]),
 
     configuration: u.configMap.forFile('promtail.yaml', configuration),

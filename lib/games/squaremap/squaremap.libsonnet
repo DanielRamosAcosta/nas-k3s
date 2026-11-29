@@ -18,13 +18,13 @@ local nginxConfContent = importstr './squaremap.nginx.conf';
                   container.new('nginx', u.image(versions.nginx.image, versions.nginx.version)) +
                   container.withPorts([containerPort.new('http', 80)]) +
                   container.withVolumeMounts([
-                    volumeMount.new('web', '/usr/share/nginx/html', true),
+                    volumeMount.new('html', '/usr/share/nginx/html', true),
                     volumeMount.new(this.nginxConfig.metadata.name, '/etc/nginx/conf.d/default.conf') + volumeMount.withSubPath('default.conf') + volumeMount.withReadOnly(true),
                   ]) +
                   u.probes.http('/', 80),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('web', '/data/minecraft/plugins/squaremap/web'),
+                  volume.fromHostPath('html', '/data/minecraft/plugins/squaremap/web'),
                   { name: this.nginxConfig.metadata.name, configMap: { name: this.nginxConfig.metadata.name } },
                 ]),
 

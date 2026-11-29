@@ -82,7 +82,7 @@ local helm = tanka.helm.new(std.thisFile);
       deployment+: {
         additionalVolumes: [
           {
-            name: 'acme',
+            name: 'data',
             hostPath: {
               path: '/data/traefik',
               type: 'DirectoryOrCreate',
@@ -100,7 +100,7 @@ local helm = tanka.helm.new(std.thisFile);
       },
       additionalVolumeMounts: [
         {
-          name: 'acme',
+          name: 'data',
           mountPath: '/data',
         },
         {

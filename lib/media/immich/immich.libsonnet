@@ -181,7 +181,7 @@ local immichConfig = importstr './immich.config.json';
                       u.envVars.fromConfigMap(self.mlConfigEnv),
                     ) +
                     container.withVolumeMounts([
-                      volumeMount.new('model-cache', '/cache'),
+                      volumeMount.new('cache', '/cache'),
                     ]) +
                     {
                       resources: {
@@ -198,7 +198,7 @@ local immichConfig = importstr './immich.config.json';
                     u.probes.withStartup.http('/ping', 3003),
                   ]) +
                   deployment.spec.template.spec.withVolumes([
-                    volume.fromHostPath('model-cache', '/data/immich/ml-cache'),
+                    volume.fromHostPath('cache', '/data/immich/ml-cache'),
                   ]) +
                   deployment.spec.template.spec.withEnableServiceLinks(false) +
                   deployment.spec.strategy.withType('Recreate'),
