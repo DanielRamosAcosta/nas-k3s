@@ -68,12 +68,12 @@ El cambio no altera el comportamiento, pero al desplegarlo se reinician pods, y 
 
 ## Acceptance Criteria
 
-- [ ] #1 Los 19 volúmenes hostPath se llaman como el último segmento de su `mountPath`, y los pods afectados vuelven a `Running` con sus datos intactos
-- [ ] #2 Los 23 SealedSecrets siguen `<app>[-<propósito>]-sealed-secret`, con todas sus referencias actualizadas, y los strict vueltos a sellar
-- [ ] #3 Cada `Secret` nuevo tiene el mismo contenido que el viejo, comprobado por hash
-- [ ] #4 Sin restos: no queda ningún `Secret` ni `SealedSecret` con nombre viejo en el clúster, ni referencias en el código
-- [ ] #5 Después de cada PR, todas las Applications de ArgoCD siguen `Synced`/`Healthy`, todos los pods `Running` y no hay errores nuevos en Loki
-- [ ] #6 Excepciones documentadas para la rama de cdk8s: los 2 secretos de ArgoCD y los 2 volúmenes del chart de crowdsec
+- [x] #1 Los 19 volúmenes hostPath se llaman como el último segmento de su `mountPath`, y los pods afectados vuelven a `Running` con sus datos intactos
+- [x] #2 Los 23 SealedSecrets siguen `<app>[-<propósito>]-sealed-secret`, con todas sus referencias actualizadas, y los strict vueltos a sellar
+- [x] #3 Cada `Secret` nuevo tiene el mismo contenido que el viejo, comprobado por hash
+- [x] #4 Sin restos: no queda ningún `Secret` ni `SealedSecret` con nombre viejo en el clúster, ni referencias en el código
+- [x] #5 Después de cada PR, todas las Applications de ArgoCD siguen `Synced`/`Healthy`, todos los pods `Running` y no hay errores nuevos en Loki
+- [x] #6 Excepciones documentadas para la rama de cdk8s: los 2 secretos de ArgoCD y los 2 volúmenes del chart de crowdsec
 
 ## Implementation Plan
 
@@ -89,3 +89,33 @@ En cada PR de secretos:
 - Después: comparar con los nuevos, confirmar que el `SealedSecret` y el `Secret` viejos han desaparecido, que los pods están `Running` y que no hay errores en Loki.
 
 ## Implementation Notes
+
+Desplegado en 5 PRs: #371 (volúmenes), #372 (wide), #373 (strict poco críticos), #374 (authelia/crowdsec/traefik) y #375 (matrix). Después de cada una se verificó con kubectl, ArgoCD y Loki.
+
+- **Volúmenes (#371):**
+  - Los 18 workloads quedaron con el nombre nuevo en el objeto vivo y completaron el rollout. Los CronJobs de postgres se actualizaron sin reinicio.
+  - Datos intactos: `acme.json` de Traefik (TLS válido hasta 2027-01-30), `/config` de MariaDB, `/srv/sftpgo`, `/app` de slskd, 3 días de histórico en VictoriaMetrics y en Loki. La GPU (`squat.ai/dri`) sigue ofreciendo 10 slots.
+  - Efecto del reinicio de Loki (~75 s, 15:21:40–15:22:56): promtail perdió un lote de logs hacia las 15:22:53, y `crowdsec-agent` cayó una vez (`loki is not ready`) y se recuperó solo.
+- **Secretos (#372–#375):**
+  - Los 23 `Secret` nuevos tienen exactamente el mismo `.data` que los viejos (sha256 comparado antes y después), y sus SealedSecrets están `Synced=True`.
+  - Los 19 strict se resellaron clave a clave desde el `Secret` vivo (`kubectl get secret | jq | base64 -d | kubeseal --raw --scope strict`), sin imprimir valores.
+  - Pruebas funcionales:
+    - facturascripts responde 200 en `/login`.
+    - Authelia sirve `openid-configuration` y su JWKS (`kid=main`, RS256).
+    - Traefik responde 200 pasando por el bouncer.
+    - Synapse responde en `/_matrix/client/versions`.
+    - mautrix-whatsapp arranca con `Bridge started` y `CONNECTED`.
+    - Los exporters dan `up=1`.
+- **Sin restos:**
+  - No queda ningún `Secret`, `SealedSecret` ni ConfigMap con nombre viejo en el clúster.
+  - No hay SealedSecrets vivos fuera de la rama `manifests` ni `Secret` huérfanos.
+  - El código solo conserva referencias a los nombres nuevos.
+  - Se corrigió la guía "Alta de usuario en el NAS", que sellaba con `authelia-user-passwords` (strict: un alta futura no habría descifrado).
+- **Auditoría final del render:**
+  - Volúmenes fuera de convención: solo `crowdsec-agent` (`varlog`, `varlibdockercontainers`, fijos en el chart).
+  - SealedSecrets fuera de convención: solo `argocd-secret` y `argocd-oidc-secret`.
+  - Total: 67 SealedSecrets.
+- **Para la rama cdk8s:**
+  - Quitar `canonicalizeVolumeNames` de `NormalizeManifests.kt`.
+  - Las 4 excepciones de arriba llevan nombre explícito en Kotlin.
+- **Hallazgo ajeno a la tarea:** el chart de crowdsec genera `crowdsec-lapi-secrets` con valores aleatorios en cada render. Así, cada push a `main` (incluso solo docs) cambia ese Secret en `manifests` y reinicia la LAPI y el agente de crowdsec.
