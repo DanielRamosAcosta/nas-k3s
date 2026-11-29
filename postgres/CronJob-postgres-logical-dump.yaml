@@ -18,29 +18,29 @@ spec:
           containers:
           - command:
             - /bin/bash
-            - /mnt/scripts/postgres.dump.sh
+            - /mnt/scripts/postgres.logical-dump.sh
             env:
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
-                  key: PGPASSWORD
-                  name: postgres-backup-sealed-secret
+                  key: POSTGRES_PASSWORD
+                  name: postgres-sealed-secret
             image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
             imagePullPolicy: IfNotPresent
-            name: dump
+            name: logical-dump
             volumeMounts:
             - mountPath: /backups
               name: backups
-            - mountPath: /mnt/scripts/postgres.dump.sh
-              name: postgres-dump-sh
-              subPath: postgres.dump.sh
+            - mountPath: /mnt/scripts/postgres.logical-dump.sh
+              name: postgres-logical-dump-sh
+              subPath: postgres.logical-dump.sh
           restartPolicy: OnFailure
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
             name: backups
           - configMap:
-              name: postgres-dump-sh
-            name: postgres-dump-sh
+              name: postgres-logical-dump-sh
+            name: postgres-logical-dump-sh
   schedule: 0 1 * * *
   successfulJobsHistoryLimit: 3

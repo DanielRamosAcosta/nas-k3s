@@ -1,6 +1,6 @@
 apiVersion: v1
 data:
-  postgres.dump-prune.sh: |
+  postgres.logical-prune.sh: |
     #!/bin/bash
     set -euo pipefail
     shopt -s nullglob
@@ -103,5 +103,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: postgres
-  name: postgres-dump-prune-sh
+  name: postgres-logical-prune-sh
   namespace: databases

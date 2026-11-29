@@ -23,8 +23,8 @@ spec:
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
-                  key: PGPASSWORD
-                  name: postgres-backup-sealed-secret
+                  key: POSTGRES_PASSWORD
+                  name: postgres-sealed-secret
             - name: POD_NAME
               valueFrom:
                 fieldRef:

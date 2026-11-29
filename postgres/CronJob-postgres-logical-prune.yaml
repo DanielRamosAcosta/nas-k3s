@@ -18,23 +18,23 @@ spec:
           containers:
           - command:
             - /bin/bash
-            - /mnt/scripts/postgres.dump-prune.sh
+            - /mnt/scripts/postgres.logical-prune.sh
             image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
             imagePullPolicy: IfNotPresent
-            name: prune
+            name: logical-prune
             volumeMounts:
             - mountPath: /backups
               name: backups
-            - mountPath: /mnt/scripts/postgres.dump-prune.sh
-              name: postgres-dump-prune-sh
-              subPath: postgres.dump-prune.sh
+            - mountPath: /mnt/scripts/postgres.logical-prune.sh
+              name: postgres-logical-prune-sh
+              subPath: postgres.logical-prune.sh
           restartPolicy: OnFailure
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
             name: backups
           - configMap:
-              name: postgres-dump-prune-sh
-            name: postgres-dump-prune-sh
+              name: postgres-logical-prune-sh
+            name: postgres-logical-prune-sh
   schedule: 0 4 * * *
   successfulJobsHistoryLimit: 3
