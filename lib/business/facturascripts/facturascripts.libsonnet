@@ -13,8 +13,6 @@ local configPhpTemplate = importstr './facturascripts.config.php';
   local volumeMount = k.core.v1.volumeMount,
 
   new():: {
-    local configVolumeName = 'config-output',
-
     deployment: deployment.new('facturascripts', replicas=1, containers=[
       container.new('facturascripts', u.image(versions.facturascripts.image, versions.facturascripts.version)) +
       container.withPorts([containerPort.new('http', 80)]) +
@@ -23,7 +21,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
         [u.envVars.tz()],
       ) +
       container.withVolumeMounts([
-        volumeMount.new(configVolumeName, '/var/www/html/config.php') + volumeMount.withSubPath('config.php'),
+        volumeMount.new('rendered', '/var/www/html/config.php') + volumeMount.withSubPath('config.php') + volumeMount.withReadOnly(true),
         volumeMount.new('plugins', '/var/www/html/Plugins'),
         volumeMount.new('myfiles', '/var/www/html/MyFiles'),
       ]) +
@@ -39,16 +37,16 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       u.probes.withStartup.http('/deploy', 80),
     ]) + deployment.spec.template.spec.withInitContainers([
       container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
-      container.withCommand(['sh', '-c', 'envsubst < /mnt/config-template/config.php > /mnt/config/config.php']) +
+      container.withCommand(['sh', '-c', 'envsubst < /templates/config.php > /output/config.php']) +
       container.withEnv(
         u.envVars.fromSealedSecret(self.sealedSecret),
       ) +
       container.withVolumeMounts([
-        u.volumeMount.fromFile(self.configTemplate, '/mnt/config-template'),
-        volumeMount.new(configVolumeName, '/mnt/config'),
+        u.volumeMount.fromFile(self.configTemplate, '/templates'),
+        volumeMount.new('rendered', '/output'),
       ]),
     ]) + deployment.spec.template.spec.withVolumes([
-      volume.fromEmptyDir(configVolumeName),
+      volume.fromEmptyDir('rendered'),
       volume.fromHostPath('plugins', '/data/facturascripts/plugins'),
       volume.fromHostPath('myfiles', '/data/facturascripts/myfiles'),
       u.volume.fromConfigMap(self.configTemplate),
