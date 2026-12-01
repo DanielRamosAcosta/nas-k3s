@@ -45,15 +45,16 @@ spec:
             port: 3000
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /merged-config
-          name: merged-config
+        - mountPath: /merged-config/config.json
+          name: rendered
           readOnly: true
+          subPath: config.json
       enableServiceLinks: false
       initContainers:
       - command:
         - sh
         - -c
-        - envsubst < /data/invidious-config.json > /output/config.json
+        - envsubst < /templates/config.json > /output/config.json
         env:
         - name: HMAC_KEY
           valueFrom:
@@ -74,14 +75,14 @@ spec:
         imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
-        - mountPath: /data/invidious-config.json
-          name: invidious-config-json
-          subPath: invidious-config.json
+        - mountPath: /templates/config.json
+          name: config-json
+          subPath: config.json
         - mountPath: /output
-          name: merged-config
+          name: rendered
       volumes:
-      - configMap:
-          name: invidious-config-json
-        name: invidious-config-json
       - emptyDir: {}
-        name: merged-config
+        name: rendered
+      - configMap:
+          name: config-json
+        name: config-json

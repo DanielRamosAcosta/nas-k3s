@@ -207,7 +207,7 @@
     "immich/SealedSecret-immich-shared-sealed-secret.yaml": "environments/media/main.jsonnet",
     "immich/Service-immich-machine-learning.yaml": "environments/media/main.jsonnet",
     "immich/Service-immich.yaml": "environments/media/main.jsonnet",
-    "invidious/ConfigMap-invidious-config-json.yaml": "environments/media/main.jsonnet",
+    "invidious/ConfigMap-config-json.yaml": "environments/media/main.jsonnet",
     "invidious/Deployment-invidious-companion.yaml": "environments/media/main.jsonnet",
     "invidious/Deployment-invidious.yaml": "environments/media/main.jsonnet",
     "invidious/IngressRoute-invidious-ingressroute.yaml": "environments/media/main.jsonnet",
