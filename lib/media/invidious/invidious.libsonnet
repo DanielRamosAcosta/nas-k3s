@@ -22,31 +22,31 @@ local invidiousConfig = import './invidious.config.json';
                   container.withPorts([containerPort.new('http', 3000)]) +
                   container.withCommand(['sh', '-c', 'export INVIDIOUS_CONFIG="$(cat /merged-config/config.json)" && exec /invidious/invidious']) +
                   container.withVolumeMounts([
-                    volumeMount.new('merged-config', '/merged-config', true),
+                    volumeMount.new('rendered', '/merged-config/config.json') + volumeMount.withSubPath('config.json') + volumeMount.withReadOnly(true),
                   ]) +
                   u.probes.tcp(3000),
                 ]) +
                 deployment.spec.template.spec.withInitContainers(
                   container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
-                  container.withCommand(['sh', '-c', 'envsubst < /data/invidious-config.json > /output/config.json']) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/config.json > /output/config.json']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedSecret) +
                     u.envVars.fromSealedSecret(self.sealedSecretShared),
                   ) +
                   container.withVolumeMounts([
-                    u.volumeMount.fromFile(self.invidiousConfigPublic, '/data'),
-                    volumeMount.new('merged-config', '/output'),
+                    u.volumeMount.fromFile(self.invidiousConfigPublic, '/templates'),
+                    volumeMount.new('rendered', '/output'),
                   ])
                 ) +
                 deployment.spec.template.spec.withVolumes([
+                  volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(self.invidiousConfigPublic),
-                  volume.fromEmptyDir('merged-config'),
                 ]) +
                 deployment.spec.template.spec.withEnableServiceLinks(false),
 
     service: k.util.serviceFor(self.deployment),
 
-    invidiousConfigPublic: u.configMap.forFile('invidious-config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
+    invidiousConfigPublic: u.configMap.forFile('config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
 
     sealedSecret: u.sealedSecret.wide.forEnv(self.deployment, secrets.invidious),
 
