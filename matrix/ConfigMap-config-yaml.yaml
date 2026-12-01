@@ -48,9 +48,15 @@ data:
         max_initial_conversations: -1
         full_sync_config:
           days_limit: 3650
+
+    logging:
+      min_level: debug
+      writers:
+        - type: stdout
+          format: pretty-colored
 kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: mautrix-whatsapp-config-tpl
+  name: config-yaml
   namespace: communications

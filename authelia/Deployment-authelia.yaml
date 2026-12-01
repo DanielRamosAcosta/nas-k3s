@@ -155,7 +155,7 @@ spec:
           name: configuration-yml
           subPath: configuration.yml
         - mountPath: /config/users_database.yml
-          name: merged-users
+          name: rendered
           readOnly: true
           subPath: users_database.yml
         - mountPath: /config/secrets/oidc/jwks/rsa.2048.key
@@ -166,7 +166,7 @@ spec:
       - command:
         - sh
         - -c
-        - envsubst < /data/users_database.yml > /output/users_database.yml
+        - envsubst < /templates/users_database.yml > /output/users_database.yml
         env:
         - name: USER_ADMIN_PASSWORD
           valueFrom:
@@ -205,13 +205,13 @@ spec:
               name: authelia-user-passwords-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
-        name: render-users
+        name: render-config
         volumeMounts:
-        - mountPath: /data/users_database.yml
+        - mountPath: /templates/users_database.yml
           name: users-database-yml
           subPath: users_database.yml
         - mountPath: /output
-          name: merged-users
+          name: rendered
       volumes:
       - configMap:
           name: configuration-yml
@@ -223,4 +223,4 @@ spec:
           name: users-database-yml
         name: users-database-yml
       - emptyDir: {}
-        name: merged-users
+        name: rendered

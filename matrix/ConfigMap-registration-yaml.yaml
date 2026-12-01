@@ -19,5 +19,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: mautrix-whatsapp-registration-tpl
+  name: registration-yaml
   namespace: communications

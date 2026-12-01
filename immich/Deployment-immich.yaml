@@ -103,14 +103,15 @@ spec:
         volumeMounts:
         - mountPath: /usr/src/app/upload
           name: upload
-        - mountPath: /app/config
-          name: config
+        - mountPath: /app/config/immich.json
+          name: rendered
           readOnly: true
+          subPath: immich.json
       initContainers:
       - command:
         - sh
         - -c
-        - envsubst < /data/config.json > /output/immich.json
+        - envsubst < /templates/immich.json > /output/immich.json
         env:
         - name: OAUTH_CLIENT_ID
           valueFrom:
@@ -131,17 +132,17 @@ spec:
         imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
-        - mountPath: /data/config.json
-          name: config-json
-          subPath: config.json
+        - mountPath: /templates/immich.json
+          name: immich-json
+          subPath: immich.json
         - mountPath: /output
-          name: config
+          name: rendered
       volumes:
       - hostPath:
           path: /cold-data/immich/upload
         name: upload
       - emptyDir: {}
-        name: config
+        name: rendered
       - configMap:
-          name: config-json
-        name: config-json
+          name: immich-json
+        name: immich-json

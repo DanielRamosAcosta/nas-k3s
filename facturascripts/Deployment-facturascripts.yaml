@@ -78,7 +78,8 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /var/www/html/config.php
-          name: config-output
+          name: rendered
+          readOnly: true
           subPath: config.php
         - mountPath: /var/www/html/Plugins
           name: plugins
@@ -88,7 +89,7 @@ spec:
       - command:
         - sh
         - -c
-        - envsubst < /mnt/config-template/config.php > /mnt/config/config.php
+        - envsubst < /templates/config.php > /output/config.php
         env:
         - name: FS_DB_PASS
           valueFrom:
@@ -99,14 +100,14 @@ spec:
         imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
-        - mountPath: /mnt/config-template/config.php
+        - mountPath: /templates/config.php
           name: config-php
           subPath: config.php
-        - mountPath: /mnt/config
-          name: config-output
+        - mountPath: /output
+          name: rendered
       volumes:
       - emptyDir: {}
-        name: config-output
+        name: rendered
       - hostPath:
           path: /data/facturascripts/plugins
         name: plugins

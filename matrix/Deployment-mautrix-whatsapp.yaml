@@ -48,15 +48,21 @@ spec:
             port: 29318
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /data
-          name: data
+        - mountPath: /data/config.yaml
+          name: rendered
+          readOnly: true
+          subPath: config.yaml
+        - mountPath: /data/registration.yaml
+          name: rendered
+          readOnly: true
+          subPath: registration.yaml
       enableServiceLinks: false
       initContainers:
       - command:
-        - /bin/sh
+        - sh
         - -c
-        - envsubst < /tpl/config.yaml > /data/config.yaml && envsubst < /tpl/registration.yaml
-          > /data/registration.yaml
+        - envsubst < /templates/config.yaml > /output/config.yaml && envsubst < /templates/registration.yaml
+          > /output/registration.yaml
         env:
         - name: PICKLE_KEY
           valueFrom:
@@ -80,22 +86,22 @@ spec:
               name: matrix-whatsapp-appservice-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
-        name: config-init
+        name: render-config
         volumeMounts:
-        - mountPath: /tpl/config.yaml
-          name: mautrix-whatsapp-config-tpl
+        - mountPath: /templates/config.yaml
+          name: config-yaml
           subPath: config.yaml
-        - mountPath: /tpl/registration.yaml
-          name: mautrix-whatsapp-registration-tpl
+        - mountPath: /templates/registration.yaml
+          name: registration-yaml
           subPath: registration.yaml
-        - mountPath: /data
-          name: data
+        - mountPath: /output
+          name: rendered
       volumes:
-      - configMap:
-          name: mautrix-whatsapp-config-tpl
-        name: mautrix-whatsapp-config-tpl
-      - configMap:
-          name: mautrix-whatsapp-registration-tpl
-        name: mautrix-whatsapp-registration-tpl
       - emptyDir: {}
-        name: data
+        name: rendered
+      - configMap:
+          name: config-yaml
+        name: config-yaml
+      - configMap:
+          name: registration-yaml
+        name: registration-yaml
