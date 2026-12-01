@@ -28,24 +28,24 @@ local immichConfig = importstr './immich.config.json';
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('upload', '/usr/src/app/upload'),
-                    volumeMount.new('config', '/app/config') + volumeMount.withReadOnly(true),
+                    volumeMount.new('rendered', '/app/config/immich.json') + volumeMount.withSubPath('immich.json') + volumeMount.withReadOnly(true),
                   ]) +
                   u.probes.withStartup.http('/api/server/ping', 2283),
                 ]) +
                 deployment.spec.template.spec.withInitContainers(
                   container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
-                  container.withCommand(['sh', '-c', 'envsubst < /data/config.json > /output/immich.json']) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/immich.json > /output/immich.json']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedSecret),
                   ) +
                   container.withVolumeMounts([
-                    u.volumeMount.fromFile(self.immichConfigPublic, '/data'),
-                    volumeMount.new('config', '/output'),
+                    u.volumeMount.fromFile(self.immichConfigPublic, '/templates'),
+                    volumeMount.new('rendered', '/output'),
                   ])
                 ) +
                 deployment.spec.template.spec.withVolumes([
                   volume.fromHostPath('upload', '/cold-data/immich/upload'),
-                  volume.fromEmptyDir('config'),
+                  volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(self.immichConfigPublic),
                 ]),
 
@@ -68,7 +68,7 @@ local immichConfig = importstr './immich.config.json';
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.immich),
 
-    immichConfigPublic: u.configMap.forFile('config.json', immichConfig),
+    immichConfigPublic: u.configMap.forFile('immich.json', immichConfig),
 
     // Rate limit against brute-force on /api/auth when photos.danielramos.me is
     // exposed directly (Cloudflare gray cloud, no WAF in front).

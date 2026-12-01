@@ -32,35 +32,36 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
                   container.withCommand(['/usr/bin/mautrix-whatsapp', '-c', '/data/config.yaml', '-r', '/data/registration.yaml', '-n']) +
                   container.withPorts([containerPort.new('appservice', 29318)]) +
                   container.withVolumeMounts([
-                    volumeMount.new('data', '/data'),
+                    volumeMount.new('rendered', '/data/config.yaml') + volumeMount.withSubPath('config.yaml') + volumeMount.withReadOnly(true),
+                    volumeMount.new('rendered', '/data/registration.yaml') + volumeMount.withSubPath('registration.yaml') + volumeMount.withReadOnly(true),
                   ]) +
                   u.probes.tcp(29318),
                 ]) +
                 deployment.spec.template.spec.withInitContainers([
-                  container.new('config-init', u.image(versions.envsubst.image, versions.envsubst.version)) +
-                  container.withCommand(['/bin/sh', '-c', 'envsubst < /tpl/config.yaml > /data/config.yaml && envsubst < /tpl/registration.yaml > /data/registration.yaml']) +
+                  container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/config.yaml > /output/config.yaml && envsubst < /templates/registration.yaml > /output/registration.yaml']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(this.sealedSecret) +
                     u.envVars.fromSealedSecret(this.sealedSecretDb) +
                     u.envVars.fromSealedSecret(appserviceTokensRef)
                   ) +
                   container.withVolumeMounts([
-                    volumeMount.new('mautrix-whatsapp-config-tpl', '/tpl/config.yaml') + volumeMount.withSubPath('config.yaml'),
-                    volumeMount.new('mautrix-whatsapp-registration-tpl', '/tpl/registration.yaml') + volumeMount.withSubPath('registration.yaml'),
-                    volumeMount.new('data', '/data'),
+                    u.volumeMount.fromFile(this.configTemplate, '/templates'),
+                    u.volumeMount.fromFile(this.registrationConfig, '/templates'),
+                    volumeMount.new('rendered', '/output'),
                   ]),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
+                  volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(this.configTemplate),
                   u.volume.fromConfigMap(this.registrationConfig),
-                  { name: 'data', emptyDir: {} },
                 ]) +
                 deployment.spec.template.spec.withEnableServiceLinks(false),
 
     service: k.util.serviceFor(self.deployment),
 
-    configTemplate: u.configMap.forFile('config.yaml', configTemplate) + { metadata+: { name: 'mautrix-whatsapp-config-tpl' } },
-    registrationConfig: u.configMap.forFile('registration.yaml', registrationTemplate) + { metadata+: { name: 'mautrix-whatsapp-registration-tpl' } },
+    configTemplate: u.configMap.forFile('config.yaml', configTemplate),
+    registrationConfig: u.configMap.forFile('registration.yaml', registrationTemplate),
 
     sealedSecret: u.sealedSecret.forEnvNamed('matrix-mautrix-whatsapp-sealed-secret', secrets.mautrixWhatsapp),
     sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { DB_PASSWORD: postgresSecrets.userMautrixWhatsapp }),

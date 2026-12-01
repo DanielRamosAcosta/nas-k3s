@@ -45,3 +45,9 @@ network:
     max_initial_conversations: -1
     full_sync_config:
       days_limit: 3650
+
+logging:
+  min_level: debug
+  writers:
+    - type: stdout
+      format: pretty-colored

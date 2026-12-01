@@ -25,27 +25,27 @@ local usersDatabase = importstr './users_database.yml';
                   ) +
                   container.withVolumeMounts([
                     u.volumeMount.fromFile(self.configuration, '/config'),
-                    volumeMount.new('merged-users', '/config/users_database.yml') + volumeMount.withSubPath('users_database.yml') + volumeMount.withReadOnly(true),
+                    volumeMount.new('rendered', '/config/users_database.yml') + volumeMount.withSubPath('users_database.yml') + volumeMount.withReadOnly(true),
                     u.volumeMount.fromSealedSecretFile(self.sealedJwksKey, '/config/secrets/oidc/jwks'),
                   ]) +
                   u.probes.http('/api/health', 9091),
                 ]) +
                 deployment.spec.template.spec.withInitContainers(
-                  container.new('render-users', u.image(versions.envsubst.image, versions.envsubst.version)) +
-                  container.withCommand(['sh', '-c', 'envsubst < /data/users_database.yml > /output/users_database.yml']) +
+                  container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/users_database.yml > /output/users_database.yml']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedUserPasswords),
                   ) +
                   container.withVolumeMounts([
-                    u.volumeMount.fromFile(self.usersDatabasePublic, '/data'),
-                    volumeMount.new('merged-users', '/output'),
+                    u.volumeMount.fromFile(self.usersDatabasePublic, '/templates'),
+                    volumeMount.new('rendered', '/output'),
                   ])
                 ) +
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromConfigMap(self.configuration),
                   u.volume.fromSealedSecret(self.sealedJwksKey),
                   u.volume.fromConfigMap(self.usersDatabasePublic),
-                  volume.fromEmptyDir('merged-users'),
+                  volume.fromEmptyDir('rendered'),
                 ]) +
                 deployment.spec.template.spec.withEnableServiceLinks(false),
 
