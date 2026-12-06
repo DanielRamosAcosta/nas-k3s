@@ -4,6 +4,10 @@ local secrets = import 'system/argocd/argocd.secrets.json';
 
 local helm = tanka.helm.new(std.thisFile);
 
+// TEMPORAL: sin finalizer para que al podarlas en la reorganización de exporters no borren en cascada
+// recursos que pasan a otras apps. Se elimina en la misma PR que retira estas apps.
+local retiringApps = ['exporters', 'postgres-exporter', 'couchdb-exporter', 'mariadb-exporter', 'valkey-exporter'];
+
 {
   new(apps={}):: {
     local this = self,
@@ -59,6 +63,7 @@ local helm = tanka.helm.new(std.thisFile);
   } + {
     // Applications — generated dynamically from apps map
     [u.argocd.appKey(name)]: u.argocd.app(name, name, apps[name])
+                             + (if std.member(retiringApps, name) then { metadata+: { finalizers: [] } } else {})
     for name in std.objectFields(apps)
   },
 }
