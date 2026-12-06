@@ -1,6 +1,6 @@
 ---
 title: "Alinear nombres de puerto y securityContext en descargas y exporters"
-status: In Progress
+status: Done
 priority: 3
 labels: [refactor, monitoring, arr]
 parent:
@@ -27,11 +27,11 @@ Homogeneizar convenciones entre apps para que los manifiestos se lean igual en t
 
 ## Acceptance Criteria
 
-- [ ] #1 Exporters con puerto `metrics` y deluge/jdownloader con puerto `http`; Services `<contenedor>-metrics` / `<contenedor>-http`
-- [ ] #2 slskd y smartctl-exporter con `runAsUser`/`runAsGroup` en el securityContext del pod
-- [ ] #3 Todos los pods arrancan
-- [ ] #4 VictoriaMetrics sigue recogiendo node, smartctl, nut (`nut-salicru`), las sondas blackbox y kube-state-metrics
-- [ ] #5 Deluge y jdownloader siguen accesibles
+- [x] #1 Exporters con puerto `metrics` y deluge/jdownloader con puerto `http`; Services `<contenedor>-metrics` / `<contenedor>-http`
+- [x] #2 slskd y smartctl-exporter con `runAsUser`/`runAsGroup` en el securityContext del pod
+- [x] #3 Todos los pods arrancan
+- [x] #4 VictoriaMetrics sigue recogiendo node, smartctl, nut (`nut-salicru`), las sondas blackbox y kube-state-metrics
+- [x] #5 Deluge y jdownloader siguen accesibles
 
 ## Implementation Plan
 
@@ -41,3 +41,9 @@ Homogeneizar convenciones entre apps para que los manifiestos se lean igual en t
 4. Foto previa de VictoriaMetrics: los 8 targets a `up=1`.
 
 ## Implementation Notes
+
+- Desplegado en #401 (`87d7a14`). Todos los pods afectados (node-exporter, smartctl-exporter, nut-exporter, blackbox-exporter, kube-state-metrics, deluge, jdownloader, slskd) rotaron y están Running/Ready sin reinicios. Services con puertos `*-metrics` / `*-http`.
+- `id` dentro de los pods: slskd `uid=1000 gid=100`, smartctl-exporter `uid=0 gid=0`; mismo efecto que antes.
+- VictoriaMetrics: los 8 targets siguen a `up=1` (kube-state-metrics y smartctl con las IPs de los pods nuevos); datos frescos de `node_load1`, `smartctl_device_temperature`, `kube_pod_info` y `network_ups_tools_*` (`nut-salicru`, última muestra de hace <30 s). `probe_success` idéntico a hace 1 h y a hace 1 día: google OK; `api.radarr.video`, `whisparr.servarr.com` y DNS a 1.1.1.1 fallan como antes (bloqueo LaLiga a IPs de Cloudflare / secuestro de DNS del gateway).
+- Deluge: web 8112 → 200 y JSON-RPC responde; daemon 58846 abierto. jdownloader: web 5800 → 200. Sin errores de conexión nuevos en Loki.
+- Aparte (ya existía): kube-state-metrics registra errores de RBAC al listar `endpointslices` y `validatingadmissionpolicies(bindings)`.
