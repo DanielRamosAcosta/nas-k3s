@@ -8,8 +8,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local containerPort = k.core.v1.containerPort,
 
   new():: {
-    deployment: deployment.new('redis-exporter', replicas=1, containers=[
-      container.new('redis-exporter', u.image(versions.redisExporter.image, versions.redisExporter.version)) +
+    deployment: deployment.new('valkey-exporter', replicas=1, containers=[
+      container.new('valkey-exporter', u.image(versions.redisExporter.image, versions.redisExporter.version)) +
       container.withPorts(containerPort.new('metrics', 9121)) +
       container.withEnv(
         u.envVars.fromConfigMap(self.configEnv),

@@ -1,7 +1,7 @@
 local u = import '../../utils.libsonnet';
 local versions = import '../../versions.json';
 local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
-local secrets = import 'monitoring/immich-exporter/immich-exporter.secrets.json';
+local secrets = import 'media/immich/immich.secrets.json';
 
 {
   local deployment = k.apps.v1.deployment,
@@ -25,6 +25,6 @@ local secrets = import 'monitoring/immich-exporter/immich-exporter.secrets.json'
       IMMICH_HOST: 'http://immich.media.svc.cluster.local:2283',
     }),
 
-    sealedSecret: u.sealedSecret.forEnvNamed('exporters-immich-sealed-secret', secrets.immichExporter),
+    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.immichExporter),
   },
 }

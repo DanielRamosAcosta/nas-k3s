@@ -8,8 +8,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local containerPort = k.core.v1.containerPort,
 
   new():: {
-    deployment: deployment.new('mc-monitor', replicas=1, containers=[
-      container.new('mc-monitor', u.image(versions.mcMonitor.image, versions.mcMonitor.version)) +
+    deployment: deployment.new('minecraft-exporter', replicas=1, containers=[
+      container.new('minecraft-exporter', u.image(versions.mcMonitor.image, versions.mcMonitor.version)) +
       container.withArgs([
         'export-for-prometheus',
         '--servers=minecraft.games.svc.cluster.local:25565',
