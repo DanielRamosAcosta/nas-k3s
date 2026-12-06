@@ -1,6 +1,6 @@
 ---
 title: "Simplificar cómo recibe Invidious su configuración"
-status: In Progress
+status: Done
 priority: 3
 labels: [invidious, refactor]
 parent:
@@ -26,10 +26,10 @@ El contenedor `invidious` sobrescribe el comando de la imagen solo para meter el
 
 ## Acceptance Criteria
 
-- [ ] #1 El contenedor `invidious` arranca con el comando de la imagen
-- [ ] #2 La config renderizada se monta read-only en `/invidious/config/config.yml`; plantilla, ConfigMap y `render-config` sin cambios
-- [ ] #3 Verificado en la imagen que esa es la ruta por defecto y que nada tiene prioridad sobre ella
-- [ ] #4 Tras el despliegue Invidious arranca, conecta con Postgres sin errores en Loki y la reproducción vía companion funciona
+- [x] #1 El contenedor `invidious` arranca con el comando de la imagen
+- [x] #2 La config renderizada se monta read-only en `/invidious/config/config.yml`; plantilla, ConfigMap y `render-config` sin cambios
+- [x] #3 Verificado en la imagen que esa es la ruta por defecto y que nada tiene prioridad sobre ella
+- [x] #4 Tras el despliegue Invidious arranca, conecta con Postgres sin errores en Loki y la reproducción vía companion funciona
 
 ## Implementation Plan
 
@@ -37,3 +37,8 @@ El contenedor `invidious` sobrescribe el comando de la imagen solo para meter el
 2. Quitar `withCommand` y montar `rendered`/`config.json` read-only en `/invidious/config/config.yml`.
 
 ## Implementation Notes
+
+- Desplegado en #398 (`5e9eedd`). Pod nuevo sin `command`, con `rendered/config.json` montado read-only en `/invidious/config/config.yml`, 0 reinicios.
+- Loki: "Invidious is ready to lead", el job `ClearExpiredItems` (acceso a BD) termina bien y no hay errores de Postgres. Los fallos de `InstanceListRefreshJob` (parseo de la lista de instancias públicas) ya existían con el pod anterior.
+- Reproducción: `/latest_version?id=…&itag=18&local=true` → 302 a `/companion/latest_version` → 206 `video/mp4` (MP4 válido). En los logs del companion, `POST /companion/youtubei/v1/player` 200 y `/companion/videoplayback` 206.
+- Aparte: `/api/v1/videos/jNQXAC9IVRw` devuelve 200 con cuerpo vacío por una excepción al parsear los storyboards de ese vídeo concreto (`video_json.cr:19`). Otros vídeos (trending, `dQw4w9WgXcQ`) responden bien. No depende de cómo se carga la config: el mismo texto llega al mismo `Config.from_yaml`.

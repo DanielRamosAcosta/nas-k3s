@@ -1,6 +1,6 @@
 ---
 title: "Unificar las probes de Sonarr y Lidarr con Host localhost"
-status: In Progress
+status: Done
 priority: 3
 labels: [arr, probes]
 parent:
@@ -24,9 +24,12 @@ Allowed Hosts (obligatorio en Radarr 7/Prowlarr 2.7 con la autenticación desact
 
 ## Acceptance Criteria
 
-- [ ] #1 Las probes de Sonarr y Lidarr envían `Host: localhost`
-- [ ] #2 Ambos pods siguen Ready tras el despliegue
+- [x] #1 Las probes de Sonarr y Lidarr envían `Host: localhost`
+- [x] #2 Ambos pods siguen Ready tras el despliegue
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+- Desplegado en #399 (`ced0f26`). Readiness y liveness de `sonarr` (8989) y `lidarr` (8686) envían `Host: localhost`.
+- Pods nuevos `sonarr-7f668d8c8-h9r6z` y `lidarr-58c5585757-ntxxz` Ready, 0 reinicios y sin eventos `Unhealthy` a los 2 minutos. Los `Unhealthy` que se ven en el namespace son de los pods anteriores (connection refused al terminar).
