@@ -6,6 +6,7 @@ import dsl.RootScope
 import dsl.networking.CrowdsecBouncer
 import dsl.networking.GeoBlock
 import dsl.networking.IngressRoute
+import dsl.networking.PublicHost
 import dsl.networking.RateLimit
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
@@ -17,7 +18,6 @@ import kotlin.time.Duration.Companion.seconds
 import namespaces.databases.DatabasePassword
 import namespaces.databases.postgres.PostgresUser
 
-private const val HOST = "photos.danielramos.me"
 private const val PORT = 2283
 private const val CONFIG_FILE = "/app/config/immich.json"
 private const val ML_CACHE = "/cache"
@@ -50,7 +50,7 @@ fun Immich(
             DatabasePassword("DB_PASSWORD", user)
           }
           Mounts {
-            HostPath("/cold-data/immich/upload", at = "/usr/src/app/upload")
+            ColdData("upload", at = "/usr/src/app/upload")
             Template("immich.json", at = CONFIG_FILE) { SealedSecret(Secrets.immich) }
           }
           ProbesWithStartup(http("/api/server/ping"))
@@ -61,7 +61,7 @@ fun Immich(
       // Exposed without Cloudflare's WAF in front, so /api/auth needs its own brute-force guard.
       val authRateLimit = RateLimit("auth", average = 2, burst = 5, period = 1.seconds)
       val immichService = ServiceFor(immich)
-      IngressRoute(immichService, HOST, middlewares = baseline) {
+      IngressRoute(immichService, PublicHost("photos"), middlewares = baseline) {
         PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
       }
 
@@ -74,7 +74,7 @@ fun Immich(
             Container(machineLearningImage) {
               Port(3003)
               Env { ConfigMap("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
-              Mounts { HostPath("/data/immich/ml-cache", at = ML_CACHE) }
+              Mounts { AppData("ml-cache", at = ML_CACHE) }
               Requests(cpu = "1000m", memory = "2Gi")
               Limits(cpu = "4000m", memory = "6Gi")
               ProbesWithStartup(http("/ping"))

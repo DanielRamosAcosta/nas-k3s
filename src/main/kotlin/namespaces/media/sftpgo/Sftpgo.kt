@@ -5,6 +5,7 @@ import dsl.Namespace
 import dsl.RootScope
 import dsl.config.SealedSecret
 import dsl.networking.IngressRoute
+import dsl.networking.PublicHost
 import dsl.networking.ServiceFor
 import dsl.pod.http
 import dsl.workloads.Deployment
@@ -25,11 +26,11 @@ fun Sftpgo(image: String) =
             DatabasePassword("SFTPGO_DATA_PROVIDER__PASSWORD", PostgresUser.SFTPGO)
           }
           Mounts {
-            HostPath("/cold-data/sftpgo/data", at = "/srv/sftpgo")
+            ColdData("data", at = "/srv/sftpgo")
             File("sftpgo.json", "/etc/sftpgo")
           }
           StandardProbes(http("/healthz"))
         }
       }
-      IngressRoute(ServiceFor(sftpgo), "cloud.danielramos.me")
+      IngressRoute(ServiceFor(sftpgo), PublicHost("cloud"))
     }

@@ -4,6 +4,7 @@ import dsl.App
 import dsl.Namespace
 import dsl.RootScope
 import dsl.networking.IngressRoute
+import dsl.networking.PublicHost
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
@@ -31,13 +32,13 @@ fun Grimmory(image: String, database: ServiceRef) =
             Timezone()
           }
           Mounts {
-            HostPath("/cold-data/grimmory/data", at = "/app/data")
-            HostPath("/cold-data/grimmory/books", at = "/books")
-            HostPath("/cold-data/grimmory/bookdrop", at = "/bookdrop")
+            ColdData("data", at = "/app/data")
+            ColdData("books", at = "/books")
+            ColdData("bookdrop", at = "/bookdrop")
             File("logback-spring.xml", "/config")
           }
           ProbesWithStartup(http("/api/v1/healthcheck"), startupTimeout = 10.minutes)
         }
       }
-      IngressRoute(ServiceFor(grimmory), "books.danielramos.me")
+      IngressRoute(ServiceFor(grimmory), PublicHost("books"))
     }

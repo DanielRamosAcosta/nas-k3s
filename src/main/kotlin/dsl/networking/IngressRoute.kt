@@ -9,11 +9,11 @@ import org.cdk8s.JsonPatch
 
 @K8sDsl
 class IngressRouteScope
-internal constructor(private val host: String, private val service: ServiceRef) {
+internal constructor(private val host: PublicHost, private val service: ServiceRef) {
   internal val routes = mutableListOf<Map<String, Any>>()
 
   fun PathPrefix(prefix: String, middlewares: List<MiddlewareRef> = emptyList()) {
-    routes += route("Host(`$host`) && PathPrefix(`$prefix`)", middlewares)
+    routes += route("Host(`${host.name}`) && PathPrefix(`$prefix`)", middlewares)
   }
 
   internal fun route(match: String, middlewares: List<MiddlewareRef>): Map<String, Any> = buildMap {
@@ -27,12 +27,12 @@ internal constructor(private val host: String, private val service: ServiceRef) 
 context(scope: AppScope)
 fun IngressRoute(
     service: ServiceRef,
-    host: String,
+    host: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val routes = IngressRouteScope(host, service)
-  val hostRoute = routes.route("Host(`$host`)", middlewares)
+  val hostRoute = routes.route("Host(`${host.name}`)", middlewares)
   routes.extraRoutes()
 
   ApiObject(

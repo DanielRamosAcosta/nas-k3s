@@ -30,6 +30,7 @@ private fun BackupScript(
     content: ContainerScope.() -> Unit = {},
 ) =
     ScriptCronJob(purpose, schedule, image) {
+      // TODO [[Reorganizar el almacenamiento de data y cold-data]]: ColdData("backups")
       Mounts { HostPath("/cold-data/postgres-backups", at = "/backups") }
       content()
     }

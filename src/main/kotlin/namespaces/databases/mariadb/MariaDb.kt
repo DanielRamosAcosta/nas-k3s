@@ -28,7 +28,7 @@ fun MariaDb(image: String, exporterImage: String): ServiceRef =
             Secret(admin)
             Timezone()
           }
-          Mounts { HostPath("/data/mariadb/data", at = "/config") }
+          Mounts { AppData("data", at = "/config") }
           StatefulProbes(tcp())
         }
       }

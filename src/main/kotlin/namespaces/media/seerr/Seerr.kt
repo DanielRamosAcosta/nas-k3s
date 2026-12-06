@@ -4,6 +4,7 @@ import dsl.App
 import dsl.Namespace
 import dsl.RootScope
 import dsl.networking.IngressRoute
+import dsl.networking.PublicHost
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
@@ -30,10 +31,10 @@ fun Seerr(image: String, database: ServiceRef) =
             DatabasePassword("DB_PASS", user)
             Timezone()
           }
-          Mounts { HostPath("/data/seerr", at = "/app/config") }
+          Mounts { AppData(at = "/app/config") }
           Unprivileged()
           ProbesWithStartup(http("/api/v1/settings/public"))
         }
       }
-      IngressRoute(ServiceFor(seerr), "seerr.danielramos.me")
+      IngressRoute(ServiceFor(seerr), PublicHost("seerr"))
     }

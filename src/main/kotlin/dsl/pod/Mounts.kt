@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.ConfigMapRef
 import dsl.config.SealedSecretRef
 
+private const val MEDIA_LIBRARY = "/cold-data/media"
+
 internal class MountPoint(
     val volume: Volume,
     val path: String,
@@ -14,6 +16,25 @@ internal class MountPoint(
 
 @K8sDsl
 class MountsScope internal constructor(private val container: ContainerScope) {
+  /** `/data/<app>[/<sub>]`: the app's state, on the fast disk. */
+  fun AppData(sub: String? = null, at: String, readOnly: Boolean = false) =
+      HostPath(appPath("/data", sub), at, readOnly)
+
+  /** `/cold-data/<app>[/<sub>]`: the app's bulky files, on the slow disk. */
+  fun ColdData(sub: String? = null, at: String, readOnly: Boolean = false) =
+      HostPath(appPath("/cold-data", sub), at, readOnly)
+
+  /** `/cold-data/media[/<sub>]`: the media library shared by several apps. */
+  fun MediaLibrary(
+      sub: String? = null,
+      at: String,
+      readOnly: Boolean = false,
+      type: HostPathType? = null,
+  ) = HostPath(listOfNotNull(MEDIA_LIBRARY, sub).joinToString("/"), at, readOnly, type)
+
+  private fun appPath(disk: String, sub: String?) =
+      listOfNotNull(disk, container.app.name, sub).joinToString("/")
+
   fun HostPath(
       path: String,
       at: String,

@@ -22,7 +22,7 @@ fun Postgres(image: String, exporterImage: String): ServiceRef =
         Container(image) {
           Port("postgres", 5432)
           Env { Secret(admin) }
-          Mounts { HostPath("/data/postgres/data", at = "/var/lib/postgresql/data") }
+          Mounts { AppData("data", at = "/var/lib/postgresql/data") }
           StatefulProbes(tcp())
         }
       }
