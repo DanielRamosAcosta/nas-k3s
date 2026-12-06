@@ -12,7 +12,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     deployment: deployment.new('deluge', replicas=1, containers=[
                   container.new('deluge', u.image(versions.deluge.image, versions.deluge.version)) +
                   container.withPorts([
-                    containerPort.new('web', 8112),
+                    containerPort.new('http', 8112),
                     containerPort.new('daemon', 58846),
                     containerPort.new('peer-tcp', 58946),
                     containerPort.newUDP('peer-udp', 58946),

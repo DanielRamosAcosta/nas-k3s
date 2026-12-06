@@ -56,7 +56,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     deployment: deployment.new(name, replicas=1, containers=[
                   container.new(name, u.image(versions.kubeStateMetrics.image, versions.kubeStateMetrics.version)) +
                   container.withPorts([
-                    containerPort.new('http-metrics', 8080),
+                    containerPort.new('metrics', 8080),
                   ]) +
                   u.probes.http('/healthz', 8080),
                 ]) +

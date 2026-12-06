@@ -13,7 +13,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   new():: {
     deployment: deployment.new('blackbox-exporter', replicas=1, containers=[
                   container.new('blackbox-exporter', u.image(versions.blackboxExporter.image, versions.blackboxExporter.version)) +
-                  container.withPorts(containerPort.new('http', 9115)) +
+                  container.withPorts(containerPort.new('metrics', 9115)) +
                   container.withVolumeMounts([
                     u.volumeMount.fromFile(self.configuration, '/etc/blackbox_exporter'),
                   ]) +
