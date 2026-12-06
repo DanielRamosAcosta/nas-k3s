@@ -68,9 +68,6 @@ fun Immich(
       val machineLearning =
           Deployment("machine-learning") {
             strategy = DeploymentStrategy.RECREATE
-            // Service links would inject IMMICH_* variables (IMMICH_PORT=tcp://…) that Immich reads
-            // as its own settings.
-            enableServiceLinks = false
             Container(machineLearningImage) {
               Port(3003)
               Env { ConfigMap("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }

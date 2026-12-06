@@ -21,8 +21,6 @@ internal constructor(
 ) {
   internal val containers = mutableListOf<ContainerScope>()
   private val initContainers = mutableListOf<ContainerScope>()
-  var enableServiceLinks: Boolean? = null
-
   private var runAsUser: Int? = null
   private var runAsGroup: Int? = null
   private var fsGroup: Int? = null
@@ -87,7 +85,9 @@ internal constructor(
         .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
         .restartPolicy(restartPolicy)
         .securityContext(buildSecurityContext())
-        .enableServiceLinks(enableServiceLinks)
+        // Pods reach services through DNS; the legacy <SVC>_PORT=tcp://… variables only collide
+        // with apps reading their settings from <APP>_* variables.
+        .enableServiceLinks(false)
         .build()
   }
 

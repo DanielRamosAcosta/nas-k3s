@@ -1,0 +1,48 @@
+package namespaces.media.invidious
+
+import dsl.App
+import dsl.Namespace
+import dsl.RootScope
+import dsl.networking.IngressRoute
+import dsl.networking.PublicHost
+import dsl.networking.ServiceFor
+import dsl.pod.HostPathType
+import dsl.pod.tcp
+import dsl.workloads.Deployment
+import namespaces.databases.DatabasePassword
+import namespaces.databases.postgres.PostgresUser
+
+context(_: RootScope)
+fun Invidious(image: String, companionImage: String) =
+    App("invidious", Namespace.MEDIA) {
+      val invidious = Deployment {
+        Container(image) {
+          Port(3000)
+          Mounts {
+            Template("config.json", at = "/invidious/config/config.yml") {
+              SealedSecret(Secrets.invidious, clusterWide = true)
+              DatabasePassword("DB_PASSWORD", PostgresUser.INVIDIOUS)
+            }
+          }
+          StandardProbes(tcp())
+        }
+      }
+      IngressRoute(ServiceFor(invidious), PublicHost("invidious"))
+
+      val companion =
+          Deployment("companion") {
+            Container(companionImage) {
+              Port(8282)
+              Env { SealedSecret(Secrets.companion, purpose = "companion") }
+              Mounts {
+                AppData(
+                    "companion-cache",
+                    at = "/var/tmp/youtubei.js",
+                    type = HostPathType.DIRECTORY_OR_CREATE,
+                )
+              }
+              StandardProbes(tcp())
+            }
+          }
+      ServiceFor(companion)
+    }

@@ -17,12 +17,20 @@ internal class MountPoint(
 @K8sDsl
 class MountsScope internal constructor(private val container: ContainerScope) {
   /** `/data/<app>[/<sub>]`: the app's state, on the fast disk. */
-  fun AppData(sub: String? = null, at: String, readOnly: Boolean = false) =
-      HostPath(appPath("/data", sub), at, readOnly)
+  fun AppData(
+      sub: String? = null,
+      at: String,
+      readOnly: Boolean = false,
+      type: HostPathType? = null,
+  ) = HostPath(appPath("/data", sub), at, readOnly, type)
 
   /** `/cold-data/<app>[/<sub>]`: the app's bulky files, on the slow disk. */
-  fun ColdData(sub: String? = null, at: String, readOnly: Boolean = false) =
-      HostPath(appPath("/cold-data", sub), at, readOnly)
+  fun ColdData(
+      sub: String? = null,
+      at: String,
+      readOnly: Boolean = false,
+      type: HostPathType? = null,
+  ) = HostPath(appPath("/cold-data", sub), at, readOnly, type)
 
   /** `/cold-data/media[/<sub>]`: the media library shared by several apps. */
   fun MediaLibrary(

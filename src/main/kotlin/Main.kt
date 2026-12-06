@@ -4,7 +4,9 @@ import namespaces.databases.postgres.Postgres
 import namespaces.databases.valkey.Valkey
 import namespaces.media.grimmory.Grimmory
 import namespaces.media.immich.Immich
+import namespaces.media.invidious.Invidious
 import namespaces.media.jellyfin.Jellyfin
+import namespaces.media.navidrome.Navidrome
 import namespaces.media.seerr.Seerr
 import namespaces.media.sftpgo.Sftpgo
 
@@ -36,4 +38,9 @@ fun main() = render {
       database = postgres,
       cache = valkey,
   )
+  Invidious(
+      "quay.io/invidious/invidious:2.20261114.0",
+      companionImage = "quay.io/invidious/invidious-companion:2026.11.27-2476628",
+  )
+  Navidrome("docker.io/deluan/navidrome:0.64.2")
 }
