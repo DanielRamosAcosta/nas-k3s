@@ -200,7 +200,6 @@ local immichConfig = importstr './immich.config.json';
                   deployment.spec.template.spec.withVolumes([
                     volume.fromHostPath('cache', '/data/immich/ml-cache'),
                   ]) +
-                  deployment.spec.template.spec.withEnableServiceLinks(false) +
                   deployment.spec.strategy.withType('Recreate'),
 
     mlConfigEnv: u.configMap.forEnv(self.mlDeployment, {

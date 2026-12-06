@@ -46,8 +46,7 @@ local usersDatabase = importstr './users_database.yml';
                   u.volume.fromSealedSecret(self.sealedJwksKey),
                   u.volume.fromConfigMap(self.usersDatabasePublic),
                   volume.fromEmptyDir('rendered'),
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9959'),
 

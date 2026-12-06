@@ -44,8 +44,7 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
                   u.volume.fromSealedSecret(this.registrationFile),
                   volume.fromHostPath('media', '/cold-data/synapse/media'),
                   { name: 'data', emptyDir: {} },
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9090', path='/metrics'),
 
