@@ -1,6 +1,6 @@
 ---
 title: "Desactivar service links en todos los pods"
-status: In Progress
+status: Done
 priority: 3
 labels: [kubernetes, refactor]
 parent:
@@ -26,10 +26,10 @@ Los service links son una herencia de los links de Docker. Nadie los usa (compro
 
 ## Acceptance Criteria
 
-- [ ] #1 Todos los pods generados por nosotros (Deployment/StatefulSet/DaemonSet/Job/CronJob) llevan `enableServiceLinks: false`, definido una sola vez en `utils`
-- [ ] #2 Sin `withEnableServiceLinks(false)` explícitos por app
-- [ ] #3 Charts de Helm: activado vía values donde el chart lo admite; documentados los que no
-- [ ] #4 Tras el despliegue todos los pods arrancan y no hay errores nuevos de configuración/conexión en Loki
+- [x] #1 Todos los pods generados por nosotros (Deployment/StatefulSet/DaemonSet/Job/CronJob) llevan `enableServiceLinks: false`, definido una sola vez en `utils`
+- [x] #2 Sin `withEnableServiceLinks(false)` explícitos por app
+- [x] #3 Charts de Helm: activado vía values donde el chart lo admite; documentados los que no
+- [x] #4 Tras el despliegue todos los pods arrancan y no hay errores nuevos de configuración/conexión en Loki
 
 ## Implementation Plan
 
@@ -39,3 +39,8 @@ Los service links son una herencia de los links de Docker. Nadie los usa (compro
 4. Diff de `tk export` antes/después: solo cambia la línea `enableServiceLinks: false` en 66 workloads.
 
 ## Implementation Notes
+
+- Desplegado en #396 (`8da7c94`). 56 pods corren con `enableServiceLinks: false`; los que no lo llevan son los de los charts de Helm, los de sistema de k3s (coredns, metrics-server, local-path, svclb) y pods de Jobs/CronJobs creados antes del cambio.
+- Charts sin soporte en values (se quedan con service links): traefik, crowdsec, sealed-secrets, reloader, argo-cd.
+- Gotcha: los Jobs `postgres-create-user-*`, `postgres-create-monitoring-user`, `mariadb-create-user-grimmory` y `mariadb-create-monitoring-user` no llevan `Replace=true,Force=true` (couchdb sí) → al cambiar su pod template (inmutable) ArgoCD no pudo aplicarlos y `postgres`/`mariadb` se quedaron OutOfSync. Se borraron a mano los Jobs completados (scripts idempotentes) y ArgoCD los recreó. Volverá a pasar con cualquier cambio en su template.
+- Loki: solo errores de conexión transitorios mientras postgres/valkey/couchdb reiniciaban (21:28–21:29 UTC); a partir de las 21:31 nada nuevo, ninguna app echa en falta variables `*_SERVICE_*`/`*_PORT`.
