@@ -22,7 +22,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                     volumeMount.new('config', '/config'),
                     volumeMount.new('data', '/data'),
                   ]) +
-                  u.probes.http('/ping', 8686),
+                  u.probes.http('/ping', 8686, host='localhost'),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromHostPath('config', '/data/arr/lidarr'),
