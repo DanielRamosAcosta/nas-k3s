@@ -20,9 +20,8 @@ local invidiousConfig = import './invidious.config.json';
     deployment: deployment.new('invidious', replicas=1, containers=[
                   container.new('invidious', u.image(versions.invidious.image, versions.invidious.version)) +
                   container.withPorts([containerPort.new('http', 3000)]) +
-                  container.withCommand(['sh', '-c', 'export INVIDIOUS_CONFIG="$(cat /merged-config/config.json)" && exec /invidious/invidious']) +
                   container.withVolumeMounts([
-                    volumeMount.new('rendered', '/merged-config/config.json') + volumeMount.withSubPath('config.json') + volumeMount.withReadOnly(true),
+                    volumeMount.new('rendered', '/invidious/config/config.yml') + volumeMount.withSubPath('config.json') + volumeMount.withReadOnly(true),
                   ]) +
                   u.probes.tcp(3000),
                 ]) +
