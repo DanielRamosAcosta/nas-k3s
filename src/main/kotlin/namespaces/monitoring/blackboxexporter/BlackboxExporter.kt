@@ -2,7 +2,8 @@ package namespaces.monitoring.blackboxexporter
 
 import dsl.RootScope
 import dsl.pod.http
-import dsl.workloads.Exporter
+import dsl.pod.probe
+import platform.Exporter
 
 context(_: RootScope)
 fun BlackboxExporter(image: String) =

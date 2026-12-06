@@ -1,9 +1,13 @@
 package namespaces.monitoring.scraparr
 
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceRef
 import dsl.pod.http
-import dsl.workloads.Exporter
+import dsl.pod.probe
+import dsl.sealedsecrets.SealedSecret
+import platform.ConfigMap
+import platform.Exporter
 
 private const val INTERVAL_SECONDS = 300
 

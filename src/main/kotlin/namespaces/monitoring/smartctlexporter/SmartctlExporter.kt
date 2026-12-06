@@ -2,8 +2,9 @@ package namespaces.monitoring.smartctlexporter
 
 import dsl.RootScope
 import dsl.pod.HostPathType
+import dsl.pod.probe
 import dsl.pod.tcp
-import dsl.workloads.Exporter
+import platform.Exporter
 
 context(_: RootScope)
 fun SmartctlExporter(image: String) =

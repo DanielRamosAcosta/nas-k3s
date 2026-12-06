@@ -1,15 +1,24 @@
 package namespaces.media.jellyfin
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.HostPathType
 import dsl.pod.http
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import platform.App
+import platform.AppData
+import platform.ConfigMap
+import platform.Gpu
+import platform.IngressRoute
+import platform.MediaLibrary
+import platform.Namespace
+import platform.Port
+import platform.ProbesWithStartup
+import platform.PublicHost
 
 context(_: RootScope)
 fun Jellyfin(image: String): ServiceRef =

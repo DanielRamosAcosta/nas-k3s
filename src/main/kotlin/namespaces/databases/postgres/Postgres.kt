@@ -1,15 +1,21 @@
 package namespaces.databases.postgres
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.config.SealedSecret
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.tcp
-import dsl.workloads.Exporter
+import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
 import namespaces.databases.MONITORING_ROLE
+import platform.App
+import platform.AppData
+import platform.ConfigMap
+import platform.Exporter
+import platform.Namespace
+import platform.Port
+import platform.StatefulProbes
 
 private const val EXPORTER_DIR = "/etc/postgres-exporter"
 

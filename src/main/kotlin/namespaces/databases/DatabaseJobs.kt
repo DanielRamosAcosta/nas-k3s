@@ -1,20 +1,20 @@
 package namespaces.databases
 
 import dsl.AppScope
-import dsl.config.SealedSecret
-import dsl.config.SealedSecretRef
-import dsl.workloads.ScriptJob
+import dsl.config.SecretRef
+import dsl.sealedsecrets.SealedSecret
+import platform.ScriptJob
 
 /**
  * One Job per user running `<db>.create-user.sh`: idempotently creates the role and its database.
  */
 context(scope: AppScope)
-internal fun CreateUserJobs(users: List<DatabaseUser>, image: String, admin: SealedSecretRef) {
+internal fun CreateUserJobs(users: List<DatabaseUser>, image: String, admin: SecretRef) {
   users.forEach { user ->
     val password =
         SealedSecret(
-            "create-user-${user.role}",
             mapOf("USER_PASSWORD" to user.sealedPassword),
+            purpose = "create-user-${user.role}",
             clusterWide = true,
         )
     ScriptJob("create-user-${user.role}", image, script = "${scope.name}.create-user.sh") {
@@ -33,10 +33,10 @@ internal const val MONITORING_ROLE = "monitoring"
 context(_: AppScope)
 internal fun CreateMonitoringUserJob(
     image: String,
-    admin: SealedSecretRef,
+    admin: SecretRef,
     sealedPassword: Map<String, String>,
 ) {
-  val monitoring = SealedSecret("monitoring", sealedPassword)
+  val monitoring = SealedSecret(sealedPassword, purpose = "monitoring")
   ScriptJob("create-monitoring-user", image) {
     Env {
       Secret(monitoring)

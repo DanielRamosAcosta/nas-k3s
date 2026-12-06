@@ -7,9 +7,8 @@ import imports.k8s.IntOrString
 import imports.k8s.Probe
 import imports.k8s.TcpSocketAction
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
+/** What a probe checks. Without an explicit port it targets the container's main (first) port. */
 fun interface ProbeAction {
   fun applyTo(probe: Probe.Builder, mainPort: () -> Int): Probe.Builder
 }
@@ -38,31 +37,19 @@ fun exec(vararg command: String) = ProbeAction { probe, _ ->
   probe.exec(ExecAction.builder().command(command.toList()).build())
 }
 
-internal fun readinessProbe(action: ProbeAction, mainPort: () -> Int): Probe =
+/** A probe's timing; unset fields keep the Kubernetes defaults. */
+data class ProbeTiming(
+    val initialDelay: Duration? = null,
+    val period: Duration? = null,
+    val timeout: Duration? = null,
+    val failureThreshold: Int? = null,
+)
+
+internal fun probe(action: ProbeAction, timing: ProbeTiming, mainPort: () -> Int): Probe =
     action
         .applyTo(Probe.builder(), mainPort)
-        .initialDelaySeconds(5)
-        .periodSeconds(10)
-        .timeoutSeconds(5)
-        .failureThreshold(3)
-        .build()
-
-internal fun livenessProbe(action: ProbeAction, mainPort: () -> Int): Probe =
-    action
-        .applyTo(Probe.builder(), mainPort)
-        .initialDelaySeconds(15)
-        .periodSeconds(30)
-        .timeoutSeconds(5)
-        .failureThreshold(3)
-        .build()
-
-internal val DEFAULT_STARTUP_TIMEOUT = 5.minutes
-private val STARTUP_PERIOD = 10.seconds
-
-internal fun startupProbe(action: ProbeAction, timeout: Duration, mainPort: () -> Int): Probe =
-    action
-        .applyTo(Probe.builder(), mainPort)
-        .periodSeconds(STARTUP_PERIOD.inWholeSeconds.toInt())
-        .timeoutSeconds(5)
-        .failureThreshold((timeout / STARTUP_PERIOD).toInt())
+        .initialDelaySeconds(timing.initialDelay?.inWholeSeconds?.toInt())
+        .periodSeconds(timing.period?.inWholeSeconds?.toInt())
+        .timeoutSeconds(timing.timeout?.inWholeSeconds?.toInt())
+        .failureThreshold(timing.failureThreshold)
         .build()

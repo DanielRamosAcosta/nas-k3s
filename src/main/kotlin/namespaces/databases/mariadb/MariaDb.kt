@@ -1,16 +1,21 @@
 package namespaces.databases.mariadb
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.config.SealedSecret
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.tcp
-import dsl.workloads.Exporter
+import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
 import namespaces.databases.CreateMonitoringUserJob
 import namespaces.databases.CreateUserJobs
+import platform.App
+import platform.AppData
+import platform.Exporter
+import platform.Namespace
+import platform.Port
+import platform.StatefulProbes
+import platform.Timezone
 
 private const val EXPORTER_DIR = "/etc/mysqld-exporter"
 
@@ -37,7 +42,7 @@ fun MariaDb(image: String, exporterImage: String): ServiceRef =
       CreateUserJobs(MariaDbUser.entries, image, admin)
       CreateMonitoringUserJob(image, admin, Secrets.monitoring)
 
-      val myCnf = SealedSecret("exporter-my-cnf", Secrets.exporterMyCnf)
+      val myCnf = SealedSecret(Secrets.exporterMyCnf, purpose = "exporter-my-cnf")
       Exporter(exporterImage, port = 9104) {
         Args("--config.my-cnf=$EXPORTER_DIR/my.cnf")
         Mounts { File(myCnf, EXPORTER_DIR) }

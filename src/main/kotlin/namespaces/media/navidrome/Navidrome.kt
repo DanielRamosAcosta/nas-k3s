@@ -1,13 +1,22 @@
 package namespaces.media.navidrome
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.pod.http
+import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import platform.App
+import platform.AppData
+import platform.ConfigMap
+import platform.IngressRoute
+import platform.MediaLibrary
+import platform.Namespace
+import platform.Port
+import platform.PublicHost
+import platform.StandardProbes
 
 context(_: RootScope)
 fun Navidrome(image: String) =

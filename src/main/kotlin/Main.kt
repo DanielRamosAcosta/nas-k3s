@@ -24,64 +24,66 @@ import namespaces.monitoring.nodeexporter.NodeExporter
 import namespaces.monitoring.nutexporter.NutExporter
 import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
+import platform.NasPolicies
 
-fun main() = render {
-  val valkey =
-      Valkey(
-          "valkey/valkey:9.2.1-alpine",
-          exporterImage = "docker.io/oliver006/redis_exporter:v1.99.0",
+fun main() =
+    render(NasPolicies) {
+      val valkey =
+          Valkey(
+              "valkey/valkey:9.2.1-alpine",
+              exporterImage = "docker.io/oliver006/redis_exporter:v1.99.0",
+          )
+      val postgres =
+          Postgres(
+              "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0",
+              exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
+          )
+      val mariadb =
+          MariaDb(
+              "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201",
+              exporterImage = "quay.io/prometheus/mysqld-exporter:v0.21.0",
+          )
+
+      Seerr("ghcr.io/danielramosacosta/seerr:sha-d2a5a2b", database = postgres)
+      Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine")
+      val jellyfin = Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
+      Grimmory("grimmory/grimmory:v3.5.1", database = mariadb)
+      Immich(
+          image = "ghcr.io/immich-app/immich-server:v3.4.2",
+          machineLearningImage = "ghcr.io/immich-app/immich-machine-learning:v3.4.2",
+          exporterImage = "eithan1231/immich-exporter:2025-05-12-commit-241dce4",
+          database = postgres,
+          cache = valkey,
       )
-  val postgres =
-      Postgres(
-          "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0",
-          exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
+      Invidious(
+          "quay.io/invidious/invidious:2.20261114.0",
+          companionImage = "quay.io/invidious/invidious-companion:2026.11.27-2476628",
       )
-  val mariadb =
-      MariaDb(
-          "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201",
-          exporterImage = "quay.io/prometheus/mysqld-exporter:v0.21.0",
+      Navidrome("docker.io/deluan/navidrome:0.64.2")
+
+      val radarr = Radarr("ghcr.io/hotio/radarr:release-7.0.3.10918")
+      val sonarr = Sonarr("ghcr.io/hotio/sonarr:release-4.0.20.3014")
+      val lidarr = Lidarr("ghcr.io/hotio/lidarr:release-3.1.6.5079")
+      Prowlarr("ghcr.io/hotio/prowlarr:release-2.7.0.5723", busyboxImage = "busybox:1.38.0")
+      Deluge(
+          "docker.io/linuxserver/deluge:2.2.0",
+          exporterImage = "docker.io/ngosang/deluge-exporter:1.0.2",
       )
+      JDownloader("docker.io/jlesage/jdownloader-2:v26.11.2")
+      Slskd("slskd/slskd:0.26.2")
+      Norznab("ghcr.io/danielramosacosta/norznab:main-8f2d0ee")
+      Beets("lscr.io/linuxserver/beets:2.6.1-ls311")
 
-  Seerr("ghcr.io/danielramosacosta/seerr:sha-d2a5a2b", database = postgres)
-  Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine")
-  val jellyfin = Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
-  Grimmory("grimmory/grimmory:v3.5.1", database = mariadb)
-  Immich(
-      image = "ghcr.io/immich-app/immich-server:v3.4.2",
-      machineLearningImage = "ghcr.io/immich-app/immich-machine-learning:v3.4.2",
-      exporterImage = "eithan1231/immich-exporter:2025-05-12-commit-241dce4",
-      database = postgres,
-      cache = valkey,
-  )
-  Invidious(
-      "quay.io/invidious/invidious:2.20261114.0",
-      companionImage = "quay.io/invidious/invidious-companion:2026.11.27-2476628",
-  )
-  Navidrome("docker.io/deluan/navidrome:0.64.2")
-
-  val radarr = Radarr("ghcr.io/hotio/radarr:release-7.0.3.10918")
-  val sonarr = Sonarr("ghcr.io/hotio/sonarr:release-4.0.20.3014")
-  val lidarr = Lidarr("ghcr.io/hotio/lidarr:release-3.1.6.5079")
-  Prowlarr("ghcr.io/hotio/prowlarr:release-2.7.0.5723", busyboxImage = "busybox:1.38.0")
-  Deluge(
-      "docker.io/linuxserver/deluge:2.2.0",
-      exporterImage = "docker.io/ngosang/deluge-exporter:1.0.2",
-  )
-  JDownloader("docker.io/jlesage/jdownloader-2:v26.11.2")
-  Slskd("slskd/slskd:0.26.2")
-  Norznab("ghcr.io/danielramosacosta/norznab:main-8f2d0ee")
-  Beets("lscr.io/linuxserver/beets:2.6.1-ls311")
-
-  NodeExporter("quay.io/prometheus/node-exporter:v1.13.1")
-  SmartctlExporter("quay.io/prometheuscommunity/smartctl-exporter:v0.15.0")
-  NutExporter("ghcr.io/druggeri/nut_exporter:3.3.0")
-  BlackboxExporter("quay.io/prometheus/blackbox-exporter:v0.29.1")
-  KubeStateMetrics("registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0")
-  Scraparr(
-      "ghcr.io/thecfu/scraparr:3.2.1",
-      jellyfin = jellyfin,
-      radarr = radarr,
-      sonarr = sonarr,
-      lidarr = lidarr,
-  )
-}
+      NodeExporter("quay.io/prometheus/node-exporter:v1.13.1")
+      SmartctlExporter("quay.io/prometheuscommunity/smartctl-exporter:v0.15.0")
+      NutExporter("ghcr.io/druggeri/nut_exporter:3.3.0")
+      BlackboxExporter("quay.io/prometheus/blackbox-exporter:v0.29.1")
+      KubeStateMetrics("registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0")
+      Scraparr(
+          "ghcr.io/thecfu/scraparr:3.2.1",
+          jellyfin = jellyfin,
+          radarr = radarr,
+          sonarr = sonarr,
+          lidarr = lidarr,
+      )
+    }

@@ -1,8 +1,6 @@
-package dsl.workloads
+package platform
 
-import dsl.App
 import dsl.AppScope
-import dsl.Namespace
 import dsl.RootScope
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
@@ -10,6 +8,8 @@ import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.ProbeAction
 import dsl.pod.http
+import dsl.workloads.DaemonSet
+import dsl.workloads.Deployment
 
 /** `<app>-exporter`: the exporter of the app it lives in. */
 context(_: AppScope)

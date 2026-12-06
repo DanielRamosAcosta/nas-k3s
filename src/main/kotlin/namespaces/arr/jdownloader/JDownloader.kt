@@ -1,12 +1,19 @@
 package namespaces.arr.jdownloader
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.pod.http
 import dsl.workloads.Deployment
-import namespaces.MediaOwner
+import platform.App
+import platform.AppData
+import platform.ConfigMap
+import platform.MediaOwner
+import platform.Namespace
+import platform.Port
+import platform.StandardProbes
+import platform.Timezone
 
 context(_: RootScope)
 fun JDownloader(image: String) =

@@ -1,4 +1,12 @@
-package namespaces
+package platform
+
+const val TIMEZONE = "Atlantic/Canary"
+const val DOMAIN = "danielramos.me"
+
+class PublicHost(subdomain: String) {
+  val name = "$subdomain.$DOMAIN"
+  val url = "https://$name"
+}
 
 /** Owner of the media library on the NAS: user 1000, group `users`. */
 object MediaOwner {

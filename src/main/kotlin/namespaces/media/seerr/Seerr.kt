@@ -1,16 +1,24 @@
 package namespaces.media.seerr
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
 import namespaces.databases.postgres.PostgresUser
+import platform.App
+import platform.AppData
+import platform.ConfigMap
+import platform.IngressRoute
+import platform.Namespace
+import platform.Port
+import platform.ProbesWithStartup
+import platform.PublicHost
+import platform.Timezone
 
 context(_: RootScope)
 fun Seerr(image: String, database: ServiceRef) =

@@ -1,8 +1,8 @@
 package namespaces.arr
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.PodScope
@@ -10,7 +10,14 @@ import dsl.pod.Volume
 import dsl.pod.hostPath
 import dsl.pod.http
 import dsl.workloads.Deployment
-import namespaces.MediaOwner
+import platform.App
+import platform.ConfigMap
+import platform.MediaLibrary
+import platform.MediaOwner
+import platform.Namespace
+import platform.Port
+import platform.StandardProbes
+import platform.Timezone
 
 /**
  * Radarr, Sonarr, Lidarr, Prowlarr…: the *arr apps built on the shared Servarr codebase. [library]

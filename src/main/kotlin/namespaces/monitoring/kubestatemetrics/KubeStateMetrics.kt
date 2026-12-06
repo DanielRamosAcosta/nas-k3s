@@ -3,7 +3,8 @@ package namespaces.monitoring.kubestatemetrics
 import dsl.RootScope
 import dsl.pod.ClusterAccess
 import dsl.pod.http
-import dsl.workloads.Exporter
+import dsl.pod.probe
+import platform.Exporter
 
 context(_: RootScope)
 fun KubeStateMetrics(image: String) =

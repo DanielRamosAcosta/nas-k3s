@@ -42,7 +42,6 @@ fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
   val access = ClusterAccessScope().apply(rules)
   val name = workloadName
   val chart = app.chart
-  val namespace = app.namespace.value
 
   KubeServiceAccount(
       chart,
@@ -75,7 +74,7 @@ fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
                       Subject.builder()
                           .kind("ServiceAccount")
                           .name(name)
-                          .namespace(namespace)
+                          .namespace(app.namespace)
                           .build()
                   )
               )

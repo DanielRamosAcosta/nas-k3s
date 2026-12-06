@@ -1,7 +1,7 @@
 package namespaces.databases
 
-import dsl.config.SealedSecret
 import dsl.pod.EnvScope
+import dsl.sealedsecrets.SealedSecret
 
 /**
  * A database role + database named [role]. Its password is sealed cluster-wide, so the very same

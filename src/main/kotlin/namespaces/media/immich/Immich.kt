@@ -1,22 +1,34 @@
 package namespaces.media.immich
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.CrowdsecBouncer
-import dsl.networking.GeoBlock
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
-import dsl.networking.RateLimit
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
+import dsl.pod.probe
+import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.IngressRoute
+import dsl.traefik.RateLimit
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
-import dsl.workloads.Exporter
 import kotlin.time.Duration.Companion.seconds
 import namespaces.databases.DatabasePassword
 import namespaces.databases.postgres.PostgresUser
+import platform.App
+import platform.AppData
+import platform.ColdData
+import platform.ConfigMap
+import platform.CrowdsecBouncer
+import platform.Exporter
+import platform.GeoBlock
+import platform.IngressRoute
+import platform.MetricsPort
+import platform.Namespace
+import platform.Port
+import platform.ProbesWithStartup
+import platform.PublicHost
+import platform.Template
 
 private const val PORT = 2283
 private const val CONFIG_FILE = "/app/config/immich.json"

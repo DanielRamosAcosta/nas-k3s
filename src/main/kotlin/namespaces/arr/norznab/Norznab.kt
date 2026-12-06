@@ -1,12 +1,18 @@
 package namespaces.arr.norznab
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.pod.tcp
+import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
+import platform.App
+import platform.ConfigMap
+import platform.Namespace
+import platform.Port
+import platform.StandardProbes
 
 context(_: RootScope)
 fun Norznab(image: String) =

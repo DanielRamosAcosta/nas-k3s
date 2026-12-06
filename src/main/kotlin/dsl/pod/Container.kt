@@ -2,7 +2,6 @@ package dsl.pod
 
 import dsl.AppScope
 import dsl.K8sDsl
-import dsl.config.ConfigMapRef
 import imports.k8s.Capabilities
 import imports.k8s.Container
 import imports.k8s.ContainerPort
@@ -12,31 +11,28 @@ import imports.k8s.Quantity
 import imports.k8s.ResourceRequirements
 import imports.k8s.SecurityContext
 import imports.k8s.VolumeMount
-import kotlin.time.Duration
 
-data class NamedPort(
-    val name: String,
-    val number: Int,
-    val scrapePath: String? = null,
-    val udp: Boolean = false,
-)
+data class NamedPort(val name: String, val number: Int, val udp: Boolean = false)
 
 @K8sDsl
 class ContainerScope
 internal constructor(
     internal val app: AppScope,
     internal val pod: PodScope,
-    internal val workload: String,
     internal val name: String,
     private val image: String,
 ) {
-  var imagePullPolicy = "IfNotPresent"
+  var imagePullPolicy: String? = null
 
   internal val ports = mutableListOf<NamedPort>()
-  private var command: List<String>? = null
-  private var args: List<String>? = null
   internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
+
+  /** Annotations this container asks its Service to carry (e.g. a scraping integration's). */
+  internal val serviceAnnotations = mutableMapOf<String, String>()
+
+  private var command: List<String>? = null
+  private var args: List<String>? = null
   private var allowPrivilegeEscalation: Boolean? = null
   private var dropAllCapabilities = false
   private var privileged: Boolean? = null
@@ -55,15 +51,8 @@ internal constructor(
     this.args = args.toList()
   }
 
-  fun Port(number: Int, scrape: Boolean = false) = Port("http", number, scrape)
-
-  fun Port(name: String, number: Int, scrape: Boolean = false, udp: Boolean = false) {
-    ports += NamedPort(name, number, if (scrape) "/metrics" else null, udp)
-  }
-
-  /** Named `metrics` and scraped by Prometheus through the Service. */
-  fun MetricsPort(number: Int, path: String = "/metrics") {
-    ports += NamedPort("metrics", number, path)
+  fun Port(name: String, number: Int, udp: Boolean = false) {
+    ports += NamedPort(name, number, udp)
   }
 
   fun Env(content: EnvScope.() -> Unit) {
@@ -74,24 +63,19 @@ internal constructor(
     MountsScope(this).content()
   }
 
-  fun RunScript(script: ConfigMapRef, shell: String = "/bin/bash") {
-    Mounts { File(script, "/mnt/scripts") }
-    Command(shell, "/mnt/scripts/${script.fileName}")
+  fun Requests(cpu: String? = null, memory: String? = null) {
+    cpu?.let { requests["cpu"] = Quantity.fromString(it) }
+    memory?.let { requests["memory"] = Quantity.fromString(it) }
   }
 
-  /** The host GPU (/dev/dri), shared through the generic device plugin. */
-  fun Gpu() {
-    limits["squat.ai/dri"] = Quantity.fromString("1")
+  fun Limits(cpu: String? = null, memory: String? = null) {
+    cpu?.let { limits["cpu"] = Quantity.fromString(it) }
+    memory?.let { limits["memory"] = Quantity.fromString(it) }
   }
 
-  fun Requests(cpu: String, memory: String) {
-    requests["cpu"] = Quantity.fromString(cpu)
-    requests["memory"] = Quantity.fromString(memory)
-  }
-
-  fun Limits(cpu: String, memory: String) {
-    limits["cpu"] = Quantity.fromString(cpu)
-    limits["memory"] = Quantity.fromString(memory)
+  /** Limit on any resource, extended ones included (devices exposed by a device plugin…). */
+  fun Limit(resource: String, quantity: Any) {
+    limits[resource] = Quantity.fromString(quantity.toString())
   }
 
   fun Unprivileged() {
@@ -99,7 +83,6 @@ internal constructor(
     dropAllCapabilities = true
   }
 
-  /** Full access to the host's devices (e.g. reading SMART data from the disks). */
   fun Privileged() {
     privileged = true
   }
@@ -108,40 +91,23 @@ internal constructor(
     readOnlyRootFilesystem = true
   }
 
-  fun Readiness(action: ProbeAction) {
-    readiness = { mainPort -> readinessProbe(action, mainPort) }
+  fun Readiness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+    readiness = { mainPort -> probe(action, timing, mainPort) }
   }
 
-  fun Liveness(action: ProbeAction) {
-    liveness = { mainPort -> livenessProbe(action, mainPort) }
+  fun Liveness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+    liveness = { mainPort -> probe(action, timing, mainPort) }
   }
 
-  fun Startup(action: ProbeAction, timeout: Duration = DEFAULT_STARTUP_TIMEOUT) {
-    startup = { mainPort -> startupProbe(action, timeout, mainPort) }
-  }
-
-  fun StandardProbes(action: ProbeAction) {
-    Readiness(action)
-    Liveness(action)
-  }
-
-  fun ProbesWithStartup(action: ProbeAction, startupTimeout: Duration = DEFAULT_STARTUP_TIMEOUT) {
-    Readiness(action)
-    Liveness(action)
-    Startup(action, startupTimeout)
-  }
-
-  /** No liveness probe: a database must never be killed for being slow to answer. */
-  fun StatefulProbes(action: ProbeAction) {
-    Readiness(action)
-    Startup(action)
+  fun Startup(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+    startup = { mainPort -> probe(action, timing, mainPort) }
   }
 
   internal fun build(volumeName: (Volume) -> String): Container =
       Container.builder()
           .name(name)
           .image(image)
-          .imagePullPolicy(imagePullPolicy)
+          .imagePullPolicy(imagePullPolicy ?: pod.defaults.imagePullPolicy)
           .command(command)
           .args(args)
           .env(env.distinct().ifEmpty { null })
@@ -168,25 +134,7 @@ internal constructor(
                   }
                   .ifEmpty { null }
           )
-          .securityContext(
-              if (
-                  listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem).all {
-                    it == null
-                  } && !dropAllCapabilities
-              )
-                  null
-              else
-                  SecurityContext.builder()
-                      .allowPrivilegeEscalation(allowPrivilegeEscalation)
-                      .capabilities(
-                          if (dropAllCapabilities)
-                              Capabilities.builder().drop(listOf("ALL")).build()
-                          else null
-                      )
-                      .privileged(privileged)
-                      .readOnlyRootFilesystem(readOnlyRootFilesystem)
-                      .build()
-          )
+          .securityContext(buildSecurityContext())
           .resources(
               if (requests.isEmpty() && limits.isEmpty()) null
               else
@@ -199,6 +147,23 @@ internal constructor(
           .livenessProbe(liveness?.invoke(::mainPort))
           .startupProbe(startup?.invoke(::mainPort))
           .build()
+
+  private fun buildSecurityContext(): SecurityContext? =
+      if (
+          listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem).all { it == null } &&
+              !dropAllCapabilities
+      )
+          null
+      else
+          SecurityContext.builder()
+              .allowPrivilegeEscalation(allowPrivilegeEscalation)
+              .capabilities(
+                  if (dropAllCapabilities) Capabilities.builder().drop(listOf("ALL")).build()
+                  else null
+              )
+              .privileged(privileged)
+              .readOnlyRootFilesystem(readOnlyRootFilesystem)
+              .build()
 
   private fun mainPort(): Int =
       checkNotNull(ports.firstOrNull()) { "Container '$name' has no port for its probes" }.number

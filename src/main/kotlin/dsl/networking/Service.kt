@@ -1,7 +1,6 @@
 package dsl.networking
 
 import dsl.AppScope
-import dsl.Namespace
 import dsl.workloads.Workload
 import imports.k8s.IntOrString
 import imports.k8s.KubeService
@@ -10,12 +9,13 @@ import imports.k8s.ObjectMeta
 import imports.k8s.ServicePort
 import imports.k8s.ServiceSpec
 
-class ServiceRef internal constructor(val name: String, val port: Int, namespace: Namespace) {
-  val host = "$name.${namespace.value}.svc.cluster.local"
+class ServiceRef internal constructor(val name: String, val port: Int, namespace: String) {
+  val host = "$name.$namespace.svc.cluster.local"
 
   fun url(scheme: String = "http") = "$scheme://$host:$port"
 }
 
+/** Exposes every port of the workload's containers, as `<container>-<port>`. */
 context(scope: AppScope)
 fun ServiceFor(workload: Workload): ServiceRef {
   val ports =
@@ -29,6 +29,12 @@ fun ServiceFor(workload: Workload): ServiceRef {
               .build()
         }
       }
+  val annotations =
+      workload.containers.fold(emptyMap<String, String>()) { all, container ->
+        val clash = all.keys intersect container.serviceAnnotations.keys
+        check(clash.isEmpty()) { "Workload '${workload.name}' sets $clash twice on its Service" }
+        all + container.serviceAnnotations
+      }
 
   KubeService(
       scope.chart,
@@ -38,9 +44,7 @@ fun ServiceFor(workload: Workload): ServiceRef {
               ObjectMeta.builder()
                   .name(workload.name)
                   .labels(workload.selector)
-                  .annotations(
-                      scrapedPort(workload)?.let { prometheusScrape(it.number, it.scrapePath!!) }
-                  )
+                  .annotations(annotations.ifEmpty { null })
                   .build()
           )
           .spec(ServiceSpec.builder().selector(workload.selector).ports(ports).build())
@@ -48,17 +52,3 @@ fun ServiceFor(workload: Workload): ServiceRef {
   )
   return ServiceRef(workload.name, ports.first().port.toInt(), scope.namespace)
 }
-
-private fun prometheusScrape(port: Int, path: String) =
-    mapOf(
-        "prometheus.io/scrape" to "true",
-        "prometheus.io/port" to "$port",
-        "prometheus.io/path" to path,
-    )
-
-private fun scrapedPort(workload: Workload) =
-    workload.containers
-        .flatMap { it.ports }
-        .filter { it.scrapePath != null }
-        .also { check(it.size <= 1) { "Workload '${workload.name}' scrapes several ports" } }
-        .singleOrNull()

@@ -1,12 +1,20 @@
 package namespaces.arr.slskd
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.pod.http
+import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
-import namespaces.MediaOwner
+import platform.App
+import platform.ConfigMap
+import platform.MediaLibrary
+import platform.MediaOwner
+import platform.Namespace
+import platform.Port
+import platform.ProbesWithStartup
+import platform.Timezone
 
 private const val SHARED_DIR = "/music"
 

@@ -1,14 +1,14 @@
 package namespaces.databases.postgres
 
 import dsl.AppScope
-import dsl.config.SealedSecretRef
+import dsl.config.SecretRef
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
 import dsl.workloads.Schedule
-import dsl.workloads.ScriptCronJob
+import platform.ScriptCronJob
 
 context(_: AppScope)
-internal fun Backups(image: String, admin: SealedSecretRef) {
+internal fun Backups(image: String, admin: SecretRef) {
   BackupScript("logical-dump", Schedule.daily(hour = 1), image) { Env { PgPassword(admin) } }
   BackupScript("logical-prune", Schedule.daily(hour = 4), image)
 
@@ -36,5 +36,5 @@ private fun BackupScript(
     }
 
 /** libpq reads `PGPASSWORD`; the admin secret stores it as `POSTGRES_PASSWORD`. */
-private fun EnvScope.PgPassword(admin: SealedSecretRef) =
+private fun EnvScope.PgPassword(admin: SecretRef) =
     Secret("PGPASSWORD", admin, key = "POSTGRES_PASSWORD")

@@ -8,27 +8,38 @@ import imports.k8s.ObjectMeta
 
 class ConfigMapRef internal constructor(val name: String, val fileName: String)
 
+/** ConfigMap holding a single file of the app's resource directory, keyed by its file name. */
 context(scope: AppScope)
 fun ConfigMap(fileName: String): ConfigMapRef =
-    scope.configMaps.getOrPut(fileName) { emitConfigMap(fileName) }
+    scope.once("configmap:$fileName") {
+      val resource = "${scope.resourceDir}/$fileName"
+      val content =
+          checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
+                "Resource not found: $resource"
+              }
+              .readText()
+      val ref = ConfigMapRef(toDnsLabel(fileName), fileName)
+      KubeConfigMap(
+          scope.chart,
+          "configmap-${ref.name}",
+          KubeConfigMapProps.builder()
+              .metadata(ObjectMeta.builder().name(ref.name).build())
+              .data(mapOf(fileName to content))
+              .build(),
+      )
+      ref
+    }
 
+/** ConfigMap [name] with plain values, typically consumed as environment variables. */
 context(scope: AppScope)
-private fun emitConfigMap(fileName: String): ConfigMapRef {
-  val resource = "${scope.resourceDir}/$fileName"
-  val content =
-      checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
-            "Resource not found: $resource"
-          }
-          .readText()
-  val ref = ConfigMapRef(toDnsLabel(fileName), fileName)
-
+internal fun ValuesConfigMap(name: String, values: Map<String, Any>): List<String> {
   KubeConfigMap(
       scope.chart,
-      "configmap-${ref.name}",
+      "configmap-$name",
       KubeConfigMapProps.builder()
-          .metadata(ObjectMeta.builder().name(ref.name).build())
-          .data(mapOf(fileName to content))
+          .metadata(ObjectMeta.builder().name(name).build())
+          .data(values.mapValues { it.value.toString() })
           .build(),
   )
-  return ref
+  return values.keys.sorted()
 }

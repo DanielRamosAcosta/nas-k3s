@@ -1,8 +1,10 @@
 package namespaces.monitoring.nutexporter
 
 import dsl.RootScope
+import dsl.pod.probe
 import dsl.pod.tcp
-import dsl.workloads.Exporter
+import dsl.sealedsecrets.SealedSecret
+import platform.Exporter
 
 context(_: RootScope)
 fun NutExporter(image: String) =

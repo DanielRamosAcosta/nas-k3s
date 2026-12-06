@@ -1,16 +1,23 @@
 package namespaces.media.invidious
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
 import dsl.networking.ServiceFor
 import dsl.pod.HostPathType
 import dsl.pod.tcp
+import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
 import namespaces.databases.postgres.PostgresUser
+import platform.App
+import platform.AppData
+import platform.IngressRoute
+import platform.Namespace
+import platform.Port
+import platform.PublicHost
+import platform.StandardProbes
+import platform.Template
 
 context(_: RootScope)
 fun Invidious(image: String, companionImage: String) =

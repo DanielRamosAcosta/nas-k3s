@@ -1,17 +1,25 @@
 package namespaces.media.grimmory
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
-import dsl.networking.IngressRoute
-import dsl.networking.PublicHost
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.databases.DatabasePassword
 import namespaces.databases.mariadb.MariaDbUser
+import platform.App
+import platform.ColdData
+import platform.ConfigMap
+import platform.IngressRoute
+import platform.Namespace
+import platform.Port
+import platform.ProbesWithStartup
+import platform.PublicHost
+import platform.Timezone
 
 context(_: RootScope)
 fun Grimmory(image: String, database: ServiceRef) =

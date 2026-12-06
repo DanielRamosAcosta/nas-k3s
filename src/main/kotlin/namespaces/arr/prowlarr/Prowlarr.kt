@@ -1,6 +1,7 @@
 package namespaces.arr.prowlarr
 
 import dsl.RootScope
+import dsl.pod.Volume
 import namespaces.arr.Servarr
 
 context(_: RootScope)

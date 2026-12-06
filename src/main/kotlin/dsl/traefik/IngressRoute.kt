@@ -1,7 +1,8 @@
-package dsl.networking
+package dsl.traefik
 
 import dsl.AppScope
 import dsl.K8sDsl
+import dsl.networking.ServiceRef
 import org.cdk8s.ApiObject
 import org.cdk8s.ApiObjectMetadata
 import org.cdk8s.ApiObjectProps
@@ -9,11 +10,11 @@ import org.cdk8s.JsonPatch
 
 @K8sDsl
 class IngressRouteScope
-internal constructor(private val host: PublicHost, private val service: ServiceRef) {
+internal constructor(private val host: String, private val service: ServiceRef) {
   internal val routes = mutableListOf<Map<String, Any>>()
 
   fun PathPrefix(prefix: String, middlewares: List<MiddlewareRef> = emptyList()) {
-    routes += route("Host(`${host.name}`) && PathPrefix(`$prefix`)", middlewares)
+    routes += route("Host(`$host`) && PathPrefix(`$prefix`)", middlewares)
   }
 
   internal fun route(match: String, middlewares: List<MiddlewareRef>): Map<String, Any> = buildMap {
@@ -24,15 +25,21 @@ internal constructor(private val host: PublicHost, private val service: ServiceR
   }
 }
 
+/**
+ * Traefik IngressRoute `<service>-ingressroute` serving [host] over TLS, plus any [extraRoutes]
+ * (more specific matches on the same host).
+ */
 context(scope: AppScope)
 fun IngressRoute(
     service: ServiceRef,
-    host: PublicHost,
+    host: String,
     middlewares: List<MiddlewareRef> = emptyList(),
+    entryPoint: String = "websecure",
+    tlsStore: String = "default",
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val routes = IngressRouteScope(host, service)
-  val hostRoute = routes.route("Host(`${host.name}`)", middlewares)
+  val hostRoute = routes.route("Host(`$host`)", middlewares)
   routes.extraRoutes()
 
   ApiObject(
@@ -48,9 +55,9 @@ fun IngressRoute(
           JsonPatch.add(
               "/spec",
               mapOf(
-                  "entryPoints" to listOf("websecure"),
+                  "entryPoints" to listOf(entryPoint),
                   "routes" to listOf(hostRoute) + routes.routes,
-                  "tls" to mapOf("store" to mapOf("name" to "default")),
+                  "tls" to mapOf("store" to mapOf("name" to tlsStore)),
               ),
           )
       )

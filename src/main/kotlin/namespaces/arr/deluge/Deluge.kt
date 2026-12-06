@@ -1,14 +1,22 @@
 package namespaces.arr.deluge
 
 import dsl.App
-import dsl.Namespace
 import dsl.RootScope
+import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
 import dsl.networking.ServiceRef
 import dsl.pod.http
+import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
-import dsl.workloads.Exporter
-import namespaces.MediaOwner
+import platform.App
+import platform.ConfigMap
+import platform.Exporter
+import platform.MediaLibrary
+import platform.MediaOwner
+import platform.Namespace
+import platform.Port
+import platform.StandardProbes
+import platform.Timezone
 
 private const val PEER_PORT = 58946
 
