@@ -62,7 +62,7 @@ spec:
         name: jdownloader
         ports:
         - containerPort: 5800
-          name: web
+          name: http
         - containerPort: 3129
           name: myjd
         readinessProbe:

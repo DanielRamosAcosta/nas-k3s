@@ -37,7 +37,7 @@ spec:
         name: node-exporter
         ports:
         - containerPort: 9100
-          name: node-exporter
+          name: metrics
         readinessProbe:
           failureThreshold: 3
           initialDelaySeconds: 5

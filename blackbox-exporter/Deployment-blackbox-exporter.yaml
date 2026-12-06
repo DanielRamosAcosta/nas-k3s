@@ -34,7 +34,7 @@ spec:
         name: blackbox-exporter
         ports:
         - containerPort: 9115
-          name: http
+          name: metrics
         readinessProbe:
           failureThreshold: 3
           httpGet:

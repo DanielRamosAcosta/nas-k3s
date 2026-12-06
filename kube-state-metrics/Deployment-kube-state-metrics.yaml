@@ -35,7 +35,7 @@ spec:
         name: kube-state-metrics
         ports:
         - containerPort: 8080
-          name: http-metrics
+          name: metrics
         readinessProbe:
           failureThreshold: 3
           httpGet:

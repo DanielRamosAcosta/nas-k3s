@@ -30,7 +30,7 @@ spec:
         name: smartctl-exporter
         ports:
         - containerPort: 9633
-          name: smartctl
+          name: metrics
         readinessProbe:
           failureThreshold: 3
           initialDelaySeconds: 5
@@ -41,8 +41,6 @@ spec:
         securityContext:
           privileged: true
           readOnlyRootFilesystem: true
-          runAsGroup: 0
-          runAsUser: 0
         volumeMounts:
         - mountPath: /dev
           name: dev
@@ -50,6 +48,9 @@ spec:
           name: udev
           readOnly: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
       tolerations:
       - effect: NoSchedule
         operator: Exists

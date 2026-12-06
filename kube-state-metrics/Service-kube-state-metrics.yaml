@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: kube-state-metrics-http-metrics
+  - name: kube-state-metrics-metrics
     port: 8080
     targetPort: 8080
   selector:

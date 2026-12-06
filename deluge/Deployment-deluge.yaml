@@ -57,7 +57,7 @@ spec:
         name: deluge
         ports:
         - containerPort: 8112
-          name: web
+          name: http
         - containerPort: 58846
           name: daemon
         - containerPort: 58946

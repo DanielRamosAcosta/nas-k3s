@@ -8,7 +8,7 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: deluge-web
+  - name: deluge-http
     port: 8112
     targetPort: 8112
   - name: deluge-daemon

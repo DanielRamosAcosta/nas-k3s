@@ -76,9 +76,6 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 5
-        securityContext:
-          runAsGroup: 100
-          runAsUser: 1000
         startupProbe:
           failureThreshold: 30
           httpGet:
@@ -100,6 +97,9 @@ spec:
           name: slskd-yml
           subPath: slskd.yml
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 100
+        runAsUser: 1000
       volumes:
       - hostPath:
           path: /data/arr/slskd

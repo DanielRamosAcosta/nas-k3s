@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: node-exporter-node-exporter
+  - name: node-exporter-metrics
     port: 9100
     targetPort: 9100
   selector:

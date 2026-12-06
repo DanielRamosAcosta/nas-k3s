@@ -38,7 +38,7 @@ spec:
         name: nut-exporter
         ports:
         - containerPort: 9199
-          name: nut
+          name: metrics
         readinessProbe:
           failureThreshold: 3
           initialDelaySeconds: 5
