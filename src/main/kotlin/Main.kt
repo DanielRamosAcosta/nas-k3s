@@ -1,4 +1,7 @@
 import dsl.render
+import namespaces.arr.lidarr.Lidarr
+import namespaces.arr.radarr.Radarr
+import namespaces.arr.sonarr.Sonarr
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.valkey.Valkey
@@ -43,4 +46,8 @@ fun main() = render {
       companionImage = "quay.io/invidious/invidious-companion:2026.11.27-2476628",
   )
   Navidrome("docker.io/deluan/navidrome:0.64.2")
+
+  Radarr("ghcr.io/hotio/radarr:release-7.0.3.10918")
+  Sonarr("ghcr.io/hotio/sonarr:release-4.0.20.3014")
+  Lidarr("ghcr.io/hotio/lidarr:release-3.1.6.5079")
 }

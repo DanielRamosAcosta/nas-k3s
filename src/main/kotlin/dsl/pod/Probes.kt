@@ -2,6 +2,7 @@ package dsl.pod
 
 import imports.k8s.ExecAction
 import imports.k8s.HttpGetAction
+import imports.k8s.HttpHeader
 import imports.k8s.IntOrString
 import imports.k8s.Probe
 import imports.k8s.TcpSocketAction
@@ -19,11 +20,15 @@ fun tcp(port: Int? = null) = ProbeAction { probe, mainPort ->
   )
 }
 
-fun http(path: String, port: Int? = null) = ProbeAction { probe, mainPort ->
+/**
+ * [host]: `Host` header, for apps that filter requests by hostname (the kubelet sends the pod IP).
+ */
+fun http(path: String, port: Int? = null, host: String? = null) = ProbeAction { probe, mainPort ->
   probe.httpGet(
       HttpGetAction.builder()
           .path(path)
           .port(IntOrString.fromNumber(port ?: mainPort()))
+          .httpHeaders(host?.let { listOf(HttpHeader.builder().name("Host").value(it).build()) })
           .scheme("HTTP")
           .build()
   )
