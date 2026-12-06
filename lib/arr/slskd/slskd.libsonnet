@@ -31,10 +31,10 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
                     volumeMount.new('incomplete', '/incomplete'),
                     u.volumeMount.fromFile(self.configFile, '/app'),
                   ]) +
-                  container.securityContext.withRunAsUser(1000) +
-                  container.securityContext.withRunAsGroup(100) +
                   u.probes.withStartup.http('/health', 5030),
                 ]) +
+                deployment.spec.template.spec.securityContext.withRunAsUser(1000) +
+                deployment.spec.template.spec.securityContext.withRunAsGroup(100) +
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromHostPath('app', '/data/arr/slskd'),
                   u.volume.fromHostPath('music', '/cold-data/media/music/library/all'),

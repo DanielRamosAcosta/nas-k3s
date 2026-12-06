@@ -16,7 +16,7 @@ local secrets = import 'monitoring/nut-exporter/nut-exporter.secrets.json';
                  container.withArgs([
                    '--nut.username=monuser',
                  ]) +
-                 container.withPorts(containerPort.new('nut', 9199)) +
+                 container.withPorts(containerPort.new('metrics', 9199)) +
                  container.withEnv(
                    u.envVars.fromSealedSecret(self.sealedSecret)
                  ) +

@@ -12,10 +12,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   new():: {
     daemonSet: daemonSet.new('smartctl-exporter', containers=[
                  container.new('smartctl-exporter', u.image(versions.smartctlExporter.image, versions.smartctlExporter.version)) +
-                 container.withPorts(containerPort.new('smartctl', 9633)) +
+                 container.withPorts(containerPort.new('metrics', 9633)) +
                  container.securityContext.withPrivileged(true) +
-                 container.securityContext.withRunAsUser(0) +
-                 container.securityContext.withRunAsGroup(0) +
                  container.securityContext.withReadOnlyRootFilesystem(true) +
                  container.withVolumeMounts([
                    volumeMount.new('dev', '/dev'),
@@ -23,6 +21,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  ]) +
                  u.probes.tcp(9633),
                ]) +
+               daemonSet.spec.template.spec.securityContext.withRunAsUser(0) +
+               daemonSet.spec.template.spec.securityContext.withRunAsGroup(0) +
                daemonSet.spec.template.spec.withVolumes([
                  volume.fromHostPath('dev', '/dev') + volume.hostPath.withType('Directory'),
                  volume.fromHostPath('udev', '/run/udev') + volume.hostPath.withType('Directory'),

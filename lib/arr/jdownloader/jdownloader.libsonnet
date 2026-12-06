@@ -13,7 +13,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     deployment: deployment.new('jdownloader', replicas=1, containers=[
                   container.new('jdownloader', u.image(versions.jdownloader.image, versions.jdownloader.version)) +
                   container.withPorts([
-                    containerPort.new('web', 5800),
+                    containerPort.new('http', 5800),
                     containerPort.new('myjd', 3129),
                   ]) +
                   container.withEnv(

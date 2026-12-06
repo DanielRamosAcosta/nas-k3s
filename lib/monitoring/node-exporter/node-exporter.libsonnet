@@ -21,7 +21,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    '--collector.netclass',
                  ]) +
                  container.withPorts(
-                   [containerPort.new('node-exporter', 9100)]
+                   [containerPort.new('metrics', 9100)]
                  ) + container.withVolumeMounts([
                    volumeMount.new('host', '/host', true),
                    volumeMount.new('proc', '/host/proc', true),
