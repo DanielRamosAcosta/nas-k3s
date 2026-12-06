@@ -93,6 +93,7 @@ spec:
         volumeMounts:
         - mountPath: /app/config
           name: config
+      enableServiceLinks: false
       securityContext:
         runAsGroup: 1000
         runAsUser: 1000

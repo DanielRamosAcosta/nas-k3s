@@ -86,6 +86,7 @@ spec:
           readOnly: true
         - mountPath: /data
           name: data
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /cold-data/media/music/library

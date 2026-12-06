@@ -86,6 +86,7 @@ spec:
               readOnly: true
             - mountPath: /backups
               name: backups
+          enableServiceLinks: false
           restartPolicy: OnFailure
           securityContext:
             runAsGroup: 1000

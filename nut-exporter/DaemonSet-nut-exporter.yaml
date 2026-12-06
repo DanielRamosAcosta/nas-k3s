@@ -47,6 +47,7 @@ spec:
             port: 9199
           timeoutSeconds: 5
       dnsPolicy: ClusterFirstWithHostNet
+      enableServiceLinks: false
       hostNetwork: true
       tolerations:
       - effect: NoSchedule

@@ -31,6 +31,7 @@ spec:
           name: device-plugins
         - mountPath: /dev
           name: dev
+      enableServiceLinks: false
       tolerations:
       - effect: NoSchedule
         operator: Exists

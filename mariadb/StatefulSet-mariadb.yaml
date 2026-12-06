@@ -52,6 +52,7 @@ spec:
         volumeMounts:
         - mountPath: /config
           name: config
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/mariadb/data

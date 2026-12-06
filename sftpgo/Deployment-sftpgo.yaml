@@ -68,6 +68,7 @@ spec:
         - mountPath: /etc/sftpgo/sftpgo.json
           name: sftpgo-json
           subPath: sftpgo.json
+      enableServiceLinks: false
       securityContext:
         fsGroup: 0
         runAsGroup: 0

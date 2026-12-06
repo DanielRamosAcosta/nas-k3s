@@ -62,6 +62,7 @@ spec:
         - mountPath: /etc/machine-id
           name: machine-id
           readOnly: true
+      enableServiceLinks: false
       serviceAccount: promtail
       tolerations:
       - effect: NoSchedule

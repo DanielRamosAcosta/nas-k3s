@@ -212,6 +212,7 @@ spec:
         - mountPath: /usr/share/grafana/conf/provisioning/datasources/victoriametrics.yaml
           name: victoriametrics-yaml
           subPath: victoriametrics.yaml
+      enableServiceLinks: false
       volumes:
       - configMap:
           name: loki-yaml

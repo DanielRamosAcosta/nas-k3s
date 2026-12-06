@@ -56,6 +56,7 @@ spec:
         - mountPath: /etc/loki/local-config.yaml
           name: local-config-yaml
           subPath: local-config.yaml
+      enableServiceLinks: false
       securityContext:
         fsGroup: 10001
         fsGroupChangePolicy: OnRootMismatch

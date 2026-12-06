@@ -39,3 +39,4 @@ spec:
         image: docker.io/favonia/cloudflare-ddns:1.18.0
         imagePullPolicy: IfNotPresent
         name: cloudflare-ddns
+      enableServiceLinks: false

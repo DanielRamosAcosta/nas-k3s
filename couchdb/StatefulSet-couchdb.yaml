@@ -59,6 +59,7 @@ spec:
         - mountPath: /opt/couchdb/etc/local.d/couchdb.config.ini
           name: couchdb-config-ini
           subPath: couchdb.config.ini
+      enableServiceLinks: false
       securityContext:
         fsGroup: 5984
         runAsGroup: 5984

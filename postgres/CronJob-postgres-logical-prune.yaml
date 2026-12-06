@@ -28,6 +28,7 @@ spec:
             - mountPath: /mnt/scripts/postgres.logical-prune.sh
               name: postgres-logical-prune-sh
               subPath: postgres.logical-prune.sh
+          enableServiceLinks: false
           restartPolicy: OnFailure
           volumes:
           - hostPath:

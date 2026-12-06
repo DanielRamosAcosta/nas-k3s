@@ -35,6 +35,7 @@ spec:
               readOnly: true
             - mountPath: /mnt/dest
               name: dest
+          enableServiceLinks: false
           restartPolicy: OnFailure
           securityContext:
             runAsGroup: 1000

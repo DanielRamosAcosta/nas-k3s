@@ -79,6 +79,7 @@ spec:
           name: config
         - mountPath: /output
           name: output
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/jdownloader/config

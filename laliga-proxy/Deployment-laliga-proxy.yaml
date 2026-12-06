@@ -116,3 +116,4 @@ spec:
           requests:
             cpu: 10m
             memory: 16Mi
+      enableServiceLinks: false

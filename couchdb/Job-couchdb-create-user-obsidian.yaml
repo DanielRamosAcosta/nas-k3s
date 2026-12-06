@@ -46,6 +46,7 @@ spec:
         - mountPath: /mnt/scripts/couchdb.create-user.sh
           name: couchdb-create-user-sh
           subPath: couchdb.create-user.sh
+      enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:
       - configMap:

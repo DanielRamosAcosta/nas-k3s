@@ -50,6 +50,7 @@ spec:
         - mountPath: /etc/mysqld-exporter/my.cnf
           name: mariadb-exporter-my-cnf-sealed-secret
           subPath: my.cnf
+      enableServiceLinks: false
       volumes:
       - name: mariadb-exporter-my-cnf-sealed-secret
         secret:

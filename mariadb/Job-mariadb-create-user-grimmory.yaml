@@ -32,6 +32,7 @@ spec:
         - mountPath: /mnt/scripts/mariadb.create-user.sh
           name: mariadb-create-user-sh
           subPath: mariadb.create-user.sh
+      enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:
       - configMap:

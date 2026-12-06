@@ -69,6 +69,7 @@ spec:
         - mountPath: /media
           name: media
           readOnly: true
+      enableServiceLinks: false
       securityContext:
         fsGroup: 1000
         supplementalGroups:

@@ -99,6 +99,7 @@ spec:
         - mountPath: /app/slskd.yml
           name: slskd-yml
           subPath: slskd.yml
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/arr/slskd

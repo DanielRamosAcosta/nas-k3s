@@ -38,6 +38,7 @@ spec:
             - mountPath: /mnt/scripts/postgres.restore.sh
               name: postgres-restore-sh
               subPath: postgres.restore.sh
+          enableServiceLinks: false
           restartPolicy: Never
           volumes:
           - hostPath:

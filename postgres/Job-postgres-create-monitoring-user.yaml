@@ -30,6 +30,7 @@ spec:
         - mountPath: /mnt/scripts/postgres.create-monitoring-user.sh
           name: postgres-create-monitoring-user-sh
           subPath: postgres.create-monitoring-user.sh
+      enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:
       - configMap:

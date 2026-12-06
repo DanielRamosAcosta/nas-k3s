@@ -39,3 +39,4 @@ spec:
           tcpSocket:
             port: 6379
           timeoutSeconds: 5
+      enableServiceLinks: false

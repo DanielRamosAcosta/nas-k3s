@@ -79,6 +79,7 @@ spec:
           name: config
         - mountPath: /data
           name: data
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/arr/deluge

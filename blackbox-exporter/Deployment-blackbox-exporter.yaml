@@ -48,6 +48,7 @@ spec:
         - mountPath: /etc/blackbox_exporter/config.yml
           name: config-yml
           subPath: config.yml
+      enableServiceLinks: false
       volumes:
       - configMap:
           name: config-yml

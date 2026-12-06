@@ -66,6 +66,7 @@ spec:
         - mountPath: /etc/vm-license/vm-license
           name: victoriametrics-license-sealed-secret
           subPath: vm-license
+      enableServiceLinks: false
       serviceAccount: victoriametrics
       volumes:
       - configMap:

@@ -107,6 +107,7 @@ spec:
           name: rendered
           readOnly: true
           subPath: immich.json
+      enableServiceLinks: false
       initContainers:
       - command:
         - sh

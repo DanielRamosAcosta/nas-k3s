@@ -52,6 +52,7 @@ spec:
           name: squaremap-nginx-conf
           readOnly: true
           subPath: default.conf
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/minecraft/plugins/squaremap/web

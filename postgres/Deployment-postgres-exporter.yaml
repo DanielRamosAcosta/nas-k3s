@@ -69,6 +69,7 @@ spec:
         - mountPath: /etc/postgres-exporter/postgres-queries.yml
           name: postgres-queries-yml
           subPath: postgres-queries.yml
+      enableServiceLinks: false
       volumes:
       - configMap:
           name: postgres-queries-yml

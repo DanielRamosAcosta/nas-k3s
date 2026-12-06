@@ -32,6 +32,7 @@ spec:
         - mountPath: /mnt/scripts/postgres.create-user.sh
           name: postgres-create-user-sh
           subPath: postgres.create-user.sh
+      enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:
       - configMap:

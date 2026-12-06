@@ -75,3 +75,4 @@ spec:
           timeoutSeconds: 5
         securityContext:
           privileged: true
+      enableServiceLinks: false

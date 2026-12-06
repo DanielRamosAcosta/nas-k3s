@@ -49,6 +49,7 @@ spec:
         - mountPath: /run/udev
           name: udev
           readOnly: true
+      enableServiceLinks: false
       tolerations:
       - effect: NoSchedule
         operator: Exists

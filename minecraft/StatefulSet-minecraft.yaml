@@ -149,6 +149,7 @@ spec:
           name: data
         - mountPath: /tmp
           name: tmp
+      enableServiceLinks: false
       securityContext:
         runAsGroup: 1000
         runAsNonRoot: true

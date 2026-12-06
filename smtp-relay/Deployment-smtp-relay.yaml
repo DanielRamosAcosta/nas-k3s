@@ -88,6 +88,7 @@ spec:
         volumeMounts:
         - mountPath: /var/spool/postfix
           name: postfix
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/smtp-relay

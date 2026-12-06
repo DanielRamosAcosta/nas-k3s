@@ -47,3 +47,4 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 5
+      enableServiceLinks: false

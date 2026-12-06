@@ -70,6 +70,7 @@ spec:
         - mountPath: /config/config.yaml
           name: config-yaml
           subPath: config.yaml
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/beets/data

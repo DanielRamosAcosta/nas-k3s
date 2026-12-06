@@ -46,6 +46,7 @@ spec:
         volumeMounts:
         - mountPath: /var/lib/postgresql/data
           name: data
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /data/postgres/data

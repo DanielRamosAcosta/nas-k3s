@@ -53,6 +53,7 @@ spec:
         - mountPath: /etc/tor/torrc
           name: torrc
           subPath: torrc
+      enableServiceLinks: false
       volumes:
       - configMap:
           name: torrc

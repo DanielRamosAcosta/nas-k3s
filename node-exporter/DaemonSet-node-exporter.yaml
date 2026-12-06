@@ -55,6 +55,7 @@ spec:
         - mountPath: /host/sys
           name: sys
           readOnly: true
+      enableServiceLinks: false
       hostNetwork: true
       hostPID: true
       tolerations:

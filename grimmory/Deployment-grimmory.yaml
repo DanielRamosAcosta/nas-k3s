@@ -95,6 +95,7 @@ spec:
         - mountPath: /config/logback-spring.xml
           name: logback-spring-xml
           subPath: logback-spring.xml
+      enableServiceLinks: false
       volumes:
       - hostPath:
           path: /cold-data/grimmory/data
