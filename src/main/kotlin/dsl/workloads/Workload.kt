@@ -4,8 +4,12 @@ import dsl.AppScope
 import dsl.K8sDsl
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
+import imports.k8s.DaemonSetSpec
+import imports.k8s.DaemonSetUpdateStrategy
 import imports.k8s.DeploymentSpec
 import imports.k8s.DeploymentStrategy as K8sDeploymentStrategy
+import imports.k8s.KubeDaemonSet
+import imports.k8s.KubeDaemonSetProps
 import imports.k8s.KubeDeployment
 import imports.k8s.KubeDeploymentProps
 import imports.k8s.KubeStatefulSet
@@ -94,6 +98,30 @@ fun StatefulSet(purpose: String? = null, content: PodScope.() -> Unit): Workload
       // The imported schema marks serviceName as required, but the API server accepts it unset
       // and our StatefulSets never had one.
       .addJsonPatch(JsonPatch.remove("/spec/serviceName"))
+  return workload
+}
+
+context(scope: AppScope)
+fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
+  val name = workloadName(purpose)
+  val pod = PodScope(scope, name, name).apply(content)
+  val workload = Workload(name, pod.containers)
+
+  KubeDaemonSet(
+      scope.chart,
+      "daemonset-$name",
+      KubeDaemonSetProps.builder()
+          .metadata(ObjectMeta.builder().name(name).build())
+          .spec(
+              DaemonSetSpec.builder()
+                  .minReadySeconds(10)
+                  .selector(LabelSelector.builder().matchLabels(workload.selector).build())
+                  .template(pod.buildTemplate(workload.selector, reloaderAnnotation))
+                  .updateStrategy(DaemonSetUpdateStrategy.builder().type("RollingUpdate").build())
+                  .build()
+          )
+          .build(),
+  )
   return workload
 }
 

@@ -25,6 +25,7 @@ fun ServiceFor(workload: Workload): ServiceRef {
               .name("${container.name}-${it.name}")
               .port(it.number)
               .targetPort(IntOrString.fromNumber(it.number))
+              .protocol(if (it.udp) "UDP" else null)
               .build()
         }
       }

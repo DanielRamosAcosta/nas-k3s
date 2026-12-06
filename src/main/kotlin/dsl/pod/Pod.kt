@@ -8,6 +8,7 @@ import imports.k8s.ObjectMeta
 import imports.k8s.PodSecurityContext
 import imports.k8s.PodSpec
 import imports.k8s.PodTemplateSpec
+import imports.k8s.Toleration
 
 private const val RENDERER = "render-config"
 private const val ENVSUBST_IMAGE = "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
@@ -15,12 +16,35 @@ private const val ENVSUBST_IMAGE = "docker.io/bhgedigital/envsubst:v1.0-alpine3.
 @K8sDsl
 open class PodScope
 internal constructor(
-    private val app: AppScope,
+    internal val app: AppScope,
     private val workload: String,
     private val defaultName: String,
 ) {
+  internal val workloadName
+    get() = workload
+
   internal val containers = mutableListOf<ContainerScope>()
   private val initContainers = mutableListOf<ContainerScope>()
+  var hostPID: Boolean? = null
+  private var hostNetwork: Boolean? = null
+  private var dnsPolicy: String? = null
+  private var tolerations: List<Toleration>? = null
+  internal var serviceAccount: String? = null
+
+  /**
+   * Shares the node's network namespace. [clusterDns] keeps resolving cluster services, which host
+   * networking otherwise loses.
+   */
+  fun HostNetwork(clusterDns: Boolean = false) {
+    hostNetwork = true
+    if (clusterDns) dnsPolicy = "ClusterFirstWithHostNet"
+  }
+
+  /** Also schedules on nodes tainted NoSchedule, e.g. the control plane. */
+  fun TolerateNoSchedule() {
+    tolerations = listOf(Toleration.builder().operator("Exists").effect("NoSchedule").build())
+  }
+
   private var runAsUser: Int? = null
   private var runAsGroup: Int? = null
   private var fsGroup: Int? = null
@@ -85,6 +109,12 @@ internal constructor(
         .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
         .restartPolicy(restartPolicy)
         .securityContext(buildSecurityContext())
+        .hostNetwork(hostNetwork)
+        .hostPid(hostPID)
+        .dnsPolicy(dnsPolicy)
+        .tolerations(tolerations)
+        .serviceAccountName(serviceAccount)
+        .automountServiceAccountToken(serviceAccount?.let { true })
         // Pods reach services through DNS; the legacy <SVC>_PORT=tcp://… variables only collide
         // with apps reading their settings from <APP>_* variables.
         .enableServiceLinks(false)

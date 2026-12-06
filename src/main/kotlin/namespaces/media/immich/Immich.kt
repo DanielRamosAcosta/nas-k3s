@@ -79,7 +79,7 @@ fun Immich(
           }
       ServiceFor(machineLearning)
 
-      Exporter(exporterImage, port = 3000, healthPath = "/metrics") {
+      Exporter(exporterImage, port = 3000, probe = http("/metrics")) {
         Env {
           ConfigMap("IMMICH_HOST" to immichService.url())
           SealedSecret(Secrets.exporter, purpose = "exporter")

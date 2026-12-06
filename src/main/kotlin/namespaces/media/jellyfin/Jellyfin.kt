@@ -6,12 +6,13 @@ import dsl.RootScope
 import dsl.networking.IngressRoute
 import dsl.networking.PublicHost
 import dsl.networking.ServiceFor
+import dsl.networking.ServiceRef
 import dsl.pod.HostPathType
 import dsl.pod.http
 import dsl.workloads.Deployment
 
 context(_: RootScope)
-fun Jellyfin(image: String) =
+fun Jellyfin(image: String): ServiceRef =
     App("jellyfin", Namespace.MEDIA) {
       val host = PublicHost("media")
       val jellyfin = Deployment {
@@ -30,5 +31,7 @@ fun Jellyfin(image: String) =
           ProbesWithStartup(http("/health"))
         }
       }
-      IngressRoute(ServiceFor(jellyfin), host)
+      val service = ServiceFor(jellyfin)
+      IngressRoute(service, host)
+      service
     }

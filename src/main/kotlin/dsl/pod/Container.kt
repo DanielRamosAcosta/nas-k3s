@@ -14,7 +14,12 @@ import imports.k8s.SecurityContext
 import imports.k8s.VolumeMount
 import kotlin.time.Duration
 
-data class NamedPort(val name: String, val number: Int, val scrapePath: String? = null)
+data class NamedPort(
+    val name: String,
+    val number: Int,
+    val scrapePath: String? = null,
+    val udp: Boolean = false,
+)
 
 @K8sDsl
 class ContainerScope
@@ -32,7 +37,10 @@ internal constructor(
   private var args: List<String>? = null
   internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
-  private var securityContext: SecurityContext? = null
+  private var allowPrivilegeEscalation: Boolean? = null
+  private var dropAllCapabilities = false
+  private var privileged: Boolean? = null
+  private var readOnlyRootFilesystem: Boolean? = null
   private val requests = mutableMapOf<String, Quantity>()
   private val limits = mutableMapOf<String, Quantity>()
   private var readiness: ((() -> Int) -> Probe)? = null
@@ -49,8 +57,8 @@ internal constructor(
 
   fun Port(number: Int, scrape: Boolean = false) = Port("http", number, scrape)
 
-  fun Port(name: String, number: Int, scrape: Boolean = false) {
-    ports += NamedPort(name, number, if (scrape) "/metrics" else null)
+  fun Port(name: String, number: Int, scrape: Boolean = false, udp: Boolean = false) {
+    ports += NamedPort(name, number, if (scrape) "/metrics" else null, udp)
   }
 
   /** Named `metrics` and scraped by Prometheus through the Service. */
@@ -87,11 +95,17 @@ internal constructor(
   }
 
   fun Unprivileged() {
-    securityContext =
-        SecurityContext.builder()
-            .allowPrivilegeEscalation(false)
-            .capabilities(Capabilities.builder().drop(listOf("ALL")).build())
-            .build()
+    allowPrivilegeEscalation = false
+    dropAllCapabilities = true
+  }
+
+  /** Full access to the host's devices (e.g. reading SMART data from the disks). */
+  fun Privileged() {
+    privileged = true
+  }
+
+  fun ReadOnlyRootFilesystem() {
+    readOnlyRootFilesystem = true
   }
 
   fun Readiness(action: ProbeAction) {
@@ -133,7 +147,13 @@ internal constructor(
           .env(env.distinct().ifEmpty { null })
           .ports(
               ports
-                  .map { ContainerPort.builder().name(it.name).containerPort(it.number).build() }
+                  .map {
+                    ContainerPort.builder()
+                        .name(it.name)
+                        .containerPort(it.number)
+                        .protocol(if (it.udp) "UDP" else null)
+                        .build()
+                  }
                   .ifEmpty { null }
           )
           .volumeMounts(
@@ -148,7 +168,25 @@ internal constructor(
                   }
                   .ifEmpty { null }
           )
-          .securityContext(securityContext)
+          .securityContext(
+              if (
+                  listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem).all {
+                    it == null
+                  } && !dropAllCapabilities
+              )
+                  null
+              else
+                  SecurityContext.builder()
+                      .allowPrivilegeEscalation(allowPrivilegeEscalation)
+                      .capabilities(
+                          if (dropAllCapabilities)
+                              Capabilities.builder().drop(listOf("ALL")).build()
+                          else null
+                      )
+                      .privileged(privileged)
+                      .readOnlyRootFilesystem(readOnlyRootFilesystem)
+                      .build()
+          )
           .resources(
               if (requests.isEmpty() && limits.isEmpty()) null
               else

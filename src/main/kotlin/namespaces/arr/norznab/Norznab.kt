@@ -1,0 +1,33 @@
+package namespaces.arr.norznab
+
+import dsl.App
+import dsl.Namespace
+import dsl.RootScope
+import dsl.networking.ServiceFor
+import dsl.pod.tcp
+import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
+
+context(_: RootScope)
+fun Norznab(image: String) =
+    App("norznab", Namespace.ARR) {
+      val norznab = Deployment {
+        strategy = DeploymentStrategy.RECREATE
+        Container(image) {
+          Port(3000)
+          Env {
+            SealedSecret(Secrets.norznab)
+            ConfigMap(
+                "DON_TORRENT_BASE_URL" to "https://dontorrent.channel",
+                "DON_TORRENT_TOR_PROXY" to "http://tor-proxy.arr.svc.cluster.local:8118",
+                "DON_TORRENT_USE_ONION" to false,
+                "DON_TORRENT_USE_TOR" to true,
+                "MARCIANO_TORRENT_BASE_URL" to "https://marcianotorrent.net",
+                "REQUEST_TIMEOUT_MS" to 120000,
+            )
+          }
+          StandardProbes(tcp())
+        }
+      }
+      ServiceFor(norznab)
+    }

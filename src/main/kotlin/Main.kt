@@ -1,10 +1,16 @@
 import dsl.render
+import namespaces.arr.deluge.Deluge
+import namespaces.arr.jdownloader.JDownloader
 import namespaces.arr.lidarr.Lidarr
+import namespaces.arr.norznab.Norznab
+import namespaces.arr.prowlarr.Prowlarr
 import namespaces.arr.radarr.Radarr
+import namespaces.arr.slskd.Slskd
 import namespaces.arr.sonarr.Sonarr
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.valkey.Valkey
+import namespaces.media.beets.Beets
 import namespaces.media.grimmory.Grimmory
 import namespaces.media.immich.Immich
 import namespaces.media.invidious.Invidious
@@ -12,6 +18,12 @@ import namespaces.media.jellyfin.Jellyfin
 import namespaces.media.navidrome.Navidrome
 import namespaces.media.seerr.Seerr
 import namespaces.media.sftpgo.Sftpgo
+import namespaces.monitoring.blackboxexporter.BlackboxExporter
+import namespaces.monitoring.kubestatemetrics.KubeStateMetrics
+import namespaces.monitoring.nodeexporter.NodeExporter
+import namespaces.monitoring.nutexporter.NutExporter
+import namespaces.monitoring.scraparr.Scraparr
+import namespaces.monitoring.smartctlexporter.SmartctlExporter
 
 fun main() = render {
   val valkey =
@@ -32,7 +44,7 @@ fun main() = render {
 
   Seerr("ghcr.io/danielramosacosta/seerr:sha-d2a5a2b", database = postgres)
   Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine")
-  Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
+  val jellyfin = Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
   Grimmory("grimmory/grimmory:v3.5.1", database = mariadb)
   Immich(
       image = "ghcr.io/immich-app/immich-server:v3.4.2",
@@ -47,7 +59,29 @@ fun main() = render {
   )
   Navidrome("docker.io/deluan/navidrome:0.64.2")
 
-  Radarr("ghcr.io/hotio/radarr:release-7.0.3.10918")
-  Sonarr("ghcr.io/hotio/sonarr:release-4.0.20.3014")
-  Lidarr("ghcr.io/hotio/lidarr:release-3.1.6.5079")
+  val radarr = Radarr("ghcr.io/hotio/radarr:release-7.0.3.10918")
+  val sonarr = Sonarr("ghcr.io/hotio/sonarr:release-4.0.20.3014")
+  val lidarr = Lidarr("ghcr.io/hotio/lidarr:release-3.1.6.5079")
+  Prowlarr("ghcr.io/hotio/prowlarr:release-2.7.0.5723", busyboxImage = "busybox:1.38.0")
+  Deluge(
+      "docker.io/linuxserver/deluge:2.2.0",
+      exporterImage = "docker.io/ngosang/deluge-exporter:1.0.2",
+  )
+  JDownloader("docker.io/jlesage/jdownloader-2:v26.11.2")
+  Slskd("slskd/slskd:0.26.2")
+  Norznab("ghcr.io/danielramosacosta/norznab:main-8f2d0ee")
+  Beets("lscr.io/linuxserver/beets:2.6.1-ls311")
+
+  NodeExporter("quay.io/prometheus/node-exporter:v1.13.1")
+  SmartctlExporter("quay.io/prometheuscommunity/smartctl-exporter:v0.15.0")
+  NutExporter("ghcr.io/druggeri/nut_exporter:3.3.0")
+  BlackboxExporter("quay.io/prometheus/blackbox-exporter:v0.29.1")
+  KubeStateMetrics("registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0")
+  Scraparr(
+      "ghcr.io/thecfu/scraparr:3.2.1",
+      jellyfin = jellyfin,
+      radarr = radarr,
+      sonarr = sonarr,
+      lidarr = lidarr,
+  )
 }
