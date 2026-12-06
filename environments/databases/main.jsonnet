@@ -9,12 +9,20 @@ local valkey = import 'databases/valkey/valkey.libsonnet';
 local u = import 'utils.libsonnet';
 
 u.Environment({
-  postgres: postgres.new(),
-  postgresExporter: postgresExporter.new(),
-  valkey: valkey.new(),
-  valkeyExporter: valkeyExporter.new(),
-  mariadb: mariadb.new(),
-  mariadbExporter: mariadbExporter.new(),
-  couchdb: couchdb.new(),
-  couchdbExporter: couchdbExporter.new(),
+  postgres: {
+    postgres: postgres.new(),
+    postgresExporter: postgresExporter.new(),
+  },
+  valkey: {
+    valkey: valkey.new(),
+    valkeyExporter: valkeyExporter.new(),
+  },
+  mariadb: {
+    mariadb: mariadb.new(),
+    mariadbExporter: mariadbExporter.new(),
+  },
+  couchdb: {
+    couchdb: couchdb.new(),
+    couchdbExporter: couchdbExporter.new(),
+  },
 })

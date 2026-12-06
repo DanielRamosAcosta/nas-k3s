@@ -1,3 +1,4 @@
+local delugeExporter = import 'arr/deluge/deluge-exporter.libsonnet';
 local deluge = import 'arr/deluge/deluge.libsonnet';
 local jdownloader = import 'arr/jdownloader/jdownloader.libsonnet';
 local laligaProxy = import 'arr/laliga-proxy/laliga-proxy.libsonnet';
@@ -16,7 +17,10 @@ u.Environment({
   prowlarr: prowlarr.new(),
   lidarr: lidarr.new(),
   slskd: slskd.new(),
-  deluge: deluge.new(),
+  deluge: {
+    deluge: deluge.new(),
+    delugeExporter: delugeExporter.new(),
+  },
   jdownloader: jdownloader.new(),
   norznab: norznab.new(),
   torProxy: torProxy.new(),

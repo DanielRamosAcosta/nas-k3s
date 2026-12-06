@@ -37,6 +37,6 @@ local secrets = import 'monitoring/scraparr/scraparr.secrets.json';
       LIDARR_DETAILED: 'false',
     }),
 
-    sealedSecret: u.sealedSecret.forEnvNamed('exporters-scraparr-sealed-secret', secrets.scraparr),
+    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.scraparr),
   },
 }

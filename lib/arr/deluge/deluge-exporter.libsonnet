@@ -1,7 +1,7 @@
 local u = import '../../utils.libsonnet';
 local versions = import '../../versions.json';
+local secrets = import 'arr/deluge/deluge.secrets.json';
 local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
-local secrets = import 'monitoring/deluge-exporter/deluge-exporter.secrets.json';
 
 {
   local deployment = k.apps.v1.deployment,
@@ -25,6 +25,6 @@ local secrets = import 'monitoring/deluge-exporter/deluge-exporter.secrets.json'
       DELUGE_URL: 'http://deluge.arr.svc.cluster.local:8112',
     }),
 
-    sealedSecret: u.sealedSecret.forEnvNamed('exporters-deluge-sealed-secret', secrets.delugeExporter),
+    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.delugeExporter),
   },
 }

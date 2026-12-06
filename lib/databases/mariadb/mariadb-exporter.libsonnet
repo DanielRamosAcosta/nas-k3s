@@ -11,8 +11,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local myCnfPath = '/etc/mysqld-exporter/my.cnf',
 
   new():: {
-    deployment: deployment.new('mysqld-exporter', replicas=1, containers=[
-      container.new('mysqld-exporter', u.image(versions.mysqldExporter.image, versions.mysqldExporter.version)) +
+    deployment: deployment.new('mariadb-exporter', replicas=1, containers=[
+      container.new('mariadb-exporter', u.image(versions.mysqldExporter.image, versions.mysqldExporter.version)) +
       container.withArgs(['--config.my-cnf=' + myCnfPath]) +
       container.withPorts(containerPort.new('metrics', 9104)) +
       container.withVolumeMounts([

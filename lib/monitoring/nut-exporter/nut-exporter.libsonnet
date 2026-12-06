@@ -27,6 +27,6 @@ local secrets = import 'monitoring/nut-exporter/nut-exporter.secrets.json';
 
     service: k.util.serviceFor(self.daemonSet),
 
-    sealedSecret: u.sealedSecret.forEnvNamed('exporters-nut-sealed-secret', secrets.nutExporter),
+    sealedSecret: u.sealedSecret.forEnv(self.daemonSet, secrets.nutExporter),
   },
 }
