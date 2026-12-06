@@ -5,18 +5,17 @@ import dsl.Namespace
 import dsl.RootScope
 import dsl.networking.IngressRoute
 import dsl.networking.ServiceFor
+import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.databases.DatabasePassword
-import namespaces.databases.mariadb.MARIADB_HOST
-import namespaces.databases.mariadb.MARIADB_PORT
 import namespaces.databases.mariadb.MariaDbUser
 
 context(_: RootScope)
-fun Grimmory(image: String) =
+fun Grimmory(image: String, database: ServiceRef) =
     App("grimmory", Namespace.MEDIA) {
-      val database = MariaDbUser.GRIMMORY
+      val user = MariaDbUser.GRIMMORY
       val grimmory = Deployment {
         Container(image) {
           Port(6060)
@@ -24,11 +23,11 @@ fun Grimmory(image: String) =
             ConfigMap(
                 "USER_ID" to 0,
                 "GROUP_ID" to 0,
-                "DATABASE_URL" to "jdbc:mariadb://$MARIADB_HOST:$MARIADB_PORT/${database.role}",
-                "DATABASE_USERNAME" to database.role,
+                "DATABASE_URL" to "jdbc:mariadb://${database.host}:${database.port}/${user.role}",
+                "DATABASE_USERNAME" to user.role,
                 "LOGGING_CONFIG" to "/config/logback-spring.xml",
             )
-            DatabasePassword("DATABASE_PASSWORD", database)
+            DatabasePassword("DATABASE_PASSWORD", user)
             Timezone()
           }
           Mounts {

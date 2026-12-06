@@ -2,11 +2,15 @@ package dsl.pod
 
 import dsl.AppScope
 import dsl.K8sDsl
+import dsl.config.ConfigMapRef
 import dsl.toDnsLabel
 import imports.k8s.ObjectMeta
 import imports.k8s.PodSecurityContext
 import imports.k8s.PodSpec
 import imports.k8s.PodTemplateSpec
+
+private const val RENDERER = "render-config"
+private const val ENVSUBST_IMAGE = "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
 
 @K8sDsl
 open class PodScope
@@ -17,6 +21,8 @@ internal constructor(
 ) {
   internal val containers = mutableListOf<ContainerScope>()
   private val initContainers = mutableListOf<ContainerScope>()
+  var enableServiceLinks: Boolean? = null
+
   private var runAsUser: Int? = null
   private var runAsGroup: Int? = null
   private var fsGroup: Int? = null
@@ -40,11 +46,37 @@ internal constructor(
 
   fun Container(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
     check(containers.none { it.name == name }) { "Duplicate container name '$name'" }
-    containers += ContainerScope(app, workload, name, image).apply(content)
+    containers += ContainerScope(app, this, workload, name, image).apply(content)
   }
 
   fun InitContainer(name: String, image: String, content: ContainerScope.() -> Unit = {}) {
-    initContainers += ContainerScope(app, workload, name, image).apply(content)
+    initContainers += ContainerScope(app, this, workload, name, image).apply(content)
+  }
+
+  private val renderedFiles = emptyDir("rendered")
+  private val templates = mutableListOf<String>()
+
+  /** Adds [template] to the pod's single `render-config` init container (envsubst). */
+  internal fun render(template: ConfigMapRef, env: EnvScope.() -> Unit): Volume {
+    val renderer =
+        initContainers.find { it.name == RENDERER }
+            ?: ContainerScope(app, this, workload, RENDERER, ENVSUBST_IMAGE).also {
+              initContainers += it
+            }
+    templates += template.fileName
+    renderer.Command(
+        "sh",
+        "-c",
+        templates.joinToString(" && ") { "envsubst < /templates/$it > /output/$it" },
+    )
+    renderer.Env(env)
+    val output = renderedFiles
+    renderer.mounts.removeIf { it.volume === output }
+    renderer.Mounts {
+      File(template, "/templates")
+      Volume(output, at = "/output")
+    }
+    return output
   }
 
   internal fun buildSpec(restartPolicy: String? = null): PodSpec {
@@ -55,6 +87,7 @@ internal constructor(
         .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
         .restartPolicy(restartPolicy)
         .securityContext(buildSecurityContext())
+        .enableServiceLinks(enableServiceLinks)
         .build()
   }
 

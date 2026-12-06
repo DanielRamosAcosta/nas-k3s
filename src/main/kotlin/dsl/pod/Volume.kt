@@ -1,8 +1,11 @@
 package dsl.pod
 
 import dsl.config.ConfigMapRef
+import dsl.config.SealedSecretRef
 import imports.k8s.ConfigMapVolumeSource
+import imports.k8s.EmptyDirVolumeSource
 import imports.k8s.HostPathVolumeSource
+import imports.k8s.SecretVolumeSource
 import imports.k8s.Volume as K8sVolume
 
 sealed class Volume(internal open val name: String?) {
@@ -31,6 +34,21 @@ class ConfigMapVolume internal constructor(private val configMap: ConfigMapRef, 
       K8sVolume.builder()
           .name(name)
           .configMap(ConfigMapVolumeSource.builder().name(configMap.name).build())
+          .build()
+}
+
+class EmptyDirVolume internal constructor(name: String?) : Volume(name) {
+  override fun build(name: String): K8sVolume =
+      K8sVolume.builder().name(name).emptyDir(EmptyDirVolumeSource.builder().build()).build()
+}
+
+fun emptyDir(name: String? = null) = EmptyDirVolume(name)
+
+class SecretVolume internal constructor(private val secret: SealedSecretRef) : Volume(secret.name) {
+  override fun build(name: String): K8sVolume =
+      K8sVolume.builder()
+          .name(name)
+          .secret(SecretVolumeSource.builder().secretName(secret.name).defaultMode(420).build())
           .build()
 }
 

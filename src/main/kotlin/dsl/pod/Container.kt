@@ -20,6 +20,7 @@ data class NamedPort(val name: String, val number: Int, val scrapePath: String? 
 class ContainerScope
 internal constructor(
     internal val app: AppScope,
+    internal val pod: PodScope,
     internal val workload: String,
     internal val name: String,
     private val image: String,
@@ -32,7 +33,8 @@ internal constructor(
   internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
   private var securityContext: SecurityContext? = null
-  private var resources: ResourceRequirements? = null
+  private val requests = mutableMapOf<String, Quantity>()
+  private val limits = mutableMapOf<String, Quantity>()
   private var readiness: ((() -> Int) -> Probe)? = null
   private var liveness: ((() -> Int) -> Probe)? = null
   private var startup: ((() -> Int) -> Probe)? = null
@@ -71,10 +73,17 @@ internal constructor(
 
   /** The host GPU (/dev/dri), shared through the generic device plugin. */
   fun Gpu() {
-    resources =
-        ResourceRequirements.builder()
-            .limits(mapOf("squat.ai/dri" to Quantity.fromString("1")))
-            .build()
+    limits["squat.ai/dri"] = Quantity.fromString("1")
+  }
+
+  fun Requests(cpu: String, memory: String) {
+    requests["cpu"] = Quantity.fromString(cpu)
+    requests["memory"] = Quantity.fromString(memory)
+  }
+
+  fun Limits(cpu: String, memory: String) {
+    limits["cpu"] = Quantity.fromString(cpu)
+    limits["memory"] = Quantity.fromString(memory)
   }
 
   fun Unprivileged() {
@@ -121,7 +130,7 @@ internal constructor(
           .imagePullPolicy(imagePullPolicy)
           .command(command)
           .args(args)
-          .env(env.ifEmpty { null })
+          .env(env.distinct().ifEmpty { null })
           .ports(
               ports
                   .map { ContainerPort.builder().name(it.name).containerPort(it.number).build() }
@@ -140,7 +149,14 @@ internal constructor(
                   .ifEmpty { null }
           )
           .securityContext(securityContext)
-          .resources(resources)
+          .resources(
+              if (requests.isEmpty() && limits.isEmpty()) null
+              else
+                  ResourceRequirements.builder()
+                      .requests(requests.ifEmpty { null })
+                      .limits(limits.ifEmpty { null })
+                      .build()
+          )
           .readinessProbe(readiness?.invoke(::mainPort))
           .livenessProbe(liveness?.invoke(::mainPort))
           .startupProbe(startup?.invoke(::mainPort))

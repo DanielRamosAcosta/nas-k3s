@@ -5,17 +5,16 @@ import dsl.Namespace
 import dsl.RootScope
 import dsl.networking.IngressRoute
 import dsl.networking.ServiceFor
+import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
-import namespaces.databases.postgres.POSTGRES_HOST
-import namespaces.databases.postgres.POSTGRES_PORT
 import namespaces.databases.postgres.PostgresUser
 
 context(_: RootScope)
-fun Seerr(image: String) =
+fun Seerr(image: String, database: ServiceRef) =
     App("seerr", Namespace.MEDIA) {
-      val database = PostgresUser.SEERR
+      val user = PostgresUser.SEERR
       val seerr = Deployment {
         RunAs(user = 1000, group = 1000)
         Container(image) {
@@ -23,12 +22,12 @@ fun Seerr(image: String) =
           Env {
             ConfigMap(
                 "DB_TYPE" to "postgres",
-                "DB_HOST" to POSTGRES_HOST,
-                "DB_PORT" to POSTGRES_PORT,
-                "DB_USER" to database.role,
-                "DB_NAME" to database.role,
+                "DB_HOST" to database.host,
+                "DB_PORT" to database.port,
+                "DB_USER" to user.role,
+                "DB_NAME" to user.role,
             )
-            DatabasePassword("DB_PASS", database)
+            DatabasePassword("DB_PASS", user)
             Timezone()
           }
           Mounts { HostPath("/data/seerr", at = "/app/config") }

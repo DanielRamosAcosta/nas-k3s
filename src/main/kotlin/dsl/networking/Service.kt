@@ -1,6 +1,7 @@
 package dsl.networking
 
 import dsl.AppScope
+import dsl.Namespace
 import dsl.workloads.Workload
 import imports.k8s.IntOrString
 import imports.k8s.KubeService
@@ -9,7 +10,11 @@ import imports.k8s.ObjectMeta
 import imports.k8s.ServicePort
 import imports.k8s.ServiceSpec
 
-class ServiceRef internal constructor(val name: String, val port: Int)
+class ServiceRef internal constructor(val name: String, val port: Int, namespace: Namespace) {
+  val host = "$name.${namespace.value}.svc.cluster.local"
+
+  fun url(scheme: String = "http") = "$scheme://$host:$port"
+}
 
 context(scope: AppScope)
 fun ServiceFor(workload: Workload): ServiceRef {
@@ -40,7 +45,7 @@ fun ServiceFor(workload: Workload): ServiceRef {
           .spec(ServiceSpec.builder().selector(workload.selector).ports(ports).build())
           .build(),
   )
-  return ServiceRef(workload.name, ports.first().port.toInt())
+  return ServiceRef(workload.name, ports.first().port.toInt(), scope.namespace)
 }
 
 private fun prometheusScrape(port: Int, path: String) =

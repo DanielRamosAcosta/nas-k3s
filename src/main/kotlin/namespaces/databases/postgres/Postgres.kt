@@ -5,27 +5,44 @@ import dsl.Namespace
 import dsl.RootScope
 import dsl.config.SealedSecret
 import dsl.networking.ServiceFor
+import dsl.networking.ServiceRef
 import dsl.pod.tcp
+import dsl.workloads.Exporter
 import dsl.workloads.StatefulSet
+import namespaces.databases.MONITORING_ROLE
 
-const val POSTGRES_HOST = "postgres.databases.svc.cluster.local"
-const val POSTGRES_PORT = 5432
+private const val EXPORTER_DIR = "/etc/postgres-exporter"
 
 context(_: RootScope)
-fun Postgres(image: String) =
+fun Postgres(image: String, exporterImage: String): ServiceRef =
     App("postgres", Namespace.DATABASES) {
       val admin = SealedSecret(Secrets.admin, clusterWide = true)
 
       val postgres = StatefulSet {
         Container(image) {
-          Port("postgres", POSTGRES_PORT)
+          Port("postgres", 5432)
           Env { Secret(admin) }
           Mounts { HostPath("/data/postgres/data", at = "/var/lib/postgresql/data") }
           StatefulProbes(tcp())
         }
       }
-      ServiceFor(postgres)
+      val service = ServiceFor(postgres)
 
       Users(image, admin)
       Backups(image, admin)
+
+      Exporter(exporterImage, port = 9187) {
+        Env {
+          ConfigMap(
+              "DATA_SOURCE_URI" to
+                  "${service.host}:${service.port}/$MONITORING_ROLE?sslmode=disable",
+              "DATA_SOURCE_USER" to MONITORING_ROLE,
+              "PG_EXPORTER_EXTEND_QUERY_PATH" to "$EXPORTER_DIR/postgres-queries.yml",
+          )
+          SealedSecret(Secrets.exporter, purpose = "exporter")
+        }
+        Mounts { File("postgres-queries.yml", EXPORTER_DIR) }
+      }
+
+      service
     }

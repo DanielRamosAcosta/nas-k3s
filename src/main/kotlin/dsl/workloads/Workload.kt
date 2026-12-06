@@ -5,6 +5,7 @@ import dsl.K8sDsl
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import imports.k8s.DeploymentSpec
+import imports.k8s.DeploymentStrategy as K8sDeploymentStrategy
 import imports.k8s.KubeDeployment
 import imports.k8s.KubeDeploymentProps
 import imports.k8s.KubeStatefulSet
@@ -25,14 +26,20 @@ internal constructor(
 
 private val reloaderAnnotation = mapOf("reloader.stakater.com/auto" to "true")
 
+enum class DeploymentStrategy(internal val value: String) {
+  RECREATE("Recreate"),
+}
+
 @K8sDsl
 class DeploymentScope internal constructor(app: AppScope, name: String) :
     PodScope(app, name, name) {
   var replicas = 1
+  var strategy: DeploymentStrategy? = null
 }
 
 context(scope: AppScope)
-fun Deployment(name: String = scope.name, content: DeploymentScope.() -> Unit): Workload {
+fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Workload {
+  val name = workloadName(purpose)
   val deployment = DeploymentScope(scope, name).apply(content)
   val workload = Workload(name, deployment.containers)
 
@@ -46,6 +53,11 @@ fun Deployment(name: String = scope.name, content: DeploymentScope.() -> Unit): 
                   .replicas(deployment.replicas)
                   .minReadySeconds(10)
                   .revisionHistoryLimit(10)
+                  .strategy(
+                      deployment.strategy?.let {
+                        K8sDeploymentStrategy.builder().type(it.value).build()
+                      }
+                  )
                   .selector(LabelSelector.builder().matchLabels(workload.selector).build())
                   .template(deployment.buildTemplate(workload.selector, reloaderAnnotation))
                   .build()
@@ -56,7 +68,8 @@ fun Deployment(name: String = scope.name, content: DeploymentScope.() -> Unit): 
 }
 
 context(scope: AppScope)
-fun StatefulSet(name: String = scope.name, content: PodScope.() -> Unit): Workload {
+fun StatefulSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
+  val name = workloadName(purpose)
   val pod = PodScope(scope, name, name).apply(content)
   val workload = Workload(name, pod.containers)
 
@@ -83,3 +96,6 @@ fun StatefulSet(name: String = scope.name, content: PodScope.() -> Unit): Worklo
       .addJsonPatch(JsonPatch.remove("/spec/serviceName"))
   return workload
 }
+
+context(scope: AppScope)
+private fun workloadName(purpose: String?) = purpose?.let { "${scope.name}-$it" } ?: scope.name

@@ -3,6 +3,7 @@ package dsl.pod
 import dsl.K8sDsl
 import dsl.config.ConfigMap
 import dsl.config.ConfigMapRef
+import dsl.config.SealedSecretRef
 
 internal class MountPoint(
     val volume: Volume,
@@ -29,6 +30,22 @@ class MountsScope internal constructor(private val container: ContainerScope) {
   fun File(fileName: String, directory: String) {
     val configMap = with(container.app) { ConfigMap(fileName) }
     File(configMap, directory)
+  }
+
+  /**
+   * [template] from the app's resources with `${VAR}` placeholders filled from [env], mounted
+   * read-only as the file [at]. An init container renders it, so the secrets never land in a
+   * ConfigMap.
+   */
+  fun Template(template: String, at: String, env: EnvScope.() -> Unit = {}) {
+    val configMap = with(container.app) { ConfigMap(template) }
+    val rendered = container.pod.render(configMap, env)
+    container.mounts += MountPoint(rendered, at, subPath = template, readOnly = true)
+  }
+
+  fun File(secret: SealedSecretRef, directory: String) {
+    val fileName = secret.keys.single()
+    container.mounts += MountPoint(SecretVolume(secret), "$directory/$fileName", fileName)
   }
 
   fun File(configMap: ConfigMapRef, directory: String) {

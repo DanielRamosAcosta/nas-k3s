@@ -10,7 +10,11 @@ import org.cdk8s.ChartProps
 
 @K8sDsl
 class AppScope
-internal constructor(internal val chart: Chart, internal val name: String, namespace: Namespace) {
+internal constructor(
+    internal val chart: Chart,
+    internal val name: String,
+    internal val namespace: Namespace,
+) {
   internal val resourceDir = "${namespace.value}/$name"
 
   internal val configMaps = mutableMapOf<String, ConfigMapRef>()
@@ -24,7 +28,7 @@ fun render(content: RootScope.() -> Unit) {
 }
 
 context(root: RootScope)
-fun App(name: String, namespace: Namespace, content: AppScope.() -> Unit) {
+fun <T> App(name: String, namespace: Namespace, content: AppScope.() -> T): T {
   val props = ChartProps.builder().namespace(namespace.value).labels(mapOf("app" to name)).build()
-  AppScope(Chart(root.app, name, props), name, namespace).content()
+  return AppScope(Chart(root.app, name, props), name, namespace).content()
 }
