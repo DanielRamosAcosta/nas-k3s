@@ -55,8 +55,7 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
                   volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(this.configTemplate),
                   u.volume.fromConfigMap(this.registrationConfig),
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     service: k.util.serviceFor(self.deployment),
 

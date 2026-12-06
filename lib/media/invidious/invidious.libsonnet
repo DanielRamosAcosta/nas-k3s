@@ -41,8 +41,7 @@ local invidiousConfig = import './invidious.config.json';
                 deployment.spec.template.spec.withVolumes([
                   volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(self.invidiousConfigPublic),
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     service: k.util.serviceFor(self.deployment),
 
@@ -69,8 +68,7 @@ local invidiousConfig = import './invidious.config.json';
                          ]) +
                          deployment.spec.template.spec.withVolumes([
                            volume.fromHostPath('youtubei-js', '/data/invidious/companion-cache') + volume.hostPath.withType('DirectoryOrCreate'),
-                         ]) +
-                         deployment.spec.template.spec.withEnableServiceLinks(false),
+                         ]),
 
     companionService: k.util.serviceFor(self.companionDeployment),
 

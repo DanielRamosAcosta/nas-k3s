@@ -2,6 +2,19 @@
   image(name, version):: name + ':' + version,
 
   local reloaderKinds = std.set(['DaemonSet', 'Deployment', 'StatefulSet']),
+  local podTemplateKinds = std.set(['DaemonSet', 'Deployment', 'Job', 'StatefulSet']),
+
+  local isHelmRendered(res) =
+    std.get(std.get(res.metadata, 'labels', {}), 'app.kubernetes.io/managed-by') == 'Helmraiser',
+
+  local withoutServiceLinks(res) =
+    local podSpec = { enableServiceLinks: false };
+    if !std.objectHas(res, 'kind') || isHelmRendered(res) then {}
+    else if std.setMember(res.kind, podTemplateKinds) then
+      { spec+: { template+: { spec+: podSpec } } }
+    else if res.kind == 'CronJob' then
+      { spec+: { jobTemplate+: { spec+: { template+: { spec+: podSpec } } } } }
+    else {},
 
   labelApp(appName, resources)::
     local recurse(appName, res) = {
@@ -17,6 +30,7 @@
             else
               {}
           )
+          + withoutServiceLinks(val)
         else if std.isObject(val) then
           recurse(appName, val)
         else

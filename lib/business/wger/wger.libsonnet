@@ -73,8 +73,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   { name: this.nginxConfig.metadata.name, configMap: { name: this.nginxConfig.metadata.name } },
                   { name: this.loginTemplate.metadata.name, configMap: { name: this.loginTemplate.metadata.name } },
                   djangoSettingsVolume,
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     celeryWorker: deployment.new('wger-celery-worker', replicas=1, containers=[
                     container.new('celery-worker', u.image(versions.wger.image, versions.wger.version)) +
@@ -87,8 +86,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   deployment.spec.template.spec.withVolumes([
                     volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
                     djangoSettingsVolume,
-                  ]) +
-                  deployment.spec.template.spec.withEnableServiceLinks(false),
+                  ]),
 
     celeryBeat: deployment.new('wger-celery-beat', replicas=1, containers=[
                   container.new('celery-beat', u.image(versions.wger.image, versions.wger.version)) +
@@ -101,8 +99,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                 deployment.spec.template.spec.withVolumes([
                   volume.fromHostPath(beatVolumeName, '/data/wger/celery-beat'),
                   djangoSettingsVolume,
-                ]) +
-                deployment.spec.template.spec.withEnableServiceLinks(false),
+                ]),
 
     provisionOidcJob: job.new('wger-provision-oidc') +
                       job.metadata.withAnnotationsMixin({
@@ -110,7 +107,6 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                         'argocd.argoproj.io/hook-delete-policy': 'BeforeHookCreation',
                       }) +
                       job.spec.template.spec.withRestartPolicy('OnFailure') +
-                      job.spec.template.spec.withEnableServiceLinks(false) +
                       job.spec.template.spec.withVolumes([djangoSettingsVolume]) +
                       job.spec.template.spec.withContainers([
                         container.new('provision-oidc', u.image(versions.wger.image, versions.wger.version)) +
