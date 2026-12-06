@@ -1,6 +1,6 @@
 ---
 title: "Reorganizar los exporters por app"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - monitoring
@@ -43,11 +43,11 @@ Cohesión: hoy un exporter de immich vive en `monitoring` con `app=exporters`, y
 
 ## Acceptance Criteria
 
-- [ ] #1 Cada exporter queda con el workload/app/namespace de la tabla; desaparecen las apps `exporters`, `postgres-exporter`, `couchdb-exporter`, `mariadb-exporter` y `valkey-exporter`
-- [ ] #2 Los SealedSecrets siguen la convención `<app>-<propósito>-sealed-secret` y los strict que cambian de nombre/namespace están resellados sin exponer valores
-- [ ] #3 En VictoriaMetrics cada exporter tiene su target `up == 1` tras el cambio
-- [ ] #4 Dashboards y alertas afectados revisados y mostrando datos
-- [ ] #5 ArgoCD: apps nuevas Healthy/Synced; las retiradas desaparecen sin borrar recursos vivos; sin recursos huérfanos en `monitoring`
+- [x] #1 Cada exporter queda con el workload/app/namespace de la tabla; desaparecen las apps `exporters`, `postgres-exporter`, `couchdb-exporter`, `mariadb-exporter` y `valkey-exporter`
+- [x] #2 Los SealedSecrets siguen la convención `<app>-<propósito>-sealed-secret` y los strict que cambian de nombre/namespace están resellados sin exponer valores
+- [x] #3 En VictoriaMetrics cada exporter tiene su target `up == 1` tras el cambio
+- [x] #4 Dashboards y alertas afectados revisados y mostrando datos
+- [x] #5 ArgoCD: apps nuevas Healthy/Synced; las retiradas desaparecen sin borrar recursos vivos; sin recursos huérfanos en `monitoring`
 
 ## Implementation Plan
 
@@ -57,3 +57,11 @@ Cohesión: hoy un exporter de immich vive en `monitoring` con `app=exporters`, y
 4. **Verificación:** `up == 1` por exporter en VictoriaMetrics, dashboards, estado de ArgoCD y ningún recurso con tracking-id de una app retirada.
 
 ## Implementation Notes
+
+- PR A #392 (`97abc8f`): `retiringApps` en `lib/system/argocd/argocd.libsonnet` → las 5 Applications quedaron sin finalizer en vivo. La app `argocd` las marcaba OutOfSync (manifiesto `finalizers: []` frente a campo ausente); era inocuo.
+- PR B #393 (`6ba59e4`): reorganización + retirada de `retiringApps`. El app-of-apps podó las 5 Applications sin cascada. Los pods de node-exporter, smartctl, blackbox y kube-state-metrics no se recrearon: solo cambió la etiqueta `app` del recurso, no la plantilla del pod.
+- Secretos resellados (Secret vivo → `encrypt-secret.sh`): `immich-exporter-sealed-secret` (media), `deluge-exporter-sealed-secret` (arr), `nut-exporter-sealed-secret` y `scraparr-sealed-secret` (monitoring). Los de immich y deluge se guardan en el `secrets.json` de su app (`immich.secrets.json`, nuevo `deluge.secrets.json`).
+- Huérfanos borrados a mano: los antiguos `immich-exporter`, `deluge-exporter` y `mc-monitor` (+ cm) y `exporters-*-sealed-secret` en `monitoring`; los antiguos `mysqld-exporter` y `redis-exporter` (+ cm) en `databases`.
+- Verificado: 13 targets nuevos con `up == 1`; immich (31 series), deluge (27), scraparr (4 servicios up), minecraft y nut (`ups_status` OL) con datos; las 13 apps Synced/Healthy; ningún recurso con tracking-id de una app retirada (solo ReplicaSets de historial con 0 réplicas).
+- Grafana: ningún dashboard ni alerta filtraba por `app`, namespace o nombre viejo; sin cambios. Hallazgo previo, fuera de alcance: las 8 alertas de disco/temperatura filtran por `job="node-exporter"`, que no existe (el job real es `kubernetes-service-endpoints`) → nunca saltan.
+- El CLI de Obsidian falló («No template folder configured»); la nota se creó a mano desde la plantilla.
