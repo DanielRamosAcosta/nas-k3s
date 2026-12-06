@@ -48,6 +48,9 @@ spec:
         livenessProbe:
           failureThreshold: 3
           httpGet:
+            httpHeaders:
+            - name: Host
+              value: localhost
             path: /ping
             port: 8686
             scheme: HTTP
@@ -61,6 +64,9 @@ spec:
         readinessProbe:
           failureThreshold: 3
           httpGet:
+            httpHeaders:
+            - name: Host
+              value: localhost
             path: /ping
             port: 8686
             scheme: HTTP
