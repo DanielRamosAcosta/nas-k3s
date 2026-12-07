@@ -109,7 +109,7 @@
   },
   "jdownloader": {
     "image": "docker.io/jlesage/jdownloader-2",
-    "version": "v26.11.2"
+    "version": "v26.12.1"
   },
   "synapse": {
     "image": "ghcr.io/element-hq/synapse",
