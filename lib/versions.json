@@ -9,7 +9,7 @@
   },
   "navidrome": {
     "image": "docker.io/deluan/navidrome",
-    "version": "0.64.2"
+    "version": "0.65.0"
   },
   "seerr": {
     "image": "ghcr.io/danielramosacosta/seerr",
