@@ -24,7 +24,7 @@ jobs:
         uses: kobtea/setup-jsonnet-action@v2
 
       - name: Setup Tanka
-        uses: unfunco/setup-tanka@1.0.0-alpha.1
+        uses: unfunco/setup-tanka@1.0.0
         with:
           tanka-version: "0.36.2"
 
