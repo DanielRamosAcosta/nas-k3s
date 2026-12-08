@@ -76,11 +76,7 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
         env: [
           {
             name: 'COLLECTIONS',
-            value: 'crowdsecurity/traefik crowdsecurity/linux crowdsecurity/http-cve crowdsecurity/base-http-scenarios',
-          },
-          {
-            name: 'PARSERS',
-            value: 'crowdsecurity/geoip-enrich',
+            value: 'crowdsecurity/traefik crowdsecurity/http-cve',
           },
         ],
         resources: {
