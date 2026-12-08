@@ -51,7 +51,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   {
                     securityContext: {
                       runAsNonRoot: true,
-                      runAsUser: 1000,
                       readOnlyRootFilesystem: true,
                       allowPrivilegeEscalation: false,
                       capabilities: { drop: ['ALL'] },
