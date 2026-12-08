@@ -64,9 +64,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
           'prometheus.io/scrape': 'true',
           'prometheus.io/port': '6060',
         },
-        persistentVolume: {
-          data: { enabled: false },
-        },
         additionalAcquisition: [
           {
             source: 'loki',
@@ -85,14 +82,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
             name: 'PARSERS',
             value: 'crowdsecurity/geoip-enrich',
           },
-          {
-            name: 'MAXMIND_ACCOUNT_ID',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind-sealed-secret', key: 'MAXMIND_ACCOUNT_ID' } },
-          },
-          {
-            name: 'MAXMIND_LICENCE_KEY',
-            valueFrom: { secretKeyRef: { name: 'crowdsec-maxmind-sealed-secret', key: 'MAXMIND_LICENCE_KEY' } },
-          },
         ],
         resources: {
           requests: { cpu: '100m', memory: '150Mi' },
@@ -101,10 +90,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
       },
     },
   }) + {
-    maxmindSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-maxmind-sealed-secret', {
-      MAXMIND_ACCOUNT_ID: secrets.maxmindAccountId,
-      MAXMIND_LICENCE_KEY: secrets.maxmindLicenceKey,
-    }),
     consoleEnrollmentSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-console-sealed-secret', {
       CROWDSEC_CONSOLE_ENROLLMENT_KEY: secrets.crowdsecConsoleEnrollmentKey,
     }),
