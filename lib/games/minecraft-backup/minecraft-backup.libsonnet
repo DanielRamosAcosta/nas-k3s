@@ -13,6 +13,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   new():: {
     cronJob: cronJob.new(name='minecraft-backup', schedule='0 5 * * *', containers=[
                container.new('backup', u.image(versions.mcBackup.image, versions.mcBackup.version)) +
+               container.withArgs(['now']) +
                container.withEnv(
                  u.envVars.fromConfigMap(self.configEnv) +
                  u.envVars.fromSealedSecret(self.sealedSecret) +
@@ -40,8 +41,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       BACKUP_METHOD: 'restic',
       RESTIC_REPOSITORY: '/backups',
       RESTIC_HOST: 'minecraft',
-      BACKUP_INTERVAL: '0',
-      INITIAL_DELAY: '0',
       PRUNE_RESTIC_RETENTION: '--keep-daily 7 --keep-weekly 4 --keep-monthly 6',
       RCON_HOST: 'minecraft',
       BACKUP_NAME: 'minecraft',
