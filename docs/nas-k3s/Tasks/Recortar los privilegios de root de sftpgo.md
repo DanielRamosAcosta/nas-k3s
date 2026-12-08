@@ -1,6 +1,6 @@
 ---
 title: "Recortar los privilegios de root de sftpgo"
-status: In Progress
+status: Done
 priority: 2
 labels: [sftpgo, security]
 parent:
@@ -28,12 +28,22 @@ Cada usuario de SFTPGo tiene su propio uid en el host (dani 1000, alex 1001, cri
 
 ## Acceptance Criteria
 
-- [ ] #1 Contenedor con `capabilities: drop [ALL]`, `add [CHOWN, DAC_OVERRIDE, FOWNER]`, `allowPrivilegeEscalation: false` y seccomp `RuntimeDefault`
-- [ ] #2 Las capacidades efectivas del proceso son solo esas tres
-- [ ] #3 Dentro del pod se puede crear un fichero en la carpeta de otro usuario, cambiarle el dueño a su uid y ajustar permisos/fechas
-- [ ] #4 SFTPGo arranca, `/healthz` y la web responden y no hay errores en Loki
-- [ ] #5 Hallazgo de sftpgo corregido en el informe de auditoría
+- [x] #1 Contenedor con `capabilities: drop [ALL]`, `add [CHOWN, DAC_OVERRIDE, FOWNER]`, `allowPrivilegeEscalation: false` y seccomp `RuntimeDefault`
+- [x] #2 Las capacidades efectivas del proceso son solo esas tres
+- [x] #3 Dentro del pod se puede crear un fichero en la carpeta de otro usuario, cambiarle el dueño a su uid y ajustar permisos/fechas
+- [x] #4 SFTPGo arranca, `/healthz` y la web responden y no hay errores en Loki
+- [x] #5 Hallazgo de sftpgo corregido en el informe de auditoría
 
 ## Implementation Plan
 
+1. Revisar el `securityContext` actual (root con todas las capacidades por defecto), puertos (8080/9219) y permisos de las carpetas (`0700` por usuario).
+2. Añadir al contenedor `drop [ALL]` + `add [CHOWN, DAC_OVERRIDE, FOWNER]`, `allowPrivilegeEscalation: false` y seccomp `RuntimeDefault`, con un comentario del porqué del root.
+
 ## Implementation Notes
+
+- #441 (`97cd7dd`).
+- Dentro del pod: `CapEff`/`CapPrm`/`CapBnd` = `0xb` (bits 0 CHOWN, 1 DAC_OVERRIDE, 3 FOWNER), `NoNewPrivs: 1`, `Seccomp: 2`. `mknod` devuelve `Operation not permitted` (antes, como root completo, se podía).
+- Prueba en `/srv/sftpgo/alex` (`0700`, uid 1001): crear fichero, `chown 1001:100`, `chmod 600`, cambiar fechas y borrar → todo OK; el fichero de prueba se borró.
+- `/healthz` ok; `/web/client/login` y `/web/admin/login` en `cloud.danielramos.me` dan 200; sin errores en Loki.
+- SFTPGo avisa al arrancar de que corre con uid efectivo 0 y recomienda una cuenta sin privilegios. El aviso ya existía y seguirá: depende solo del uid. Es el precio de usar `uid`/`gid` por usuario; con las capacidades recortadas, ese root solo puede gestionar dueños y permisos de ficheros.
+- Carpeta `/cold-data/sftpgo/data/ale` (dani, `0777`) sin share de Samba: parece un resto; no se ha tocado.

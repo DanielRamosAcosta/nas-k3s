@@ -1,6 +1,6 @@
 ---
 title: "Defaults F14 - Migrar Promtail a Alloy"
-status: In Progress
+status: Done
 priority: 3
 labels: [monitoring, loki]
 parent: "[[Aplicar la auditoría de defaults por fases]]"
@@ -29,7 +29,7 @@ Problema real 8: Promtail ya no recibe soporte. Las B de promtail de la auditor�
 ## Acceptance Criteria
 
 - [x] #1 Alloy recoge los logs de todos los pods con las mismas etiquetas
-- [ ] #2 Sin duplicados ni huecos en Loki durante el cambio
+- [x] #2 Sin duplicados ni huecos en Loki durante el cambio
 - [x] #3 Promtail retirado
 - [x] #4 Pods afectados Ready y sin errores nuevos en Loki tras cada despliegue
 - [x] #5 Hallazgos marcados como aplicados/descartados en el informe de auditoría
@@ -50,3 +50,4 @@ Problema real 8: Promtail ya no recibe soporte. Las B de promtail de la auditor�
 - Grafana: ningún dashboard (Main, Arr-stuff, Immich, NAS Vanity) ni alerta filtra por `job="promtail"`, por métricas `promtail_*` ni por etiquetas propias de Promtail. No hay nada que arreglar.
 - Pruebas: DaemonSet Ready sin reinicios y `/-/ready` 200, con los 8 componentes healthy. Apps `alloy`/`loki` Synced/Healthy. La Application `promtail` no existía (Promtail vivía en la app `loki`, que podó DS/CM/SA/RBAC sin tocar nada más). Etiquetas en Loki antes y después: `container, filename, job, level, namespace, pod, service, service_name, source, stream`, y `__stream_shard__` de Loki, que ya existía. `level` sigue presente (debug/info/warn/error). Están todos los namespaces con actividad (auth solo loguea unas pocas líneas por hora). Hay logs en los minutos 17:00 y 17:01 UTC del cambio, sin hueco. Pods y samba reanudaron desde las posiciones de Promtail: solo se leyeron líneas nuevas (decenas por fichero), sin relectura. Tras el reinicio por #437, Alloy reanudó desde `/data/alloy` sin rechazos de Loki. Sin errores en sus logs.
 - **Pendiente (AC #2): duplicados en el journal.** La conversión del cursor del journal funcionó (`cursor-systemd-journal` → `cursor-loki.source.journal.journal`), pero Alloy v1.22.0 la escribe con `labels: '{}'` y el tailer la busca con `labels: ""`. No la encontró y arrancó desde `max_age` (24 h). Loki rechazó por `entry too far behind` todo lo anterior a ~16:00 UTC (22 971 entradas). Las ~7,7k de 16:00–17:00 UTC se ingirieron otra vez con etiquetas y timestamps idénticos. En consultas de logs no se ven (Loki deduplica), pero en métricas `count_over_time({job="systemd-journal"})` esa hora cuenta doble (p. ej. 4 en lugar de 2 en una ventana de 20 s). No tiene arreglo sin borrar también los originales. Es un efecto puntual de la migración y no se repite: el cursor propio ya se guarda bien. Los logs de pods y samba no se ven afectados. Queda en `In Progress` hasta que se acepte este residual.
+- Cierre aceptado por el usuario: la hora del journal duplicada (16:00–17:00 UTC del 2026-12-08, ~7,7k líneas) se asume; solo afecta a métricas tipo `count_over_time` de esa hora y desaparece con la retención de 30 días (2027-01-07).
