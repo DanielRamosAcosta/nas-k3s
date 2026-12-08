@@ -24,8 +24,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   container.securityContext.capabilities.withDrop(['ALL']) +
                   u.probes.withStartup.http('/api/v1/settings/public', 5055),
                 ]) +
-                deployment.spec.template.spec.securityContext.withRunAsUser(1000) +
-                deployment.spec.template.spec.securityContext.withRunAsGroup(1000) +
                 deployment.spec.template.spec.withVolumes([
                   volume.fromHostPath('config', '/data/seerr'),
                 ]),
@@ -35,9 +33,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     configEnv: u.configMap.forEnv(self.deployment, {
       DB_TYPE: 'postgres',
       DB_HOST: 'postgres.databases.svc.cluster.local',
-      DB_PORT: '5432',
       DB_USER: 'seerr',
-      DB_NAME: 'seerr',
     }),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('seerr-shared-sealed-secret', {
