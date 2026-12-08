@@ -18,9 +18,6 @@
         "clientId": "$OAUTH_CLIENT_ID",
         "clientSecret": "$OAUTH_CLIENT_SECRET"
     },
-    "machineLearning": {
-        "urls": ["http://immich-machine-learning.media.svc.cluster.local:3003"]
-    },
     "notifications": {
         "smtp": {
             "enabled": true,
