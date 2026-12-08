@@ -128,11 +128,6 @@ local helm = tanka.helm.new(std.thisFile);
           format: 'json',
         },
       },
-      providers: {
-        kubernetesCRD: {
-          allowCrossNamespace: true,
-        },
-      },
       service: {
         ipFamilyPolicy: 'PreferDualStack',
         // Preserve the real client IP at the Traefik container. k3s's
