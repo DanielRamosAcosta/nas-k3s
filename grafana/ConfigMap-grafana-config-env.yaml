@@ -19,7 +19,6 @@ data:
   GF_DATABASE_USER: grafana
   GF_LOG_CONSOLE_FORMAT: json
   GF_LOG_MODE: console
-  GF_PATHS_PROVISIONING: /usr/share/grafana/conf/provisioning
   GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-metrics-datasource@1.0.3
   GF_SERVER_ROOT_URL: https://grafana.danielramos.me
   GF_SMTP_ENABLED: "true"

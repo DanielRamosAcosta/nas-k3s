@@ -111,11 +111,6 @@ spec:
             configMapKeyRef:
               key: GF_LOG_MODE
               name: grafana-config-env
-        - name: GF_PATHS_PROVISIONING
-          valueFrom:
-            configMapKeyRef:
-              key: GF_PATHS_PROVISIONING
-              name: grafana-config-env
         - name: GF_PLUGINS_PREINSTALL_SYNC
           valueFrom:
             configMapKeyRef:
@@ -186,10 +181,10 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /usr/share/grafana/conf/provisioning/datasources/loki.yaml
+        - mountPath: /etc/grafana/provisioning/datasources/loki.yaml
           name: loki-yaml
           subPath: loki.yaml
-        - mountPath: /usr/share/grafana/conf/provisioning/datasources/victoriametrics.yaml
+        - mountPath: /etc/grafana/provisioning/datasources/victoriametrics.yaml
           name: victoriametrics-yaml
           subPath: victoriametrics.yaml
       enableServiceLinks: false
