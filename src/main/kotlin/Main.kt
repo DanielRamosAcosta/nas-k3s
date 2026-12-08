@@ -25,6 +25,8 @@ import namespaces.monitoring.nutexporter.NutExporter
 import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
 import platform.NasPolicies
+import platform.OidcProvider
+import platform.PublicHost
 
 fun main() =
     render(NasPolicies) {
@@ -38,6 +40,8 @@ fun main() =
               "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0",
               exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
           )
+      // TODO: returned by Authelia(...) once it is ported.
+      val authelia = OidcProvider(PublicHost("auth"))
       val mariadb =
           MariaDb(
               "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201",
@@ -45,7 +49,7 @@ fun main() =
           )
 
       Seerr("ghcr.io/danielramosacosta/seerr:sha-d2a5a2b", database = postgres)
-      Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine")
+      Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine", database = postgres, sso = authelia)
       val jellyfin = Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
       Grimmory("grimmory/grimmory:v3.5.1", database = mariadb)
       Immich(

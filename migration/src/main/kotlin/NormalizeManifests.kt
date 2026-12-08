@@ -29,10 +29,38 @@ private fun readResources(dir: File): List<Resource> =
               app = labels["app"]?.toString() ?: "_unlabeled",
               kind = doc["kind"].toString(),
               name = metadata["name"].toString(),
-              body = doc,
+              body = doc.also(::canonicalizeConfigFiles),
           )
         }
         .toList()
+
+private val json = ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+
+/**
+ * JSON/YAML files inside ConfigMaps are compared by content, not formatting: Kotlin serializes
+ * them, so indentation and key order differ from the hand-written files. `$schema` is an
+ * editor-only key the apps never read.
+ */
+@Suppress("UNCHECKED_CAST")
+private fun canonicalizeConfigFiles(doc: Map<String, Any?>) {
+  if (doc["kind"] != "ConfigMap") return
+  val data = doc["data"] as? MutableMap<String, Any?> ?: return
+  data.replaceAll { key, value ->
+    val mapper =
+        when (key.substringAfterLast('.')) {
+          "json" -> json
+          "yml",
+          "yaml" -> yaml
+          else -> return@replaceAll value
+        }
+    // Some "YAML" files are really templates (e.g. Prowlarr's Go-templated definitions).
+    val content =
+        runCatching { mapper.readValue(value.toString(), Any::class.java) }.getOrNull()
+            ?: return@replaceAll value
+    (content as? MutableMap<String, Any?>)?.remove("\$schema")
+    mapper.writerWithDefaultPrettyPrinter().writeValueAsString(content)
+  }
+}
 
 private fun write(resources: List<Resource>, out: File) {
   resources.forEach {

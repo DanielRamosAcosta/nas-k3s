@@ -35,6 +35,12 @@ class MountsScope internal constructor(internal val container: ContainerScope) {
     File(configMap, directory)
   }
 
+  /** A generated file (e.g. a serialized configuration object), through its own ConfigMap. */
+  fun File(fileName: String, directory: String, content: String) {
+    val configMap = with(container.app) { ConfigMap(fileName) { content } }
+    File(configMap, directory)
+  }
+
   fun File(configMap: ConfigMapRef, directory: String) {
     container.mounts +=
         MountPoint(configMap.asVolume(), "$directory/${configMap.fileName}", configMap.fileName)

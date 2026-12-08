@@ -11,20 +11,25 @@ class ConfigMapRef internal constructor(val name: String, val fileName: String)
 /** ConfigMap holding a single file of the app's resource directory, keyed by its file name. */
 context(scope: AppScope)
 fun ConfigMap(fileName: String): ConfigMapRef =
-    scope.once("configmap:$fileName") {
+    ConfigMap(fileName) {
       val resource = "${scope.resourceDir}/$fileName"
-      val content =
-          checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
-                "Resource not found: $resource"
-              }
-              .readText()
+      checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
+            "Resource not found: $resource"
+          }
+          .readText()
+    }
+
+/** ConfigMap holding a single generated file, keyed by its file name. */
+context(scope: AppScope)
+fun ConfigMap(fileName: String, content: () -> String): ConfigMapRef =
+    scope.once("configmap:$fileName") {
       val ref = ConfigMapRef(toDnsLabel(fileName), fileName)
       KubeConfigMap(
           scope.chart,
           "configmap-${ref.name}",
           KubeConfigMapProps.builder()
               .metadata(ObjectMeta.builder().name(ref.name).build())
-              .data(mapOf(fileName to content))
+              .data(mapOf(fileName to content()))
               .build(),
       )
       ref
