@@ -17,7 +17,7 @@
   },
   "sftpgo": {
     "image": "docker.io/drakkan/sftpgo",
-    "version": "v2.7.6-alpine"
+    "version": "v2.8.0-alpine"
   },
   "authelia": {
     "image": "ghcr.io/authelia/authelia",
