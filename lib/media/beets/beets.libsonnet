@@ -21,7 +21,7 @@ local beetsConfig = import './beets.config.json';
                     [u.envVars.tz()]
                   ) +
                   container.withVolumeMounts([
-                    volumeMount.new('data', '/data'),
+                    volumeMount.new('data', '/config'),
                     volumeMount.new('music', '/music'),
                     u.volumeMount.fromFile(self.configFile, '/config'),
                   ]) +
