@@ -33,7 +33,8 @@ data:
                 "replyTo": "nas@mail.danielramos.me",
                 "transport": {
                     "host": "smtp-relay.system.svc.cluster.local",
-                    "port": 587
+                    "port": 587,
+                    "ignoreCert": true
                 }
             }
         },
