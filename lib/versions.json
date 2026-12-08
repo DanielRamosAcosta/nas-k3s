@@ -213,7 +213,7 @@
   },
   "couchdb": {
     "image": "docker.io/apache/couchdb",
-    "version": "3.5.3"
+    "version": "3.5.4"
   },
   "couchdbExporter": {
     "image": "docker.io/gesellix/couchdb-prometheus-exporter",
