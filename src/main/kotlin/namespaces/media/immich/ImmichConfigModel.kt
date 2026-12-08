@@ -44,12 +44,7 @@ internal data class Smtp(
     val transport: SmtpTransport,
 )
 
-internal data class SmtpTransport(
-    val host: String,
-    val port: Int,
-    val username: String,
-    val password: String,
-)
+internal data class SmtpTransport(val host: String, val port: Int, val ignoreCert: Boolean)
 
 /** [externalDomain]: public URL used in shared links and emails. */
 internal data class Server(val externalDomain: String)

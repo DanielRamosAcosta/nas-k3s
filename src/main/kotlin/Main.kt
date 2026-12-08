@@ -24,6 +24,7 @@ import namespaces.monitoring.nodeexporter.NodeExporter
 import namespaces.monitoring.nutexporter.NutExporter
 import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
+import namespaces.system.smtprelay.SmtpRelay
 import platform.NasPolicies
 import platform.OidcProvider
 import platform.PublicHost
@@ -41,6 +42,7 @@ fun main() =
               exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
           )
       // TODO: returned by Authelia(...) once it is ported.
+      val mail = SmtpRelay("boky/postfix:v5.2.1")
       val authelia = OidcProvider(PublicHost("auth"))
       val mariadb =
           MariaDb(
@@ -59,6 +61,7 @@ fun main() =
           database = postgres,
           cache = valkey,
           sso = authelia,
+          mail = mail,
       )
       Invidious(
           "quay.io/invidious/invidious:2.20261114.0",

@@ -1,14 +1,17 @@
 package namespaces.media.immich
 
 import dsl.networking.ServiceRef
-import platform.DOMAIN
+import namespaces.system.smtprelay.Mailer
 import platform.OidcProvider
 import platform.PublicHost
 import platform.templateVar
 
-private const val MAILER = "nas@mail.$DOMAIN"
-
-internal fun immichConfig(host: PublicHost, sso: OidcProvider, machineLearning: ServiceRef) =
+internal fun immichConfig(
+    host: PublicHost,
+    sso: OidcProvider,
+    mail: Mailer,
+    machineLearning: ServiceRef,
+) =
     ImmichConfig(
         backup = Backup(database = Toggle(enabled = false)),
         storageTemplate = Toggle(enabled = true),
@@ -28,15 +31,10 @@ internal fun immichConfig(host: PublicHost, sso: OidcProvider, machineLearning: 
             Notifications(
                 Smtp(
                     enabled = true,
-                    from = "NAS <$MAILER>",
-                    replyTo = MAILER,
+                    from = mail.sender,
+                    replyTo = mail.address,
                     transport =
-                        SmtpTransport(
-                            host = "smtp.eu.mailgun.org",
-                            port = 587,
-                            username = MAILER,
-                            password = templateVar("SMTP_PASSWORD"),
-                        ),
+                        SmtpTransport(host = mail.host, port = mail.port, ignoreCert = true),
                 )
             ),
         server = Server(externalDomain = host.url),

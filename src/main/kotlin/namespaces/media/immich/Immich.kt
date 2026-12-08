@@ -15,6 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
+import namespaces.system.smtprelay.Mailer
 import platform.App
 import platform.AppData
 import platform.ColdData
@@ -43,6 +44,7 @@ fun Immich(
     database: DatabaseServer<PostgresUser>,
     cache: ServiceRef,
     sso: OidcProvider,
+    mail: Mailer,
 ) =
     App("immich", Namespace.MEDIA) {
       val host = PublicHost("photos")
@@ -85,7 +87,7 @@ fun Immich(
             Template(
                 "immich.json",
                 at = CONFIG_FILE,
-                content = toJson(immichConfig(host, sso, machineLearning)),
+                content = toJson(immichConfig(host, sso, mail, machineLearning)),
             ) {
               SealedSecret(Secrets.immich)
             }
