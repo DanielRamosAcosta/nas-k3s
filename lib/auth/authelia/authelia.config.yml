@@ -34,7 +34,6 @@ session:
   cookies:
     - domain: danielramos.me
       authelia_url: 'https://auth.danielramos.me'
-      default_redirection_url: 'https://photos.danielramos.me'
 
 notifier:
   smtp:
