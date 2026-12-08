@@ -124,11 +124,6 @@ spec:
             secretKeyRef:
               key: OAUTH_CLIENT_SECRET
               name: immich-sealed-secret
-        - name: SMTP_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: SMTP_PASSWORD
-              name: immich-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
         name: render-config
