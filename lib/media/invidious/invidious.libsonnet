@@ -57,9 +57,9 @@ local invidiousConfig = import './invidious.config.json';
     companionDeployment: deployment.new('invidious-companion', replicas=1, containers=[
                            container.new('invidious-companion', u.image(versions.invidiousCompanion.image, versions.invidiousCompanion.version)) +
                            container.withPorts([containerPort.new('http', 8282)]) +
-                           container.withEnv(
-                             u.envVars.fromSealedSecret(self.companion_sealed_secret)
-                           ) +
+                           container.withEnv([
+                             u.envVars.fromSealedSecretKey('SERVER_SECRET_KEY', self.sealedSecret, 'INVIDIOUS_COMPANION_KEY'),
+                           ]) +
                            container.withVolumeMounts([
                              volumeMount.new('youtubei-js', '/var/tmp/youtubei.js'),
                            ]) +
@@ -70,7 +70,5 @@ local invidiousConfig = import './invidious.config.json';
                          ]),
 
     companionService: k.util.serviceFor(self.companionDeployment),
-
-    companion_sealed_secret: u.sealedSecret.forEnv(self.companionDeployment, secrets.companion),
   },
 }
