@@ -12,16 +12,24 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   new():: {
     daemonSet: daemonSet.new('node-exporter', containers=[
                  container.new('node-exporter', u.image(versions.nodeExporter.image, versions.nodeExporter.version)) +
-                 container.withArgs(['--path.rootfs=/host']) +
+                 container.withArgs([
+                   '--path.rootfs=/host',
+                   '--path.procfs=/host/proc',
+                   '--path.sysfs=/host/sys',
+                 ]) +
                  container.withPorts(
                    [containerPort.new('metrics', 9100)]
                  ) + container.withVolumeMounts([
-                   volumeMount.new('host', '/host', true) + volumeMount.withMountPropagation('HostToContainer'),
+                   volumeMount.new('host', '/host', true),
+                   volumeMount.new('proc', '/host/proc', true),
+                   volumeMount.new('sys', '/host/sys', true),
                  ]) +
                  u.probes.tcp(9100),
                ]) +
                daemonSet.spec.template.spec.withVolumes([
                  volume.fromHostPath('host', '/') + volume.hostPath.withType('Directory'),
+                 volume.fromHostPath('proc', '/proc') + volume.hostPath.withType('Directory'),
+                 volume.fromHostPath('sys', '/sys') + volume.hostPath.withType('Directory'),
                ]) +
                daemonSet.spec.template.spec.withHostPID(true) +
                daemonSet.spec.template.spec.withHostNetwork(true),
