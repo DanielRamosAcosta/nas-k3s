@@ -23,8 +23,7 @@
             "email",
             "sftpgo"
           ],
-          "role_field": "sftpgo_role",
-          "debug": true
+          "role_field": "sftpgo_role"
         }
       }
     ]
