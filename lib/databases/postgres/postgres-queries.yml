@@ -1,4 +1,4 @@
-# Custom queries para postgres-exporter v0.20.1 (flag deprecado pero vigente
+# Custom queries para postgres-exporter v0.21.1 (flag deprecado pero vigente
 # --extend.query-path / PG_EXPORTER_EXTEND_QUERY_PATH). El nombre final de la
 # métrica es <clave_top_level>_<columna>; las columnas LABEL pasan a etiquetas.
 #
@@ -10,7 +10,6 @@
 # equivalente built-in. -> pg_backup_last_backup_epoch{db="..."}
 pg_backup:
   query: "SELECT db, extract(epoch FROM finished_at) AS last_backup_epoch FROM backup_log"
-  master: true
   metrics:
     - db:
         usage: "LABEL"

@@ -11,4 +11,3 @@ define('FS_DEBUG', false);
 define('FS_COOKIES_EXPIRE', 31536000);
 define('FS_ROUTE', '');
 define('FS_DB_FOREIGN_KEYS', true);
-define('FS_DB_TYPE_CHECK', true);

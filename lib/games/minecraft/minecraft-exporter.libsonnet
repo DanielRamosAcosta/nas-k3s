@@ -12,7 +12,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       container.new('minecraft-exporter', u.image(versions.mcMonitor.image, versions.mcMonitor.version)) +
       container.withArgs([
         'export-for-prometheus',
-        '--servers=minecraft.games.svc.cluster.local:25565',
+        '--servers=minecraft.games.svc.cluster.local',
       ]) +
       container.withPorts(containerPort.new('metrics', 8080)) +
       u.probes.http('/metrics', 8080),

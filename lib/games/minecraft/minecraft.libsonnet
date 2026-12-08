@@ -72,13 +72,11 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       PAPER_CHANNEL: 'experimental',
       MEMORY: '4G',
       USE_AIKAR_FLAGS: 'true',
-      ONLINE_MODE: 'TRUE',
       OPS: 'Duning',
       EXISTING_OPS_FILE: 'SYNCHRONIZE',
       DIFFICULTY: 'hard',
       MOTD: '§c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la',
       MODRINTH_PROJECTS: 'squaremap',
-      RCON_PORT: '25575',
     }),
   },
 }

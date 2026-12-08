@@ -4,13 +4,11 @@
     "driver": "postgresql",
     "name": "sftpgo",
     "host": "postgres.databases.svc.cluster.local",
-    "port": 5432,
     "username": "sftpgo"
   },
   "httpd": {
     "bindings": [
       {
-        "port": 8080,
         "enabled_login_methods": 3,
         "render_openapi": false,
         "oidc": {

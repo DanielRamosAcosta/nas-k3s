@@ -20,10 +20,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       ]) +
       u.probes.http('/', 9104),
     ]) + deployment.spec.template.spec.withVolumes([
-      // 0644 — el exporter corre como usuario non-root y el fichero lo crea root,
-      // así que debe ser legible por el grupo/otros para poder abrirlo.
-      u.volume.fromSealedSecret(self.myCnfSecret) +
-      { secret+: { defaultMode: std.parseOctal('0644') } },
+      u.volume.fromSealedSecret(self.myCnfSecret),
     ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics('9104'),

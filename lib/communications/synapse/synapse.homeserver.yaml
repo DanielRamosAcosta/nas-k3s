@@ -1,7 +1,6 @@
 server_name: "matrix.danielramos.me"
 public_baseurl: "https://matrix.danielramos.me"
 
-data_directory: /data
 signing_key_path: /keys/signing.key
 media_store_path: /media
 
@@ -14,7 +13,6 @@ listeners:
       - names: [client]
   - port: 9090
     type: metrics
-    bind_addresses: ['0.0.0.0']
 
 database:
   name: psycopg2
@@ -26,7 +24,6 @@ database:
 
 macaroon_secret_key_path: /secrets/macaroon_secret_key
 registration_shared_secret_path: /secrets/registration_shared_secret
-form_secret_path: /secrets/form_secret
 
 report_stats: false
 suppress_key_server_warning: true
@@ -39,7 +36,6 @@ app_service_config_files:
 # and device-list/OTK updates to appservices via transactions (MSC2409 +
 # MSC3202), since Synapse no longer lets appservice users use /sync.
 experimental_features:
-  msc3202_device_masquerading: true
   msc3202_transaction_extensions: true
   msc2409_to_device_messages_enabled: true
 
@@ -60,7 +56,6 @@ password_config:
 oidc_providers:
   - idp_id: authelia
     idp_name: "Authelia"
-    discover: true
     issuer: "https://auth.danielramos.me"
     client_id: "synapse"
     client_secret_path: /secrets/oidc_client_secret

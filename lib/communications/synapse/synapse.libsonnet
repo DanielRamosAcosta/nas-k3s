@@ -33,7 +33,6 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
                     u.volumeMount.fromSealedSecretFile(this.signingKey, '/keys'),
                     u.volumeMount.fromSealedSecretFile(this.registrationFile, '/appservice'),
                     volumeMount.new('media', '/media'),
-                    volumeMount.new('data', '/data'),
                   ]) +
                   u.probes.withStartup.http('/_matrix/client/versions', 8008),
                 ]) +
@@ -43,7 +42,6 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
                   u.volume.fromSealedSecret(this.signingKey),
                   u.volume.fromSealedSecret(this.registrationFile),
                   volume.fromHostPath('media', '/cold-data/synapse/media'),
-                  { name: 'data', emptyDir: {} },
                 ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9090', path='/metrics'),

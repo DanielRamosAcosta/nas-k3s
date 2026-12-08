@@ -55,11 +55,9 @@ local immichConfig = importstr './immich.config.json';
       DB_HOSTNAME: 'postgres.databases.svc.cluster.local',
       DB_USERNAME: 'immich',
       REDIS_HOSTNAME: 'valkey.databases.svc.cluster.local',
-      REDIS_DBINDEX: '0',
       IMMICH_CONFIG_FILE: '/app/config/immich.json',
       IMMICH_TELEMETRY_INCLUDE: 'all',
       IMMICH_LOG_FORMAT: 'json',
-      IMMICH_PORT: '2283',
     }),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('immich-shared-sealed-secret', {
@@ -177,9 +175,6 @@ local immichConfig = importstr './immich.config.json';
                     container.withPorts([
                       containerPort.new('http', 3003),
                     ]) +
-                    container.withEnv(
-                      u.envVars.fromConfigMap(self.mlConfigEnv),
-                    ) +
                     container.withVolumeMounts([
                       volumeMount.new('cache', '/cache'),
                     ]) +
@@ -201,11 +196,6 @@ local immichConfig = importstr './immich.config.json';
                     volume.fromHostPath('cache', '/data/immich/ml-cache'),
                   ]) +
                   deployment.spec.strategy.withType('Recreate'),
-
-    mlConfigEnv: u.configMap.forEnv(self.mlDeployment, {
-      TRANSFORMERS_CACHE: '/cache',
-      PYTHONUNBUFFERED: '1',
-    }),
 
     mlService: k.util.serviceFor(self.mlDeployment),
 

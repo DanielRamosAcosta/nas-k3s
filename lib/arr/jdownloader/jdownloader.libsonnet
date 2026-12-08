@@ -34,11 +34,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     service: k.util.serviceFor(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
-      USER_ID: '1000',
       GROUP_ID: '100',
       KEEP_APP_RUNNING: '1',
-      DISPLAY_WIDTH: '1920',
-      DISPLAY_HEIGHT: '1080',
     }),
   },
 }
