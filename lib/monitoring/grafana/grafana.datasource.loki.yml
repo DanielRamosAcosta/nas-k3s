@@ -4,9 +4,7 @@ prune: true
 datasources:
   - name: Loki
     type: loki
-    access: proxy
     url: http://loki.monitoring.svc.cluster.local:3100
     isDefault: true
     jsonData:
       timeout: 60
-      maxLines: 1000
