@@ -21,10 +21,15 @@ spec:
     spec:
       containers:
       - env:
-        - name: DATABASE_URL
+        - name: DATABASE_HOST
           valueFrom:
             configMapKeyRef:
-              key: DATABASE_URL
+              key: DATABASE_HOST
+              name: grimmory-config-env
+        - name: DATABASE_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: DATABASE_NAME
               name: grimmory-config-env
         - name: DATABASE_USERNAME
           valueFrom:

@@ -1,6 +1,7 @@
 apiVersion: v1
 data:
-  DATABASE_URL: jdbc:mariadb://mariadb.databases.svc.cluster.local:3306/grimmory
+  DATABASE_HOST: mariadb.databases.svc.cluster.local
+  DATABASE_NAME: grimmory
   DATABASE_USERNAME: grimmory
   GROUP_ID: "0"
   LOGGING_CONFIG: /config/logback-spring.xml
