@@ -16,12 +16,9 @@ spec:
             name: minecraft-backup
         spec:
           containers:
-          - env:
-            - name: BACKUP_INTERVAL
-              valueFrom:
-                configMapKeyRef:
-                  key: BACKUP_INTERVAL
-                  name: minecraft-backup-config-env
+          - args:
+            - now
+            env:
             - name: BACKUP_METHOD
               valueFrom:
                 configMapKeyRef:
@@ -31,11 +28,6 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   key: BACKUP_NAME
-                  name: minecraft-backup-config-env
-            - name: INITIAL_DELAY
-              valueFrom:
-                configMapKeyRef:
-                  key: INITIAL_DELAY
                   name: minecraft-backup-config-env
             - name: PRUNE_RESTIC_RETENTION
               valueFrom:
