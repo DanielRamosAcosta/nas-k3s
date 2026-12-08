@@ -5,7 +5,6 @@
     "library": "/data/musiclibrary.blb",
     "statefile": "/data/state.pickle",
     "convert": {
-        "ffmpeg": "/usr/bin/ffmpeg",
         "opts": "-ab 320k -ac 2 -ar 48000",
         "max_bitrate": 320,
         "threads": 1
