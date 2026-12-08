@@ -32,9 +32,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     configEnv: u.configMap.forEnv(self.deployment, {
       COUCHDB_URI: 'http://couchdb.databases.svc.cluster.local:5984',
-      // Por defecto escucha en localhost:9984 → inalcanzable desde el Service. Bind a todas
-      // las interfaces para que el scrape por anotación llegue al pod.
-      TELEMETRY_ADDRESS: ':9984',
     }),
   },
 }
