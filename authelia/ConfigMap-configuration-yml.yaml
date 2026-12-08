@@ -1,7 +1,7 @@
 apiVersion: v1
 data:
   configuration.yml: "# yaml-language-server: $schema=https://www.authelia.com/schemas/v4.39/json-schema/configuration.json\n\ntelemetry:\n
-    \ metrics:\n    enabled: true\n\nlog:\n  format: 'json'\n  level: 'debug'\n\nauthentication_backend:\n
+    \ metrics:\n    enabled: true\n\nlog:\n  format: 'json'\n\nauthentication_backend:\n
     \ password_reset:\n    disable: true\n  file:\n    path: /config/users_database.yml\n\nstorage:\n
     \ encryption_key: '{{ env `AUTHELIA_STORAGE_ENCRYPTION_KEY` }}'\n  postgres:\n
     \   address: 'tcp://postgres.databases.svc.cluster.local:5432'\n    username:
