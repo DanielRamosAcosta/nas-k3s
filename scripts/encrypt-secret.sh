@@ -25,7 +25,6 @@ if [ "$1" = "--cluster-wide" ]; then
   echo -n "$value" | kubeseal --raw \
     --scope cluster-wide \
     --controller-name sealed-secrets \
-    --controller-namespace kube-system \
     --from-file=/dev/stdin
 elif [ $# -eq 2 ]; then
   namespace="$1"
@@ -35,7 +34,6 @@ elif [ $# -eq 2 ]; then
     --namespace "$namespace" \
     --name "$secret_name" \
     --controller-name sealed-secrets \
-    --controller-namespace kube-system \
     --from-file=/dev/stdin
 else
   usage

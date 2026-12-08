@@ -16,7 +16,6 @@ local helm = tanka.helm.new(std.thisFile);
         redisSecretInit: { enabled: false },
         externalRedis: {
           host: 'valkey.databases.svc.cluster.local',
-          port: 6379,
         },
         configs: {
           params: {
@@ -37,7 +36,6 @@ local helm = tanka.helm.new(std.thisFile);
           },
           rbac: {
             'policy.csv': 'g, admins, role:admin',
-            scopes: '[groups]',
           },
           secret: {
             createSecret: false,

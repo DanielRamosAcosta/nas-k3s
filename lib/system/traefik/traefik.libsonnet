@@ -75,7 +75,6 @@ local helm = tanka.helm.new(std.thisFile);
       // mount our real hostPath-backed /data via additionalVolumes below, so
       // acme.json persists across pod restarts under /data/traefik on the NAS.
       persistence: {
-        enabled: false,
         name: 'unused-data',
         path: '/var/unused',
       },
@@ -110,10 +109,6 @@ local helm = tanka.helm.new(std.thisFile);
         },
       ],
       ports: {
-        metrics: {
-          port: 9100,
-          expose: { default: false },
-        },
         web: {
           http: {
             redirections: {
@@ -124,23 +119,8 @@ local helm = tanka.helm.new(std.thisFile);
             },
           },
         },
-        websecure: {
-          http: {
-            tls: {
-              enabled: true,
-            },
-          },
-        },
-      },
-      metrics: {
-        prometheus: {
-          entryPoint: 'metrics',
-        },
       },
       logs: {
-        general: {
-          level: 'INFO',
-        },
         // Per-request access logs (one line per request, with status code,
         // size and duration) so upload failures and the like are visible in
         // Loki via {service="traefik"}. JSON format keeps the fields parseable.
@@ -151,20 +131,10 @@ local helm = tanka.helm.new(std.thisFile);
       },
       providers: {
         kubernetesCRD: {
-          enabled: true,
           allowCrossNamespace: true,
-          allowEmptyServices: true,
-        },
-        kubernetesIngress: {
-          enabled: true,
-          allowEmptyServices: true,
-          publishedService: {
-            enabled: true,
-          },
         },
       },
       service: {
-        type: 'LoadBalancer',
         ipFamilyPolicy: 'PreferDualStack',
         // Preserve the real client IP at the Traefik container. k3s's
         // default Cluster policy SNATs incoming traffic to the node
@@ -173,10 +143,6 @@ local helm = tanka.helm.new(std.thisFile);
         // On a single-node NAS `Local` has no traffic distribution
         // downside.
         spec: { externalTrafficPolicy: 'Local' },
-      },
-      ingressClass: {
-        enabled: true,
-        isDefaultClass: true,
       },
     },
   }) + {
