@@ -28,8 +28,14 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
                     volumeMount.new('sftpgo', '/srv/sftpgo'),
                     u.volumeMount.fromFile(self.configuration, '/etc/sftpgo'),
                   ]) +
+                  container.securityContext.withAllowPrivilegeEscalation(false) +
+                  container.securityContext.capabilities.withDrop(['ALL']) +
+                  container.securityContext.capabilities.withAdd(['CHOWN', 'DAC_OVERRIDE', 'FOWNER']) +
+                  container.securityContext.seccompProfile.withType('RuntimeDefault') +
                   u.probes.http('/healthz', 8080),
                 ]) +
+                // Root so SFTPGo can chown uploads to each user's host uid (the Samba shares
+                // force those same users); the capabilities above limit it to that.
                 deployment.spec.template.spec.securityContext.withRunAsUser(0) +
                 deployment.spec.template.spec.securityContext.withRunAsGroup(0) +
                 deployment.spec.template.spec.securityContext.withFsGroup(0) +
