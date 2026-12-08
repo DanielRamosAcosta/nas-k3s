@@ -110,7 +110,6 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                       job.spec.template.spec.withVolumes([djangoSettingsVolume]) +
                       job.spec.template.spec.withContainers([
                         container.new('provision-oidc', u.image(versions.wger.image, versions.wger.version)) +
-                        container.withWorkingDir('/home/wger/src') +
                         container.withCommand(['python3', 'manage.py', 'shell', '-c', provisionOidcSnippet]) +
                         container.withEnv(commonEnv(this)) +
                         container.withVolumeMounts(djangoSettingsMounts),
@@ -141,11 +140,9 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
       DJANGO_DEBUG: 'False',
       DJANGO_DB_ENGINE: 'django.db.backends.postgresql',
       DJANGO_DB_HOST: 'postgres.databases.svc.cluster.local',
-      DJANGO_DB_PORT: '5432',
       DJANGO_DB_DATABASE: 'wger',
       DJANGO_DB_USER: 'wger',
       DJANGO_PERFORM_MIGRATIONS: 'True',
-      DJANGO_COLLECTSTATIC_ON_STARTUP: 'True',
       WGER_USE_GUNICORN: 'True',
 
       USE_CELERY: 'True',
@@ -157,10 +154,6 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
       DJANGO_CACHE_CLIENT_CLASS: 'django_redis.client.DefaultClient',
 
       SYNC_EXERCISES_CELERY: 'True',
-      SYNC_EXERCISE_IMAGES_CELERY: 'False',
-      SYNC_EXERCISE_VIDEOS_CELERY: 'False',
-      SYNC_INGREDIENTS_CELERY: 'False',
-      CACHE_API_EXERCISES_CELERY: 'False',
 
       EXPOSE_PROMETHEUS_METRICS: 'True',
 
