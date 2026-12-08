@@ -5,6 +5,7 @@ local postgresSecrets = import 'databases/postgres/postgres.secrets.json';
 local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
 
 local homeserverConfig = importstr './synapse.homeserver.yaml';
+local registrationTemplate = importstr './synapse.registration.yaml';
 
 {
   local deployment = k.apps.v1.deployment,
@@ -31,16 +32,26 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
                     volumeMount.new('synapse-config', '/config'),
                     volumeMount.new(this.secretFiles.metadata.name, '/secrets'),
                     u.volumeMount.fromSealedSecretFile(this.signingKey, '/keys'),
-                    u.volumeMount.fromSealedSecretFile(this.registrationFile, '/appservice'),
+                    volumeMount.new('appservice', '/appservice'),
                     volumeMount.new('media', '/media'),
                   ]) +
                   u.probes.withStartup.http('/_matrix/client/versions', 8008),
+                ]) +
+                deployment.spec.template.spec.withInitContainers([
+                  container.new('render-registration', u.image(versions.envsubst.image, versions.envsubst.version)) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/registration.yaml > /appservice/registration.yaml']) +
+                  container.withEnv(u.envVars.fromSealedSecret(this.appserviceSecret)) +
+                  container.withVolumeMounts([
+                    u.volumeMount.fromFile(this.registrationTemplate, '/templates'),
+                    volumeMount.new('appservice', '/appservice'),
+                  ]),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromConfigMap(this.homeserverConfig),
                   u.volume.fromSealedSecret(this.secretFiles),
                   u.volume.fromSealedSecret(this.signingKey),
-                  u.volume.fromSealedSecret(this.registrationFile),
+                  u.volume.fromConfigMap(this.registrationTemplate),
+                  volume.fromEmptyDir('appservice'),
                   volume.fromHostPath('media', '/cold-data/synapse/media'),
                 ]),
 
@@ -49,9 +60,9 @@ local homeserverConfig = importstr './synapse.homeserver.yaml';
     ingressRoute: u.ingressRoute.from(self.service, 'matrix.danielramos.me'),
 
     homeserverConfig: u.configMap.forFile('homeserver.yaml', homeserverConfig) + { metadata+: { name: 'synapse-config' } },
+    registrationTemplate: u.configMap.forFile('registration.yaml', registrationTemplate) + { metadata+: { name: 'synapse-registration-tpl' } },
 
     secretFiles: u.sealedSecret.forEnvNamed('matrix-synapse-sealed-secret', secrets.synapseSecrets),
-    registrationFile: u.sealedSecret.forFile('registration.yaml', secrets.registrationFile) + { metadata+: { name: 'matrix-registration-sealed-secret' } },
     signingKey: u.sealedSecret.forFile('signing.key', secrets.signingKey) + { metadata+: { name: 'matrix-signing-key-sealed-secret' } },
     sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-synapse-shared-sealed-secret', { SYNAPSE_DB_PASSWORD: postgresSecrets.userSynapse }),
     appserviceSecret: u.sealedSecret.forEnvNamed('matrix-whatsapp-appservice-sealed-secret', secrets.whatsappAppservice),
