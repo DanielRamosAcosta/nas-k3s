@@ -40,7 +40,8 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
     configEnv: u.configMap.forEnv(self.deployment, {
       USER_ID: '0',
       GROUP_ID: '0',
-      DATABASE_URL: 'jdbc:mariadb://mariadb.databases.svc.cluster.local:3306/grimmory',
+      DATABASE_HOST: 'mariadb.databases.svc.cluster.local',
+      DATABASE_NAME: 'grimmory',
       DATABASE_USERNAME: 'grimmory',
       LOGGING_CONFIG: '/config/logback-spring.xml',
     }),
