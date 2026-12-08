@@ -45,9 +45,8 @@ discovery.relabel "pods" {
 }
 
 loki.source.file "pods" {
-	targets               = discovery.relabel.pods.output
-	forward_to            = [loki.process.pods.receiver]
-	legacy_positions_file = "/host/var/log/positions.yaml"
+	targets    = discovery.relabel.pods.output
+	forward_to = [loki.process.pods.receiver]
 
 	file_match {
 		enabled = true
@@ -127,11 +126,6 @@ loki.source.journal "journal" {
 	labels        = {job = "systemd-journal"}
 	relabel_rules = loki.relabel.journal.rules
 	forward_to    = [loki.write.default.receiver]
-
-	legacy_position {
-		file = "/host/var/log/positions.yaml"
-		name = "systemd-journal"
-	}
 }
 
 loki.source.file "samba" {
@@ -141,8 +135,7 @@ loki.source.file "samba" {
 		service  = "samba",
 		source   = "file",
 	}]
-	forward_to            = [loki.write.default.receiver]
-	legacy_positions_file = "/host/var/log/positions.yaml"
+	forward_to = [loki.write.default.receiver]
 
 	file_match {
 		enabled = true
