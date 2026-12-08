@@ -11,8 +11,7 @@ data:
     \"__meta_kubernetes_pod_container_name\"]\n\t\tseparator     = \"/\"\n\t\ttarget_label
     \ = \"__path__\"\n\t\treplacement   = \"/host/var/log/pods/*$1/*.log\"\n\t}\n\n\trule
     {\n\t\ttarget_label = \"source\"\n\t\treplacement  = \"kubernetes\"\n\t}\n}\n\nloki.source.file
-    \"pods\" {\n\ttargets               = discovery.relabel.pods.output\n\tforward_to
-    \           = [loki.process.pods.receiver]\n\tlegacy_positions_file = \"/host/var/log/positions.yaml\"\n\n\tfile_match
+    \"pods\" {\n\ttargets    = discovery.relabel.pods.output\n\tforward_to = [loki.process.pods.receiver]\n\n\tfile_match
     {\n\t\tenabled = true\n\t}\n}\n\nloki.process \"pods\" {\n\tforward_to = [loki.write.default.receiver]\n\n\tstage.cri
     { }\n\n\tstage.regex {\n\t\texpression = `(?i)(?:level[=:\"\\ ]+|\\[)(?P<level>trace|debug|info|warn(?:ing)?|error|fatal|critical|panic)`\n\t}\n\n\tstage.template
     {\n\t\tsource   = \"level\"\n\t\ttemplate = `{{ .Value | ToLower }}`\n\t}\n\n\tstage.template
@@ -31,12 +30,11 @@ data:
     \ = \"systemd\"\n\t}\n}\n\nloki.source.journal \"journal\" {\n\tpath          =
     \"/host/var/log/journal\"\n\tmax_age       = \"24h\"\n\tlabels        = {job =
     \"systemd-journal\"}\n\trelabel_rules = loki.relabel.journal.rules\n\tforward_to
-    \   = [loki.write.default.receiver]\n\n\tlegacy_position {\n\t\tfile = \"/host/var/log/positions.yaml\"\n\t\tname
-    = \"systemd-journal\"\n\t}\n}\n\nloki.source.file \"samba\" {\n\ttargets = [{\n\t\t__path__
-    = \"/host/var/log/samba/log.*\",\n\t\tjob      = \"samba\",\n\t\tservice  = \"samba\",\n\t\tsource
-    \  = \"file\",\n\t}]\n\tforward_to            = [loki.write.default.receiver]\n\tlegacy_positions_file
-    = \"/host/var/log/positions.yaml\"\n\n\tfile_match {\n\t\tenabled = true\n\t}\n}\n\nloki.write
-    \"default\" {\n\tendpoint {\n\t\turl                 = \"http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push\"\n\t\tbatch_wait
+    \   = [loki.write.default.receiver]\n}\n\nloki.source.file \"samba\" {\n\ttargets
+    = [{\n\t\t__path__ = \"/host/var/log/samba/log.*\",\n\t\tjob      = \"samba\",\n\t\tservice
+    \ = \"samba\",\n\t\tsource   = \"file\",\n\t}]\n\tforward_to = [loki.write.default.receiver]\n\n\tfile_match
+    {\n\t\tenabled = true\n\t}\n}\n\nloki.write \"default\" {\n\tendpoint {\n\t\turl
+    \                = \"http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push\"\n\t\tbatch_wait
     \         = \"200ms\"\n\t\tbatch_size          = \"128KiB\"\n\t\tmin_backoff_period
     \ = \"250ms\"\n\t\tmax_backoff_period  = \"5s\"\n\t\tmax_backoff_retries = 20\n\t}\n}\n"
 kind: ConfigMap
