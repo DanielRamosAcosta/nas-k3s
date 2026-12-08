@@ -22,13 +22,13 @@ fun Scraparr(
     Exporter("arr", image, port = 7100, name = "scraparr", probe = http("/metrics")) {
       Env {
         ConfigMap(
-            "JELLYFIN_URL" to jellyfin.url(),
+            "JELLYFIN_URL" to jellyfin.clusterUrl(),
             "JELLYFIN_INTERVAL" to INTERVAL_SECONDS,
-            "RADARR_URL" to radarr.url(),
+            "RADARR_URL" to radarr.clusterUrl(),
             "RADARR_INTERVAL" to INTERVAL_SECONDS,
-            "SONARR_URL" to sonarr.url(),
+            "SONARR_URL" to sonarr.clusterUrl(),
             "SONARR_INTERVAL" to INTERVAL_SECONDS,
-            "LIDARR_URL" to lidarr.url(),
+            "LIDARR_URL" to lidarr.clusterUrl(),
             "LIDARR_INTERVAL" to INTERVAL_SECONDS,
             "LIDARR_DETAILED" to false,
         )

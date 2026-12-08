@@ -26,7 +26,7 @@ fun Valkey(image: String, exporterImage: String): ServiceRef =
       val valkey = Service.exposing(deployment)
 
       Exporter(exporterImage, port = 9121) {
-        Env { ConfigMap("REDIS_ADDR" to valkey.url("redis")) }
+        Env { ConfigMap("REDIS_ADDR" to valkey.clusterUrl("redis")) }
       }
 
       valkey

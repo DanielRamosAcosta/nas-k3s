@@ -63,10 +63,10 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 
 ## Acceptance Criteria
 
-- [ ] #1 Los ficheros de configuración reciben de Kotlin los valores no secretos que el DSL ya conoce (hosts, puertos, dominios); Invidious y Sftpgo reciben `database` en `Main.kt`
-- [ ] #2 Las apps con base de datos obtienen host, puerto, base, usuario y contraseña de un `login(user)` con tipo, sin poder mezclar servidor y usuario de motores distintos
+- [x] #1 Los ficheros de configuración reciben de Kotlin los valores no secretos que el DSL ya conoce (hosts, puertos, dominios); Invidious y Sftpgo reciben `database` en `Main.kt`
+- [x] #2 Las apps con base de datos obtienen host, puerto, base, usuario y contraseña de un `login(user)` con tipo, sin poder mezclar servidor y usuario de motores distintos
 - [ ] #3 El SealedSecret declarado dentro de `Env { }`/`Template` se llama `<workload>-sealed-secret` sin `purpose` explícito
-- [ ] #4 `IngressRoute(...)` devuelve el `ServiceRef` y las apps que exponen y devuelven su Service lo hacen en una expresión
+- [x] #4 `IngressRoute(...)` devuelve el `ServiceRef` y las apps que exponen y devuelven su Service lo hacen en una expresión
 - [ ] #5 Las URLs de servicios aún no portados (tor-proxy, CrowdSec) salen de un `ServiceRef` declarado y visible en `Main.kt`
 - [ ] #6 Limpiezas: `Exporter` suelto con nombre completo, una sola forma de declarar el scraping y un nombre propio para el ConfigMap de variables
 - [ ] #7 El golden master sigue ✅ en todas las apps portadas
@@ -74,3 +74,7 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 ## Implementation Plan
 
 ## Implementation Notes
+
+- #1: en lugar de marcadores en `resources/`, las configs de Sftpgo, Invidious e Immich son data classes de Kotlin serializadas (`toJson`/`toYaml` con `Naming`), separadas en `XConfigModel.kt` (tipos) y `XConfig.kt` (valores). Los hosts, puertos y URLs salen de `DatabaseLogin`, `PublicHost`, `OidcProvider` y `ServiceRef.clusterUrl()`.
+- #2: `DatabaseServer<U>` y `database.login(user)` → `DatabaseLogin`.
+- #4: `IngressRoute.publishing(Service.exposing(x), at = host)` devuelve el `ServiceRef`.

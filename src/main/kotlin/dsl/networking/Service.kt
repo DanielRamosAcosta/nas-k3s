@@ -12,7 +12,7 @@ import imports.k8s.ServiceSpec
 class ServiceRef internal constructor(val name: String, val port: Int, namespace: String) {
   val host = "$name.$namespace.svc.cluster.local"
 
-  fun url(scheme: String = "http") = "$scheme://$host:$port"
+  fun clusterUrl(scheme: String = "http") = "$scheme://$host:$port"
 }
 
 object Service {

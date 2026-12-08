@@ -40,7 +40,5 @@ fun Jellyfin(image: String): ServiceRef =
           ProbesWithStartup(http("/health"))
         }
       }
-      val service = Service.exposing(jellyfin)
-      IngressRoute.publishing(service, at = host)
-      service
+      IngressRoute.publishing(Service.exposing(jellyfin), at = host)
     }

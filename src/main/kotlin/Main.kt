@@ -58,6 +58,7 @@ fun main() =
           exporterImage = "eithan1231/immich-exporter:2025-05-12-commit-241dce4",
           database = postgres,
           cache = valkey,
+          sso = authelia,
       )
       Invidious(
           "quay.io/invidious/invidious:2.20261114.0",

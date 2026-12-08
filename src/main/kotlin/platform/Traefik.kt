@@ -14,7 +14,7 @@ fun IngressRoute.publishing(
     at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
-) = publishing(service, at.name, middlewares, extraRoutes = extraRoutes)
+): ServiceRef = publishing(service, at.name, middlewares, extraRoutes = extraRoutes)
 
 /**
  * Only lets through requests from [countries]. Calls an external geo API per new IP, cached in

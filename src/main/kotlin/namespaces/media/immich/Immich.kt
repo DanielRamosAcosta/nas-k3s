@@ -2,11 +2,10 @@ package namespaces.media.immich
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
+import dsl.config.toJson
 import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.http
-import dsl.pod.probe
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
 import dsl.traefik.RateLimit
@@ -25,6 +24,7 @@ import platform.Exporter
 import platform.GeoBlock
 import platform.MetricsPort
 import platform.Namespace
+import platform.OidcProvider
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
@@ -42,9 +42,27 @@ fun Immich(
     exporterImage: String,
     database: DatabaseServer<PostgresUser>,
     cache: ServiceRef,
+    sso: OidcProvider,
 ) =
     App("immich", Namespace.MEDIA) {
+      val host = PublicHost("photos")
       val db = database.login(PostgresUser.IMMICH)
+
+      val machineLearning =
+          Service.exposing(
+              Deployment("machine-learning") {
+                strategy = DeploymentStrategy.RECREATE
+                Container(machineLearningImage) {
+                  Port(3003)
+                  Env { ConfigMap("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
+                  Mounts { AppData("ml-cache", at = ML_CACHE) }
+                  Requests(cpu = "1000m", memory = "2Gi")
+                  Limits(cpu = "4000m", memory = "6Gi")
+                  ProbesWithStartup(http("/ping"))
+                }
+              }
+          )
+
       val immich = Deployment {
         Container(image) {
           Port(PORT)
@@ -64,7 +82,13 @@ fun Immich(
           }
           Mounts {
             ColdData("upload", at = "/usr/src/app/upload")
-            Template("immich.json", at = CONFIG_FILE) { SealedSecret(Secrets.immich) }
+            Template(
+                "immich.json",
+                at = CONFIG_FILE,
+                content = toJson(immichConfig(host, sso, machineLearning)),
+            ) {
+              SealedSecret(Secrets.immich)
+            }
           }
           ProbesWithStartup(http("/api/server/ping"))
         }
@@ -73,28 +97,14 @@ fun Immich(
       val baseline = listOf(GeoBlock("ES", "CU"), CrowdsecBouncer())
       // Exposed without Cloudflare's WAF in front, so /api/auth needs its own brute-force guard.
       val authRateLimit = RateLimit("auth", average = 2, burst = 5, period = 1.seconds)
-      val immichService = Service.exposing(immich)
-      IngressRoute.publishing(immichService, at = PublicHost("photos"), middlewares = baseline) {
-        PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
-      }
-
-      val machineLearning =
-          Deployment("machine-learning") {
-            strategy = DeploymentStrategy.RECREATE
-            Container(machineLearningImage) {
-              Port(3003)
-              Env { ConfigMap("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
-              Mounts { AppData("ml-cache", at = ML_CACHE) }
-              Requests(cpu = "1000m", memory = "2Gi")
-              Limits(cpu = "4000m", memory = "6Gi")
-              ProbesWithStartup(http("/ping"))
-            }
+      val server =
+          IngressRoute.publishing(Service.exposing(immich), at = host, middlewares = baseline) {
+            PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
           }
-      Service.exposing(machineLearning)
 
       Exporter(exporterImage, port = 3000, probe = http("/metrics")) {
         Env {
-          ConfigMap("IMMICH_HOST" to immichService.url())
+          ConfigMap("IMMICH_HOST" to server.clusterUrl())
           SealedSecret(Secrets.exporter, purpose = "exporter")
         }
       }

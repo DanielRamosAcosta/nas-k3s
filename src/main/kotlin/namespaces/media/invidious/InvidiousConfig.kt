@@ -20,7 +20,7 @@ internal fun invidiousConfig(database: DatabaseLogin, host: PublicHost, companio
         httpsOnly = true,
         hmacKey = templateVar("HMAC_KEY"),
         invidiousCompanion =
-            listOf(InvidiousCompanion(privateUrl = "${companion.url()}/companion")),
+            listOf(InvidiousCompanion(privateUrl = "${companion.clusterUrl()}/companion")),
         invidiousCompanionKey = templateVar("INVIDIOUS_COMPANION_KEY"),
         registrationEnabled = false,
         admins = listOf("dani"),

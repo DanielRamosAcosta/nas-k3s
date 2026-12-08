@@ -28,7 +28,8 @@ internal constructor(private val host: String, private val service: ServiceRef) 
 object IngressRoute {
   /**
    * A Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
-   * plus any [extraRoutes] (more specific matches on the same host).
+   * plus any [extraRoutes] (more specific matches on the same host). Returns [service], so exposing
+   * and publishing a workload is a single expression.
    */
   context(scope: AppScope)
   fun publishing(
@@ -38,7 +39,7 @@ object IngressRoute {
       entryPoint: String = "websecure",
       tlsStore: String = "default",
       extraRoutes: IngressRouteScope.() -> Unit = {},
-  ) = publish(service, at, middlewares, entryPoint, tlsStore, extraRoutes)
+  ): ServiceRef = publish(service, at, middlewares, entryPoint, tlsStore, extraRoutes)
 }
 
 context(scope: AppScope)
@@ -49,7 +50,7 @@ private fun publish(
     entryPoint: String,
     tlsStore: String,
     extraRoutes: IngressRouteScope.() -> Unit,
-) {
+): ServiceRef {
   val routes = IngressRouteScope(host, service)
   val hostRoute = routes.route("Host(`$host`)", middlewares)
   routes.extraRoutes()
@@ -73,4 +74,5 @@ private fun publish(
               ),
           )
       )
+  return service
 }

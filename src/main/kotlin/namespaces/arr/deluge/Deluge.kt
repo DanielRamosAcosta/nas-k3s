@@ -46,7 +46,7 @@ fun Deluge(image: String, exporterImage: String): ServiceRef =
 
       Exporter(exporterImage, port = 8011) {
         Env {
-          ConfigMap("DELUGE_URL" to service.url())
+          ConfigMap("DELUGE_URL" to service.clusterUrl())
           SealedSecret(Secrets.exporter, purpose = "exporter")
         }
       }
