@@ -26,6 +26,7 @@ Fases (subtareas con `parent`), en orden de `ordinal`:
 1. [[Defaults F01 - Valores Helm con render idéntico]]
 2. [[Defaults F02 - ClusterRole de kube-state-metrics desactualizado]]
 3. [[Defaults F03 - URL de Argo CD en notificaciones]]
+   - [[Defaults F03b - Desactivar las notificaciones de Argo CD]]
 4. [[Defaults F04 - Modos debug en producción]]
 5. [[Defaults F05 - Opciones redundantes con reinicio]]
 6. [[Defaults F06 - Opciones muertas]]
