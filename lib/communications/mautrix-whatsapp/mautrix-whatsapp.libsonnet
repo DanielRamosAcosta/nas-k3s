@@ -29,7 +29,7 @@ local registrationTemplate = importstr 'communications/synapse/synapse.registrat
                   container.new('mautrix-whatsapp', u.image(versions.mautrixWhatsapp.image, versions.mautrixWhatsapp.version)) +
                   // Bypass the image entrypoint (which rewrites /data/config.yaml via yq).
                   // -n/--no-update keeps the rendered config (and pickle_key) untouched.
-                  container.withCommand(['/usr/bin/mautrix-whatsapp', '-c', '/data/config.yaml', '-r', '/data/registration.yaml', '-n']) +
+                  container.withCommand(['/usr/bin/mautrix-whatsapp', '-r', '/data/registration.yaml', '-n']) +
                   container.withPorts([containerPort.new('appservice', 29318)]) +
                   container.withVolumeMounts([
                     volumeMount.new('rendered', '/data/config.yaml') + volumeMount.withSubPath('config.yaml') + volumeMount.withReadOnly(true),
