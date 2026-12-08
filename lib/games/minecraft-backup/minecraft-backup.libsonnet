@@ -39,7 +39,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     configEnv: u.configMap.forEnv(self.cronJob, {
       BACKUP_METHOD: 'restic',
       RESTIC_REPOSITORY: '/backups',
-      RESTIC_HOSTNAME: 'minecraft',
+      RESTIC_HOST: 'minecraft',
       BACKUP_INTERVAL: '0',
       INITIAL_DELAY: '0',
       PRUNE_RESTIC_RETENTION: '--keep-daily 7 --keep-weekly 4 --keep-monthly 6',
