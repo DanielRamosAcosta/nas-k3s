@@ -2,48 +2,46 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   labels:
-    app: loki
-  name: promtail
+    app: alloy
+  name: alloy
   namespace: monitoring
 spec:
   minReadySeconds: 10
   selector:
     matchLabels:
-      name: promtail
+      name: alloy
   template:
     metadata:
       annotations:
-        prometheus.io/port: "9080"
+        prometheus.io/port: "12345"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
       labels:
-        name: promtail
+        name: alloy
     spec:
       containers:
       - args:
-        - -config.file=/etc/promtail/promtail.yaml
-        env:
-        - name: HOSTNAME
-          valueFrom:
-            fieldRef:
-              fieldPath: spec.nodeName
-        image: docker.io/grafana/promtail:3.6.11
+        - run
+        - /etc/alloy/config.alloy
+        - --server.http.listen-addr=0.0.0.0:12345
+        - --storage.path=/var/lib/alloy/data
+        image: docker.io/grafana/alloy:v1.22.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
-            path: /ready
-            port: 9080
+            path: /-/ready
+            port: 12345
             scheme: HTTP
           initialDelaySeconds: 15
           periodSeconds: 30
           timeoutSeconds: 5
-        name: promtail
+        name: alloy
         readinessProbe:
           failureThreshold: 3
           httpGet:
-            path: /ready
-            port: 9080
+            path: /-/ready
+            port: 12345
             scheme: HTTP
           initialDelaySeconds: 5
           periodSeconds: 10
@@ -52,23 +50,30 @@ spec:
           privileged: true
           readOnlyRootFilesystem: true
         volumeMounts:
-        - mountPath: /etc/promtail/promtail.yaml
-          name: promtail-yaml
-          subPath: promtail.yaml
+        - mountPath: /etc/alloy/config.alloy
+          name: config-alloy
+          subPath: config.alloy
+        - mountPath: /var/lib/alloy/data
+          name: data
         - mountPath: /host/var/log
           name: log
+          readOnly: true
         - mountPath: /etc/machine-id
           name: machine-id
           readOnly: true
       enableServiceLinks: false
-      serviceAccount: promtail
+      serviceAccount: alloy
       tolerations:
       - effect: NoSchedule
         operator: Exists
       volumes:
       - configMap:
-          name: promtail-yaml
-        name: promtail-yaml
+          name: config-alloy
+        name: config-alloy
+      - hostPath:
+          path: /data/alloy
+          type: DirectoryOrCreate
+        name: data
       - hostPath:
           path: /var/log
         name: log
