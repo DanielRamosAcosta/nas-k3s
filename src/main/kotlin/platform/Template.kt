@@ -16,10 +16,27 @@ private const val ENVSUBST_IMAGE = "docker.io/bhgedigital/envsubst:v1.0-alpine3.
  * read-only as the file [at]. An init container renders it, so the secrets never land in a
  * ConfigMap.
  */
-fun MountsScope.Template(template: String, at: String, env: EnvScope.() -> Unit = {}) {
-  val configMap = with(container.app) { ConfigMap(template) }
+fun MountsScope.Template(template: String, at: String, env: EnvScope.() -> Unit = {}) =
+    mountTemplate(with(container.app) { ConfigMap(template) }, at, env)
+
+/** Like [Template], for a generated template (e.g. a serialized config with [templateVar]s). */
+fun MountsScope.Template(
+    template: String,
+    at: String,
+    content: String,
+    env: EnvScope.() -> Unit = {},
+) = mountTemplate(with(container.app) { ConfigMap(template) { content } }, at, env)
+
+/** A placeholder the `render-config` init container fills from the template's env [variable]. */
+fun templateVar(variable: String) = "$$variable"
+
+private fun MountsScope.mountTemplate(
+    configMap: ConfigMapRef,
+    at: String,
+    env: EnvScope.() -> Unit,
+) {
   val rendered = container.pod.renderer().add(configMap, env)
-  SubPath(rendered, template, at, readOnly = true)
+  SubPath(rendered, configMap.fileName, at, readOnly = true)
 }
 
 /** The pod's single `render-config` init container, rendering every template of the pod. */

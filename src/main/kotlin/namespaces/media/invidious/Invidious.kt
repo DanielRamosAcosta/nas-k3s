@@ -1,12 +1,12 @@
 package namespaces.media.invidious
 
-import dsl.App
 import dsl.RootScope
+import dsl.config.Naming
+import dsl.config.toJson
 import dsl.networking.ServiceFor
 import dsl.pod.HostPathType
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
-import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
@@ -27,25 +27,16 @@ fun Invidious(
     database: DatabaseServer<PostgresUser>,
 ) =
     App("invidious", Namespace.MEDIA) {
-      val invidious = Deployment {
-        Container(image) {
-          Port(3000)
-          Mounts {
-            Template("config.json", at = "/invidious/config/config.yml") {
-              SealedSecret(Secrets.invidious, clusterWide = true)
-              DatabasePassword("DB_PASSWORD", database.login(PostgresUser.INVIDIOUS))
-            }
-          }
-          StandardProbes(tcp())
-        }
-      }
-      IngressRoute(ServiceFor(invidious), PublicHost("invidious"))
+      val host = PublicHost("invidious")
+      val db = database.login(PostgresUser.INVIDIOUS)
+      val secret = SealedSecret(Secrets.invidious, clusterWide = true)
 
       val companion =
           Deployment("companion") {
             Container(companionImage) {
               Port(8282)
-              Env { SealedSecret(Secrets.companion, purpose = "companion") }
+              // Shared with Invidious, which owns it: both sides must hold the same key.
+              Env { Secret("SERVER_SECRET_KEY", secret, key = "INVIDIOUS_COMPANION_KEY") }
               Mounts {
                 AppData(
                     "companion-cache",
@@ -56,5 +47,23 @@ fun Invidious(
               StandardProbes(tcp())
             }
           }
-      ServiceFor(companion)
+      val companionService = ServiceFor(companion)
+
+      val invidious = Deployment {
+        Container(image) {
+          Port(3000)
+          Mounts {
+            Template(
+                "config.json",
+                at = "/invidious/config/config.yml",
+                content = toJson(invidiousConfig(db, host, companionService), Naming.SNAKE_CASE),
+            ) {
+              Secret(secret)
+              DatabasePassword("DB_PASSWORD", db)
+            }
+          }
+          StandardProbes(tcp())
+        }
+      }
+      IngressRoute(ServiceFor(invidious), host)
     }
