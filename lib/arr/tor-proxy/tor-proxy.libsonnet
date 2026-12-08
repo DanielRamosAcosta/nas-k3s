@@ -30,7 +30,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     service: k.util.serviceFor(self.deployment),
 
     config: u.configMap.forFile('torrc', |||
-      # Tor configuration for norznab .onion access
+      # Tor configuration for norznab (clearnet exit nodes)
       # HTTPTunnelPort enables HTTP CONNECT proxy (undici ProxyAgent compatible)
       HTTPTunnelPort 0.0.0.0:8118
       # Keep SOCKS port disabled to reduce attack surface
