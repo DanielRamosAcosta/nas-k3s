@@ -6,7 +6,6 @@ telemetry:
 
 log:
   format: 'json'
-  level: 'debug'
 
 authentication_backend:
   password_reset:
