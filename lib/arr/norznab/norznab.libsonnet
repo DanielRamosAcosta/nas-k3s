@@ -34,7 +34,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       DON_TORRENT_BASE_URL: 'https://dontorrent.channel',
       DON_TORRENT_USE_TOR: 'true',
       DON_TORRENT_TOR_PROXY: 'http://tor-proxy.arr.svc.cluster.local:8118',
-      DON_TORRENT_USE_ONION: 'false',
       MARCIANO_TORRENT_BASE_URL: 'https://marcianotorrent.net',
       REQUEST_TIMEOUT_MS: '120000',
     }),

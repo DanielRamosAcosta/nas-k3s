@@ -20,7 +20,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    container.new('victoriametrics', u.image(versions.victoriametrics.image, versions.victoriametrics.version)) +
                    container.withArgs([
                      '-promscrape.config=/etc/victoriametrics/victoriametrics.yml',
-                     '-storageDataPath=/victoria-metrics-data',
                      '-retentionPeriod=100y',
                      '-downsampling.period=90d:1m',
                      '-downsampling.period=360d:5m',

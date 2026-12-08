@@ -29,9 +29,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  statefulSet.spec.template.spec.withVolumes([
                    u.injectFile(self.configuration),
                    volume.fromHostPath(dataVolumeName, '/data/loki/data'),
-                 ]) +
-                 statefulSet.spec.template.spec.securityContext.withFsGroup(10001) +
-                 statefulSet.spec.template.spec.securityContext.withFsGroupChangePolicy('OnRootMismatch'),
+                 ]),
 
     service: k.util.serviceFor(self.statefulSet) + u.metrics(port='3100'),
 

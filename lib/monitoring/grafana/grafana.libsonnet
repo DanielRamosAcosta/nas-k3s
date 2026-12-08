@@ -36,18 +36,13 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
 
       GF_DATABASE_TYPE: 'postgres',
       GF_DATABASE_HOST: 'postgres.databases.svc.cluster.local:5432',
-      GF_DATABASE_NAME: 'grafana',
       GF_DATABASE_USER: 'grafana',
 
       GF_AUTH_DISABLE_LOGIN_FORM: 'true',
 
-      GF_EXPLORE_ENABLED: 'true',
-
       GF_AUTH_GENERIC_OAUTH_ENABLED: 'true',
       GF_AUTH_GENERIC_OAUTH_NAME: 'Authelia',
-      GF_AUTH_GENERIC_OAUTH_ICON: 'signin',
       GF_AUTH_GENERIC_OAUTH_SCOPES: 'openid profile email groups',
-      GF_AUTH_GENERIC_OAUTH_EMPTY_SCOPES: 'false',
       GF_AUTH_GENERIC_OAUTH_AUTH_URL: 'https://auth.danielramos.me/api/oidc/authorization',
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: 'https://auth.danielramos.me/api/oidc/token',
       GF_AUTH_GENERIC_OAUTH_API_URL: 'https://auth.danielramos.me/api/oidc/userinfo',
@@ -68,7 +63,7 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
       GF_LOG_MODE: 'console',
       GF_LOG_CONSOLE_FORMAT: 'json',
 
-      GF_INSTALL_PLUGINS: 'victoriametrics-metrics-datasource',
+      GF_PLUGINS_PREINSTALL_SYNC: 'victoriametrics-metrics-datasource@1.0.3',
     }),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.grafana),

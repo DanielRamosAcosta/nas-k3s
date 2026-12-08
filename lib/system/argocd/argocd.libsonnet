@@ -14,7 +14,7 @@ local helm = tanka.helm.new(std.thisFile);
         global: { domain: 'argocd.danielramos.me' },
         dex: { enabled: false },
         redis: { enabled: false },
-        redisSecretInit: { enabled: false },
+        notifications: { enabled: false },
         externalRedis: {
           host: 'valkey.databases.svc.cluster.local',
         },

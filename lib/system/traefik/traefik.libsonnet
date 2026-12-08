@@ -41,7 +41,6 @@ local helm = tanka.helm.new(std.thisFile);
         // never finish in 60s on a home uplink, and even ~120MB clips hit it).
         // 1h gives ample headroom; large uploads are the only long requests.
         '--entryPoints.websecure.transport.respondingTimeouts.readTimeout=3600s',
-        '--entryPoints.web.transport.respondingTimeouts.readTimeout=3600s',
       ],
       // Community plugins loaded by Traefik.
       //   - `geoblock` provides synchronous country-based filtering.

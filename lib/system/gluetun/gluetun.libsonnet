@@ -27,7 +27,6 @@ local secrets = import 'system/gluetun/gluetun.secrets.json';
 
     config: u.configMap.forEnv(self.deployment, {
       VPN_SERVICE_PROVIDER: 'protonvpn',
-      VPN_TYPE: 'openvpn',
       FREE_ONLY: 'on',
       HTTPPROXY: 'on',
     }),

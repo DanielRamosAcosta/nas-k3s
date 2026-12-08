@@ -32,9 +32,6 @@ local secrets = import 'monitoring/scraparr/scraparr.secrets.json';
       RADARR_INTERVAL: '300',
       LIDARR_INTERVAL: '300',
       JELLYFIN_INTERVAL: '300',
-
-      // Detailed mode walks every artist (2 extra API calls each) every cycle — the CPU hog. Library-level metrics remain.
-      LIDARR_DETAILED: 'false',
     }),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.scraparr),
