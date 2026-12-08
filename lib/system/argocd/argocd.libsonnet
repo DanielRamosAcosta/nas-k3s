@@ -11,6 +11,7 @@ local helm = tanka.helm.new(std.thisFile);
     helm: helm.template('argocd', '../../../charts/argo-cd', {
       namespace: 'argocd',
       values: {
+        global: { domain: 'argocd.danielramos.me' },
         dex: { enabled: false },
         redis: { enabled: false },
         redisSecretInit: { enabled: false },
@@ -23,7 +24,6 @@ local helm = tanka.helm.new(std.thisFile);
             'redis.db': 1,
           },
           cm: {
-            url: 'https://argocd.danielramos.me',
             'admin.enabled': 'false',
             'oidc.config': std.manifestYamlDoc({
               name: 'Authelia',
