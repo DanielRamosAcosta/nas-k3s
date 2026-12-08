@@ -7,11 +7,9 @@ data:
     datasources:
       - name: VictoriaMetrics
         type: victoriametrics-metrics-datasource
-        access: proxy
         url: http://victoriametrics.monitoring.svc.cluster.local:8428
         jsonData:
           timeout: 60
-          maxLines: 1000
 kind: ConfigMap
 metadata:
   labels:

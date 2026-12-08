@@ -3,7 +3,6 @@ data:
   FREE_ONLY: "on"
   HTTPPROXY: "on"
   VPN_SERVICE_PROVIDER: protonvpn
-  VPN_TYPE: openvpn
 kind: ConfigMap
 metadata:
   labels:

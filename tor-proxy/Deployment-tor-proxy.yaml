@@ -22,7 +22,7 @@ spec:
         name: tor-proxy
     spec:
       containers:
-      - image: docker.io/osminogin/tor-simple:latest
+      - image: docker.io/osminogin/tor-simple:0.4.9.8
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3

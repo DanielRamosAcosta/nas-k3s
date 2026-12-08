@@ -48,11 +48,6 @@ spec:
             configMapKeyRef:
               key: VPN_SERVICE_PROVIDER
               name: gluetun-config-env
-        - name: VPN_TYPE
-          valueFrom:
-            configMapKeyRef:
-              key: VPN_TYPE
-              name: gluetun-config-env
         image: ghcr.io/qdm12/gluetun:v3.41.3
         imagePullPolicy: IfNotPresent
         livenessProbe:

@@ -23,21 +23,6 @@ spec:
     spec:
       containers:
       - env:
-        - name: LALIGA_PROXY_BLOCK_CONFIRM
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_BLOCK_CONFIRM
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_BLOCK_THRESHOLD
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_BLOCK_THRESHOLD
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_FAIL_MODE
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_FAIL_MODE
-              name: laliga-proxy-config-env
         - name: LALIGA_PROXY_HAYAHORA_ISPS
           valueFrom:
             configMapKeyRef:
@@ -47,36 +32,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: LALIGA_PROXY_HAYAHORA_NETWORKS
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_HEALTH_LISTEN
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_HEALTH_LISTEN
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_LISTEN
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_LISTEN
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_LOG_FORMAT
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_LOG_FORMAT
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_LOG_LEVEL
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_LOG_LEVEL
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_POLL_INTERVAL
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_POLL_INTERVAL
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_UNBLOCK_CONFIRM
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_UNBLOCK_CONFIRM
               name: laliga-proxy-config-env
         - name: LALIGA_PROXY_UPSTREAM
           valueFrom:

@@ -51,8 +51,6 @@ spec:
         securityContext:
           privileged: true
           readOnlyRootFilesystem: true
-          runAsGroup: 0
-          runAsUser: 0
         volumeMounts:
         - mountPath: /etc/promtail/promtail.yaml
           name: promtail-yaml

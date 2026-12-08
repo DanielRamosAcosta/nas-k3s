@@ -43,20 +43,7 @@ spec:
         - name: LOCAL_API_URL
           value: http://crowdsec-service.system:8080
         - name: COLLECTIONS
-          value: crowdsecurity/traefik crowdsecurity/linux crowdsecurity/http-cve
-            crowdsecurity/base-http-scenarios
-        - name: PARSERS
-          value: crowdsecurity/geoip-enrich
-        - name: MAXMIND_ACCOUNT_ID
-          valueFrom:
-            secretKeyRef:
-              key: MAXMIND_ACCOUNT_ID
-              name: crowdsec-maxmind-sealed-secret
-        - name: MAXMIND_LICENCE_KEY
-          valueFrom:
-            secretKeyRef:
-              key: MAXMIND_LICENCE_KEY
-              name: crowdsec-maxmind-sealed-secret
+          value: crowdsecurity/traefik crowdsecurity/http-cve
         image: crowdsecurity/crowdsec:v1.7.7
         imagePullPolicy: IfNotPresent
         livenessProbe:

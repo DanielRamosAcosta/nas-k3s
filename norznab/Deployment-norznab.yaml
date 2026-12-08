@@ -38,11 +38,6 @@ spec:
             configMapKeyRef:
               key: DON_TORRENT_TOR_PROXY
               name: norznab-config-env
-        - name: DON_TORRENT_USE_ONION
-          valueFrom:
-            configMapKeyRef:
-              key: DON_TORRENT_USE_ONION
-              name: norznab-config-env
         - name: DON_TORRENT_USE_TOR
           valueFrom:
             configMapKeyRef:

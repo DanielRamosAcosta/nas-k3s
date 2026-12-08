@@ -36,11 +36,6 @@ spec:
             configMapKeyRef:
               key: GF_AUTH_GENERIC_OAUTH_AUTH_URL
               name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_EMPTY_SCOPES
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_EMPTY_SCOPES
-              name: grafana-config-env
         - name: GF_AUTH_GENERIC_OAUTH_ENABLED
           valueFrom:
             configMapKeyRef:
@@ -50,11 +45,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_ICON
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_ICON
               name: grafana-config-env
         - name: GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH
           valueFrom:
@@ -101,11 +91,6 @@ spec:
             configMapKeyRef:
               key: GF_DATABASE_HOST
               name: grafana-config-env
-        - name: GF_DATABASE_NAME
-          valueFrom:
-            configMapKeyRef:
-              key: GF_DATABASE_NAME
-              name: grafana-config-env
         - name: GF_DATABASE_TYPE
           valueFrom:
             configMapKeyRef:
@@ -115,16 +100,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: GF_DATABASE_USER
-              name: grafana-config-env
-        - name: GF_EXPLORE_ENABLED
-          valueFrom:
-            configMapKeyRef:
-              key: GF_EXPLORE_ENABLED
-              name: grafana-config-env
-        - name: GF_INSTALL_PLUGINS
-          valueFrom:
-            configMapKeyRef:
-              key: GF_INSTALL_PLUGINS
               name: grafana-config-env
         - name: GF_LOG_CONSOLE_FORMAT
           valueFrom:
@@ -140,6 +115,11 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: GF_PATHS_PROVISIONING
+              name: grafana-config-env
+        - name: GF_PLUGINS_PREINSTALL_SYNC
+          valueFrom:
+            configMapKeyRef:
+              key: GF_PLUGINS_PREINSTALL_SYNC
               name: grafana-config-env
         - name: GF_SERVER_ROOT_URL
           valueFrom:

@@ -57,9 +57,6 @@ spec:
           name: local-config-yaml
           subPath: local-config.yaml
       enableServiceLinks: false
-      securityContext:
-        fsGroup: 10001
-        fsGroupChangePolicy: OnRootMismatch
       volumes:
       - configMap:
           name: local-config-yaml

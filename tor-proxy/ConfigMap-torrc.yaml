@@ -1,7 +1,7 @@
 apiVersion: v1
 data:
   torrc: |
-    # Tor configuration for norznab .onion access
+    # Tor configuration for norznab (clearnet exit nodes)
     # HTTPTunnelPort enables HTTP CONNECT proxy (undici ProxyAgent compatible)
     HTTPTunnelPort 0.0.0.0:8118
     # Keep SOCKS port disabled to reduce attack surface

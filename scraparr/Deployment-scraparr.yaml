@@ -31,11 +31,6 @@ spec:
             configMapKeyRef:
               key: JELLYFIN_URL
               name: scraparr-config-env
-        - name: LIDARR_DETAILED
-          valueFrom:
-            configMapKeyRef:
-              key: LIDARR_DETAILED
-              name: scraparr-config-env
         - name: LIDARR_INTERVAL
           valueFrom:
             configMapKeyRef:
