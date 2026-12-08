@@ -24,7 +24,7 @@ data:
   ENABLE_EMAIL: "True"
   EXPOSE_PROMETHEUS_METRICS: "True"
   FROM_EMAIL: NAS <nas@mail.danielramos.me>
-  NUMBER_OF_PROXIES: "1"
+  NUMBER_OF_PROXIES: "3"
   OIDC_ADMIN_USERNAME: dani
   OIDC_CLIENT_ID: wger
   SITE_URL: https://gym.danielramos.me

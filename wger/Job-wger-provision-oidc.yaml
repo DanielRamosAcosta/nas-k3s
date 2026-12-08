@@ -219,6 +219,16 @@ spec:
             configMapKeyRef:
               key: X_FORWARDED_PROTO_HEADER_SET
               name: wger-config-env
+        - name: JWT_PRIVATE_KEY
+          valueFrom:
+            secretKeyRef:
+              key: JWT_PRIVATE_KEY
+              name: wger-sealed-secret
+        - name: JWT_PUBLIC_KEY
+          valueFrom:
+            secretKeyRef:
+              key: JWT_PUBLIC_KEY
+              name: wger-sealed-secret
         - name: OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
@@ -228,11 +238,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: SECRET_KEY
-              name: wger-sealed-secret
-        - name: SIGNING_KEY
-          valueFrom:
-            secretKeyRef:
-              key: SIGNING_KEY
               name: wger-sealed-secret
         - name: DJANGO_DB_PASSWORD
           valueFrom:

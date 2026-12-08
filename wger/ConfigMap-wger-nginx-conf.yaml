@@ -9,6 +9,7 @@ data:
         '{'
             '"ts":"$time_iso8601",'
             '"client_ip":"$remote_addr",'
+            '"forwarded_for":"$http_x_forwarded_for",'
             '"request_method":"$request_method",'
             '"request_uri":"$request_uri",'
             '"request_proto":"$server_protocol",'
