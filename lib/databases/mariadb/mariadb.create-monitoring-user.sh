@@ -9,16 +9,15 @@ echo "🏗️  Creando usuario de monitoring en MariaDB..."
 
 # Configuración de conexión (con valores por defecto)
 MYSQL_HOST="${MYSQL_HOST:-mariadb.databases.svc.cluster.local}"
-MYSQL_PORT="3306"
 MYSQL_USER="${MYSQL_USER:-root}"
 
-echo "⏳ Esperando que MariaDB esté disponible en $MYSQL_HOST:$MYSQL_PORT..."
+echo "⏳ Esperando que MariaDB esté disponible en $MYSQL_HOST..."
 
 # Esperar a que MariaDB esté listo
 RETRIES=30
 WAIT=2
 until [ $RETRIES -eq 0 ]; do
-    if mysql -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1" &>/dev/null; then
+    if mysql -h"$MYSQL_HOST" -u"$MYSQL_USER" -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1" &>/dev/null; then
         echo "✅ MariaDB está disponible"
         break
     fi
@@ -34,7 +33,7 @@ fi
 
 echo "🔐 Creando usuario de monitoring y aplicando grants..."
 
-mysql -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" -p"$MYSQL_ROOT_PASSWORD" <<SQL
+mysql -h"$MYSQL_HOST" -u"$MYSQL_USER" -p"$MYSQL_ROOT_PASSWORD" <<SQL
 CREATE USER IF NOT EXISTS 'monitoring'@'%' IDENTIFIED BY '${USER_PASSWORD}';
 GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'monitoring'@'%';
 FLUSH PRIVILEGES;
