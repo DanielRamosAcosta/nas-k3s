@@ -22,8 +22,8 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
                     u.envVars.fromSealedSecret(self.sealedSecretShared)
                   ) +
                   container.withVolumeMounts([
-                    u.volumeMount.fromFile(self.lokiDatasource, '/usr/share/grafana/conf/provisioning/datasources'),
-                    u.volumeMount.fromFile(self.victoriametricsDatasource, '/usr/share/grafana/conf/provisioning/datasources'),
+                    u.volumeMount.fromFile(self.lokiDatasource, '/etc/grafana/provisioning/datasources'),
+                    u.volumeMount.fromFile(self.victoriametricsDatasource, '/etc/grafana/provisioning/datasources'),
                   ]) +
                   u.probes.http('/api/health', 3000),
                 ]) +
@@ -52,8 +52,6 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
       GF_AUTH_GENERIC_OAUTH_USE_PKCE: 'true',
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], 'admins') && 'Admin' || contains(groups[*], 'editors') && 'Editor' || 'Viewer'",
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: 'true',
-
-      GF_PATHS_PROVISIONING: '/usr/share/grafana/conf/provisioning',
 
       GF_SMTP_ENABLED: 'true',
       GF_SMTP_HOST: 'smtp-relay.system.svc.cluster.local:587',
