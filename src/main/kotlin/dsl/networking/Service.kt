@@ -15,9 +15,14 @@ class ServiceRef internal constructor(val name: String, val port: Int, namespace
   fun url(scheme: String = "http") = "$scheme://$host:$port"
 }
 
-/** Exposes every port of the workload's containers, as `<container>-<port>`. */
+object Service {
+  /** A Service exposing every port of the [workload]'s containers, as `<container>-<port>`. */
+  context(scope: AppScope)
+  fun exposing(workload: Workload): ServiceRef = expose(workload)
+}
+
 context(scope: AppScope)
-fun ServiceFor(workload: Workload): ServiceRef {
+private fun expose(workload: Workload): ServiceRef {
   val ports =
       workload.containers.flatMap { container ->
         container.ports.map {

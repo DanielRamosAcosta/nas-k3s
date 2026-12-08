@@ -3,7 +3,7 @@ package namespaces.arr.norznab
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -35,5 +35,5 @@ fun Norznab(image: String) =
           StandardProbes(tcp())
         }
       }
-      ServiceFor(norznab)
+      Service.exposing(norznab)
     }

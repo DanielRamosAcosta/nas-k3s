@@ -2,7 +2,7 @@ package namespaces.databases.mariadb
 
 import dsl.App
 import dsl.RootScope
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
@@ -37,7 +37,7 @@ fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
           StatefulProbes(tcp())
         }
       }
-      val service = ServiceFor(mariadb)
+      val service = Service.exposing(mariadb)
 
       CreateUserJobs(MariaDbUser.entries, image, admin)
       CreateMonitoringUserJob(image, admin, Secrets.monitoring)

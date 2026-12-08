@@ -3,7 +3,7 @@ package namespaces.media.immich
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.pod.probe
@@ -23,13 +23,13 @@ import platform.ConfigMap
 import platform.CrowdsecBouncer
 import platform.Exporter
 import platform.GeoBlock
-import platform.IngressRoute
 import platform.MetricsPort
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Template
+import platform.publishing
 
 private const val PORT = 2283
 private const val CONFIG_FILE = "/app/config/immich.json"
@@ -73,8 +73,8 @@ fun Immich(
       val baseline = listOf(GeoBlock("ES", "CU"), CrowdsecBouncer())
       // Exposed without Cloudflare's WAF in front, so /api/auth needs its own brute-force guard.
       val authRateLimit = RateLimit("auth", average = 2, burst = 5, period = 1.seconds)
-      val immichService = ServiceFor(immich)
-      IngressRoute(immichService, PublicHost("photos"), middlewares = baseline) {
+      val immichService = Service.exposing(immich)
+      IngressRoute.publishing(immichService, at = PublicHost("photos"), middlewares = baseline) {
         PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
       }
 
@@ -90,7 +90,7 @@ fun Immich(
               ProbesWithStartup(http("/ping"))
             }
           }
-      ServiceFor(machineLearning)
+      Service.exposing(machineLearning)
 
       Exporter(exporterImage, port = 3000, probe = http("/metrics")) {
         Env {

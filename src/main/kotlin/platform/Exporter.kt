@@ -2,7 +2,7 @@ package platform
 
 import dsl.AppScope
 import dsl.RootScope
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
@@ -62,5 +62,5 @@ private fun exporter(
     }
   }
   val exporter = if (daemonSet) DaemonSet(purpose, podContent) else Deployment(purpose, podContent)
-  return ServiceFor(exporter)
+  return Service.exposing(exporter)
 }

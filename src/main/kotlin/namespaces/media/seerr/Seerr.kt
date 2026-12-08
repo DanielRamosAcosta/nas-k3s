@@ -3,7 +3,7 @@ package namespaces.media.seerr
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
@@ -13,12 +13,12 @@ import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.AppData
 import platform.ConfigMap
-import platform.IngressRoute
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Timezone
+import platform.publishing
 
 context(_: RootScope)
 fun Seerr(image: String, database: DatabaseServer<PostgresUser>) =
@@ -44,5 +44,5 @@ fun Seerr(image: String, database: DatabaseServer<PostgresUser>) =
           ProbesWithStartup(http("/api/v1/settings/public"))
         }
       }
-      IngressRoute(ServiceFor(seerr), PublicHost("seerr"))
+      IngressRoute.publishing(Service.exposing(seerr), at = PublicHost("seerr"))
     }

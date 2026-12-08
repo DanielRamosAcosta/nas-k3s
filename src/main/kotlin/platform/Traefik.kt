@@ -2,18 +2,19 @@ package platform
 
 import dsl.AppScope
 import dsl.networking.ServiceRef
+import dsl.traefik.IngressRoute
 import dsl.traefik.IngressRouteScope
 import dsl.traefik.MiddlewareRef
 import dsl.traefik.Plugin
 
-/** Exposes [service] at its [host] on the NAS domain. */
+/** Publishes [service] at [at], a host of the NAS domain. */
 context(_: AppScope)
-fun IngressRoute(
+fun IngressRoute.publishing(
     service: ServiceRef,
-    host: PublicHost,
+    at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
-) = dsl.traefik.IngressRoute(service, host.name, middlewares, extraRoutes = extraRoutes)
+) = publishing(service, at.name, middlewares, extraRoutes = extraRoutes)
 
 /**
  * Only lets through requests from [countries]. Calls an external geo API per new IP, cached in

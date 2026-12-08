@@ -3,7 +3,7 @@ package namespaces.arr.slskd
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -43,5 +43,5 @@ fun Slskd(image: String) =
           ProbesWithStartup(http("/health"))
         }
       }
-      ServiceFor(slskd)
+      Service.exposing(slskd)
     }

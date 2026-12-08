@@ -3,22 +3,23 @@ package namespaces.media.invidious
 import dsl.RootScope
 import dsl.config.Naming
 import dsl.config.toJson
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.HostPathType
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.AppData
-import platform.IngressRoute
 import platform.Namespace
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
 import platform.Template
+import platform.publishing
 
 context(_: RootScope)
 fun Invidious(
@@ -47,7 +48,7 @@ fun Invidious(
               StandardProbes(tcp())
             }
           }
-      val companionService = ServiceFor(companion)
+      val companionService = Service.exposing(companion)
 
       val invidious = Deployment {
         Container(image) {
@@ -65,5 +66,5 @@ fun Invidious(
           StandardProbes(tcp())
         }
       }
-      IngressRoute(ServiceFor(invidious), host)
+      IngressRoute.publishing(Service.exposing(invidious), at = host)
     }

@@ -25,18 +25,30 @@ internal constructor(private val host: String, private val service: ServiceRef) 
   }
 }
 
-/**
- * Traefik IngressRoute `<service>-ingressroute` serving [host] over TLS, plus any [extraRoutes]
- * (more specific matches on the same host).
- */
+object IngressRoute {
+  /**
+   * A Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
+   * plus any [extraRoutes] (more specific matches on the same host).
+   */
+  context(scope: AppScope)
+  fun publishing(
+      service: ServiceRef,
+      at: String,
+      middlewares: List<MiddlewareRef> = emptyList(),
+      entryPoint: String = "websecure",
+      tlsStore: String = "default",
+      extraRoutes: IngressRouteScope.() -> Unit = {},
+  ) = publish(service, at, middlewares, entryPoint, tlsStore, extraRoutes)
+}
+
 context(scope: AppScope)
-fun IngressRoute(
+private fun publish(
     service: ServiceRef,
     host: String,
-    middlewares: List<MiddlewareRef> = emptyList(),
-    entryPoint: String = "websecure",
-    tlsStore: String = "default",
-    extraRoutes: IngressRouteScope.() -> Unit = {},
+    middlewares: List<MiddlewareRef>,
+    entryPoint: String,
+    tlsStore: String,
+    extraRoutes: IngressRouteScope.() -> Unit,
 ) {
   val routes = IngressRouteScope(host, service)
   val hostRoute = routes.route("Host(`$host`)", middlewares)

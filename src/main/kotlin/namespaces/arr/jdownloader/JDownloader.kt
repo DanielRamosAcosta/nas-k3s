@@ -3,7 +3,7 @@ package namespaces.arr.jdownloader
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
 import platform.App
@@ -40,5 +40,5 @@ fun JDownloader(image: String) =
           StandardProbes(http("/"))
         }
       }
-      ServiceFor(jdownloader)
+      Service.exposing(jdownloader)
     }

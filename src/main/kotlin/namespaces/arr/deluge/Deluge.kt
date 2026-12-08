@@ -3,7 +3,7 @@ package namespaces.arr.deluge
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -42,7 +42,7 @@ fun Deluge(image: String, exporterImage: String): ServiceRef =
           StandardProbes(http("/"))
         }
       }
-      val service = ServiceFor(deluge)
+      val service = Service.exposing(deluge)
 
       Exporter(exporterImage, port = 8011) {
         Env {

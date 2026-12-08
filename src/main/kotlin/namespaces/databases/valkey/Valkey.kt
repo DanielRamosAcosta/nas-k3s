@@ -3,7 +3,7 @@ package namespaces.databases.valkey
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.tcp
 import dsl.workloads.Deployment
@@ -23,7 +23,7 @@ fun Valkey(image: String, exporterImage: String): ServiceRef =
           StatefulProbes(tcp())
         }
       }
-      val valkey = ServiceFor(deployment)
+      val valkey = Service.exposing(deployment)
 
       Exporter(exporterImage, port = 9121) {
         Env { ConfigMap("REDIS_ADDR" to valkey.url("redis")) }

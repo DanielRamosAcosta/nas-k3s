@@ -3,7 +3,7 @@ package namespaces.media.jellyfin
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.HostPathType
 import dsl.pod.http
@@ -13,12 +13,12 @@ import platform.App
 import platform.AppData
 import platform.ConfigMap
 import platform.Gpu
-import platform.IngressRoute
 import platform.MediaLibrary
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
+import platform.publishing
 
 context(_: RootScope)
 fun Jellyfin(image: String): ServiceRef =
@@ -40,7 +40,7 @@ fun Jellyfin(image: String): ServiceRef =
           ProbesWithStartup(http("/health"))
         }
       }
-      val service = ServiceFor(jellyfin)
-      IngressRoute(service, host)
+      val service = Service.exposing(jellyfin)
+      IngressRoute.publishing(service, at = host)
       service
     }

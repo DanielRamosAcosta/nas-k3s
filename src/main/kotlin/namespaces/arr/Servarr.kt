@@ -3,7 +3,7 @@ package namespaces.arr
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.PodScope
 import dsl.pod.Volume
@@ -54,5 +54,5 @@ internal fun Servarr(
           StandardProbes(http("/ping", host = "localhost"))
         }
       }
-      ServiceFor(servarr)
+      Service.exposing(servarr)
     }

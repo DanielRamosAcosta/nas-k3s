@@ -3,7 +3,7 @@ package namespaces.media.grimmory
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
@@ -14,12 +14,12 @@ import namespaces.databases.mariadb.MariaDbUser
 import platform.App
 import platform.ColdData
 import platform.ConfigMap
-import platform.IngressRoute
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Timezone
+import platform.publishing
 
 context(_: RootScope)
 fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
@@ -48,5 +48,5 @@ fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
           ProbesWithStartup(http("/api/v1/healthcheck"), startupTimeout = 10.minutes)
         }
       }
-      IngressRoute(ServiceFor(grimmory), PublicHost("books"))
+      IngressRoute.publishing(Service.exposing(grimmory), at = PublicHost("books"))
     }

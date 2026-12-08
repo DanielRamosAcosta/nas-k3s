@@ -3,7 +3,7 @@ package namespaces.databases.postgres
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
@@ -32,7 +32,7 @@ fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser>
           StatefulProbes(tcp())
         }
       }
-      val service = ServiceFor(postgres)
+      val service = Service.exposing(postgres)
 
       Users(image, admin)
       Backups(image, admin)

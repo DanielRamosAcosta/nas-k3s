@@ -3,22 +3,23 @@ package namespaces.media.sftpgo
 import dsl.RootScope
 import dsl.config.Naming
 import dsl.config.toJson
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.ColdData
-import platform.IngressRoute
 import platform.MetricsPort
 import platform.Namespace
 import platform.OidcProvider
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
+import platform.publishing
 
 context(_: RootScope)
 fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvider) =
@@ -48,5 +49,5 @@ fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvi
           StandardProbes(http("/healthz"))
         }
       }
-      IngressRoute(ServiceFor(sftpgo), host)
+      IngressRoute.publishing(Service.exposing(sftpgo), at = host)
     }

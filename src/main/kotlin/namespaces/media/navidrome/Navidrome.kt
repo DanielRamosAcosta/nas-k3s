@@ -3,7 +3,7 @@ package namespaces.media.navidrome
 import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
-import dsl.networking.ServiceFor
+import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
@@ -11,12 +11,12 @@ import dsl.workloads.Deployment
 import platform.App
 import platform.AppData
 import platform.ConfigMap
-import platform.IngressRoute
 import platform.MediaLibrary
 import platform.Namespace
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
+import platform.publishing
 
 context(_: RootScope)
 fun Navidrome(image: String) =
@@ -40,5 +40,5 @@ fun Navidrome(image: String) =
           StandardProbes(http("/ping"))
         }
       }
-      IngressRoute(ServiceFor(navidrome), host)
+      IngressRoute.publishing(Service.exposing(navidrome), at = host)
     }
