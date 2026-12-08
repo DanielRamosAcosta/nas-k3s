@@ -70,12 +70,36 @@ spec:
         - mountPath: /keys/signing.key
           name: matrix-signing-key-sealed-secret
           subPath: signing.key
-        - mountPath: /appservice/registration.yaml
-          name: matrix-registration-sealed-secret
-          subPath: registration.yaml
+        - mountPath: /appservice
+          name: appservice
         - mountPath: /media
           name: media
       enableServiceLinks: false
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - envsubst < /templates/registration.yaml > /appservice/registration.yaml
+        env:
+        - name: AS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: AS_TOKEN
+              name: matrix-whatsapp-appservice-sealed-secret
+        - name: HS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: HS_TOKEN
+              name: matrix-whatsapp-appservice-sealed-secret
+        image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
+        imagePullPolicy: IfNotPresent
+        name: render-registration
+        volumeMounts:
+        - mountPath: /templates/registration.yaml
+          name: synapse-registration-tpl
+          subPath: registration.yaml
+        - mountPath: /appservice
+          name: appservice
       volumes:
       - configMap:
           name: synapse-config
@@ -86,9 +110,11 @@ spec:
       - name: matrix-signing-key-sealed-secret
         secret:
           secretName: matrix-signing-key-sealed-secret
-      - name: matrix-registration-sealed-secret
-        secret:
-          secretName: matrix-registration-sealed-secret
+      - configMap:
+          name: synapse-registration-tpl
+        name: synapse-registration-tpl
+      - emptyDir: {}
+        name: appservice
       - hostPath:
           path: /cold-data/synapse/media
         name: media

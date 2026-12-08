@@ -22,8 +22,6 @@ spec:
       containers:
       - command:
         - /usr/bin/mautrix-whatsapp
-        - -r
-        - /data/registration.yaml
         - -n
         image: dock.mau.dev/mautrix/whatsapp:v0.2611.0
         imagePullPolicy: IfNotPresent
@@ -50,17 +48,12 @@ spec:
           name: rendered
           readOnly: true
           subPath: config.yaml
-        - mountPath: /data/registration.yaml
-          name: rendered
-          readOnly: true
-          subPath: registration.yaml
       enableServiceLinks: false
       initContainers:
       - command:
         - sh
         - -c
-        - envsubst < /templates/config.yaml > /output/config.yaml && envsubst < /templates/registration.yaml
-          > /output/registration.yaml
+        - envsubst < /templates/config.yaml > /output/config.yaml
         env:
         - name: PICKLE_KEY
           valueFrom:
@@ -89,17 +82,15 @@ spec:
         - mountPath: /templates/config.yaml
           name: config-yaml
           subPath: config.yaml
-        - mountPath: /templates/registration.yaml
-          name: registration-yaml
-          subPath: registration.yaml
         - mountPath: /output
           name: rendered
+      securityContext:
+        fsGroup: 1337
+        runAsGroup: 1337
+        runAsUser: 1337
       volumes:
       - emptyDir: {}
         name: rendered
       - configMap:
           name: config-yaml
         name: config-yaml
-      - configMap:
-          name: registration-yaml
-        name: registration-yaml

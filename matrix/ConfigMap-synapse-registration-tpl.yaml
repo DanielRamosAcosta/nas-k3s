@@ -19,5 +19,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: registration-yaml
+  name: synapse-registration-tpl
   namespace: communications
