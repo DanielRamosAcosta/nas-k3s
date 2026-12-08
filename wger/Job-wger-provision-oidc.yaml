@@ -59,11 +59,6 @@ spec:
             configMapKeyRef:
               key: ALLOW_REGISTRATION
               name: wger-config-env
-        - name: CACHE_API_EXERCISES_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: CACHE_API_EXERCISES_CELERY
-              name: wger-config-env
         - name: CELERY_BACKEND
           valueFrom:
             configMapKeyRef:
@@ -99,11 +94,6 @@ spec:
             configMapKeyRef:
               key: DJANGO_CACHE_LOCATION
               name: wger-config-env
-        - name: DJANGO_COLLECTSTATIC_ON_STARTUP
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_COLLECTSTATIC_ON_STARTUP
-              name: wger-config-env
         - name: DJANGO_DB_DATABASE
           valueFrom:
             configMapKeyRef:
@@ -118,11 +108,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: DJANGO_DB_HOST
-              name: wger-config-env
-        - name: DJANGO_DB_PORT
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DB_PORT
               name: wger-config-env
         - name: DJANGO_DB_USER
           valueFrom:
@@ -209,21 +194,6 @@ spec:
             configMapKeyRef:
               key: SYNC_EXERCISES_CELERY
               name: wger-config-env
-        - name: SYNC_EXERCISE_IMAGES_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: SYNC_EXERCISE_IMAGES_CELERY
-              name: wger-config-env
-        - name: SYNC_EXERCISE_VIDEOS_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: SYNC_EXERCISE_VIDEOS_CELERY
-              name: wger-config-env
-        - name: SYNC_INGREDIENTS_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: SYNC_INGREDIENTS_CELERY
-              name: wger-config-env
         - name: TIME_ZONE
           valueFrom:
             configMapKeyRef:
@@ -233,11 +203,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: USE_CELERY
-              name: wger-config-env
-        - name: WGER_INSTANCE
-          valueFrom:
-            configMapKeyRef:
-              key: WGER_INSTANCE
               name: wger-config-env
         - name: WGER_SOCIAL_PROVIDERS
           valueFrom:
@@ -288,7 +253,6 @@ spec:
           name: django-settings
           readOnly: true
           subPath: wger_sso_adapter.py
-        workingDir: /home/wger/src
       enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:

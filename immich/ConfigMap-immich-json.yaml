@@ -16,14 +16,12 @@ data:
         },
         "oauth": {
             "enabled": true,
-            "autoRegister": true,
             "buttonText": "Iniciar Sesión",
             "issuerUrl": "https://auth.danielramos.me/.well-known/openid-configuration",
             "clientId": "$OAUTH_CLIENT_ID",
             "clientSecret": "$OAUTH_CLIENT_SECRET"
         },
         "machineLearning": {
-            "enabled": true,
             "urls": ["http://immich-machine-learning.media.svc.cluster.local:3003"]
         },
         "notifications": {
@@ -33,7 +31,6 @@ data:
                 "replyTo": "nas@mail.danielramos.me",
                 "transport": {
                     "host": "smtp-relay.system.svc.cluster.local",
-                    "port": 587,
                     "ignoreCert": true
                 }
             }

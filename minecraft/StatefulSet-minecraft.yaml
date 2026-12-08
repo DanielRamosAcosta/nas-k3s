@@ -49,11 +49,6 @@ spec:
             configMapKeyRef:
               key: MOTD
               name: minecraft-config-env
-        - name: ONLINE_MODE
-          valueFrom:
-            configMapKeyRef:
-              key: ONLINE_MODE
-              name: minecraft-config-env
         - name: OPS
           valueFrom:
             configMapKeyRef:
@@ -68,11 +63,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: PAPER_CHANNEL
-              name: minecraft-config-env
-        - name: RCON_PORT
-          valueFrom:
-            configMapKeyRef:
-              key: RCON_PORT
               name: minecraft-config-env
         - name: TYPE
           valueFrom:

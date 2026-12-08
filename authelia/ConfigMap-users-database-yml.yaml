@@ -3,7 +3,6 @@ data:
   users_database.yml: |
     users:
       admin:
-        disabled: false
         displayname: Dani
         email: danielramosacosta1+admin@gmail.com
         family_name: Ramos Acosta
@@ -15,7 +14,6 @@ data:
         picture: https://2.gravatar.com/avatar/bd9cf3cfa5c4875128bdd435d7f304403c6c883442670a1cd201abf85d3858d1?size=512&d=initials
         zoneinfo: Europe/Madrid
       alex:
-        disabled: false
         displayname: Alex
         email: alexsaxramos@gmail.com
         family_name: Ramos García
@@ -26,7 +24,6 @@ data:
         picture: https://2.gravatar.com/avatar/6bc544db0e0d3242bb0f72894672cfb24635d29f02a2c9164368a9612b923374?size=512&d=initials
         zoneinfo: Atlantic/Canary
       ana:
-        disabled: false
         displayname: Ana
         email: ana_acosta@live.com
         family_name: Acosta García
@@ -37,7 +34,6 @@ data:
         picture: https://1.gravatar.com/avatar/c1bb07abcadf81a38641e42d64a3181ca22c3807b49abc49798ce72e9cf45007?size=512&d=initials
         zoneinfo: Atlantic/Canary
       cris:
-        disabled: false
         displayname: Cris
         email: ivhcristinaguardia@gmail.com
         family_name: Guardia Trujillo
@@ -48,7 +44,6 @@ data:
         picture: https://2.gravatar.com/avatar/3780877d4745ddac6f733933240f62fddc3c4ded1a78571ac710b36d6dd96673?size=512&d=initials
         zoneinfo: Europe/Madrid
       dani:
-        disabled: false
         displayname: Dani
         email: danielramosacosta1@gmail.com
         family_name: Ramos Acosta
@@ -60,7 +55,6 @@ data:
         picture: https://2.gravatar.com/avatar/bd9cf3cfa5c4875128bdd435d7f304403c6c883442670a1cd201abf85d3858d1?size=512&d=initials
         zoneinfo: Europe/Madrid
       ale:
-        disabled: false
         displayname: Ale
         email: alejandrahdez105@gmail.com
         family_name: Hernández Hernández
@@ -71,7 +65,6 @@ data:
         picture: https://2.gravatar.com/avatar/77152eb68e52775a78fe63b08ce0b728ebc5bf7ea019fc01e0e08254bc7615f6?size=512&d=initials
         zoneinfo: Atlantic/Canary
       gabriel:
-        disabled: false
         displayname: Gabriel
         email: gabrielramosacosta1@gmail.com
         family_name: Ramos Acosta

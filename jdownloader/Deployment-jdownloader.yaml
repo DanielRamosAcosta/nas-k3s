@@ -21,16 +21,6 @@ spec:
     spec:
       containers:
       - env:
-        - name: DISPLAY_HEIGHT
-          valueFrom:
-            configMapKeyRef:
-              key: DISPLAY_HEIGHT
-              name: jdownloader-config-env
-        - name: DISPLAY_WIDTH
-          valueFrom:
-            configMapKeyRef:
-              key: DISPLAY_WIDTH
-              name: jdownloader-config-env
         - name: GROUP_ID
           valueFrom:
             configMapKeyRef:
@@ -40,11 +30,6 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: KEEP_APP_RUNNING
-              name: jdownloader-config-env
-        - name: USER_ID
-          valueFrom:
-            configMapKeyRef:
-              key: USER_ID
               name: jdownloader-config-env
         - name: TZ
           value: Atlantic/Canary

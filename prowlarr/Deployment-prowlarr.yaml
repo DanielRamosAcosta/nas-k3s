@@ -31,16 +31,6 @@ spec:
             configMapKeyRef:
               key: PROWLARR__LOG__CONSOLEFORMAT
               name: prowlarr-config-env
-        - name: PUID
-          valueFrom:
-            configMapKeyRef:
-              key: PUID
-              name: prowlarr-config-env
-        - name: UMASK
-          valueFrom:
-            configMapKeyRef:
-              key: UMASK
-              name: prowlarr-config-env
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/hotio/prowlarr:release-2.7.0.5723

@@ -22,7 +22,7 @@ spec:
       containers:
       - args:
         - export-for-prometheus
-        - --servers=minecraft.games.svc.cluster.local:25565
+        - --servers=minecraft.games.svc.cluster.local
         image: docker.io/itzg/mc-monitor:1.21.1
         imagePullPolicy: IfNotPresent
         livenessProbe:

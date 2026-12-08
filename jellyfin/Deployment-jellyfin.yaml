@@ -70,11 +70,6 @@ spec:
           name: media
           readOnly: true
       enableServiceLinks: false
-      securityContext:
-        fsGroup: 1000
-        supplementalGroups:
-        - 303
-        - 26
       volumes:
       - hostPath:
           path: /data/jellyfin/config

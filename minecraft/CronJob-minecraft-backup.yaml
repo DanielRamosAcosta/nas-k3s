@@ -47,25 +47,15 @@ spec:
                 configMapKeyRef:
                   key: RCON_HOST
                   name: minecraft-backup-config-env
-            - name: RCON_PORT
+            - name: RESTIC_HOST
               valueFrom:
                 configMapKeyRef:
-                  key: RCON_PORT
-                  name: minecraft-backup-config-env
-            - name: RESTIC_HOSTNAME
-              valueFrom:
-                configMapKeyRef:
-                  key: RESTIC_HOSTNAME
+                  key: RESTIC_HOST
                   name: minecraft-backup-config-env
             - name: RESTIC_REPOSITORY
               valueFrom:
                 configMapKeyRef:
                   key: RESTIC_REPOSITORY
-                  name: minecraft-backup-config-env
-            - name: SRC_DIR
-              valueFrom:
-                configMapKeyRef:
-                  key: SRC_DIR
                   name: minecraft-backup-config-env
             - name: RESTIC_PASSWORD
               valueFrom:

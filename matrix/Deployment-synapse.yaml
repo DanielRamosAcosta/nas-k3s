@@ -75,8 +75,6 @@ spec:
           subPath: registration.yaml
         - mountPath: /media
           name: media
-        - mountPath: /data
-          name: data
       enableServiceLinks: false
       volumes:
       - configMap:
@@ -94,5 +92,3 @@ spec:
       - hostPath:
           path: /cold-data/synapse/media
         name: media
-      - emptyDir: {}
-        name: data

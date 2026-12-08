@@ -21,11 +21,6 @@ spec:
     spec:
       containers:
       - env:
-        - name: SLSKD_REMOTE_CONFIGURATION
-          valueFrom:
-            configMapKeyRef:
-              key: SLSKD_REMOTE_CONFIGURATION
-              name: slskd-config-env
         - name: SLSKD_SHARED_DIR
           valueFrom:
             configMapKeyRef:

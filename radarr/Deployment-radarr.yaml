@@ -26,20 +26,10 @@ spec:
             configMapKeyRef:
               key: PGID
               name: radarr-config-env
-        - name: PUID
-          valueFrom:
-            configMapKeyRef:
-              key: PUID
-              name: radarr-config-env
         - name: RADARR__LOG__CONSOLEFORMAT
           valueFrom:
             configMapKeyRef:
               key: RADARR__LOG__CONSOLEFORMAT
-              name: radarr-config-env
-        - name: UMASK
-          valueFrom:
-            configMapKeyRef:
-              key: UMASK
               name: radarr-config-env
         - name: TZ
           value: Atlantic/Canary

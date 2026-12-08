@@ -44,4 +44,3 @@ spec:
               name: postgres-logical-dump-sh
             name: postgres-logical-dump-sh
   schedule: 0 1 * * *
-  successfulJobsHistoryLimit: 3

@@ -54,5 +54,4 @@ spec:
       volumes:
       - name: mariadb-exporter-my-cnf-sealed-secret
         secret:
-          defaultMode: 420
           secretName: mariadb-exporter-my-cnf-sealed-secret

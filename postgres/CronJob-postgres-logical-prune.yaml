@@ -38,4 +38,3 @@ spec:
               name: postgres-logical-prune-sh
             name: postgres-logical-prune-sh
   schedule: 0 4 * * *
-  successfulJobsHistoryLimit: 3

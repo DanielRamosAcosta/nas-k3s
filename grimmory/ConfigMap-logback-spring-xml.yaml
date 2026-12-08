@@ -12,27 +12,15 @@ data:
         </appender>
 
         <!-- Root logger -->
-        <root level="${ROOT_LOG_LEVEL:-INFO}">
+        <root>
             <appender-ref ref="CONSOLE_JSON" />
         </root>
 
-        <!-- Grimmory application logger -->
-        <logger name="org.booklore" level="${LOG_LEVEL:-INFO}" additivity="false">
-            <appender-ref ref="CONSOLE_JSON" />
-        </logger>
-
         <!-- Reduce framework noise -->
         <logger name="org.springframework" level="WARN" />
-        <logger name="org.springframework.security" level="WARN" />
-        <logger name="org.springframework.web" level="WARN" />
         <logger name="org.hibernate" level="WARN" />
         <logger name="org.apache.fontbox" level="ERROR" />
         <logger name="org.apache.pdfbox" level="ERROR" />
-        <logger name="org.quartz.core.QuartzScheduler" level="WARN" />
-        <logger name="org.quartz.simpl.SimpleThreadPool" level="WARN" />
-        <logger name="org.quartz.simpl.RAMJobStore" level="WARN" />
-        <logger name="org.hibernate.orm.connections.pooling" level="WARN" />
-        <logger name="org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer" level="ERROR" />
     </configuration>
 kind: ConfigMap
 metadata:

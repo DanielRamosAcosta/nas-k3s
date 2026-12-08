@@ -10,18 +10,10 @@ data:
       address: http://mautrix-whatsapp.communications.svc.cluster.local:29318
       # Bind on all interfaces so the ClusterIP Service can reach it (default is 127.0.0.1).
       hostname: 0.0.0.0
-      port: 29318
-      id: whatsapp
-      bot:
-        username: whatsappbot
-        displayname: WhatsApp bridge bot
-      username_template: whatsapp_{{.}}
-      ephemeral_events: true
       as_token: "${AS_TOKEN}"
       hs_token: "${HS_TOKEN}"
 
     database:
-      type: postgres
       uri: postgres://mautrixwhatsapp:${DB_PASSWORD}@postgres.databases.svc.cluster.local/mautrixwhatsapp?sslmode=disable
 
     bridge:
@@ -45,12 +37,10 @@ data:
     network:
       history_sync:
         request_full_sync: true
-        max_initial_conversations: -1
         full_sync_config:
           days_limit: 3650
 
     logging:
-      min_level: debug
       writers:
         - type: stdout
           format: pretty-colored

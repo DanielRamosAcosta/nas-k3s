@@ -167,7 +167,6 @@
     "immich/ConfigMap-immich-config-env.yaml": "environments/media/main.jsonnet",
     "immich/ConfigMap-immich-exporter-config-env.yaml": "environments/media/main.jsonnet",
     "immich/ConfigMap-immich-json.yaml": "environments/media/main.jsonnet",
-    "immich/ConfigMap-immich-machine-learning-config-env.yaml": "environments/media/main.jsonnet",
     "immich/Deployment-immich-exporter.yaml": "environments/media/main.jsonnet",
     "immich/Deployment-immich-machine-learning.yaml": "environments/media/main.jsonnet",
     "immich/Deployment-immich.yaml": "environments/media/main.jsonnet",

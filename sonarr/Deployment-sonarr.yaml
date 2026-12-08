@@ -26,20 +26,10 @@ spec:
             configMapKeyRef:
               key: PGID
               name: sonarr-config-env
-        - name: PUID
-          valueFrom:
-            configMapKeyRef:
-              key: PUID
-              name: sonarr-config-env
         - name: SONARR__LOG__CONSOLEFORMAT
           valueFrom:
             configMapKeyRef:
               key: SONARR__LOG__CONSOLEFORMAT
-              name: sonarr-config-env
-        - name: UMASK
-          valueFrom:
-            configMapKeyRef:
-              key: UMASK
               name: sonarr-config-env
         - name: TZ
           value: Atlantic/Canary

@@ -48,5 +48,4 @@ spec:
               name: postgres-restore-sh
             name: postgres-restore-sh
   schedule: 0 0 31 2 *
-  successfulJobsHistoryLimit: 3
   suspend: true
