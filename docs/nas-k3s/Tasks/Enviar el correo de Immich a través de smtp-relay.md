@@ -1,6 +1,6 @@
 ---
 title: "Enviar el correo de Immich a través de smtp-relay"
-status: In Progress
+status: Done
 priority: 3
 labels: [immich, smtp, secrets]
 parent:
@@ -26,11 +26,17 @@ Immich es el único servicio que aún envía correo directo a Mailgun con sus pr
 
 ## Acceptance Criteria
 
-- [ ] #1 Transport SMTP de Immich apunta a `smtp-relay` (587) sin credenciales; `from`/`replyTo` sin cambios
-- [ ] #2 `SMTP_PASSWORD` fuera del SealedSecret de Immich; OAuth intacto
-- [ ] #3 El email de prueba de Immich se envía y aparece como `status="sent"` en `{app="smtp-relay"} | json`
-- [ ] #4 Sin errores SMTP en los logs de Immich tras el envío
+- [x] #1 Transport SMTP de Immich apunta a `smtp-relay` (587) sin credenciales; `from`/`replyTo` sin cambios
+- [x] #2 `SMTP_PASSWORD` fuera del SealedSecret de Immich; OAuth intacto
+- [x] #3 El email de prueba de Immich se envía y el relay lo registra como `status=sent` (`{namespace="system", container="smtp-relay"} |= "status=sent"`)
+- [x] #4 Sin errores SMTP en los logs de Immich tras el envío
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+- #405 (`f04c543`): transport → `smtp-relay.system.svc.cluster.local:587` sin credenciales; `SMTP_PASSWORD` fuera de `immich.secrets.json` (el SealedSecret queda con `OAUTH_CLIENT_ID`/`OAUTH_CLIENT_SECRET`).
+- Primer "Enviar email de prueba": "Failed to verify SMTP configuration". **No era autenticación**: el relay ofrece STARTTLS, Immich (nodemailer) lo acepta y aborta el handshake por el certificado no confiable del relay (relay: `SSL_accept error … lost connection after STARTTLS`). Immich no registra el motivo, solo lo devuelve a la UI.
+- #406 (`fe44e62`): `transport.ignoreCert: true`, la misma decisión que Authelia con este relay (`tls.skip_verify: true`).
+- Segundo intento OK: Immich "Se envió un correo electrónico de prueba"; relay `starttls=1 mail=1 rcpt=1 data=1` y `CE91864D4BE2 … relay=smtp.eu.mailgun.org:587 … status=sent (250 Great success)`. Sin errores SMTP en los logs de Immich.
+- La consulta `{app="smtp-relay"} | json | status="sent"` no funciona: no hay etiqueta `app` en Loki y `status=sent` va dentro de `message`. Usar `{namespace="system", container="smtp-relay"} |= "status=sent"`.

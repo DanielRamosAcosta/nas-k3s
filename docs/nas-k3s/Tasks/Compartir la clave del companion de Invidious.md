@@ -1,6 +1,6 @@
 ---
 title: "Compartir la clave del companion de Invidious"
-status: In Progress
+status: Done
 priority: 3
 labels: [invidious, secrets, refactor]
 parent:
@@ -26,9 +26,9 @@ Invidious y su companion se autentican con la misma clave, hoy sellada dos veces
 
 ## Acceptance Criteria
 
-- [ ] #1 Verificado (por hash, sin imprimir valores) que las dos claves tienen el mismo valor
-- [ ] #2 El companion lee `SERVER_SECRET_KEY` de `invidious-sealed-secret`/`INVIDIOUS_COMPANION_KEY`; `invidious-companion-sealed-secret` y su entrada en `invidious.secrets.json` eliminados
-- [ ] #3 Tras el despliegue el companion arranca y un vídeo se reproduce en Invidious a través del companion
+- [x] #1 Verificado (por hash, sin imprimir valores) que las dos claves tienen el mismo valor
+- [x] #2 El companion lee `SERVER_SECRET_KEY` de `invidious-sealed-secret`/`INVIDIOUS_COMPANION_KEY`; `invidious-companion-sealed-secret` y su entrada en `invidious.secrets.json` eliminados
+- [x] #3 Tras el despliegue el companion arranca y un vídeo se reproduce en Invidious a través del companion
 
 ## Implementation Plan
 
@@ -37,3 +37,8 @@ Invidious y su companion se autentican con la misma clave, hoy sellada dos veces
 3. Desplegar; ArgoCD poda el SealedSecret (y con él el Secret).
 
 ## Implementation Notes
+
+- Desplegado en #404 (`23ad607`). ArgoCD podó `invidious-companion-sealed-secret` (y su Secret). Pod `invidious-companion-698d9458db-248rx` Running con `SERVER_SECRET_KEY` ← `invidious-sealed-secret`/`INVIDIOUS_COMPANION_KEY`; comprobado por hash que el companion usa la misma clave que Invidious.
+- Autenticación OK: Invidious → `POST /companion/youtubei/v1/player` 200.
+- Justo tras el arranque la reproducción dio 500/503 ("Companion is starting. Please wait until a valid potoken is found"): el companion nuevo tardó ~2 min en conseguir un PO token, porque YouTube responde 403 a parte de las validaciones (el pod anterior ya fallaba ~40 validaciones/hora pero conservaba un token válido). Le pasará a cualquier reinicio del companion, no a este cambio. Desde las 12:15 UTC: API `/api/v1/videos/dQw4w9WgXcQ` 200 (26 adaptativos), `/watch` 200 y `/latest_version` → `/companion` → 206 `video/mp4`.
+- **Fuga detectada (anterior al cambio):** el companion imprime su configuración al arrancar, incluido `secret_key` en claro → la clave está en Loki (14 líneas en 30 días, 7 pods). Recomendado rotarla (ahora vive en un solo SealedSecret) y evitar ese log.
