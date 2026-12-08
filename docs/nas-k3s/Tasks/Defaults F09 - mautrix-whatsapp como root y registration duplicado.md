@@ -1,6 +1,6 @@
 ---
 title: "Defaults F09 - mautrix-whatsapp como root y registration duplicado"
-status: To Do
+status: In Progress
 priority: 2
 labels: [mautrix, matrix, security]
 parent: "[[Aplicar la auditoría de defaults por fases]]"
@@ -28,12 +28,24 @@ Problema real 5: nuestro `command` se salta el `su-exec` de la imagen (corre com
 
 ## Acceptance Criteria
 
-- [ ] #1 El bridge corre como uid 1337
-- [ ] #2 Una sola fuente del registration; el comentario corregido
+- [x] #1 El bridge corre como uid 1337
+- [x] #2 Una sola fuente del registration; el comentario corregido
 - [ ] #3 Mensajes de WhatsApp siguen llegando a Matrix tras el cambio
-- [ ] #4 Pods afectados Ready y sin errores nuevos en Loki tras cada despliegue
-- [ ] #5 Hallazgos marcados como aplicados/descartados en el informe de auditoría
+- [x] #4 Pods afectados Ready y sin errores nuevos en Loki tras cada despliegue
+- [x] #5 Hallazgos marcados como aplicados/descartados en el informe de auditoría
 
 ## Implementation Plan
 
+1. Comprobar (solo hashes) que los tokens del SealedSecret `matrix-registration-sealed-secret` y los de `matrix-whatsapp-appservice-sealed-secret` coinciden, y que el resto del registration es igual a la plantilla.
+2. Synapse: renderizar `/appservice/registration.yaml` desde `synapse.registration.yaml` con un init container `envsubst` y quitar el SealedSecret duplicado.
+3. Bridge: `runAsUser/runAsGroup/fsGroup: 1337`; quitar `-r`, el montaje, el ConfigMap y el `envsubst` del registration.
+4. Una PR (dos commits, uno por servicio), desplegar y verificar.
+
 ## Implementation Notes
+
+- PR #426 → `88f7318` en `main` (squash: los dos commits por servicio quedan en uno).
+- Verificación previa: los `as_token`/`hs_token` de ambas fuentes tienen el mismo hash (`shasum`) y el registration vivo sin tokens es idéntico a la plantilla, así que el cambio de fuente no cambia nada para Synapse.
+- Synapse: init container `render-registration` (envsubst con `AS_TOKEN`/`HS_TOKEN` de `matrix-whatsapp-appservice-sealed-secret`) escribe en un emptyDir montado en `/appservice`; plantilla en el ConfigMap `synapse-registration-tpl`. ArgoCD podó `matrix-registration-sealed-secret` y el ConfigMap `registration-yaml` del bridge. Ahora `synapse.registration.yaml` es la fuente única; se quitó el comentario falso "single source of truth" del bridge y se explicó por qué se salta el entrypoint.
+- Bridge: se mantiene el `command` (`/usr/bin/mautrix-whatsapp -n`). No basta con volver al entrypoint: `docker-run.sh` genera un registration si no existe `/data/registration.yaml` y sale, y hace `yq -i` sobre el config. En su lugar, el pod corre con `runAsUser/runAsGroup/fsGroup: 1337` (`id` → `uid=1337 gid=1337`). Confirmado en `mxmain/main.go@v0.33.0` que `-r` solo se usa con `-g`. El bridge no tiene hostPath (los datos están en Postgres), así que no hace falta `chown` en el host.
+- Pruebas: pods Ready sin reinicios y app `matrix` Synced/Healthy. Synapse muestra en el log `Loaded application service … id: whatsapp` y el render da los mismos hashes de token. El bridge registra `Homeserver -> appservice connection works` (ping 200) y `Successfully authenticated` + `Connected to WhatsApp socket` (CONNECTED). `GET /_matrix/client/versions` responde 200 (también desde el pod del bridge hacia Synapse). No hay errores de token/registration en Loki. Los únicos ERR son del pod viejo durante el solape del rolling update (`Stream replaced`, que pasa en cada despliegue); en el nuevo solo aparecen los WRN habituales `No LID for PN portal`.
+- **Pendiente (AC #3):** desde el despliegue (15:59Z) no ha llegado ningún mensaje de WhatsApp; el último puenteado fue a las 15:42Z y en las ~35 min siguientes que observé no hubo ninguno. El tráfico es bajo (1–17 mensajes/h en las últimas 24 h). El socket de WhatsApp sigue vivo y recibe notificaciones, y los dos tokens funcionan en ambos sentidos (ping AS→HS con `as_token` y transacción HS→AS con `hs_token`, ambos 200). Para cerrar: comprobar que hay eventos de `@whatsapp_*` con `received_ts` posterior a 15:59Z en la tabla `events` de Synapse y poner `status: Done`.
