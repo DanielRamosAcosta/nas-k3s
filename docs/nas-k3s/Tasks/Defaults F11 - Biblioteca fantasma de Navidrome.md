@@ -1,6 +1,6 @@
 ---
 title: "Defaults F11 - Biblioteca fantasma de Navidrome"
-status: To Do
+status: In Progress
 priority: 3
 labels: [navidrome]
 parent: "[[Aplicar la auditoría de defaults por fases]]"
@@ -34,4 +34,12 @@ Problema real 10: biblioteca fantasma sin contenido. No es config del repo: se l
 
 ## Implementation Plan
 
+1. Comprobar en la BD (lectura) que la biblioteca 1 está vacía.
+2. Borrarla desde la UI de administración con la sesión del usuario.
+3. Reiniciar y comprobar que no se recrea.
+
 ## Implementation Notes
+
+- Comprobado con `sqlite3 -readonly` (2026-12-08): biblioteca 1 "Music Library" (`/music`) con 0 canciones, 0 álbumes y 0 ficheros, sin `folder`, `library_artist`, `library_tag` ni pistas de playlist; solo tiene una fila en `user_library` (acceso de un usuario). `Dani` (id 4, 4573 canciones) y `Cris` (id 5, 861) intactas.
+- **Pendiente**: no se borró. Navidrome no usa SSO (login local con contraseña) y el navegador no tenía sesión, así que no se pudo entrar a la UI sin escribir la contraseña. Hay que iniciar sesión como admin y borrar la biblioteca 1 desde Settings → Libraries (o repetir el lote con la sesión abierta).
+- Ojo con el AC #3: `StoreMusicFolder()` reescribe en cada arranque la biblioteca id 1 con `MusicFolder` (`library_repository.go`, `initial_setup.go`), así que es probable que reaparezca al reiniciar. Si pasa, documentarlo y cerrar.
