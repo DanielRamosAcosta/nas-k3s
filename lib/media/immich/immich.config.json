@@ -29,10 +29,8 @@
             "from": "NAS <nas@mail.danielramos.me>",
             "replyTo": "nas@mail.danielramos.me",
             "transport": {
-                "host": "smtp.eu.mailgun.org",
-                "port": 587,
-                "username": "nas@mail.danielramos.me",
-                "password": "$SMTP_PASSWORD"
+                "host": "smtp-relay.system.svc.cluster.local",
+                "port": 587
             }
         }
     },
