@@ -36,20 +36,10 @@ spec:
             configMapKeyRef:
               key: DATABASE_USERNAME
               name: grimmory-config-env
-        - name: GROUP_ID
-          valueFrom:
-            configMapKeyRef:
-              key: GROUP_ID
-              name: grimmory-config-env
         - name: LOGGING_CONFIG
           valueFrom:
             configMapKeyRef:
               key: LOGGING_CONFIG
-              name: grimmory-config-env
-        - name: USER_ID
-          valueFrom:
-            configMapKeyRef:
-              key: USER_ID
               name: grimmory-config-env
         - name: DATABASE_PASSWORD
           valueFrom:

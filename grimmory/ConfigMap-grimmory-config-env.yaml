@@ -3,9 +3,7 @@ data:
   DATABASE_HOST: mariadb.databases.svc.cluster.local
   DATABASE_NAME: grimmory
   DATABASE_USERNAME: grimmory
-  GROUP_ID: "0"
   LOGGING_CONFIG: /config/logback-spring.xml
-  USER_ID: "0"
 kind: ConfigMap
 metadata:
   labels:
