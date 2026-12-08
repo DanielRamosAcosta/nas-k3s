@@ -132,7 +132,6 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
       CSRF_TRUSTED_ORIGINS: 'https://gym.danielramos.me',
       X_FORWARDED_PROTO_HEADER_SET: 'True',
       NUMBER_OF_PROXIES: '1',
-      WGER_INSTANCE: 'https://wger.de',
 
       ALLOW_REGISTRATION: 'False',
       ALLOW_GUEST_USERS: 'False',
