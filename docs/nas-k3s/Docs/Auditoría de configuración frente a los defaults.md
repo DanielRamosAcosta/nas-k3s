@@ -1124,3 +1124,7 @@ No se pasan `values` (solo `namespace: kube-system`). Nada que limpiar en el lib
 - [B] argocd: `global.domain` en lugar de `configs.cm.url` — `lib/system/argocd/argocd.libsonnet`
 - [B] traefik: mover hostPath ACME fuera de `/data` para eliminar `persistence` — `lib/system/traefik/traefik.libsonnet`
 - [B] (bajo valor) sealed-secrets: `fullnameOverride` + quitar `--controller-name` — `lib/system/sealed-secrets/sealed-secrets.libsonnet`, `scripts/encrypt-secret.sh`
+
+## Estado de aplicación
+
+- F01 (`230d226`): aplicados los 14 A de traefik, `tls`/`lapi.replicas`/`lapi.metrics`/`agent.persistentVolume.config` de crowdsec, `watchGlobally` de reloader (bloque `values` eliminado), `externalRedis.port`/`configs.rbac.scopes` de argocd y `--controller-namespace` de `encrypt-secret.sh`; render idéntico. Descartado: nada.
