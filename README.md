@@ -73,7 +73,7 @@ Direct `tk apply` is never used. ArgoCD is the single source of truth for what r
 |---------|-------------|
 | **Prometheus** | Metrics collection and alerting |
 | **Grafana** | Dashboards and visualization |
-| **Loki** + **Promtail** | Log aggregation |
+| **Loki** + **Alloy** | Log aggregation |
 | **Node Exporter** | Host-level metrics |
 | **Smartctl Exporter** | Disk health monitoring (S.M.A.R.T.) |
 | **NUT Exporter** | UPS monitoring |

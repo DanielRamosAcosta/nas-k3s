@@ -35,9 +35,9 @@
     "image": "docker.io/grafana/loki",
     "version": "3.7.11"
   },
-  "promtail": {
-    "image": "docker.io/grafana/promtail",
-    "version": "3.6.11"
+  "alloy": {
+    "image": "docker.io/grafana/alloy",
+    "version": "v1.22.0"
   },
   "victoriametrics": {
     "image": "victoriametrics/victoria-metrics",

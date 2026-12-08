@@ -32,14 +32,6 @@
       "groupName": "immich"
     },
     {
-      "description": "Group loki and promtail",
-      "matchPackageNames": [
-        "docker.io/grafana/loki",
-        "docker.io/grafana/promtail"
-      ],
-      "groupName": "grafana-loki"
-    },
-    {
       "description": "Hotio images versioning",
       "matchPackageNames": [
         "ghcr.io/hotio/sonarr",
