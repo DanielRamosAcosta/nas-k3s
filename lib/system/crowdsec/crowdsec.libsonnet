@@ -11,7 +11,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
   new():: helm.template('crowdsec', '../../../charts/crowdsec', {
     namespace: 'system',
     values: {
-      tls: { enabled: false },
       config: {
         'config.yaml.local': crowdsecConfig,
         scenarios: {
@@ -19,7 +18,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
         },
       },
       lapi: {
-        replicas: 1,
         // Scrape cs_* metrics (:6060) via VictoriaMetrics kubernetes-pods job.
         podAnnotations: {
           'prometheus.io/scrape': 'true',
@@ -52,13 +50,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
           },
         ],
 
-        // Expose /metrics on 6060 (scraped by VictoriaMetrics — follow-up).
-        metrics: {
-          enabled: true,
-          serviceMonitor: { enabled: false },
-          podMonitor: { enabled: false },
-        },
-
         resources: {
           requests: { cpu: '100m', memory: '200Mi' },
           limits: { cpu: '500m', memory: '500Mi' },
@@ -75,7 +66,6 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
         },
         persistentVolume: {
           data: { enabled: false },
-          config: { enabled: false },
         },
         additionalAcquisition: [
           {
