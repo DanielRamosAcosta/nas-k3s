@@ -34,7 +34,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     configEnv: u.configMap.forEnv(self.deployment, {
       DATA_SOURCE_URI: 'postgres.databases.svc.cluster.local:5432/monitoring?sslmode=disable',
       DATA_SOURCE_USER: 'monitoring',
-      // Flag deprecado pero vigente en v0.20.1 para las custom queries SQL.
+      // Flag deprecado pero vigente en v0.21.1 para las custom queries SQL.
       PG_EXPORTER_EXTEND_QUERY_PATH: queriesDir + '/' + queriesFile,
     }),
 
