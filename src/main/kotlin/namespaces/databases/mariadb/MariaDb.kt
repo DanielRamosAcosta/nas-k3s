@@ -3,12 +3,12 @@ package namespaces.databases.mariadb
 import dsl.App
 import dsl.RootScope
 import dsl.networking.ServiceFor
-import dsl.networking.ServiceRef
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
 import namespaces.databases.CreateMonitoringUserJob
 import namespaces.databases.CreateUserJobs
+import namespaces.databases.DatabaseServer
 import platform.App
 import platform.AppData
 import platform.Exporter
@@ -20,7 +20,7 @@ import platform.Timezone
 private const val EXPORTER_DIR = "/etc/mysqld-exporter"
 
 context(_: RootScope)
-fun MariaDb(image: String, exporterImage: String): ServiceRef =
+fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
     App("mariadb", Namespace.DATABASES) {
       val admin = SealedSecret(Secrets.admin, clusterWide = true)
 
@@ -48,5 +48,5 @@ fun MariaDb(image: String, exporterImage: String): ServiceRef =
         Mounts { File(myCnf, EXPORTER_DIR) }
       }
 
-      service
+      DatabaseServer(service, jdbcScheme = "mariadb")
     }

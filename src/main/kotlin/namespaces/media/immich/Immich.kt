@@ -14,6 +14,7 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import kotlin.time.Duration.Companion.seconds
 import namespaces.databases.DatabasePassword
+import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.AppData
@@ -39,19 +40,19 @@ fun Immich(
     image: String,
     machineLearningImage: String,
     exporterImage: String,
-    database: ServiceRef,
+    database: DatabaseServer<PostgresUser>,
     cache: ServiceRef,
 ) =
     App("immich", Namespace.MEDIA) {
-      val user = PostgresUser.IMMICH
+      val db = database.login(PostgresUser.IMMICH)
       val immich = Deployment {
         Container(image) {
           Port(PORT)
           MetricsPort(8081)
           Env {
             ConfigMap(
-                "DB_HOSTNAME" to database.host,
-                "DB_USERNAME" to user.role,
+                "DB_HOSTNAME" to db.host,
+                "DB_USERNAME" to db.username,
                 "IMMICH_CONFIG_FILE" to CONFIG_FILE,
                 "IMMICH_LOG_FORMAT" to "json",
                 "IMMICH_PORT" to PORT,
@@ -59,7 +60,7 @@ fun Immich(
                 "REDIS_DBINDEX" to 0,
                 "REDIS_HOSTNAME" to cache.host,
             )
-            DatabasePassword("DB_PASSWORD", user)
+            DatabasePassword("DB_PASSWORD", db)
           }
           Mounts {
             ColdData("upload", at = "/usr/src/app/upload")

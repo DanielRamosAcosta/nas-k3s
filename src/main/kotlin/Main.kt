@@ -62,6 +62,7 @@ fun main() =
       Invidious(
           "quay.io/invidious/invidious:2.20261114.0",
           companionImage = "quay.io/invidious/invidious-companion:2026.11.27-2476628",
+          database = postgres,
       )
       Navidrome("docker.io/deluan/navidrome:0.64.2")
 

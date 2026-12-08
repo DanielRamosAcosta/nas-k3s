@@ -4,10 +4,10 @@ import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
-import dsl.networking.ServiceRef
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
+import namespaces.databases.DatabaseServer
 import namespaces.databases.MONITORING_ROLE
 import platform.App
 import platform.AppData
@@ -20,7 +20,7 @@ import platform.StatefulProbes
 private const val EXPORTER_DIR = "/etc/postgres-exporter"
 
 context(_: RootScope)
-fun Postgres(image: String, exporterImage: String): ServiceRef =
+fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser> =
     App("postgres", Namespace.DATABASES) {
       val admin = SealedSecret(Secrets.admin, clusterWide = true)
 
@@ -50,5 +50,5 @@ fun Postgres(image: String, exporterImage: String): ServiceRef =
         Mounts { File("postgres-queries.yml", EXPORTER_DIR) }
       }
 
-      service
+      DatabaseServer(service, jdbcScheme = "postgresql")
     }

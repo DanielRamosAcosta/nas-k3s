@@ -9,6 +9,7 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
+import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.AppData
@@ -20,7 +21,11 @@ import platform.StandardProbes
 import platform.Template
 
 context(_: RootScope)
-fun Invidious(image: String, companionImage: String) =
+fun Invidious(
+    image: String,
+    companionImage: String,
+    database: DatabaseServer<PostgresUser>,
+) =
     App("invidious", Namespace.MEDIA) {
       val invidious = Deployment {
         Container(image) {
@@ -28,7 +33,7 @@ fun Invidious(image: String, companionImage: String) =
           Mounts {
             Template("config.json", at = "/invidious/config/config.yml") {
               SealedSecret(Secrets.invidious, clusterWide = true)
-              DatabasePassword("DB_PASSWORD", PostgresUser.INVIDIOUS)
+              DatabasePassword("DB_PASSWORD", database.login(PostgresUser.INVIDIOUS))
             }
           }
           StandardProbes(tcp())

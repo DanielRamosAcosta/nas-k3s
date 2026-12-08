@@ -53,6 +53,10 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 - **Dos formas de declarar el scraping**: `Port(n, scrape = true)` solo lo usa Navidrome. Dejar `MetricsPort` más un `Scrape(n)` explícito.
 - **`ConfigMap` significa tres cosas** (`dsl.config.ConfigMap(fileName)`, el miembro `EnvScope.ConfigMap(name, …)` y la extensión de `platform`). Dar al ConfigMap de variables de entorno un nombre propio.
 
+**A vigilar**: `Exporter` suelto y `Servarr` van acumulando parámetros (`pod = {…}`, `scrape`, `daemonSet`, `library`…). Si siguen creciendo acabarán siendo un segundo `Deployment` con otra forma; en ese caso, mejor partirlos o volver a escribir el `Deployment` explícito en las apps que se salgan del caso común.
+
+**Para el CI de la nueva cadena** (cuando se cree su tarea): el golden master desaparece con la migración, así que la red de seguridad pasará a ser revisar el YAML. Que cada PR publique el diff entre `dist/` (lo que genera Kotlin) y la rama `manifests` (lo desplegado).
+
 **Fuera de alcance (cambia el YAML, iría por `main`)**: `envsubst` sin lista de variables sustituye cualquier `$algo`, así que la clave `"$schema"` de `immich.json` sale vacía en el fichero generado. Ya pasa en producción y no parece dañino; se corregiría limitando `envsubst` a las variables declaradas.
 
 **Descartado en el análisis**: derivar la subruta de `AppData`/`ColdData` del punto de montaje (acierta en 10 de 15), `TZ` como política global (cambiaría pods que hoy no la tienen), crear el Service automáticamente (escondería un recurso) y un helper "linuxserver" (solo 3 usos tras `Servarr`).

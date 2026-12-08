@@ -4,11 +4,11 @@ import dsl.RootScope
 import dsl.config.Naming
 import dsl.config.toJson
 import dsl.networking.ServiceFor
-import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import namespaces.databases.DatabasePassword
+import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import platform.App
 import platform.ColdData
@@ -21,10 +21,11 @@ import platform.PublicHost
 import platform.StandardProbes
 
 context(_: RootScope)
-fun Sftpgo(image: String, database: ServiceRef, sso: OidcProvider) =
+fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvider) =
     App("sftpgo", Namespace.MEDIA) {
       val host = PublicHost("cloud")
-      val config = sftpgoConfig(database, PostgresUser.SFTPGO, host, sso)
+      val db = database.login(PostgresUser.SFTPGO)
+      val config = sftpgoConfig(db, host, sso)
 
       val sftpgo = Deployment {
         RunAs(user = 0, group = 0)
@@ -34,7 +35,7 @@ fun Sftpgo(image: String, database: ServiceRef, sso: OidcProvider) =
           MetricsPort(config.telemetry.bindPort)
           Env {
             SealedSecret(Secrets.oidc)
-            DatabasePassword("SFTPGO_DATA_PROVIDER__PASSWORD", PostgresUser.SFTPGO)
+            DatabasePassword("SFTPGO_DATA_PROVIDER__PASSWORD", db)
           }
           Mounts {
             ColdData("data", at = "/srv/sftpgo")

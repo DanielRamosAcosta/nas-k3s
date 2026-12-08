@@ -1,7 +1,6 @@
 package namespaces.media.sftpgo
 
-import dsl.networking.ServiceRef
-import namespaces.databases.postgres.PostgresUser
+import namespaces.databases.DatabaseLogin
 import platform.OidcProvider
 import platform.PublicHost
 
@@ -10,8 +9,7 @@ internal val SftpgoConfig.webPort
   get() = httpd.bindings.single().port
 
 internal fun sftpgoConfig(
-    database: ServiceRef,
-    user: PostgresUser,
+    database: DatabaseLogin,
     host: PublicHost,
     sso: OidcProvider,
 ) =
@@ -19,10 +17,10 @@ internal fun sftpgoConfig(
         dataProvider =
             DataProvider(
                 driver = "postgresql",
-                name = user.role,
+                name = database.name,
                 host = database.host,
                 port = database.port,
-                username = user.role,
+                username = database.username,
             ),
         httpd =
             Httpd(

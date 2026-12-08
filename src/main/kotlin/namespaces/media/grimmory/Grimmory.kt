@@ -4,12 +4,12 @@ import dsl.App
 import dsl.RootScope
 import dsl.config.ConfigMap
 import dsl.networking.ServiceFor
-import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.databases.DatabasePassword
+import namespaces.databases.DatabaseServer
 import namespaces.databases.mariadb.MariaDbUser
 import platform.App
 import platform.ColdData
@@ -22,9 +22,9 @@ import platform.PublicHost
 import platform.Timezone
 
 context(_: RootScope)
-fun Grimmory(image: String, database: ServiceRef) =
+fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
     App("grimmory", Namespace.MEDIA) {
-      val user = MariaDbUser.GRIMMORY
+      val db = database.login(MariaDbUser.GRIMMORY)
       val grimmory = Deployment {
         Container(image) {
           Port(6060)
@@ -32,11 +32,11 @@ fun Grimmory(image: String, database: ServiceRef) =
             ConfigMap(
                 "USER_ID" to 0,
                 "GROUP_ID" to 0,
-                "DATABASE_URL" to "jdbc:mariadb://${database.host}:${database.port}/${user.role}",
-                "DATABASE_USERNAME" to user.role,
+                "DATABASE_URL" to db.jdbcUrl,
+                "DATABASE_USERNAME" to db.username,
                 "LOGGING_CONFIG" to "/config/logback-spring.xml",
             )
-            DatabasePassword("DATABASE_PASSWORD", user)
+            DatabasePassword("DATABASE_PASSWORD", db)
             Timezone()
           }
           Mounts {
