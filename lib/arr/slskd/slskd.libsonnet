@@ -46,7 +46,6 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
     service: k.util.serviceFor(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
-      SLSKD_REMOTE_CONFIGURATION: 'false',
       SLSKD_SHARED_DIR: '/music',
     }),
 
