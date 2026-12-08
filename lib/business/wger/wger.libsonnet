@@ -131,7 +131,8 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
       SITE_URL: 'https://gym.danielramos.me',
       CSRF_TRUSTED_ORIGINS: 'https://gym.danielramos.me',
       X_FORWARDED_PROTO_HEADER_SET: 'True',
-      NUMBER_OF_PROXIES: '1',
+      // Cloudflare + Traefik + sidecar nginx: DRF toma la IP del cliente de X-Forwarded-For[-3].
+      NUMBER_OF_PROXIES: '3',
 
       ALLOW_REGISTRATION: 'False',
       ALLOW_GUEST_USERS: 'False',
