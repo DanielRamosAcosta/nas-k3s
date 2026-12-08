@@ -21,7 +21,7 @@ spec:
     metadata:
       annotations:
         checksum/lapi-configmap: 019312792dae271706ab52bb85f26bec484ac2afe0e1a9262dd06468ea123be2
-        checksum/lapi-secret: 5d726eb7b7eca11fcbfed73c4865e8c01a05f055e8407b7341f0df15d15ab706
+        checksum/lapi-secret: 503cf24a468b103ed2a5230dcd0ccd7a465dd48b0e7ec7ea6777253e76c1bbe9
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"

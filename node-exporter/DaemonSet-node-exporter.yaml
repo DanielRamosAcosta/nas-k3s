@@ -20,6 +20,8 @@ spec:
       containers:
       - args:
         - --path.rootfs=/host
+        - --path.procfs=/host/proc
+        - --path.sysfs=/host/sys
         image: quay.io/prometheus/node-exporter:v1.13.1
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -42,8 +44,13 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /host
-          mountPropagation: HostToContainer
           name: host
+          readOnly: true
+        - mountPath: /host/proc
+          name: proc
+          readOnly: true
+        - mountPath: /host/sys
+          name: sys
           readOnly: true
       enableServiceLinks: false
       hostNetwork: true
@@ -56,5 +63,13 @@ spec:
           path: /
           type: Directory
         name: host
+      - hostPath:
+          path: /proc
+          type: Directory
+        name: proc
+      - hostPath:
+          path: /sys
+          type: Directory
+        name: sys
   updateStrategy:
     type: RollingUpdate
