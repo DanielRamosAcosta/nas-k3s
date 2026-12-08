@@ -28,9 +28,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   volume.fromHostPath('config', '/data/jellyfin/config'),
                   volume.fromHostPath('cache', '/data/jellyfin/cache'),
                   volume.fromHostPath('media', '/cold-data/media') + volume.hostPath.withType('DirectoryOrCreate'),
-                ]) +
-                deployment.spec.template.spec.securityContext.withSupplementalGroups([303, 26]) +
-                deployment.spec.template.spec.securityContext.withFsGroup(1000),
+                ]),
 
     service: k.util.serviceFor(self.deployment),
 
