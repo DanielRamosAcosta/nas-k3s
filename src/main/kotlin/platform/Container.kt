@@ -10,10 +10,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /** Ports are named after their role; plain web ports are the common case. */
-fun ContainerScope.Port(number: Int, scrape: Boolean = false) {
-  Port("http", number)
-  if (scrape) Scrape(number)
-}
+fun ContainerScope.Port(number: Int) = Port("http", number)
 
 /** The `metrics` port, scraped by Prometheus through the Service. */
 fun ContainerScope.MetricsPort(number: Int, path: String = "/metrics") {
@@ -58,5 +55,5 @@ fun ContainerScope.StatefulProbes(action: ProbeAction) {
 fun EnvScope.Timezone() = Value("TZ", TIMEZONE)
 
 /** `<workload>-config-env` with [values], one variable per key. */
-fun EnvScope.ConfigMap(vararg values: Pair<String, Any>) =
+fun EnvScope.Variables(vararg values: Pair<String, Any>) =
     ConfigMap("$workloadName-config-env", *values)

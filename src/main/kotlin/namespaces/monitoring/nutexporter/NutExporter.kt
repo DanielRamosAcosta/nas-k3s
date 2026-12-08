@@ -9,7 +9,7 @@ import platform.Exporter
 context(_: RootScope)
 fun NutExporter(image: String) =
     Exporter(
-        "nut",
+        "nut-exporter",
         image,
         port = 9199,
         probe = tcp(),

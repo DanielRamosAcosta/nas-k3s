@@ -2,18 +2,17 @@ package namespaces.arr.jdownloader
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
 import platform.App
 import platform.AppData
-import platform.ConfigMap
 import platform.MediaOwner
 import platform.Namespace
 import platform.Port
 import platform.StandardProbes
 import platform.Timezone
+import platform.Variables
 
 context(_: RootScope)
 fun JDownloader(image: String) =
@@ -23,7 +22,7 @@ fun JDownloader(image: String) =
           Port(5800)
           Port("myjd", 3129)
           Env {
-            ConfigMap(
+            Variables(
                 "USER_ID" to MediaOwner.UID,
                 "GROUP_ID" to MediaOwner.GID,
                 "KEEP_APP_RUNNING" to 1,

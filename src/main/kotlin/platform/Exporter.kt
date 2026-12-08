@@ -22,16 +22,15 @@ fun Exporter(
     exporter("exporter", image, port, probe, scrape = true, daemonSet = false, {}, content)
 
 /**
- * A standalone exporter, its own app in the monitoring namespace: `<of>-exporter`, unless the
- * ecosystem knows it by another [name]. [scrape] = false when VictoriaMetrics reaches it through a
- * dedicated job instead of the Service annotations. [daemonSet] when it measures each node.
+ * A standalone exporter, its own app [name] in the monitoring namespace. [scrape] = false when
+ * VictoriaMetrics reaches it through a dedicated job instead of the Service annotations.
+ * [daemonSet] when it measures each node.
  */
 context(_: RootScope)
 fun Exporter(
-    of: String,
+    name: String,
     image: String,
     port: Int,
-    name: String = "$of-exporter",
     probe: ProbeAction = http("/"),
     scrape: Boolean = true,
     daemonSet: Boolean = false,

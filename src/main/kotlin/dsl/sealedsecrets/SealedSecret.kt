@@ -18,15 +18,19 @@ fun SealedSecret(
     encryptedData: Map<String, String>,
     purpose: String? = null,
     clusterWide: Boolean = false,
-): SecretRef = declareSealedSecret(encryptedData, purpose, clusterWide)
+): SecretRef =
+    declareSealedSecret(
+        listOfNotNull(scope.name, purpose, "sealed-secret").joinToString("-"),
+        encryptedData,
+        clusterWide,
+    )
 
 context(scope: AppScope)
 private fun declareSealedSecret(
+    name: String,
     encryptedData: Map<String, String>,
-    purpose: String?,
     clusterWide: Boolean,
 ): SecretRef {
-  val name = listOfNotNull(scope.name, purpose, "sealed-secret").joinToString("-")
   val (data, ref) =
       scope.once("sealedsecret:$name") {
         ApiObject(
@@ -54,12 +58,9 @@ private fun declareSealedSecret(
   return ref
 }
 
-/** Declares the [SealedSecret] and injects all its keys as variables. */
-fun EnvScope.SealedSecret(
-    encryptedData: Map<String, String>,
-    purpose: String? = null,
-    clusterWide: Boolean = false,
-) {
-  val secret = with(app) { declareSealedSecret(encryptedData, purpose, clusterWide) }
+/** Declares SealedSecret `<workload>-sealed-secret` and injects all its keys as variables. */
+fun EnvScope.SealedSecret(encryptedData: Map<String, String>, clusterWide: Boolean = false) {
+  val name = "$workloadName-sealed-secret"
+  val secret = with(app) { declareSealedSecret(name, encryptedData, clusterWide) }
   Secret(secret)
 }

@@ -9,7 +9,7 @@ import platform.Exporter
 context(_: RootScope)
 fun NodeExporter(image: String) =
     Exporter(
-        "node",
+        "node-exporter",
         image,
         port = 9100,
         probe = tcp(),

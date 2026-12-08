@@ -2,7 +2,6 @@ package namespaces.media.grimmory
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.traefik.IngressRoute
@@ -13,12 +12,12 @@ import namespaces.databases.DatabaseServer
 import namespaces.databases.mariadb.MariaDbUser
 import platform.App
 import platform.ColdData
-import platform.ConfigMap
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Timezone
+import platform.Variables
 import platform.publishing
 
 context(_: RootScope)
@@ -29,7 +28,7 @@ fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
         Container(image) {
           Port(6060)
           Env {
-            ConfigMap(
+            Variables(
                 "USER_ID" to 0,
                 "GROUP_ID" to 0,
                 "DATABASE_URL" to db.jdbcUrl,

@@ -9,7 +9,7 @@ import platform.Exporter
 context(_: RootScope)
 fun SmartctlExporter(image: String) =
     Exporter(
-        "smartctl",
+        "smartctl-exporter",
         image,
         port = 9633,
         probe = tcp(),

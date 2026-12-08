@@ -2,7 +2,6 @@ package namespaces.arr
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.PodScope
@@ -11,13 +10,13 @@ import dsl.pod.hostPath
 import dsl.pod.http
 import dsl.workloads.Deployment
 import platform.App
-import platform.ConfigMap
 import platform.MediaLibrary
 import platform.MediaOwner
 import platform.Namespace
 import platform.Port
 import platform.StandardProbes
 import platform.Timezone
+import platform.Variables
 
 /**
  * Radarr, Sonarr, Lidarr, Prowlarr…: the *arr apps built on the shared Servarr codebase. [library]
@@ -39,7 +38,7 @@ internal fun Servarr(
         Container(image) {
           Port(port)
           Env {
-            ConfigMap(
+            Variables(
                 *MediaOwner.linuxServerEnv,
                 "${name.uppercase()}__LOG__CONSOLEFORMAT" to "Clef",
             )

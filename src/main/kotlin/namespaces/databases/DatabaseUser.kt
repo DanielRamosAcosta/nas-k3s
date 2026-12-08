@@ -31,5 +31,7 @@ internal constructor(service: ServiceRef, internal val user: DatabaseUser, jdbcS
 }
 
 /** The login's password, as the app-side copy of the user's sealed password. */
-fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin) =
-    SealedSecret(mapOf(name to login.user.sealedPassword), purpose = "shared", clusterWide = true)
+fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin) {
+  val password = mapOf(name to login.user.sealedPassword)
+  Secret(with(app) { SealedSecret(password, purpose = "shared", clusterWide = true) })
+}

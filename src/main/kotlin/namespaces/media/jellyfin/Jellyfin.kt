@@ -2,7 +2,6 @@ package namespaces.media.jellyfin
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.HostPathType
@@ -11,13 +10,13 @@ import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import platform.App
 import platform.AppData
-import platform.ConfigMap
 import platform.Gpu
 import platform.MediaLibrary
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
+import platform.Variables
 import platform.publishing
 
 context(_: RootScope)
@@ -30,7 +29,7 @@ fun Jellyfin(image: String): ServiceRef =
         SupplementalGroups(303, 26)
         Container(image) {
           Port(8096)
-          Env { ConfigMap("JELLYFIN_PublishedServerUrl" to host.url) }
+          Env { Variables("JELLYFIN_PublishedServerUrl" to host.url) }
           Mounts {
             AppData("config", at = "/config")
             AppData("cache", at = "/cache")

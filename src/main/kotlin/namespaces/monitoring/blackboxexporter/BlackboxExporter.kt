@@ -8,7 +8,7 @@ import platform.Exporter
 context(_: RootScope)
 fun BlackboxExporter(image: String) =
     Exporter(
-        "blackbox",
+        "blackbox-exporter",
         image,
         port = 9115,
         probe = http("/-/healthy"),

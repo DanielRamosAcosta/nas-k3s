@@ -9,10 +9,10 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import platform.App
 import platform.AppData
-import platform.ConfigMap
 import platform.DOMAIN
 import platform.Namespace
 import platform.StandardProbes
+import platform.Variables
 
 /** The only service holding the Mailgun credentials; every app sends its mail through it. */
 context(_: RootScope)
@@ -24,7 +24,7 @@ fun SmtpRelay(image: String): Mailer =
           Port("smtp", 587)
           Env {
             SealedSecret(Secrets.relay)
-            ConfigMap(
+            Variables(
                 "ALLOWED_SENDER_DOMAINS" to "$DOMAIN $MAIL_DOMAIN",
                 "LOG_FORMAT" to "json",
                 "POSTFIX_message_size_limit" to 25 * 1024 * 1024,

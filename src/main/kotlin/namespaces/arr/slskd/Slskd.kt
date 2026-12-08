@@ -2,19 +2,18 @@ package namespaces.arr.slskd
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import platform.App
-import platform.ConfigMap
 import platform.MediaLibrary
 import platform.MediaOwner
 import platform.Namespace
 import platform.Port
 import platform.ProbesWithStartup
 import platform.Timezone
+import platform.Variables
 
 private const val SHARED_DIR = "/music"
 
@@ -28,7 +27,7 @@ fun Slskd(image: String) =
           Port("https", 5031)
           Port("slsk", 50300)
           Env {
-            ConfigMap("SLSKD_REMOTE_CONFIGURATION" to false, "SLSKD_SHARED_DIR" to SHARED_DIR)
+            Variables("SLSKD_REMOTE_CONFIGURATION" to false, "SLSKD_SHARED_DIR" to SHARED_DIR)
             SealedSecret(Secrets.slskd)
             Timezone()
           }

@@ -1,13 +1,12 @@
 package namespaces.monitoring.scraparr
 
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.pod.probe
 import dsl.sealedsecrets.SealedSecret
-import platform.ConfigMap
 import platform.Exporter
+import platform.Variables
 
 private const val INTERVAL_SECONDS = 300
 
@@ -19,9 +18,9 @@ fun Scraparr(
     sonarr: ServiceRef,
     lidarr: ServiceRef,
 ) =
-    Exporter("arr", image, port = 7100, name = "scraparr", probe = http("/metrics")) {
+    Exporter("scraparr", image, port = 7100, probe = http("/metrics")) {
       Env {
-        ConfigMap(
+        Variables(
             "JELLYFIN_URL" to jellyfin.clusterUrl(),
             "JELLYFIN_INTERVAL" to INTERVAL_SECONDS,
             "RADARR_URL" to radarr.clusterUrl(),

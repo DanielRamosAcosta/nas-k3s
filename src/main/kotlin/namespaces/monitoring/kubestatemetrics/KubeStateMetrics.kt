@@ -9,10 +9,9 @@ import platform.Exporter
 context(_: RootScope)
 fun KubeStateMetrics(image: String) =
     Exporter(
-        "kube-state",
+        "kube-state-metrics",
         image,
         port = 8080,
-        name = "kube-state-metrics",
         probe = http("/healthz"),
         pod = {
           ClusterAccess {

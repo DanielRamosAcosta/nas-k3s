@@ -2,17 +2,16 @@ package namespaces.databases.valkey
 
 import dsl.App
 import dsl.RootScope
-import dsl.config.ConfigMap
 import dsl.networking.Service
 import dsl.networking.ServiceRef
 import dsl.pod.tcp
 import dsl.workloads.Deployment
 import platform.App
-import platform.ConfigMap
 import platform.Exporter
 import platform.Namespace
 import platform.Port
 import platform.StatefulProbes
+import platform.Variables
 
 context(_: RootScope)
 fun Valkey(image: String, exporterImage: String): ServiceRef =
@@ -26,7 +25,7 @@ fun Valkey(image: String, exporterImage: String): ServiceRef =
       val valkey = Service.exposing(deployment)
 
       Exporter(exporterImage, port = 9121) {
-        Env { ConfigMap("REDIS_ADDR" to valkey.clusterUrl("redis")) }
+        Env { Variables("REDIS_ADDR" to valkey.clusterUrl("redis")) }
       }
 
       valkey

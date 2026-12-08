@@ -19,7 +19,6 @@ import namespaces.system.smtprelay.Mailer
 import platform.App
 import platform.AppData
 import platform.ColdData
-import platform.ConfigMap
 import platform.CrowdsecBouncer
 import platform.Exporter
 import platform.GeoBlock
@@ -30,6 +29,7 @@ import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Template
+import platform.Variables
 import platform.publishing
 
 private const val PORT = 2283
@@ -56,7 +56,7 @@ fun Immich(
                 strategy = DeploymentStrategy.RECREATE
                 Container(machineLearningImage) {
                   Port(3003)
-                  Env { ConfigMap("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
+                  Env { Variables("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
                   Mounts { AppData("ml-cache", at = ML_CACHE) }
                   Requests(cpu = "1000m", memory = "2Gi")
                   Limits(cpu = "4000m", memory = "6Gi")
@@ -70,7 +70,7 @@ fun Immich(
           Port(PORT)
           MetricsPort(8081)
           Env {
-            ConfigMap(
+            Variables(
                 "DB_HOSTNAME" to db.host,
                 "DB_USERNAME" to db.username,
                 "IMMICH_CONFIG_FILE" to CONFIG_FILE,
@@ -106,8 +106,8 @@ fun Immich(
 
       Exporter(exporterImage, port = 3000, probe = http("/metrics")) {
         Env {
-          ConfigMap("IMMICH_HOST" to server.clusterUrl())
-          SealedSecret(Secrets.exporter, purpose = "exporter")
+          Variables("IMMICH_HOST" to server.clusterUrl())
+          SealedSecret(Secrets.exporter)
         }
       }
     }
