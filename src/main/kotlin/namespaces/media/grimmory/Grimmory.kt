@@ -29,9 +29,8 @@ fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
           Port(6060)
           Env {
             Variables(
-                "USER_ID" to 0,
-                "GROUP_ID" to 0,
-                "DATABASE_URL" to db.jdbcUrl,
+                "DATABASE_HOST" to db.host,
+                "DATABASE_NAME" to db.name,
                 "DATABASE_USERNAME" to db.username,
                 "LOGGING_CONFIG" to "/config/logback-spring.xml",
             )

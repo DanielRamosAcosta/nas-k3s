@@ -36,13 +36,18 @@ fun KubeStateMetrics(image: String) =
             ListWatch("autoscaling", "horizontalpodautoscalers")
             ListWatch("policy", "poddisruptionbudgets")
             ListWatch("certificates.k8s.io", "certificatesigningrequests")
+            ListWatch("discovery.k8s.io", "endpointslices")
             ListWatch("storage.k8s.io", "storageclasses", "volumeattachments")
             ListWatch(
                 "admissionregistration.k8s.io",
+                "mutatingadmissionpolicies",
+                "mutatingadmissionpolicybindings",
                 "mutatingwebhookconfigurations",
+                "validatingadmissionpolicies",
+                "validatingadmissionpolicybindings",
                 "validatingwebhookconfigurations",
             )
-            ListWatch("networking.k8s.io", "networkpolicies", "ingresses")
+            ListWatch("networking.k8s.io", "networkpolicies", "ingressclasses", "ingresses")
             ListWatch("coordination.k8s.io", "leases")
             ListWatch(
                 "rbac.authorization.k8s.io",

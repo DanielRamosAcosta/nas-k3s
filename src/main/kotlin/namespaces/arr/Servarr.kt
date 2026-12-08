@@ -38,8 +38,9 @@ internal fun Servarr(
         Container(image) {
           Port(port)
           Env {
+            // hotio images already run as uid 1000 with umask 002; only the group differs.
             Variables(
-                *MediaOwner.linuxServerEnv,
+                "PGID" to MediaOwner.GID,
                 "${name.uppercase()}__LOG__CONSOLEFORMAT" to "Clef",
             )
             Timezone()

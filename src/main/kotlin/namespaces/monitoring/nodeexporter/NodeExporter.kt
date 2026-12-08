@@ -24,9 +24,6 @@ fun NodeExporter(image: String) =
           "--path.rootfs=/host",
           "--path.procfs=/host/proc",
           "--path.sysfs=/host/sys",
-          "--collector.netdev",
-          "--collector.netstat",
-          "--collector.netclass",
       )
       Mounts {
         HostPath("/", at = "/host", readOnly = true, type = HostPathType.DIRECTORY)

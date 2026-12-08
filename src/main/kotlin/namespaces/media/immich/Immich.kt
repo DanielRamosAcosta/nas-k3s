@@ -32,9 +32,7 @@ import platform.Template
 import platform.Variables
 import platform.publishing
 
-private const val PORT = 2283
 private const val CONFIG_FILE = "/app/config/immich.json"
-private const val ML_CACHE = "/cache"
 
 context(_: RootScope)
 fun Immich(
@@ -50,24 +48,23 @@ fun Immich(
       val host = PublicHost("photos")
       val db = database.login(PostgresUser.IMMICH)
 
-      val machineLearning =
-          Service.exposing(
-              Deployment("machine-learning") {
-                strategy = DeploymentStrategy.RECREATE
-                Container(machineLearningImage) {
-                  Port(3003)
-                  Env { Variables("TRANSFORMERS_CACHE" to ML_CACHE, "PYTHONUNBUFFERED" to 1) }
-                  Mounts { AppData("ml-cache", at = ML_CACHE) }
-                  Requests(cpu = "1000m", memory = "2Gi")
-                  Limits(cpu = "4000m", memory = "6Gi")
-                  ProbesWithStartup(http("/ping"))
-                }
-              }
-          )
+      // Immich's default machine-learning URL relies on this Service's name and port, so keep both.
+      Service.exposing(
+          Deployment("machine-learning") {
+            strategy = DeploymentStrategy.RECREATE
+            Container(machineLearningImage) {
+              Port(3003)
+              Mounts { AppData("ml-cache", at = "/cache") }
+              Requests(cpu = "1000m", memory = "2Gi")
+              Limits(cpu = "4000m", memory = "6Gi")
+              ProbesWithStartup(http("/ping"))
+            }
+          }
+      )
 
       val immich = Deployment {
         Container(image) {
-          Port(PORT)
+          Port(2283)
           MetricsPort(8081)
           Env {
             Variables(
@@ -75,9 +72,7 @@ fun Immich(
                 "DB_USERNAME" to db.username,
                 "IMMICH_CONFIG_FILE" to CONFIG_FILE,
                 "IMMICH_LOG_FORMAT" to "json",
-                "IMMICH_PORT" to PORT,
                 "IMMICH_TELEMETRY_INCLUDE" to "all",
-                "REDIS_DBINDEX" to 0,
                 "REDIS_HOSTNAME" to cache.host,
             )
             DatabasePassword("DB_PASSWORD", db)
@@ -87,7 +82,7 @@ fun Immich(
             Template(
                 "immich.json",
                 at = CONFIG_FILE,
-                content = toJson(immichConfig(host, sso, mail, machineLearning)),
+                content = toJson(immichConfig(host, sso, mail)),
             ) {
               SealedSecret(Secrets.immich)
             }

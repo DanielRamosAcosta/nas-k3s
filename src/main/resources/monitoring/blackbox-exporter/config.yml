@@ -4,14 +4,13 @@ modules:
   # (TLS + status), fallo = RST/timeout (el operador corto la conexion). Por eso
   # valid_status_codes cubre un set amplio de codigos (2xx..5xx): un 404 es
   # alcanzable, no un bloqueo. No seguimos redirects (medimos la respuesta
-  # directa); fail_if_not_ssl: false (no exigimos TLS, solo que responda).
+  # directa).
   http_reachable:
     prober: http
     http:
       preferred_ip_protocol: ip4
       ip_protocol_fallback: false
       follow_redirects: false
-      fail_if_not_ssl: false
       valid_status_codes: [200, 201, 202, 203, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 429, 500, 502, 503, 504]
   # Sonda DNS para detectar secuestro/bloqueo de resolvers (DoH 1.1.1.1):
   # query A contra el resolver objetivo; si el ISP lo intercepta, falla.

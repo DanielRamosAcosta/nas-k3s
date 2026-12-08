@@ -24,17 +24,10 @@ fun Seerr(image: String, database: DatabaseServer<PostgresUser>) =
     App("seerr", Namespace.MEDIA) {
       val db = database.login(PostgresUser.SEERR)
       val seerr = Deployment {
-        RunAs(user = 1000, group = 1000)
         Container(image) {
           Port(5055)
           Env {
-            Variables(
-                "DB_TYPE" to "postgres",
-                "DB_HOST" to db.host,
-                "DB_PORT" to db.port,
-                "DB_USER" to db.username,
-                "DB_NAME" to db.name,
-            )
+            Variables("DB_TYPE" to "postgres", "DB_HOST" to db.host, "DB_USER" to db.username)
             DatabasePassword("DB_PASS", db)
             Timezone()
           }

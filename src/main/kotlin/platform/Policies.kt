@@ -26,11 +26,14 @@ val ClusterWorkloadDefaults = WorkloadPolicy {
   }
 }
 
-/** Scheduled jobs never overlap, and keep their last three runs for inspection. */
+/**
+ * Scheduled jobs never overlap, and keep their last three failed runs for inspection, as many as
+ * the successful ones Kubernetes keeps by default.
+ */
 val CronJobsOneAtATime = WorkloadPolicy {
   if (kind == WorkloadKind.CRON_JOB) {
     concurrencyPolicy = "Forbid"
-    jobsHistoryLimit = 3
+    failedJobsHistoryLimit = 3
   }
 }
 

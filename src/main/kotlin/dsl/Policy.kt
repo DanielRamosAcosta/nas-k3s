@@ -19,7 +19,7 @@ class WorkloadDefaults internal constructor(val kind: WorkloadKind, val name: St
   var minReadySeconds: Int? = null
   var revisionHistoryLimit: Int? = null
   var explicitRollingUpdate = false
-  var jobsHistoryLimit: Int? = null
+  var failedJobsHistoryLimit: Int? = null
   var concurrencyPolicy: String? = null
 }
 

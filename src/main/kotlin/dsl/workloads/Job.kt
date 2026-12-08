@@ -53,7 +53,7 @@ internal constructor(
   private val manual = schedule == Schedule.manual
   var restartPolicy = if (manual) RestartPolicy.NEVER else RestartPolicy.ON_FAILURE
   var suspend: Boolean? = if (manual) true else null
-  var historyLimit: Int? = defaults.jobsHistoryLimit
+  var failedHistoryLimit: Int? = defaults.failedJobsHistoryLimit
 }
 
 /** CronJob `<app>-<purpose>`; its container is named after the [purpose]. */
@@ -72,8 +72,7 @@ fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Uni
                   .schedule(schedule.expression)
                   .suspend(cron.suspend)
                   .concurrencyPolicy(defaults.concurrencyPolicy)
-                  .successfulJobsHistoryLimit(cron.historyLimit)
-                  .failedJobsHistoryLimit(cron.historyLimit)
+                  .failedJobsHistoryLimit(cron.failedHistoryLimit)
                   .jobTemplate(
                       JobTemplateSpec.builder()
                           .spec(

@@ -21,6 +21,9 @@ import platform.PublicHost
 import platform.StandardProbes
 import platform.publishing
 
+/** SFTPGo's default for the web UI (WebAdmin, WebClient, REST API), the app's main port. */
+private const val DEFAULT_WEB_PORT = 8080
+
 context(_: RootScope)
 fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvider) =
     App("sftpgo", Namespace.MEDIA) {
@@ -29,10 +32,12 @@ fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvi
       val config = sftpgoConfig(db, host, sso)
 
       val sftpgo = Deployment {
+        // Root so SFTPGo can chown uploads to each user's host uid (the Samba shares force those
+        // same users); the container keeps only the capabilities that needs.
         RunAs(user = 0, group = 0)
         FsGroup(0)
         Container(image) {
-          Port(config.webPort)
+          Port(DEFAULT_WEB_PORT)
           MetricsPort(config.telemetry.bindPort)
           Env {
             SealedSecret(Secrets.oidc)
@@ -46,6 +51,8 @@ fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvi
                 toJson(config, naming = Naming.SNAKE_CASE),
             )
           }
+          Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER")
+          RuntimeDefaultSeccomp()
           StandardProbes(http("/healthz"))
         }
       }

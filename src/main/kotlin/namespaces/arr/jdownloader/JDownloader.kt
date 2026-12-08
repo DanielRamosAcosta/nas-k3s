@@ -22,13 +22,8 @@ fun JDownloader(image: String) =
           Port(5800)
           Port("myjd", 3129)
           Env {
-            Variables(
-                "USER_ID" to MediaOwner.UID,
-                "GROUP_ID" to MediaOwner.GID,
-                "KEEP_APP_RUNNING" to 1,
-                "DISPLAY_WIDTH" to 1920,
-                "DISPLAY_HEIGHT" to 1080,
-            )
+            // The image already runs as uid 1000; only the group differs.
+            Variables("GROUP_ID" to MediaOwner.GID, "KEEP_APP_RUNNING" to 1)
             Timezone()
           }
           Mounts {

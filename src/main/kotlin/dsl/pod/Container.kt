@@ -9,6 +9,7 @@ import imports.k8s.EnvVar
 import imports.k8s.Probe
 import imports.k8s.Quantity
 import imports.k8s.ResourceRequirements
+import imports.k8s.SeccompProfile
 import imports.k8s.SecurityContext
 import imports.k8s.VolumeMount
 
@@ -34,7 +35,8 @@ internal constructor(
   private var command: List<String>? = null
   private var args: List<String>? = null
   private var allowPrivilegeEscalation: Boolean? = null
-  private var dropAllCapabilities = false
+  private var keptCapabilities: List<String>? = null
+  private var runtimeDefaultSeccomp = false
   private var privileged: Boolean? = null
   private var readOnlyRootFilesystem: Boolean? = null
   private val requests = mutableMapOf<String, Quantity>()
@@ -78,9 +80,15 @@ internal constructor(
     limits[resource] = Quantity.fromString(quantity.toString())
   }
 
-  fun Unprivileged() {
+  /** No privilege escalation and no Linux capabilities, except the ones it must [keep]. */
+  fun Unprivileged(vararg keep: String) {
     allowPrivilegeEscalation = false
-    dropAllCapabilities = true
+    keptCapabilities = keep.toList()
+  }
+
+  /** The container runtime's default seccomp profile, which blocks the riskiest syscalls. */
+  fun RuntimeDefaultSeccomp() {
+    runtimeDefaultSeccomp = true
   }
 
   fun Privileged() {
@@ -150,15 +158,20 @@ internal constructor(
 
   private fun buildSecurityContext(): SecurityContext? =
       if (
-          listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem).all { it == null } &&
-              !dropAllCapabilities
+          listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem, keptCapabilities)
+              .all { it == null } && !runtimeDefaultSeccomp
       )
           null
       else
           SecurityContext.builder()
               .allowPrivilegeEscalation(allowPrivilegeEscalation)
               .capabilities(
-                  if (dropAllCapabilities) Capabilities.builder().drop(listOf("ALL")).build()
+                  keptCapabilities?.let {
+                    Capabilities.builder().drop(listOf("ALL")).add(it.ifEmpty { null }).build()
+                  }
+              )
+              .seccompProfile(
+                  if (runtimeDefaultSeccomp) SeccompProfile.builder().type("RuntimeDefault").build()
                   else null
               )
               .privileged(privileged)

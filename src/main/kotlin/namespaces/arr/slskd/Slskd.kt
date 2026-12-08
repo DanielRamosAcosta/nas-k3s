@@ -27,7 +27,7 @@ fun Slskd(image: String) =
           Port("https", 5031)
           Port("slsk", 50300)
           Env {
-            Variables("SLSKD_REMOTE_CONFIGURATION" to false, "SLSKD_SHARED_DIR" to SHARED_DIR)
+            Variables("SLSKD_SHARED_DIR" to SHARED_DIR)
             SealedSecret(Secrets.slskd)
             Timezone()
           }

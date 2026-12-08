@@ -48,5 +48,5 @@ fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
         Mounts { File(myCnf, EXPORTER_DIR) }
       }
 
-      DatabaseServer(service, jdbcScheme = "mariadb")
+      DatabaseServer(service)
     }

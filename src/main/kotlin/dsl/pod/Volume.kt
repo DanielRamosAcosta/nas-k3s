@@ -46,7 +46,7 @@ class SecretVolume internal constructor(private val secret: SecretRef) : Volume(
   override fun build(name: String): K8sVolume =
       K8sVolume.builder()
           .name(name)
-          .secret(SecretVolumeSource.builder().secretName(secret.name).defaultMode(420).build())
+          .secret(SecretVolumeSource.builder().secretName(secret.name).build())
           .build()
 }
 

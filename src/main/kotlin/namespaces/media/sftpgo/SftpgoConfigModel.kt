@@ -15,14 +15,13 @@ internal data class DataProvider(
     val driver: String,
     val name: String,
     val host: String,
-    val port: Int,
     val username: String,
 )
 
 internal data class Httpd(val bindings: List<HttpBinding>)
 
+/** Listens on SFTPGo's default port, 8080. */
 internal data class HttpBinding(
-    val port: Int,
     /**
      * Bitmask: 1 OIDC on the WebAdmin UI, 2 OIDC on the WebClient UI, 4 login form on the WebAdmin
      * UI, 8 login form on the WebClient UI. Current SFTPGo documents the inverse option,
@@ -45,8 +44,6 @@ internal data class Oidc(
     val scopes: List<String>,
     /** ID token claim mapped to an SFTPGo role; the value `admin` makes the user an admin. */
     val roleField: String,
-    /** Logs the received id_token at debug level. */
-    val debug: Boolean,
 )
 
 internal data class Telemetry(val bindPort: Int, val bindAddress: String)

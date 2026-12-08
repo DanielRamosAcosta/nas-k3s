@@ -25,7 +25,6 @@ fun Norznab(image: String) =
             Variables(
                 "DON_TORRENT_BASE_URL" to "https://dontorrent.channel",
                 "DON_TORRENT_TOR_PROXY" to "http://tor-proxy.arr.svc.cluster.local:8118",
-                "DON_TORRENT_USE_ONION" to false,
                 "DON_TORRENT_USE_TOR" to true,
                 "MARCIANO_TORRENT_BASE_URL" to "https://marcianotorrent.net",
                 "REQUEST_TIMEOUT_MS" to 120000,

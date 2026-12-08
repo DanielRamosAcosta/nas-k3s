@@ -49,5 +49,5 @@ fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser>
         Mounts { File("postgres-queries.yml", EXPORTER_DIR) }
       }
 
-      DatabaseServer(service, jdbcScheme = "postgresql")
+      DatabaseServer(service)
     }

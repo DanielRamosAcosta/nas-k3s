@@ -26,7 +26,7 @@ fun Beets(image: String) =
             Timezone()
           }
           Mounts {
-            AppData("data", at = "/data")
+            AppData("data", at = "/config")
             MediaLibrary("music/library/all", at = "/music")
             File("config.yaml", "/config")
           }

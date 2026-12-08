@@ -24,9 +24,6 @@ fun Jellyfin(image: String): ServiceRef =
     App("jellyfin", Namespace.MEDIA) {
       val host = PublicHost("media")
       val jellyfin = Deployment {
-        FsGroup(1000)
-        // Host groups owning the GPU device nodes (/dev/dri).
-        SupplementalGroups(303, 26)
         Container(image) {
           Port(8096)
           Env { Variables("JELLYFIN_PublishedServerUrl" to host.url) }
