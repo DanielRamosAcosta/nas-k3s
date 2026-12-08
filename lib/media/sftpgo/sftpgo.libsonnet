@@ -4,7 +4,7 @@ local postgresSecrets = import 'databases/postgres/postgres.secrets.json';
 local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
 local secrets = import 'media/sftpgo/sftpgo.secrets.json';
 
-local sftpgoConfig = importstr './sftpgo.config.json';
+local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema');
 
 {
   local deployment = k.apps.v1.deployment,
@@ -40,7 +40,7 @@ local sftpgoConfig = importstr './sftpgo.config.json';
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9219', path='/metrics'),
 
-    configuration: u.configMap.forFile('sftpgo.json', sftpgoConfig),
+    configuration: u.configMap.forFile('sftpgo.json', std.manifestJsonEx(sftpgoConfig, '  ')),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.sftpgo),
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('sftpgo-shared-sealed-secret', { SFTPGO_DATA_PROVIDER__PASSWORD: postgresSecrets.userSftpgo }),
