@@ -74,7 +74,7 @@ Flujo típico:
 
 Chuleta de namespaces: `argocd`, `arr`, `business`, `communications`, `databases`, `kube-system`, `media`, `monitoring`, `system`. (Las apps se agrupan por categoría, no por namespace propio de cada app — p. ej. immich vive en `media`, no en `immich`.)
 
-`kubectl logs` solo es aceptable como último recurso cuando el propio Loki/Promtail está roto.
+`kubectl logs` solo es aceptable como último recurso cuando el propio Loki/Alloy está roto.
 
 ## Comandos clave
 

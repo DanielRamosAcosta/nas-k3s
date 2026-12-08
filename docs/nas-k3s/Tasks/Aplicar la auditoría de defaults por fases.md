@@ -1,6 +1,6 @@
 ---
 title: "Aplicar la auditoría de defaults por fases"
-status: To Do
+status: In Progress
 priority: 3
 labels: [defaults, audit]
 parent:
@@ -49,3 +49,5 @@ Fuera de alcance: lo marcado ⚠ (depende de la reorganización del almacenamien
 ## Implementation Plan
 
 ## Implementation Notes
+
+- 2026-12-08: aplicadas F01–F14 (detalle por fase en "Estado de aplicación" del informe). Siguen en `In Progress` F09 (pendiente de un mensaje real de WhatsApp) y F14 (residual aceptable: una hora del journal duplicada en Loki durante la migración). La tarea padre sigue abierta hasta cerrarlas.
