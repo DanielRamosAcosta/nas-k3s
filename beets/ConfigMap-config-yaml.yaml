@@ -11,10 +11,9 @@ data:
     "import":
       "copy": false
       "incremental": true
-      "log": "/data/beet.log"
+      "log": "/config/beet.log"
     "lastgenre":
       "auto": false
-    "library": "/data/musiclibrary.blb"
     "paths":
       "albumtype:single": "$albumartist/Single/$album ($year)/$albumartist - $album - $track - $title"
       "comp": "$albumartist/$albumtype/$album ($year)/$albumartist - $album - $track - $title"
@@ -35,7 +34,6 @@ data:
     "replaygain":
       "auto": false
       "command": "mp3gain"
-    "statefile": "/data/state.pickle"
     "web":
       "host": "0.0.0.0"
 kind: ConfigMap

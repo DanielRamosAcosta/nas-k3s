@@ -63,7 +63,7 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /data
+        - mountPath: /config
           name: data
         - mountPath: /music
           name: music
