@@ -24,8 +24,8 @@ spec:
         - name: SERVER_SECRET_KEY
           valueFrom:
             secretKeyRef:
-              key: SERVER_SECRET_KEY
-              name: invidious-companion-sealed-secret
+              key: INVIDIOUS_COMPANION_KEY
+              name: invidious-sealed-secret
         image: quay.io/invidious/invidious-companion:2026.11.27-2476628
         imagePullPolicy: IfNotPresent
         livenessProbe:
