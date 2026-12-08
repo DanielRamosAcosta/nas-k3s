@@ -13,7 +13,7 @@ Always respond in Spanish.
 
 - Beets runs in pod `beets-0` in namespace `media`
 - Music library is mounted at `/music` (host: `/cold-data/media/music/library/all`)
-- Beets data/DB at `/data` (host: `/data/beets/data`)
+- Beets data/DB at `/config` (`library.db`, `state.pickle`, `beet.log`; host: `/data/beets/data`)
 
 ## tmux-cli usage
 
