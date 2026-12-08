@@ -22,8 +22,6 @@ local configuration = importstr './promtail.config.yml';
                    '-config.file=/etc/promtail/promtail.yaml',
                  ]) +
                  container.securityContext.withPrivileged(true) +
-                 container.securityContext.withRunAsUser(0) +
-                 container.securityContext.withRunAsGroup(0) +
                  container.securityContext.withReadOnlyRootFilesystem(true) +
                  container.withVolumeMounts([
                    u.volumeMount.fromFile(self.configuration, '/etc/promtail'),
