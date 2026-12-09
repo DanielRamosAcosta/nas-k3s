@@ -37,7 +37,7 @@
   },
   "alloy": {
     "image": "docker.io/grafana/alloy",
-    "version": "v1.22.0"
+    "version": "v1.22.1"
   },
   "victoriametrics": {
     "image": "victoriametrics/victoria-metrics",
