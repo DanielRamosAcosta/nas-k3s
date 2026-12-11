@@ -85,7 +85,7 @@
   },
   "kubeStateMetrics": {
     "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics",
-    "version": "v2.20.0"
+    "version": "v2.21.0"
   },
   "blackboxExporter": {
     "image": "quay.io/prometheus/blackbox-exporter",
