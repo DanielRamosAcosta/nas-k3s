@@ -97,7 +97,7 @@
   },
   "grimmory": {
     "image": "grimmory/grimmory",
-    "version": "v3.5.1"
+    "version": "v3.6.0"
   },
   "jellyfin": {
     "image": "docker.io/jellyfin/jellyfin",
