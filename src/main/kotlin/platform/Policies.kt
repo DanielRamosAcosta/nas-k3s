@@ -2,6 +2,7 @@ package platform
 
 import dsl.WorkloadKind
 import dsl.WorkloadPolicy
+import dsl.argocd.RecreateJobsOnChange
 import dsl.reloader.ReloadOnConfigChange
 
 /** Pods reach services through DNS; the legacy `<SVC>_PORT=tcp://…` variables only collide. */
@@ -38,4 +39,10 @@ val CronJobsOneAtATime = WorkloadPolicy {
 }
 
 val NasPolicies =
-    listOf(ClusterWorkloadDefaults, NoServiceLinks, ReloadOnConfigChange, CronJobsOneAtATime)
+    listOf(
+        ClusterWorkloadDefaults,
+        NoServiceLinks,
+        ReloadOnConfigChange,
+        CronJobsOneAtATime,
+        RecreateJobsOnChange,
+    )

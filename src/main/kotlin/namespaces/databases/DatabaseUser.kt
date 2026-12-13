@@ -1,5 +1,7 @@
 package namespaces.databases
 
+import dsl.AppScope
+import dsl.config.SecretRef
 import dsl.networking.ServiceRef
 import dsl.pod.EnvScope
 import dsl.sealedsecrets.SealedSecret
@@ -27,8 +29,15 @@ class DatabaseLogin internal constructor(service: ServiceRef, internal val user:
   val username = user.role
 }
 
-/** The login's password, as the app-side copy of the user's sealed password. */
+/**
+ * The login's password as Secret `<app>-shared-sealed-secret`, under [key]: the app's copy of the
+ * user's sealed password, since a Secret is only readable from its own namespace.
+ */
+context(_: AppScope)
+fun DatabaseLogin.PasswordSecret(key: String): SecretRef =
+    SealedSecret(mapOf(key to user.sealedPassword), purpose = "shared", clusterWide = true)
+
+/** The login's password as the variable [name]. */
 fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin) {
-  val password = mapOf(name to login.user.sealedPassword)
-  Secret(with(app) { SealedSecret(password, purpose = "shared", clusterWide = true) })
+  Secret(with(app) { login.PasswordSecret(key = name) })
 }

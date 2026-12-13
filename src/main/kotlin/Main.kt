@@ -9,6 +9,8 @@ import namespaces.arr.radarr.Radarr
 import namespaces.arr.slskd.Slskd
 import namespaces.arr.sonarr.Sonarr
 import namespaces.auth.authelia.Authelia
+import namespaces.databases.couchdb.CouchDb
+import namespaces.databases.couchdb.CouchDbAuthBruteForce
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.valkey.Valkey
@@ -22,6 +24,7 @@ import namespaces.media.jellyfin.Jellyfin
 import namespaces.media.jellyfin.JellyfinOidcClient
 import namespaces.media.navidrome.Navidrome
 import namespaces.media.seerr.Seerr
+import namespaces.media.seerr.SeerrApiWhitelist
 import namespaces.media.seerr.SeerrOidcClient
 import namespaces.media.sftpgo.Sftpgo
 import namespaces.media.sftpgo.SftpgoOidcClient
@@ -31,6 +34,7 @@ import namespaces.monitoring.nodeexporter.NodeExporter
 import namespaces.monitoring.nutexporter.NutExporter
 import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
+import namespaces.system.crowdsec.Crowdsec
 import namespaces.system.gluetun.Gluetun
 import namespaces.system.smtprelay.SmtpRelay
 import platform.NasPolicies
@@ -48,6 +52,13 @@ fun main() =
               exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
           )
       val mail = SmtpRelay("boky/postfix:v5.2.1")
+      val crowdsec =
+          Crowdsec(
+              chartVersion = "0.23.0",
+              database = postgres,
+              whitelists = listOf(SeerrApiWhitelist),
+              scenarios = listOf(CouchDbAuthBruteForce),
+          )
       val authelia =
           Authelia(
               "ghcr.io/authelia/authelia:4.39.28",
@@ -62,6 +73,12 @@ fun main() =
                       SeerrOidcClient,
                   ),
           )
+      CouchDb(
+          "docker.io/apache/couchdb:3.5.4",
+          exporterImage = "docker.io/gesellix/couchdb-prometheus-exporter:v30.17.0",
+          curlImage = "docker.io/curlimages/curl:8.23.0",
+          crowdsec = crowdsec,
+      )
       val mariadb =
           MariaDb(
               "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201",
@@ -80,6 +97,7 @@ fun main() =
           cache = valkey,
           sso = authelia,
           mail = mail,
+          crowdsec = crowdsec,
       )
       Invidious(
           "quay.io/invidious/invidious:2.20261114.0",

@@ -15,6 +15,7 @@ private val yaml =
 
 private data class Resource(val app: String, val kind: String, val name: String, val body: Any)
 
+@Suppress("UNCHECKED_CAST")
 private fun readResources(dir: File): List<Resource> =
     dir.walk()
         .filter { it.isFile && (it.extension == "yaml" || it.extension == "yml") }
@@ -29,7 +30,10 @@ private fun readResources(dir: File): List<Resource> =
               app = labels["app"]?.toString() ?: "_unlabeled",
               kind = doc["kind"].toString(),
               name = metadata["name"].toString(),
-              body = doc.also(::canonicalizeConfigFiles),
+              body =
+                  (withoutTankaArtifacts(doc) as MutableMap<String, Any?>).also(
+                      ::canonicalizeConfigFiles
+                  ),
           )
         }
         .toList()
@@ -47,7 +51,7 @@ private fun canonicalizeConfigFiles(doc: Map<String, Any?>) {
   val data = doc["data"] as? MutableMap<String, Any?> ?: return
   data.replaceAll { key, value ->
     val mapper =
-        when (key.substringAfterLast('.')) {
+        when (key.removeSuffix(".local").substringAfterLast('.')) {
           "json" -> json
           "yml",
           "yaml" -> yaml
@@ -72,6 +76,29 @@ private val unquotedTemplateValue =
 private fun quoteTemplateValues(text: String) =
     unquotedTemplateValue.replace(text) {
       it.groupValues[1] + json.writeValueAsString(it.groupValues[2])
+    }
+
+/**
+ * What Tanka adds to a Helm chart's render and cdk8s does not: its `managed-by` label and the
+ * explicit nulls of the chart's empty values. The `checksum/` annotations hash the ConfigMaps,
+ * which are compared by content, so their formatting would make them differ anyway.
+ */
+@Suppress("UNCHECKED_CAST")
+private fun withoutTankaArtifacts(value: Any?): Any? =
+    when (value) {
+      is Map<*, *> ->
+          value
+              .filterValues { it != null }
+              .filterNot { (key, it) ->
+                key == "app.kubernetes.io/managed-by" && it == "Helmraiser"
+              }
+              .mapValues { (key, it) ->
+                if (key.toString().startsWith("checksum/")) "<checksum>"
+                else withoutTankaArtifacts(it)
+              }
+              .toMutableMap()
+      is List<*> -> value.map(::withoutTankaArtifacts)
+      else -> value
     }
 
 private fun write(resources: List<Resource>, out: File) {

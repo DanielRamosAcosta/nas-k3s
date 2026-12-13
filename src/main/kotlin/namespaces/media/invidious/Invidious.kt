@@ -31,13 +31,20 @@ fun Invidious(
       val host = PublicHost("invidious")
       val db = database.login(PostgresUser.INVIDIOUS)
       val secret = SealedSecret(Secrets.invidious, clusterWide = true)
+      val dbPasswordVariable = "DB_PASSWORD"
 
       val companion =
           Deployment("companion") {
             Container(companionImage) {
               Port(8282)
               // Shared with Invidious, which owns it: both sides must hold the same key.
-              Env { Secret("SERVER_SECRET_KEY", secret, key = "INVIDIOUS_COMPANION_KEY") }
+              Env {
+                Secret(
+                    "SERVER_SECRET_KEY",
+                    secret,
+                    key = "INVIDIOUS_COMPANION_KEY",
+                )
+              }
               Mounts {
                 AppData(
                     "companion-cache",
@@ -57,10 +64,14 @@ fun Invidious(
             Template(
                 "config.json",
                 at = "/invidious/config/config.yml",
-                content = toJson(invidiousConfig(db, host, companionService), Naming.SNAKE_CASE),
+                content =
+                    toJson(
+                        invidiousConfig(db, dbPasswordVariable, host, companionService),
+                        Naming.SNAKE_CASE,
+                    ),
             ) {
               Secret(secret)
-              DatabasePassword("DB_PASSWORD", db)
+              DatabasePassword(dbPasswordVariable, db)
             }
           }
           StandardProbes(tcp())

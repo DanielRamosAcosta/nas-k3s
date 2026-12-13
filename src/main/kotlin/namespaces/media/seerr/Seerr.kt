@@ -11,6 +11,8 @@ import namespaces.auth.authelia.sealedClientSecret
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
+import namespaces.system.crowdsec.Whitelist
+import namespaces.system.crowdsec.WhitelistRule
 import platform.App
 import platform.AppData
 import platform.Namespace
@@ -34,6 +36,25 @@ val SeerrOidcClient =
         redirectUris = host.urls("/login", "/profile/settings/linked-accounts"),
         scopes = listOf("openid", "profile", "email"),
         tokenEndpointAuthMethod = "client_secret_post",
+    )
+
+val SeerrApiWhitelist =
+    Whitelist(
+        name = "nas-k3s/seerr-api-whitelist",
+        description =
+            "Seerr's UI fires dozens of parallel API calls per page, which trips http-crawl-non_statics",
+        filter = "evt.Meta.service == 'http' && evt.Meta.log_type == 'http_access-log'",
+        whitelist =
+            WhitelistRule(
+                reason = "authenticated Seerr API traffic",
+                // Seerr answers 401 on these routes without a session, so only logged-in traffic
+                // is skipped.
+                expression =
+                    listOf(
+                        "evt.Meta.target_fqdn == '${host.name}' && " +
+                            "evt.Meta.http_path startsWith '/api/v1/' && evt.Meta.http_status == '200'"
+                    ),
+            ),
     )
 
 context(_: RootScope)

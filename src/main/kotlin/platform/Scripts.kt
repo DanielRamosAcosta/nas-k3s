@@ -20,10 +20,11 @@ fun ScriptJob(
     purpose: String,
     image: String,
     script: String = "${scope.name}.$purpose.sh",
+    shell: String = "/bin/bash",
     content: ContainerScope.() -> Unit = {},
 ) {
   val configMap = ConfigMap(script)
-  Job(purpose) { Container(image) { runningScript(configMap, content) } }
+  Job(purpose) { Container(image) { runningScript(configMap, shell, content) } }
 }
 
 /** CronJob `<app>-<purpose>` whose single container runs `<app>.<purpose>.sh` (or [script]). */
@@ -36,10 +37,14 @@ fun ScriptCronJob(
     content: ContainerScope.() -> Unit = {},
 ) {
   val configMap = ConfigMap(script)
-  CronJob(purpose, schedule) { Container(image) { runningScript(configMap, content) } }
+  CronJob(purpose, schedule) { Container(image) { runningScript(configMap, content = content) } }
 }
 
-private fun ContainerScope.runningScript(script: ConfigMapRef, content: ContainerScope.() -> Unit) {
+private fun ContainerScope.runningScript(
+    script: ConfigMapRef,
+    shell: String = "/bin/bash",
+    content: ContainerScope.() -> Unit,
+) {
   content()
-  RunScript(script)
+  RunScript(script, shell)
 }

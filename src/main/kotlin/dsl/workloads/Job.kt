@@ -34,7 +34,12 @@ fun Job(
       scope.chart,
       "job-${defaults.name}",
       KubeJobProps.builder()
-          .metadata(ObjectMeta.builder().name(defaults.name).build())
+          .metadata(
+              ObjectMeta.builder()
+                  .name(defaults.name)
+                  .annotations(defaults.annotations.ifEmpty { null })
+                  .build()
+          )
           .spec(
               JobSpec.builder().template(pod.buildTemplate(emptyMap(), restartPolicy.value)).build()
           )

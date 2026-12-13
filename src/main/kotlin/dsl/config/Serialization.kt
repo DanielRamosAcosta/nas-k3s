@@ -2,6 +2,7 @@ package dsl.config
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.core.JsonGenerator
+import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.ObjectWriter
 import com.fasterxml.jackson.databind.PropertyNamingStrategies
@@ -37,6 +38,28 @@ enum class Naming(internal val strategy: PropertyNamingStrategy?) {
   AS_DECLARED(null),
   SNAKE_CASE(PropertyNamingStrategies.SNAKE_CASE),
 }
+
+/**
+ * A configuration object as plain maps and lists, e.g. a Helm chart's values; nulls are left out.
+ */
+fun toValues(value: Any, naming: Naming = Naming.AS_DECLARED): Map<String, Any> {
+  val mapper =
+      if (naming.strategy == null) json else json.copy().setPropertyNamingStrategy(naming.strategy)
+  return mapper.convertValue(value, object : TypeReference<Map<String, Any>>() {})
+}
+
+/**
+ * A configuration object as an INI file: each property is a `[section]` whose own properties are
+ * its keys. Lists are written comma-separated; null properties are left out.
+ */
+fun toIni(value: Any, naming: Naming = Naming.AS_DECLARED): String =
+    toValues(value, naming).entries.joinToString("\n") { (section, keys) ->
+      val lines =
+          (keys as Map<*, *>).map { (key, it) ->
+            "$key = ${if (it is List<*>) it.joinToString(", ") else it}"
+          }
+      (listOf("[$section]") + lines).joinToString("\n", postfix = "\n")
+    }
 
 /** A configuration object as a JSON file; null properties are left out. */
 fun toJson(value: Any, naming: Naming = Naming.AS_DECLARED): String =

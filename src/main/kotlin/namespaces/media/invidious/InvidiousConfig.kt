@@ -5,7 +5,12 @@ import namespaces.databases.DatabaseLogin
 import platform.PublicHost
 import platform.templateVar
 
-internal fun invidiousConfig(database: DatabaseLogin, host: PublicHost, companion: ServiceRef) =
+internal fun invidiousConfig(
+    database: DatabaseLogin,
+    passwordVariable: String,
+    host: PublicHost,
+    companion: ServiceRef,
+) =
     InvidiousConfig(
         db =
             Db(
@@ -13,7 +18,7 @@ internal fun invidiousConfig(database: DatabaseLogin, host: PublicHost, companio
                 port = database.port,
                 dbname = database.name,
                 user = database.username,
-                password = templateVar("DB_PASSWORD"),
+                password = templateVar(passwordVariable),
             ),
         checkTables = true,
         domain = host.name,

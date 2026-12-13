@@ -15,3 +15,7 @@ fun ContainerScope.Scrape(port: Int, path: String = "/metrics") {
           "prometheus.io/path" to path,
       )
 }
+
+/** The prometheus.io annotations of a pod scraped on its own [port], not through a Service. */
+fun podScrapeAnnotations(port: Int) =
+    mapOf("prometheus.io/scrape" to "true", "prometheus.io/port" to "$port")

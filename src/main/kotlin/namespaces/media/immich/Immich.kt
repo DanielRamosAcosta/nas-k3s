@@ -20,11 +20,12 @@ import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
 import namespaces.databases.valkey.ValkeyDatabase
 import namespaces.databases.valkey.ValkeyServer
+import namespaces.system.crowdsec.Bouncer
+import namespaces.system.crowdsec.CrowdsecLapi
 import namespaces.system.smtprelay.Mailer
 import platform.App
 import platform.AppData
 import platform.ColdData
-import platform.CrowdsecBouncer
 import platform.Exporter
 import platform.GeoBlock
 import platform.MetricsPort
@@ -60,6 +61,7 @@ fun Immich(
     cache: ValkeyServer,
     sso: OidcProvider,
     mail: Mailer,
+    crowdsec: CrowdsecLapi,
 ) =
     App("immich", Namespace.MEDIA) {
       val db = database.login(PostgresUser.IMMICH)
@@ -111,7 +113,7 @@ fun Immich(
         }
       }
 
-      val baseline = listOf(GeoBlock("ES", "CU"), CrowdsecBouncer())
+      val baseline = listOf(GeoBlock("ES", "CU"), crowdsec.Bouncer())
       // Exposed without Cloudflare's WAF in front, so /api/auth needs its own brute-force guard.
       val authRateLimit = RateLimit("auth", average = 2, burst = 5, period = 1.seconds)
       val server =

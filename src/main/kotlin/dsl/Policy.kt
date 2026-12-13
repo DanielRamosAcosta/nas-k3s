@@ -12,6 +12,8 @@ enum class WorkloadKind {
 class WorkloadDefaults internal constructor(val kind: WorkloadKind, val name: String) {
   /** Label carrying the workload name, shared by its selector, pods and Service. */
   var selectorLabel = "app.kubernetes.io/name"
+  /** Annotations of the workload object itself, not of its pods. */
+  val annotations = mutableMapOf<String, String>()
   val podLabels = mutableMapOf<String, String>()
   val podAnnotations = mutableMapOf<String, String>()
   var enableServiceLinks: Boolean? = null

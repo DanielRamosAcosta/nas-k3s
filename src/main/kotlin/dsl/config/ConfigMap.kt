@@ -10,14 +10,16 @@ class ConfigMapRef internal constructor(val name: String, val fileName: String)
 
 /** ConfigMap holding a single file of the app's resource directory, keyed by its file name. */
 context(scope: AppScope)
-fun ConfigMap(fileName: String): ConfigMapRef =
-    ConfigMap(fileName) {
-      val resource = "${scope.resourceDir}/$fileName"
-      checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
-            "Resource not found: $resource"
-          }
-          .readText()
-    }
+fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName) { resource(fileName) }
+
+context(scope: AppScope)
+private fun resource(fileName: String): String {
+  val resource = "${scope.resourceDir}/$fileName"
+  return checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
+        "Resource not found: $resource"
+      }
+      .readText()
+}
 
 /** ConfigMap holding a single generated file, keyed by its file name. */
 context(scope: AppScope)
