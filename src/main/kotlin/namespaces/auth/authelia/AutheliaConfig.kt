@@ -93,9 +93,9 @@ private val argocdPolicy = ClaimsPolicy("argocd", idToken = listOf("email", "gro
 private val clientsOfAppsNotPortedYet =
     listOf(
         OidcClient(
-            clientId = sealedClientId("GRAFANA"),
+            clientId = sealed(OidcClientCredential.GRAFANA_CLIENT_ID),
             clientName = "Grafana",
-            clientSecret = sealedClientSecret("GRAFANA"),
+            clientSecret = sealed(OidcClientCredential.GRAFANA_CLIENT_SECRET_DIGEST),
             claimsPolicy =
                 ClaimsPolicy(
                     "grafana",
@@ -108,9 +108,9 @@ private val clientsOfAppsNotPortedYet =
             scopes = listOf("openid", "profile", "email", "groups"),
         ),
         OidcClient(
-            clientId = sealedClientId("ARGOCD"),
+            clientId = sealed(OidcClientCredential.ARGOCD_CLIENT_ID),
             clientName = "ArgoCD",
-            clientSecret = sealedClientSecret("ARGOCD"),
+            clientSecret = sealed(OidcClientCredential.ARGOCD_CLIENT_SECRET_DIGEST),
             claimsPolicy = argocdPolicy,
             consentMode = "implicit",
             redirectUris = PublicHost("argocd").urls("/auth/callback"),
@@ -118,9 +118,9 @@ private val clientsOfAppsNotPortedYet =
             grantTypes = listOf("authorization_code", "refresh_token"),
         ),
         OidcClient(
-            clientId = sealedClientId("FACTURASCRIPTS"),
+            clientId = sealed(OidcClientCredential.FACTURASCRIPTS_CLIENT_ID),
             clientName = "FacturaScripts",
-            clientSecret = sealedClientSecret("FACTURASCRIPTS"),
+            clientSecret = sealed(OidcClientCredential.FACTURASCRIPTS_CLIENT_SECRET_DIGEST),
             consentMode = "implicit",
             requirePkce = true,
             pkceChallengeMethod = "S256",
@@ -131,13 +131,13 @@ private val clientsOfAppsNotPortedYet =
         OidcClient(
             clientId = "synapse",
             clientName = "Synapse",
-            clientSecret = sealedClientSecret("SYNAPSE"),
+            clientSecret = sealed(OidcClientCredential.SYNAPSE_CLIENT_SECRET_DIGEST),
             consentMode = "implicit",
             redirectUris = PublicHost("matrix").urls("/_synapse/client/oidc/callback"),
             scopes = listOf("openid", "profile", "email"),
         ),
         OidcClient(
-            clientId = sealedClientId("ARGOCD_CLI"),
+            clientId = sealed(OidcClientCredential.ARGOCD_CLI_CLIENT_ID),
             clientName = "ArgoCD CLI",
             public = true,
             claimsPolicy = argocdPolicy,
@@ -150,7 +150,7 @@ private val clientsOfAppsNotPortedYet =
         OidcClient(
             clientId = "wger",
             clientName = "wger",
-            clientSecret = sealedClientSecret("WGER"),
+            clientSecret = sealed(OidcClientCredential.WGER_CLIENT_SECRET_DIGEST),
             consentMode = "implicit",
             redirectUris = PublicHost("gym").urls("/account/oidc/authelia/login/callback/"),
             scopes = listOf("openid", "profile", "email"),

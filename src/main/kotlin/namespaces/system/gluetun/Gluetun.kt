@@ -21,7 +21,7 @@ fun Gluetun(image: String): ServiceRef =
         Container(image) {
           Port("http-proxy", 8888)
           Env {
-            SealedSecret(Secrets.gluetun)
+            SealedSecret(GluetunSecret.entries)
             Variables(
                 "FREE_ONLY" to "on",
                 "HTTPPROXY" to "on",

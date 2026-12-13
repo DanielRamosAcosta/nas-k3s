@@ -2,6 +2,7 @@ package namespaces.databases
 
 import dsl.AppScope
 import dsl.config.SecretRef
+import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
 import platform.ScriptJob
 
@@ -34,7 +35,7 @@ context(_: AppScope)
 internal fun CreateMonitoringUserJob(
     image: String,
     admin: SecretRef,
-    sealedPassword: Map<String, String>,
+    sealedPassword: Collection<SealedKey>,
 ) {
   val monitoring = SealedSecret(sealedPassword, purpose = "monitoring")
   ScriptJob("create-monitoring-user", image) {

@@ -21,7 +21,7 @@ private const val EXPORTER_DIR = "/etc/postgres-exporter"
 context(_: RootScope)
 fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser> =
     App("postgres", Namespace.DATABASES) {
-      val admin = SealedSecret(Secrets.admin, clusterWide = true)
+      val admin = SealedSecret(PostgresAdminSecret.entries, clusterWide = true)
 
       val postgres = StatefulSet {
         Container(image) {
@@ -44,7 +44,7 @@ fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser>
               "DATA_SOURCE_USER" to MONITORING_ROLE,
               "PG_EXPORTER_EXTEND_QUERY_PATH" to "$EXPORTER_DIR/postgres-queries.yml",
           )
-          SealedSecret(Secrets.exporter)
+          SealedSecret(PostgresExporterSecret.entries)
         }
         Mounts { File("postgres-queries.yml", EXPORTER_DIR) }
       }

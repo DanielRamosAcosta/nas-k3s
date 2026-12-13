@@ -60,7 +60,7 @@ fun CouchDb(image: String, exporterImage: String, curlImage: String, crowdsec: C
     App("couchdb", Namespace.DATABASES) {
       // COUCHDB_USER and COUCHDB_PASSWORD bootstrap the admin; COUCHDB_SECRET signs the session
       // cookies, so they survive restarts.
-      val admin = SealedSecret(Secrets.admin)
+      val admin = SealedSecret(CouchDbAdminSecret.entries)
 
       val couchdb = StatefulSet {
         // The image's entrypoint, started as root, chowns /opt/couchdb, read-only config included,
@@ -97,8 +97,8 @@ fun CouchDb(image: String, exporterImage: String, curlImage: String, crowdsec: C
             Value("USER_NAME", user.role)
             Value("DB_NAME", user.database)
             SealedSecret(mapOf("USER_PASSWORD" to user.sealedPassword))
-            Secret("COUCHDB_USER", admin, "COUCHDB_USER")
-            Secret("COUCHDB_PASSWORD", admin, "COUCHDB_PASSWORD")
+            Secret("COUCHDB_USER", admin, CouchDbAdminSecret.COUCHDB_USER.key)
+            Secret("COUCHDB_PASSWORD", admin, CouchDbAdminSecret.COUCHDB_PASSWORD.key)
           }
         }
       }
@@ -108,8 +108,8 @@ fun CouchDb(image: String, exporterImage: String, curlImage: String, crowdsec: C
           Variables("COUCHDB_URI" to service.clusterUrl())
           // /_node/_stats needs a server admin and CouchDB has no read-only role, so the exporter
           // reuses the admin; it only GETs stats.
-          Secret("COUCHDB_USERNAME", admin, "COUCHDB_USER")
-          Secret("COUCHDB_PASSWORD", admin, "COUCHDB_PASSWORD")
+          Secret("COUCHDB_USERNAME", admin, CouchDbAdminSecret.COUCHDB_USER.key)
+          Secret("COUCHDB_PASSWORD", admin, CouchDbAdminSecret.COUCHDB_PASSWORD.key)
         }
       }
     }

@@ -37,8 +37,8 @@ fun Authelia(
     App("authelia", Namespace.AUTH) {
       val host = PublicHost("auth")
       val db = database.login(PostgresUser.AUTHELIA)
-      val jwksKey = SealedSecret(Secrets.jwksKey, purpose = "rsa-2048-key")
-      val userPasswords = SealedSecret(Secrets.userPasswords, purpose = "user-passwords")
+      val jwksKey = SealedSecret(AutheliaJwksKey.entries, purpose = "rsa-2048-key")
+      val userPasswords = SealedSecret(AutheliaUserPassword.entries, purpose = "user-passwords")
       val config =
           autheliaConfig(
               host,
@@ -54,7 +54,7 @@ fun Authelia(
           Port(9091)
           Scrape(9959)
           Env {
-            SealedSecret(Secrets.authelia)
+            SealedSecret(AutheliaSecret.entries + OidcClientCredential.entries)
             DatabasePassword("AUTHELIA_STORAGE_POSTGRES_PASSWORD", db)
             Variables("X_AUTHELIA_CONFIG_FILTERS" to "template")
           }

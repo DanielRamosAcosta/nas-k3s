@@ -30,6 +30,6 @@ fun Scraparr(
             "LIDARR_URL" to lidarr.clusterUrl(),
             "LIDARR_INTERVAL" to INTERVAL_SECONDS,
         )
-        SealedSecret(Secrets.scraparr)
+        SealedSecret(ScraparrSecret.entries)
       }
     }

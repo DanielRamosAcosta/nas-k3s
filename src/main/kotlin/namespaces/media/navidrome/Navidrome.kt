@@ -32,7 +32,7 @@ fun Navidrome(image: String) =
                 "ND_ENABLETRANSCODINGCONFIG" to true,
                 "ND_PROMETHEUS_ENABLED" to true,
             )
-            SealedSecret(Secrets.navidrome)
+            SealedSecret(NavidromeSecret.entries)
           }
           Mounts {
             MediaLibrary("music/library", at = "/library", readOnly = true)

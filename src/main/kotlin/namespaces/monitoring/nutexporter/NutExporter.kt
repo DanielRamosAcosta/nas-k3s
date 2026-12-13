@@ -22,5 +22,5 @@ fun NutExporter(image: String) =
         },
     ) {
       Args("--nut.username=monuser")
-      Env { SealedSecret(Secrets.nut) }
+      Env { SealedSecret(NutExporterSecret.entries) }
     }

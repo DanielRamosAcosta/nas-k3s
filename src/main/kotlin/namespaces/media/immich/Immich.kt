@@ -12,9 +12,9 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import kotlin.time.Duration.Companion.seconds
 import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.OidcProvider
-import namespaces.auth.authelia.sealedClientId
-import namespaces.auth.authelia.sealedClientSecret
+import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -43,9 +43,9 @@ private val host = PublicHost("photos")
 
 val ImmichOidcClient =
     OidcClient(
-        clientId = sealedClientId("IMMICH"),
+        clientId = sealed(OidcClientCredential.IMMICH_CLIENT_ID),
         clientName = "Immich",
-        clientSecret = sealedClientSecret("IMMICH"),
+        clientSecret = sealed(OidcClientCredential.IMMICH_CLIENT_SECRET_DIGEST),
         consentMode = "implicit",
         redirectUris = host.urls("/auth/login", "/user-settings") + "app.immich:///oauth-callback",
         scopes = listOf("openid", "profile", "email"),
@@ -106,7 +106,7 @@ fun Immich(
                 at = CONFIG_FILE,
                 content = toJson(immichConfig(host, sso, mail)),
             ) {
-              SealedSecret(Secrets.immich)
+              SealedSecret(ImmichSecret.entries)
             }
           }
           ProbesWithStartup(http("/api/server/ping"))
@@ -124,7 +124,7 @@ fun Immich(
       Exporter(exporterImage, port = 3000, probe = http("/metrics")) {
         Env {
           Variables("IMMICH_HOST" to server.clusterUrl())
-          SealedSecret(Secrets.exporter)
+          SealedSecret(ImmichExporterSecret.entries)
         }
       }
     }

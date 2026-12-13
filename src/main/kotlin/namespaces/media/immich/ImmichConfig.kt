@@ -19,8 +19,8 @@ internal fun immichConfig(
                 enabled = true,
                 buttonText = "Iniciar Sesión",
                 issuerUrl = sso.discoveryUrl,
-                clientId = templateVar("OAUTH_CLIENT_ID"),
-                clientSecret = templateVar("OAUTH_CLIENT_SECRET"),
+                clientId = templateVar(ImmichSecret.OAUTH_CLIENT_ID),
+                clientSecret = templateVar(ImmichSecret.OAUTH_CLIENT_SECRET),
             ),
         notifications =
             Notifications(

@@ -58,18 +58,7 @@ data class UserAttribute(
 data class CustomScope(val name: String, val claims: List<CustomClaim>)
 
 /**
- * The client id sealed in Authelia's secret as
- * `IDENTITY_PROVIDERS_OIDC_CLIENTS_<CLIENT>_CLIENT_ID`.
+ * A client [credential] as an Authelia template, expanded from Authelia's SealedSecret when it
+ * loads its configuration, so the value stays out of git.
  */
-fun sealedClientId(client: String) =
-    autheliaEnv("IDENTITY_PROVIDERS_OIDC_CLIENTS_${client}_CLIENT_ID")
-
-/**
- * The client secret digest sealed in Authelia's secret as
- * `IDENTITY_PROVIDERS_OIDC_CLIENTS_<CLIENT>_CLIENT_SECRET_DIGEST`.
- */
-fun sealedClientSecret(client: String) =
-    autheliaEnv("IDENTITY_PROVIDERS_OIDC_CLIENTS_${client}_CLIENT_SECRET_DIGEST")
-
-/** Expanded by Authelia's `template` filter when it loads the file, so values stay out of git. */
-private fun autheliaEnv(variable: String) = "{{ env `$variable` }}"
+fun sealed(credential: OidcClientCredential) = "{{ env `${credential.key}` }}"

@@ -31,9 +31,9 @@ fun Crowdsec(
       val db = database.login(PostgresUser.CROWDSEC)
       // Without it the chart renders the LAPI secrets with random values on every synth (its lookup
       // of the live Secret cannot reach the cluster), publishing them and restarting the LAPI.
-      val lapiSecret = SealedSecret(Secrets.lapi, purpose = "lapi")
-      val console = SealedSecret(Secrets.console, purpose = "console")
-      val bouncerKey = SealedSecret(Secrets.bouncerKey, purpose = "bouncer-key")
+      val lapiSecret = SealedSecret(CrowdsecLapiSecret.entries, purpose = "lapi")
+      val console = SealedSecret(CrowdsecConsoleSecret.entries, purpose = "console")
+      val bouncerKey = SealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
       val dbPassword = secretEnv("DB_PASSWORD", db.PasswordSecret(key = "USER_PASSWORD"))
 
       val values =

@@ -25,6 +25,16 @@ fun SealedSecret(
         clusterWide,
     )
 
+/** Like the map variant, for the keys of a sealed-secret enum (`XSecret.entries`). */
+context(_: AppScope)
+fun SealedSecret(
+    keys: Collection<SealedKey>,
+    purpose: String? = null,
+    clusterWide: Boolean = false,
+): SecretRef = SealedSecret(keys.encryptedData(), purpose, clusterWide)
+
+private fun Collection<SealedKey>.encryptedData() = associate { it.key to it.ciphertext }
+
 context(scope: AppScope)
 private fun declareSealedSecret(
     name: String,
@@ -64,3 +74,7 @@ fun EnvScope.SealedSecret(encryptedData: Map<String, String>, clusterWide: Boole
   val secret = with(app) { declareSealedSecret(name, encryptedData, clusterWide) }
   Secret(secret)
 }
+
+/** Like the map variant, for the keys of a sealed-secret enum (`XSecret.entries`). */
+fun EnvScope.SealedSecret(keys: Collection<SealedKey>, clusterWide: Boolean = false) =
+    SealedSecret(keys.encryptedData(), clusterWide)

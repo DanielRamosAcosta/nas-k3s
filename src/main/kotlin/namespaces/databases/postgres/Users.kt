@@ -8,5 +8,5 @@ import namespaces.databases.CreateUserJobs
 context(_: AppScope)
 internal fun Users(image: String, admin: SecretRef) {
   CreateUserJobs(PostgresUser.entries, image, admin)
-  CreateMonitoringUserJob(image, admin, Secrets.monitoring)
+  CreateMonitoringUserJob(image, admin, PostgresMonitoringSecret.entries)
 }

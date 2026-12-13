@@ -22,7 +22,7 @@ private const val EXPORTER_DIR = "/etc/mysqld-exporter"
 context(_: RootScope)
 fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
     App("mariadb", Namespace.DATABASES) {
-      val admin = SealedSecret(Secrets.admin, clusterWide = true)
+      val admin = SealedSecret(MariaDbAdminSecret.entries, clusterWide = true)
 
       val mariadb = StatefulSet {
         Container(image) {
@@ -42,9 +42,9 @@ fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
       val service = Service.exposing(mariadb)
 
       CreateUserJobs(MariaDbUser.entries, image, admin)
-      CreateMonitoringUserJob(image, admin, Secrets.monitoring)
+      CreateMonitoringUserJob(image, admin, MariaDbMonitoringSecret.entries)
 
-      val myCnf = SealedSecret(Secrets.exporterMyCnf, purpose = "exporter-my-cnf")
+      val myCnf = SealedSecret(MariaDbExporterMyCnf.entries, purpose = "exporter-my-cnf")
       Exporter(exporterImage, port = 9104) {
         Args("--config.my-cnf=$EXPORTER_DIR/my.cnf")
         Mounts { File(myCnf, EXPORTER_DIR) }

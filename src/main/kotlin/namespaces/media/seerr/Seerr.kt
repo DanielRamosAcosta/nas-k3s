@@ -7,7 +7,8 @@ import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.auth.authelia.OidcClient
-import namespaces.auth.authelia.sealedClientSecret
+import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -29,7 +30,7 @@ val SeerrOidcClient =
     OidcClient(
         clientId = "seerr",
         clientName = "Seerr",
-        clientSecret = sealedClientSecret("SEERR"),
+        clientSecret = sealed(OidcClientCredential.SEERR_CLIENT_SECRET_DIGEST),
         consentMode = "implicit",
         requirePkce = true,
         pkceChallengeMethod = "S256",

@@ -23,10 +23,10 @@ internal fun invidiousConfig(
         checkTables = true,
         domain = host.name,
         httpsOnly = true,
-        hmacKey = templateVar("HMAC_KEY"),
+        hmacKey = templateVar(InvidiousSecret.HMAC_KEY),
         invidiousCompanion =
             listOf(InvidiousCompanion(privateUrl = "${companion.clusterUrl()}/companion")),
-        invidiousCompanionKey = templateVar("INVIDIOUS_COMPANION_KEY"),
+        invidiousCompanionKey = templateVar(InvidiousSecret.INVIDIOUS_COMPANION_KEY),
         registrationEnabled = false,
         admins = listOf("dani"),
         defaultUserPreferences =

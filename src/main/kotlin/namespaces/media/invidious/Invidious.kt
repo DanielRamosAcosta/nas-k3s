@@ -30,7 +30,7 @@ fun Invidious(
     App("invidious", Namespace.MEDIA) {
       val host = PublicHost("invidious")
       val db = database.login(PostgresUser.INVIDIOUS)
-      val secret = SealedSecret(Secrets.invidious, clusterWide = true)
+      val secret = SealedSecret(InvidiousSecret.entries, clusterWide = true)
       val dbPasswordVariable = "DB_PASSWORD"
 
       val companion =
@@ -42,7 +42,7 @@ fun Invidious(
                 Secret(
                     "SERVER_SECRET_KEY",
                     secret,
-                    key = "INVIDIOUS_COMPANION_KEY",
+                    key = InvidiousSecret.INVIDIOUS_COMPANION_KEY.key,
                 )
               }
               Mounts {

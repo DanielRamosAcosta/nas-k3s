@@ -23,7 +23,7 @@ fun SmtpRelay(image: String): Mailer =
         Container(image) {
           Port("smtp", 587)
           Env {
-            SealedSecret(Secrets.relay)
+            SealedSecret(SmtpRelaySecret.entries)
             Variables(
                 "ALLOWED_SENDER_DOMAINS" to "$DOMAIN $MAIL_DOMAIN",
                 "LOG_FORMAT" to "json",

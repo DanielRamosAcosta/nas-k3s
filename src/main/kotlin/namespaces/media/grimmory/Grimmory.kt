@@ -9,7 +9,8 @@ import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.OidcClient
-import namespaces.auth.authelia.sealedClientId
+import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.mariadb.MariaDbUser
@@ -27,7 +28,7 @@ private val host = PublicHost("books")
 
 val GrimmoryOidcClient =
     OidcClient(
-        clientId = sealedClientId("GRIMMORY"),
+        clientId = sealed(OidcClientCredential.GRIMMORY_CLIENT_ID),
         clientName = "Grimmory",
         public = true,
         claimsPolicy =

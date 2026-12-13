@@ -9,8 +9,8 @@ import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import namespaces.auth.authelia.OidcClient
-import namespaces.auth.authelia.sealedClientId
-import namespaces.auth.authelia.sealedClientSecret
+import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.sealed
 import platform.App
 import platform.AppData
 import platform.Gpu
@@ -26,9 +26,9 @@ private val host = PublicHost("media")
 
 val JellyfinOidcClient =
     OidcClient(
-        clientId = sealedClientId("JELLYFIN"),
+        clientId = sealed(OidcClientCredential.JELLYFIN_CLIENT_ID),
         clientName = "Jellyfin",
-        clientSecret = sealedClientSecret("JELLYFIN"),
+        clientSecret = sealed(OidcClientCredential.JELLYFIN_CLIENT_SECRET_DIGEST),
         consentMode = "implicit",
         requirePkce = true,
         pkceChallengeMethod = "S256",

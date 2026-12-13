@@ -8,6 +8,7 @@ import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
 import dsl.pod.emptyDir
+import dsl.sealedsecrets.SealedKey
 
 private const val ENVSUBST_IMAGE = "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
 
@@ -29,6 +30,9 @@ fun MountsScope.Template(
 
 /** A placeholder the `render-config` init container fills from the template's env [variable]. */
 fun templateVar(variable: String) = "$$variable"
+
+/** The placeholder of a sealed [key], which the template's env gets from its SealedSecret. */
+fun templateVar(key: SealedKey) = templateVar(key.key)
 
 private fun MountsScope.mountTemplate(
     configMap: ConfigMapRef,

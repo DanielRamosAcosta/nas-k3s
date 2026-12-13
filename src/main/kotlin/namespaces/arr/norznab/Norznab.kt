@@ -24,7 +24,7 @@ fun Norznab(image: String, cache: ValkeyServer, laliga: LaligaBypass) =
         Container(image) {
           Port(3000)
           Env {
-            SealedSecret(Secrets.norznab)
+            SealedSecret(NorznabSecret.entries)
             Variables(
                 "DON_TORRENT_BASE_URL" to "https://dontorrent.bargains",
                 "FALLBACK_PROXY_URL" to laliga.proxyUrl,

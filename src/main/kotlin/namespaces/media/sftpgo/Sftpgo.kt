@@ -12,10 +12,10 @@ import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.CustomClaim
 import namespaces.auth.authelia.CustomScope
 import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.OidcProvider
 import namespaces.auth.authelia.UserAttribute
-import namespaces.auth.authelia.sealedClientId
-import namespaces.auth.authelia.sealedClientSecret
+import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -41,9 +41,9 @@ internal val roleClaim =
 
 val SftpgoOidcClient =
     OidcClient(
-        clientId = sealedClientId("SFTPGO"),
+        clientId = sealed(OidcClientCredential.SFTPGO_CLIENT_ID),
         clientName = "SFTPGo",
-        clientSecret = sealedClientSecret("SFTPGO"),
+        clientSecret = sealed(OidcClientCredential.SFTPGO_CLIENT_SECRET_DIGEST),
         claimsPolicy =
             ClaimsPolicy(
                 "sftpgo",
@@ -71,7 +71,7 @@ fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvi
           Port(8080)
           MetricsPort(config.telemetry.bindPort)
           Env {
-            SealedSecret(Secrets.oidc)
+            SealedSecret(SftpgoOidcSecret.entries)
             DatabasePassword("SFTPGO_DATA_PROVIDER__PASSWORD", db)
           }
           Mounts {
