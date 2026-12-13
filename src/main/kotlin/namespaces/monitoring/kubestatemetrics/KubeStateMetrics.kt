@@ -13,6 +13,8 @@ fun KubeStateMetrics(image: String) =
         image,
         port = 8080,
         probe = http("/healthz"),
+        // VictoriaMetrics scrapes it from a dedicated job, with its ServiceAccount token.
+        scrape = false,
         pod = {
           ClusterAccess {
             ListWatch(
@@ -60,4 +62,8 @@ fun KubeStateMetrics(image: String) =
             Create("authorization.k8s.io", "subjectaccessreviews")
           }
         },
-    )
+    ) {
+      // /metrics only answers callers whose token the API server authorizes for it (TokenReview
+      // and SubjectAccessReview, hence the two Create rules).
+      Args("--auth-filter")
+    }

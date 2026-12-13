@@ -3,7 +3,7 @@ package namespaces.databases.mariadb
 import dsl.App
 import dsl.RootScope
 import dsl.networking.Service
-import dsl.pod.tcp
+import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
 import namespaces.databases.CreateMonitoringUserJob
@@ -34,7 +34,9 @@ fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
             Timezone()
           }
           Mounts { AppData("data", at = "/config") }
-          StatefulProbes(tcp())
+          // A TCP probe opens and drops 3306 without a handshake every 10s; MariaDB counts each one
+          // as a connection error and ends up blocking the node's own IP (max_connect_errors).
+          StatefulProbes(exec("mariadb-admin", "ping", "--silent"))
         }
       }
       val service = Service.exposing(mariadb)

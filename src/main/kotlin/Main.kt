@@ -1,6 +1,7 @@
 import dsl.render
 import namespaces.arr.deluge.Deluge
 import namespaces.arr.jdownloader.JDownloader
+import namespaces.arr.laligaproxy.LaligaProxy
 import namespaces.arr.lidarr.Lidarr
 import namespaces.arr.norznab.Norznab
 import namespaces.arr.prowlarr.Prowlarr
@@ -37,7 +38,7 @@ fun main() =
     render(NasPolicies) {
       val valkey =
           Valkey(
-              "valkey/valkey:9.2.1-alpine",
+              "valkey/valkey:9.2.2-alpine",
               exporterImage = "docker.io/oliver006/redis_exporter:v1.99.0",
           )
       val postgres =
@@ -67,7 +68,7 @@ fun main() =
           )
 
       Seerr("ghcr.io/danielramosacosta/seerr:sha-d2a5a2b", database = postgres)
-      Sftpgo("docker.io/drakkan/sftpgo:v2.7.6-alpine", database = postgres, sso = authelia)
+      Sftpgo("docker.io/drakkan/sftpgo:v2.8.0-alpine", database = postgres, sso = authelia)
       val jellyfin = Jellyfin("docker.io/jellyfin/jellyfin:10.11.11")
       Grimmory("grimmory/grimmory:v3.5.1", database = mariadb)
       Immich(
@@ -96,7 +97,8 @@ fun main() =
       )
       JDownloader("docker.io/jlesage/jdownloader-2:v26.11.2")
       Slskd("slskd/slskd:0.26.2")
-      Norznab("ghcr.io/danielramosacosta/norznab:main-8f2d0ee")
+      val laliga = LaligaProxy("ghcr.io/danielramosacosta/laliga-proxy:main-26782b7")
+      Norznab("ghcr.io/danielramosacosta/norznab:main-26acf44", cache = valkey, laliga = laliga)
       Beets("lscr.io/linuxserver/beets:2.6.1-ls311")
 
       NodeExporter("quay.io/prometheus/node-exporter:v1.13.1")
