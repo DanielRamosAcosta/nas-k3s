@@ -171,10 +171,6 @@
     "image": "ghcr.io/danielramosacosta/laliga-proxy",
     "version": "main-26782b7"
   },
-  "torProxy": {
-    "image": "docker.io/osminogin/tor-simple",
-    "version": "0.4.9.18"
-  },
   "postgres": {
     "image": "ghcr.io/immich-app/postgres",
     "version": "17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
