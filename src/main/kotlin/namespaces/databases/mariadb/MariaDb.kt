@@ -41,8 +41,8 @@ fun MariaDb(image: String, exporterImage: String): DatabaseServer<MariaDbUser> =
       }
       val service = Service.exposing(mariadb)
 
-      CreateUserJobs(MariaDbUser.entries, image, admin)
-      CreateMonitoringUserJob(image, admin, MariaDbMonitoringSecret.entries)
+      CreateUserJobs(MariaDbUser.entries, image, admin, "MYSQL_HOST", service)
+      CreateMonitoringUserJob(image, admin, MariaDbMonitoringSecret.entries, "MYSQL_HOST", service)
 
       val myCnf = SealedSecret(MariaDbExporterMyCnf.entries, purpose = "exporter-my-cnf")
       Exporter(exporterImage, port = 9104) {

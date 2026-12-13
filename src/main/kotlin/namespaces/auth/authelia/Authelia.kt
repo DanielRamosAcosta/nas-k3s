@@ -60,7 +60,13 @@ fun Authelia(
           }
           Mounts {
             File("configuration.yml", CONFIG_DIR, content = toYaml(config, Naming.SNAKE_CASE))
-            Template("users_database.yml", at = USERS_FILE) { Secret(userPasswords) }
+            Template(
+                "users_database.yml",
+                at = USERS_FILE,
+                content = toYaml(usersDatabase(), Naming.SNAKE_CASE),
+            ) {
+              Secret(userPasswords)
+            }
             File(jwksKey, JWKS_DIR)
           }
           StandardProbes(http("/api/health"))

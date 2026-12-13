@@ -5,9 +5,9 @@ set -euo pipefail
 # BBDD sin tocar el resto del clúster.
 # PGPASSWORD llega por el entorno (POSTGRES_PASSWORD de postgres-sealed-secret).
 
-PGHOST="${PGHOST:-postgres.databases.svc.cluster.local}"
+: "${PGHOST:?Variable PGHOST es requerida}"
 PGPORT="${PGPORT:-5432}"
-LOGICAL_DIR="${LOGICAL_DIR:-/backups/logical}"
+: "${LOGICAL_DIR:?Variable LOGICAL_DIR es requerida}"
 
 # Descubrimiento dinámico: cualquier BBDD nueva del clúster entra sola, sin editar
 # el script. Se excluyen templates y la BBDD administrativa 'postgres'.

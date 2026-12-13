@@ -9,8 +9,8 @@ echo "🏗️  Aprovisionando database y usuario en CouchDB..."
 : "${USER_NAME:?Variable USER_NAME es requerida}"
 : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
 : "${DB_NAME:?Variable DB_NAME es requerida}"
+: "${COUCHDB_HOST:?Variable COUCHDB_HOST es requerida}"
 
-COUCHDB_HOST="${COUCHDB_HOST:-http://couchdb.databases.svc.cluster.local:5984}"
 AUTH="$COUCHDB_USER:$COUCHDB_PASSWORD"
 
 # Hace una petición autenticada y devuelve solo el código HTTP por stdout.

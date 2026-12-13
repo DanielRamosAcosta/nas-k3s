@@ -96,6 +96,7 @@ fun CouchDb(image: String, exporterImage: String, curlImage: String, crowdsec: C
           Env {
             Value("USER_NAME", user.role)
             Value("DB_NAME", user.database)
+            Value("COUCHDB_HOST", "http://${service.name}:${service.port}")
             SealedSecret(mapOf("USER_PASSWORD" to user.sealedPassword))
             Secret("COUCHDB_USER", admin, CouchDbAdminSecret.COUCHDB_USER.key)
             Secret("COUCHDB_PASSWORD", admin, CouchDbAdminSecret.COUCHDB_PASSWORD.key)

@@ -1,6 +1,8 @@
 package namespaces.monitoring.blackboxexporter
 
 import dsl.RootScope
+import dsl.config.Naming
+import dsl.config.toYaml
 import dsl.pod.http
 import dsl.pod.probe
 import platform.Exporter
@@ -15,5 +17,6 @@ fun BlackboxExporter(image: String) =
         // A prober: VictoriaMetrics calls /probe?target=… from its blackbox-* jobs.
         scrape = false,
     ) {
-      Mounts { File("config.yml", "/etc/blackbox_exporter") }
+      val config = BlackboxConfig(BlackboxModule.entries.associate { it.key to it.module })
+      Mounts { File("config.yml", "/etc/blackbox_exporter", toYaml(config, Naming.SNAKE_CASE)) }
     }

@@ -1,6 +1,7 @@
 package namespaces.monitoring.victoriametrics
 
 import dsl.networking.ServiceRef
+import namespaces.monitoring.blackboxexporter.BlackboxModule
 
 private const val SERVICE_ACCOUNT_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
 private const val TOKEN = "$SERVICE_ACCOUNT_DIR/token"
@@ -110,7 +111,7 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                 probedThrough(
                     blackbox,
                     jobName = "blackbox-http",
-                    module = "http_reachable",
+                    module = BlackboxModule.HTTP_REACHABLE,
                     targets =
                         listOf(
                             // The LaLiga case: Cloudflare range 188.114.96.0/24.
@@ -126,7 +127,7 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                 probedThrough(
                     blackbox,
                     "blackbox-dns",
-                    module = "dns",
+                    module = BlackboxModule.DNS,
                     targets = listOf("1.1.1.1:53"),
                 ),
             ),
@@ -191,13 +192,13 @@ private fun serviceLabels() =
 private fun probedThrough(
     blackbox: ServiceRef,
     jobName: String,
-    module: String,
+    module: BlackboxModule,
     targets: List<String>,
 ) =
     ScrapeJob(
         jobName = jobName,
         metricsPath = "/probe",
-        params = mapOf("module" to listOf(module)),
+        params = mapOf("module" to listOf(module.key)),
         staticConfigs = listOf(StaticConfig(targets)),
         relabelConfigs =
             listOf(

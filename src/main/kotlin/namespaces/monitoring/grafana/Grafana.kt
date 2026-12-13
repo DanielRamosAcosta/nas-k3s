@@ -9,6 +9,7 @@ import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import namespaces.auth.authelia.ADMINS_GROUP
 import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
@@ -83,7 +84,7 @@ fun Grafana(
                 "GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH" to "name",
                 "GF_AUTH_GENERIC_OAUTH_USE_PKCE" to true,
                 "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH" to
-                    "contains(groups[*], 'admins') && 'Admin' || 'Viewer'",
+                    "contains(groups[*], '$ADMINS_GROUP') && 'Admin' || 'Viewer'",
                 "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT" to true,
                 "GF_SMTP_ENABLED" to true,
                 "GF_SMTP_HOST" to "${mail.host}:${mail.port}",

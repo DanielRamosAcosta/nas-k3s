@@ -7,9 +7,9 @@ echo "🏗️  Creando usuario y base de datos individual..."
 : "${USER_NAME:?Variable USER_NAME es requerida}"
 : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
 : "${POSTGRES_PASSWORD:?Variable POSTGRES_PASSWORD es requerida}"
+: "${POSTGRES_HOST:?Variable POSTGRES_HOST es requerida}"
 
 # Configuración de conexión (con valores por defecto)
-POSTGRES_HOST="${POSTGRES_HOST:-postgres.databases.svc.cluster.local}"
 POSTGRES_USER="${POSTGRES_USER:-postgres}"
 
 echo "🔐 Creando role y BBDD para '$USER_NAME'..."

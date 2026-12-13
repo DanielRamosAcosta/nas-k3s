@@ -8,6 +8,7 @@ import dsl.helm.HelmChart
 import dsl.sealedsecrets.NamedSealedSecret
 import dsl.sealedsecrets.SealedKey
 import dsl.traefik.IngressRoute
+import namespaces.auth.authelia.ADMINS_GROUP
 import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
@@ -88,7 +89,7 @@ fun ArgoCd(chartVersion: String, sso: OidcProvider, cache: ValkeyServer) =
                                       )
                                   ),
                           ),
-                      rbac = Rbac(policyCsv = "g, admins, role:admin"),
+                      rbac = Rbac(policyCsv = "g, $ADMINS_GROUP, role:admin"),
                       secret = SecretConfig(createSecret = false),
                   ),
           )

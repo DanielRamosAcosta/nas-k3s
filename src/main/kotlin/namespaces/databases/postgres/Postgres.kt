@@ -2,6 +2,7 @@ package namespaces.databases.postgres
 
 import dsl.App
 import dsl.RootScope
+import dsl.config.toYaml
 import dsl.networking.Service
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -17,6 +18,7 @@ import platform.StatefulProbes
 import platform.Variables
 
 private const val EXPORTER_DIR = "/etc/postgres-exporter"
+private const val QUERIES_FILE = "postgres-queries.yml"
 
 context(_: RootScope)
 fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser> =
@@ -33,8 +35,8 @@ fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser>
       }
       val service = Service.exposing(postgres)
 
-      Users(image, admin)
-      Backups(image, admin)
+      Users(image, admin, service)
+      Backups(image, admin, service)
 
       Exporter(exporterImage, port = 9187) {
         Env {
@@ -42,11 +44,11 @@ fun Postgres(image: String, exporterImage: String): DatabaseServer<PostgresUser>
               "DATA_SOURCE_URI" to
                   "${service.host}:${service.port}/$MONITORING_ROLE?sslmode=disable",
               "DATA_SOURCE_USER" to MONITORING_ROLE,
-              "PG_EXPORTER_EXTEND_QUERY_PATH" to "$EXPORTER_DIR/postgres-queries.yml",
+              "PG_EXPORTER_EXTEND_QUERY_PATH" to "$EXPORTER_DIR/$QUERIES_FILE",
           )
           SealedSecret(PostgresExporterSecret.entries)
         }
-        Mounts { File("postgres-queries.yml", EXPORTER_DIR) }
+        Mounts { File(QUERIES_FILE, EXPORTER_DIR, toYaml(exporterQueries)) }
       }
 
       DatabaseServer(service)
