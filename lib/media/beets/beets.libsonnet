@@ -21,14 +21,14 @@ local beetsConfig = import './beets.config.json';
                     [u.envVars.tz()]
                   ) +
                   container.withVolumeMounts([
-                    volumeMount.new('data', '/config'),
+                    volumeMount.new('config', '/config'),
                     volumeMount.new('music', '/music'),
                     u.volumeMount.fromFile(self.configFile, '/config'),
                   ]) +
                   u.probes.http('/', 8337),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  u.volume.fromHostPath('data', '/data/beets/data'),
+                  u.volume.fromHostPath('config', '/data/beets/data'),
                   u.volume.fromHostPath('music', '/cold-data/media/music/library/all'),
                   u.volume.fromConfigMap(self.configFile),
                 ]),
