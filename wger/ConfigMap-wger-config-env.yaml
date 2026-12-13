@@ -27,6 +27,7 @@ data:
   NUMBER_OF_PROXIES: "3"
   OIDC_ADMIN_USERNAME: dani
   OIDC_CLIENT_ID: wger
+  OIDC_SERVER_URL: https://auth.danielramos.me
   SITE_URL: https://gym.danielramos.me
   SYNC_EXERCISES_CELERY: "True"
   TIME_ZONE: Atlantic/Canary

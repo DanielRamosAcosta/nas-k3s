@@ -158,6 +158,11 @@ spec:
             configMapKeyRef:
               key: OIDC_CLIENT_ID
               name: wger-config-env
+        - name: OIDC_SERVER_URL
+          valueFrom:
+            configMapKeyRef:
+              key: OIDC_SERVER_URL
+              name: wger-config-env
         - name: SITE_URL
           valueFrom:
             configMapKeyRef:

@@ -9,10 +9,6 @@ data:
     {% block header %}
     {% endblock %}
 
-    {# SSO-only: solo se ofrece el login OIDC (Authelia). El formulario local de
-       usuario/contraseña, el registro y el password reset se omiten a propósito.
-       Además las contraseñas locales se anulan (ver Job wger-provision-oidc), así
-       que ni el login local ni el reset de Django funcionan aunque se alcancen. #}
     {% block template %}
         {% if messages %}
             {% for message in messages %}
