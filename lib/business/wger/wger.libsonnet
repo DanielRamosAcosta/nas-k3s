@@ -72,14 +72,14 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   u.probes.withStartup.http('/api/v2/version/', 8000),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
+                  u.volume.fromConfigMap(this.nginxConfig),
                   volume.fromEmptyDir(staticVolumeName),
                   volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
-                  u.volume.fromConfigMap(this.nginxConfig),
                   u.volume.fromConfigMap(this.loginTemplate),
                 ] + djangoSettingsVolumes(this)),
 
     celeryWorker: deployment.new('wger-celery-worker', replicas=1, containers=[
-                    container.new('celery-worker', u.image(versions.wger.image, versions.wger.version)) +
+                    container.new('wger-celery-worker', u.image(versions.wger.image, versions.wger.version)) +
                     container.withCommand(['/start-worker']) +
                     container.withEnv(commonEnv(this)) +
                     container.withVolumeMounts([
@@ -91,7 +91,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   ] + djangoSettingsVolumes(this)),
 
     celeryBeat: deployment.new('wger-celery-beat', replicas=1, containers=[
-                  container.new('celery-beat', u.image(versions.wger.image, versions.wger.version)) +
+                  container.new('wger-celery-beat', u.image(versions.wger.image, versions.wger.version)) +
                   container.withCommand(['/start-beat']) +
                   container.withEnv(commonEnv(this)) +
                   container.withVolumeMounts([

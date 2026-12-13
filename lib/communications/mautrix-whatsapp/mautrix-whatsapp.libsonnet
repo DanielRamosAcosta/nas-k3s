@@ -24,7 +24,7 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
     local this = self,
 
     deployment: deployment.new('matrix-mautrix-whatsapp', replicas=1, containers=[
-                  container.new('mautrix-whatsapp', u.image(versions.mautrixWhatsapp.image, versions.mautrixWhatsapp.version)) +
+                  container.new('matrix-mautrix-whatsapp', u.image(versions.mautrixWhatsapp.image, versions.mautrixWhatsapp.version)) +
                   // Bypass the image entrypoint, which needs a writable /data/config.yaml and a
                   // /data/registration.yaml (the registration is rendered by Synapse instead).
                   // -n/--no-update keeps the rendered config (and pickle_key) untouched.

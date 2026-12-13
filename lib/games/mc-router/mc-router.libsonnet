@@ -35,7 +35,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  ]),
 
     deployment: deployment.new('minecraft-router', replicas=1, containers=[
-                  container.new('mc-router', u.image(versions.mcRouter.image, versions.mcRouter.version)) +
+                  container.new('minecraft-router', u.image(versions.mcRouter.image, versions.mcRouter.version)) +
                   container.withPorts([containerPort.new('minecraft', 25565)]) +
                   container.withArgs([
                     '--in-kube-cluster',

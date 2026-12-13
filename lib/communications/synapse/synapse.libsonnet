@@ -19,7 +19,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
     local this = self,
 
     deployment: deployment.new('matrix-synapse', replicas=1, containers=[
-                  container.new('synapse', u.image(versions.synapse.image, versions.synapse.version)) +
+                  container.new('matrix-synapse', u.image(versions.synapse.image, versions.synapse.version)) +
                   container.withEnv([
                     { name: 'SYNAPSE_CONFIG_PATH', value: '/config/homeserver.yaml' },
                     envVar.fromSecretRef('PGPASSWORD', this.sealedSecretDb.metadata.name, 'SYNAPSE_DB_PASSWORD'),
@@ -32,7 +32,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                     u.volumeMount.fromFile(this.homeserverConfig, '/config'),
                     volumeMount.new(this.secretFiles.metadata.name, '/secrets'),
                     u.volumeMount.fromSealedSecretFile(this.signingKey, '/keys'),
-                    volumeMount.new('rendered', '/appservice/registration.yaml') + volumeMount.withSubPath('registration.yaml'),
+                    volumeMount.new('rendered', '/appservice/registration.yaml') + volumeMount.withSubPath('registration.yaml') + volumeMount.withReadOnly(true),
                     volumeMount.new('media', '/media'),
                   ]) +
                   u.probes.withStartup.http('/_matrix/client/versions', 8008),
@@ -50,9 +50,9 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                   u.volume.fromConfigMap(this.homeserverConfig),
                   u.volume.fromSealedSecret(this.secretFiles),
                   u.volume.fromSealedSecret(this.signingKey),
-                  u.volume.fromConfigMap(this.registrationTemplate),
                   volume.fromEmptyDir('rendered'),
                   volume.fromHostPath('media', '/cold-data/synapse/media'),
+                  u.volume.fromConfigMap(this.registrationTemplate),
                 ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='9090', path='/metrics'),
