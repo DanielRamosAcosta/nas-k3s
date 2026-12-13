@@ -63,6 +63,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     deployment: deployment.new(name, replicas=1, containers=[
                   container.new(name, u.image(versions.kubeStateMetrics.image, versions.kubeStateMetrics.version)) +
+                  // /metrics only answers callers whose token the API server authorizes for it
+                  // (TokenReview + SubjectAccessReview, hence the two create rules above).
+                  container.withArgs(['--auth-filter']) +
                   container.withPorts([
                     containerPort.new('metrics', 8080),
                   ]) +
@@ -71,6 +74,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                 deployment.spec.template.spec.withServiceAccountName(name) +
                 deployment.spec.template.spec.withAutomountServiceAccountToken(true),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('8080'),
+    // Not annotated for the generic scrape job, which sends no token: VictoriaMetrics
+    // scrapes it from its own kube-state-metrics job with its ServiceAccount token.
+    service: k.util.serviceFor(self.deployment),
   },
 }
