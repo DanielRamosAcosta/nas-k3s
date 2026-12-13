@@ -17,6 +17,8 @@ spec:
         env:
         - name: USER_NAME
           value: immich
+        - name: POSTGRES_HOST
+          value: postgres
         - name: USER_PASSWORD
           valueFrom:
             secretKeyRef:

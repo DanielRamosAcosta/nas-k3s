@@ -14,9 +14,9 @@ data:
     # de create-user.sh), así que se asume que la BBDD y su role ya existen con la
     # colación/permisos correctos. PGPASSWORD llega de postgres-sealed-secret (POSTGRES_PASSWORD).
 
-    PGHOST="${PGHOST:-postgres.databases.svc.cluster.local}"
+    : "${PGHOST:?Variable PGHOST es requerida}"
     PGPORT="${PGPORT:-5432}"
-    LOGICAL_DIR="${LOGICAL_DIR:-/backups/logical}"
+    : "${LOGICAL_DIR:?Variable LOGICAL_DIR es requerida}"
 
     # --- Resolución de parámetros (env > nombre del pod) ---
     # El pod es restore-<db>-<selector>[-<hash>]. Los nombres de BBDD son un solo

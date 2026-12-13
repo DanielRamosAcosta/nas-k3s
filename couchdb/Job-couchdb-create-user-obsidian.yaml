@@ -19,6 +19,8 @@ spec:
           value: obsidian
         - name: DB_NAME
           value: obsidian-vault
+        - name: COUCHDB_HOST
+          value: http://couchdb:5984
         - name: USER_PASSWORD
           valueFrom:
             secretKeyRef:

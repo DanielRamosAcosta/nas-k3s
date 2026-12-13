@@ -4,7 +4,8 @@ data:
     database y usuario en CouchDB...\"\n\n# Validar variables requeridas\n: \"${COUCHDB_USER:?Variable
     COUCHDB_USER es requerida}\"\n: \"${COUCHDB_PASSWORD:?Variable COUCHDB_PASSWORD
     es requerida}\"\n: \"${USER_NAME:?Variable USER_NAME es requerida}\"\n: \"${USER_PASSWORD:?Variable
-    USER_PASSWORD es requerida}\"\n: \"${DB_NAME:?Variable DB_NAME es requerida}\"\n\nCOUCHDB_HOST=\"${COUCHDB_HOST:-http://couchdb.databases.svc.cluster.local:5984}\"\nAUTH=\"$COUCHDB_USER:$COUCHDB_PASSWORD\"\n\n#
+    USER_PASSWORD es requerida}\"\n: \"${DB_NAME:?Variable DB_NAME es requerida}\"\n:
+    \"${COUCHDB_HOST:?Variable COUCHDB_HOST es requerida}\"\n\nAUTH=\"$COUCHDB_USER:$COUCHDB_PASSWORD\"\n\n#
     Hace una petición autenticada y devuelve solo el código HTTP por stdout.\n# $1=método
     $2=path $3=body (opcional)\nreq() {\n  method=\"$1\"\n  path=\"$2\"\n  body=\"${3:-}\"\n
     \ if [ -n \"$body\" ]; then\n    curl -s -o /dev/null -w '%{http_code}' --user

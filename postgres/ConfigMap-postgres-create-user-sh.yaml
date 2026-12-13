@@ -4,7 +4,8 @@ data:
     \ Creando usuario y base de datos individual...\"\n\n# Validar variables requeridas\n:
     \"${USER_NAME:?Variable USER_NAME es requerida}\"\n: \"${USER_PASSWORD:?Variable
     USER_PASSWORD es requerida}\"\n: \"${POSTGRES_PASSWORD:?Variable POSTGRES_PASSWORD
-    es requerida}\"\n\n# Configuración de conexión (con valores por defecto)\nPOSTGRES_HOST=\"${POSTGRES_HOST:-postgres.databases.svc.cluster.local}\"\nPOSTGRES_USER=\"${POSTGRES_USER:-postgres}\"\n\necho
+    es requerida}\"\n: \"${POSTGRES_HOST:?Variable POSTGRES_HOST es requerida}\"\n\n#
+    Configuración de conexión (con valores por defecto)\nPOSTGRES_USER=\"${POSTGRES_USER:-postgres}\"\n\necho
     \"\U0001F510 Creando role y BBDD para '$USER_NAME'...\"\n\n# Crear el usuario/role
     con LOGIN\nPGPASSWORD=\"$POSTGRES_PASSWORD\" psql -h \"$POSTGRES_HOST\" -U \"$POSTGRES_USER\"
     -v ON_ERROR_STOP=1 <<SQL\nDO \\$\\$\nBEGIN\n    IF NOT EXISTS (SELECT 1 FROM pg_roles

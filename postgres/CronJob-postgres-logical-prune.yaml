@@ -19,6 +19,9 @@ spec:
           - command:
             - /bin/bash
             - /mnt/scripts/postgres.logical-prune.sh
+            env:
+            - name: LOGICAL_DIR
+              value: /backups/logical
             image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
             imagePullPolicy: IfNotPresent
             name: logical-prune

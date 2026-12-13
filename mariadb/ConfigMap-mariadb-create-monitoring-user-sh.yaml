@@ -3,8 +3,8 @@ data:
   mariadb.create-monitoring-user.sh: "#!/usr/bin/env bash\nset -euo pipefail\n\necho
     \"\U0001F3D7️  Creando usuario de monitoring en MariaDB...\"\n\n# Validar variables
     requeridas\n: \"${USER_PASSWORD:?Variable USER_PASSWORD es requerida}\"\n: \"${MYSQL_ROOT_PASSWORD:?Variable
-    MYSQL_ROOT_PASSWORD es requerida}\"\n\n# Configuración de conexión (con valores
-    por defecto)\nMYSQL_HOST=\"${MYSQL_HOST:-mariadb.databases.svc.cluster.local}\"\nMYSQL_USER=\"${MYSQL_USER:-root}\"\n\necho
+    MYSQL_ROOT_PASSWORD es requerida}\"\n: \"${MYSQL_HOST:?Variable MYSQL_HOST es
+    requerida}\"\n\n# Configuración de conexión (con valores por defecto)\nMYSQL_USER=\"${MYSQL_USER:-root}\"\n\necho
     \"⏳ Esperando que MariaDB esté disponible en $MYSQL_HOST...\"\n\n# Esperar a que
     MariaDB esté listo\nRETRIES=30\nWAIT=2\nuntil [ $RETRIES -eq 0 ]; do\n    if mysql
     -h\"$MYSQL_HOST\" -u\"$MYSQL_USER\" -p\"$MYSQL_ROOT_PASSWORD\" -e \"SELECT 1\"

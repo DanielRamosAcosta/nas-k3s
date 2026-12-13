@@ -17,6 +17,8 @@ spec:
         env:
         - name: USER_NAME
           value: grimmory
+        - name: MYSQL_HOST
+          value: mariadb
         - name: USER_PASSWORD
           valueFrom:
             secretKeyRef:
