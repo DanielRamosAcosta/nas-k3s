@@ -1,6 +1,6 @@
 ---
 title: "Refactor del DSL de Kotlin - más capacidades para simplificar las apps"
-status: To Do
+status: Done
 priority: 2
 labels:
   - kotlin-migration-review
