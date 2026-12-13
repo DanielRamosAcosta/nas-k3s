@@ -67,7 +67,7 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 - [x] #2 Las apps con base de datos obtienen host, puerto, base, usuario y contraseña de un `login(user)` con tipo, sin poder mezclar servidor y usuario de motores distintos
 - [x] #3 El SealedSecret declarado dentro de `Env { }`/`Template` se llama `<workload>-sealed-secret` sin `purpose` explícito
 - [x] #4 `IngressRoute(...)` devuelve el `ServiceRef` y las apps que exponen y devuelven su Service lo hacen en una expresión
-- [ ] #5 Las URLs de servicios aún no portados (tor-proxy, CrowdSec) salen de un `ServiceRef` declarado y visible en `Main.kt`
+- [x] #5 Las URLs de servicios aún no portados (tor-proxy, CrowdSec) salen de un `ServiceRef` declarado y visible en `Main.kt`
 - [x] #6 Limpiezas: `Exporter` suelto con nombre completo, una sola forma de declarar el scraping y un nombre propio para el ConfigMap de variables
 - [x] #7 El golden master sigue ✅ en todas las apps portadas
 
@@ -81,3 +81,4 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 - #3: `EnvScope.SealedSecret(data)` declara `<workload>-sealed-secret`; el `purpose` solo existe en la variante de app (`SealedSecret(data, purpose = …)`), que usan `DatabasePassword` (`<app>-shared-sealed-secret`) y los secretos montados como fichero.
 - #6: `Exporter(name, image, …)` suelto recibe el nombre completo (`"node-exporter"`, `"kube-state-metrics"`…); el scraping se declara siempre con `Scrape(port)` o `MetricsPort(port)`, y `scrape = false` cuando VictoriaMetrics lo recoge desde un job propio; el ConfigMap de variables es `Variables(...)` → `<workload>-config-env`.
 - #7: las 29 apps portadas salen ✅. El golden compara como texto las plantillas `{{ … }}` sin comillas (la clave JWKS de Authelia), para poder parsear el resto del fichero.
+- #5: tor-proxy se eliminó en `main` y CrowdSec está portado: `Crowdsec(...)` devuelve el `CrowdsecLapi` que reciben las apps en `Main.kt`, y su bouncer toma el host del `ServiceRef`.
