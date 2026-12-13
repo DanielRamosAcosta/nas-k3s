@@ -32,7 +32,7 @@ spec:
           tcpSocket:
             port: 29318
           timeoutSeconds: 5
-        name: mautrix-whatsapp
+        name: matrix-mautrix-whatsapp
         ports:
         - containerPort: 29318
           name: appservice

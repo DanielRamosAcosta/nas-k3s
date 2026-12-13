@@ -295,14 +295,14 @@ spec:
           subPath: wger_sso_adapter.py
       enableServiceLinks: false
       volumes:
+      - configMap:
+          name: default-conf
+        name: default-conf
       - emptyDir: {}
         name: static
       - hostPath:
           path: /cold-data/wger/media
         name: media
-      - configMap:
-          name: default-conf
-        name: default-conf
       - configMap:
           name: login-html
         name: login-html

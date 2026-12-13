@@ -217,7 +217,7 @@ spec:
           value: Atlantic/Canary
         image: docker.io/wger/server:2.7
         imagePullPolicy: IfNotPresent
-        name: celery-worker
+        name: wger-celery-worker
         volumeMounts:
         - mountPath: /home/wger/media
           name: media

@@ -41,7 +41,7 @@ spec:
           tcpSocket:
             port: 25565
           timeoutSeconds: 5
-        name: mc-router
+        name: minecraft-router
         ports:
         - containerPort: 25565
           name: minecraft

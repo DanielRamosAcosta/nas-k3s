@@ -39,7 +39,7 @@ spec:
           initialDelaySeconds: 15
           periodSeconds: 30
           timeoutSeconds: 5
-        name: synapse
+        name: matrix-synapse
         ports:
         - containerPort: 8008
           name: http
@@ -73,6 +73,7 @@ spec:
           subPath: signing.key
         - mountPath: /appservice/registration.yaml
           name: rendered
+          readOnly: true
           subPath: registration.yaml
         - mountPath: /media
           name: media
@@ -112,11 +113,11 @@ spec:
       - name: matrix-signing-key-sealed-secret
         secret:
           secretName: matrix-signing-key-sealed-secret
-      - configMap:
-          name: registration-yaml
-        name: registration-yaml
       - emptyDir: {}
         name: rendered
       - hostPath:
           path: /cold-data/synapse/media
         name: media
+      - configMap:
+          name: registration-yaml
+        name: registration-yaml

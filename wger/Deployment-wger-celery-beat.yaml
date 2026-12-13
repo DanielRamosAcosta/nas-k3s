@@ -217,7 +217,7 @@ spec:
           value: Atlantic/Canary
         image: docker.io/wger/server:2.7
         imagePullPolicy: IfNotPresent
-        name: celery-beat
+        name: wger-celery-beat
         volumeMounts:
         - mountPath: /home/wger/beat
           name: beat
