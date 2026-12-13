@@ -111,8 +111,10 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                           k.core.v1.envVar.new('USER_NAME', name),
                           k.core.v1.envVar.new('DB_NAME', dbName),
                         ] +
-                        u.envVars.fromSealedSecret(self.userSecret) +
-                        u.envVars.fromSealedSecret(secret)
+                        u.envVars.fromSealedSecret(self.userSecret) + [
+                          u.envVars.fromSealedSecretKey('COUCHDB_USER', secret, 'COUCHDB_USER'),
+                          u.envVars.fromSealedSecretKey('COUCHDB_PASSWORD', secret, 'COUCHDB_PASSWORD'),
+                        ]
                       ) +
                       container.withVolumeMounts([
                         u.volumeMount.fromFile(configMap, '/mnt/scripts'),

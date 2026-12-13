@@ -116,7 +116,6 @@ identity_providers:
           - profile
           - email
           - sftpgo
-        token_endpoint_auth_method: client_secret_post
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
         client_name: Grafana
@@ -164,6 +163,10 @@ identity_providers:
         grant_types:
           - authorization_code
           - refresh_token
+        # 'code' is the default, but Authelia checks offline_access before applying it and
+        # warns on every start (a future error) unless response_types is explicit.
+        response_types:
+          - code
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID` }}'
         client_name: ArgoCD
@@ -180,6 +183,10 @@ identity_providers:
         grant_types:
           - authorization_code
           - refresh_token
+        # 'code' is the default, but Authelia checks offline_access before applying it and
+        # warns on every start (a future error) unless response_types is explicit.
+        response_types:
+          - code
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID` }}'
         client_name: FacturaScripts
@@ -220,6 +227,13 @@ identity_providers:
           - offline_access
           - email
           - groups
+        grant_types:
+          - authorization_code
+          - refresh_token
+        # 'code' is the default, but Authelia checks offline_access before applying it and
+        # warns on every start (a future error) unless response_types is explicit.
+        response_types:
+          - code
 
       - client_id: 'seerr'
         client_name: Seerr

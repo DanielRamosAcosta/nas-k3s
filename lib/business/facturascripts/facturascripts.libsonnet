@@ -50,7 +50,6 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       volume.fromHostPath('plugins', '/data/facturascripts/plugins'),
       volume.fromHostPath('myfiles', '/data/facturascripts/myfiles'),
       u.volume.fromConfigMap(self.configTemplate),
-      u.volume.fromSealedSecret(self.sealedSecret),
     ]),
 
     service: k.util.serviceFor(self.deployment),
