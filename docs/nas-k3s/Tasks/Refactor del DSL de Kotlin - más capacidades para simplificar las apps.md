@@ -65,11 +65,11 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 
 - [x] #1 Los ficheros de configuración reciben de Kotlin los valores no secretos que el DSL ya conoce (hosts, puertos, dominios); Invidious y Sftpgo reciben `database` en `Main.kt`
 - [x] #2 Las apps con base de datos obtienen host, puerto, base, usuario y contraseña de un `login(user)` con tipo, sin poder mezclar servidor y usuario de motores distintos
-- [ ] #3 El SealedSecret declarado dentro de `Env { }`/`Template` se llama `<workload>-sealed-secret` sin `purpose` explícito
+- [x] #3 El SealedSecret declarado dentro de `Env { }`/`Template` se llama `<workload>-sealed-secret` sin `purpose` explícito
 - [x] #4 `IngressRoute(...)` devuelve el `ServiceRef` y las apps que exponen y devuelven su Service lo hacen en una expresión
 - [ ] #5 Las URLs de servicios aún no portados (tor-proxy, CrowdSec) salen de un `ServiceRef` declarado y visible en `Main.kt`
-- [ ] #6 Limpiezas: `Exporter` suelto con nombre completo, una sola forma de declarar el scraping y un nombre propio para el ConfigMap de variables
-- [ ] #7 El golden master sigue ✅ en todas las apps portadas
+- [x] #6 Limpiezas: `Exporter` suelto con nombre completo, una sola forma de declarar el scraping y un nombre propio para el ConfigMap de variables
+- [x] #7 El golden master sigue ✅ en todas las apps portadas
 
 ## Implementation Plan
 
@@ -78,3 +78,6 @@ Capa: `namespaces/databases` (o `platform` si se generaliza). Encaja hacerlo jun
 - #1: en lugar de marcadores en `resources/`, las configs de Sftpgo, Invidious e Immich son data classes de Kotlin serializadas (`toJson`/`toYaml` con `Naming`), separadas en `XConfigModel.kt` (tipos) y `XConfig.kt` (valores). Los hosts, puertos y URLs salen de `DatabaseLogin`, `PublicHost`, `OidcProvider` y `ServiceRef.clusterUrl()`.
 - #2: `DatabaseServer<U>` y `database.login(user)` → `DatabaseLogin`.
 - #4: `IngressRoute.publishing(Service.exposing(x), at = host)` devuelve el `ServiceRef`.
+- #3: `EnvScope.SealedSecret(data)` declara `<workload>-sealed-secret`; el `purpose` solo existe en la variante de app (`SealedSecret(data, purpose = …)`), que usan `DatabasePassword` (`<app>-shared-sealed-secret`) y los secretos montados como fichero.
+- #6: `Exporter(name, image, …)` suelto recibe el nombre completo (`"node-exporter"`, `"kube-state-metrics"`…); el scraping se declara siempre con `Scrape(port)` o `MetricsPort(port)`, y `scrape = false` cuando VictoriaMetrics lo recoge desde un job propio; el ConfigMap de variables es `Variables(...)` → `<workload>-config-env`.
+- #7: las 29 apps portadas salen ✅. El golden compara como texto las plantillas `{{ … }}` sin comillas (la clave JWKS de Authelia), para poder parsear el resto del fichero.
