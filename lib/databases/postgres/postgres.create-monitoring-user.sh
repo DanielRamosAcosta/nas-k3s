@@ -6,9 +6,9 @@ echo "🏗️  Creando rol de monitoring, BBDD 'monitoring' y tabla backup_log..
 # Validar variables requeridas
 : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
 : "${POSTGRES_PASSWORD:?Variable POSTGRES_PASSWORD es requerida}"
+: "${POSTGRES_HOST:?Variable POSTGRES_HOST es requerida}"
 
 # Configuración de conexión (con valores por defecto)
-POSTGRES_HOST="${POSTGRES_HOST:-postgres.databases.svc.cluster.local}"
 POSTGRES_USER="${POSTGRES_USER:-postgres}"
 
 echo "🔐 Creando rol 'monitoring' y aplicando GRANT pg_monitor..."

@@ -1,0 +1,38 @@
+---
+title: "Pasar host y LOGICAL_DIR a los scripts de bases de datos desde el jsonnet"
+status: In Progress
+priority: 3
+labels:
+  - databases
+  - cleanup
+parent:
+references: []
+created_date: 2026-12-13 21:00
+---
+
+## Description
+
+## 📌 TLDR
+
+Que los scripts de bases de datos no traigan escritos a mano valores del despliegue: el host y `LOGICAL_DIR` pasan a ser obligatorios y los pone el jsonnet de cada Job o CronJob. De paso, `${VAR}` en `users_database.yml` de Authelia.
+
+## 🎯 Contexto funcional
+
+- Sin cambio de comportamiento: los Jobs y CronJobs reciben los mismos valores, ahora desde el jsonnet.
+
+## ⚙️ Contexto técnico
+
+- Scripts: `POSTGRES_HOST`, `MYSQL_HOST`, `COUCHDB_HOST`, `PGHOST` y `LOGICAL_DIR` pasan de `${VAR:-default}` a `: "${VAR:?…}"`.
+- Jsonnet: el host sale del nombre del Service (los Jobs corren en el mismo namespace) y, en CouchDB, también de su puerto; `LOGICAL_DIR` sale del punto de montaje de los backups.
+- Authelia: `${USER_X_PASSWORD}` en `users_database.yml`.
+
+## Acceptance Criteria
+
+- [ ] #1 Ningún script trae valores por defecto para el host ni `LOGICAL_DIR`
+- [ ] #2 Los Jobs de create-user y create-monitoring-user se recrean y terminan bien
+- [ ] #3 Un dump lógico lanzado a mano termina bien
+- [ ] #4 Authelia arranca y el login sigue funcionando
+
+## Implementation Plan
+
+## Implementation Notes

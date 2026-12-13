@@ -7,9 +7,9 @@ echo "🏗️  Creando usuario y base de datos en MariaDB..."
 : "${USER_NAME:?Variable USER_NAME es requerida}"
 : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
 : "${MYSQL_ROOT_PASSWORD:?Variable MYSQL_ROOT_PASSWORD es requerida}"
+: "${MYSQL_HOST:?Variable MYSQL_HOST es requerida}"
 
 # Configuración de conexión (con valores por defecto)
-MYSQL_HOST="${MYSQL_HOST:-mariadb.databases.svc.cluster.local}"
 MYSQL_USER="${MYSQL_USER:-root}"
 
 echo "⏳ Esperando que MariaDB esté disponible en $MYSQL_HOST..."

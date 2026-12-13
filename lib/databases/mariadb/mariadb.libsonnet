@@ -16,6 +16,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local createMonitoringUserMigration = importstr './mariadb.create-monitoring-user.sh',
 
   new():: {
+    local this = self,
+    local hostEnv = k.core.v1.envVar.new('MYSQL_HOST', this.service.metadata.name),
+
     statefulSet: statefulSet.new('mariadb', replicas=1, containers=[
       container.new('mariadb', u.image(versions.mariadb.image, versions.mariadb.version)) +
       container.withPorts(
@@ -58,6 +61,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                                container.new('create-monitoring-user', u.image(versions.mariadb.image, versions.mariadb.version)) +
                                container.withCommand(['/bin/bash', '/mnt/scripts/mariadb.create-monitoring-user.sh']) +
                                container.withEnv(
+                                 [hostEnv] +
                                  u.envVars.fromSealedSecret(self.monitoringUserSecret) +
                                  u.envVars.fromSealedSecret(self.sealedSecret)
                                ) +
@@ -77,7 +81,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                       container.new('create-user-' + name, u.image(versions.mariadb.image, versions.mariadb.version)) +
                       container.withCommand(['/bin/bash', '/mnt/scripts/mariadb.create-user.sh']) +
                       container.withEnv(
-                        [k.core.v1.envVar.new('USER_NAME', name)] +
+                        [k.core.v1.envVar.new('USER_NAME', name), hostEnv] +
                         u.envVars.fromSealedSecret(self.userSecret) +
                         u.envVars.fromSealedSecret(secret)
                       ) +

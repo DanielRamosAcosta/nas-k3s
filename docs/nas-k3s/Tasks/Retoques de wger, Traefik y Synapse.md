@@ -29,11 +29,17 @@ Cuatro retoques: sacar de las plantillas públicas de wger los comentarios sobre
 
 ## Acceptance Criteria
 
-- [ ] #1 Las plantillas de wger no explican el blindaje, y el porqué está en `wger.libsonnet`
-- [ ] #2 El Job de provisión de wger usa `OIDC_SERVER_URL` y termina bien
-- [ ] #3 Traefik arranca con los mismos argumentos efectivos y sirve el certificado existente sin pedir uno nuevo
-- [ ] #4 Synapse conecta a Postgres con la clave renombrada
+- [x] #1 Las plantillas de wger no explican el blindaje, y el porqué está en `wger.libsonnet`
+- [x] #2 El Job de provisión de wger usa `OIDC_SERVER_URL` y termina bien
+- [x] #3 Traefik arranca con los mismos argumentos efectivos y sirve el certificado existente sin pedir uno nuevo
+- [x] #4 Synapse conecta a Postgres con la clave renombrada
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+PR #485 (`be04758`).
+
+- **wger**: las tres plantillas quedan sin comentarios; el porqué (contraseñas locales anuladas, reset deshabilitado, alta solo social, enlace por email, promoción del admin) está en los comentarios de `wger.libsonnet`, que no se renderiza. El Job `wger-provision-oidc` terminó bien con `OIDC_SERVER_URL`, y wger responde.
+- **Traefik**: el diff de argumentos solo cambia el orden, `storage=/acme/acme.json` y que `dnschallenge=true` desaparece (lo implica `dnsChallenge.provider`). El volumen del hostPath pasa a llamarse `acme`, porque `data` es el emptyDir del chart. Tras el despliegue, `acme.json` sigue intacto (misma fecha y tamaño, 21 de octubre), photos sirve el mismo certificado (serial `06DF1A…`), y en los logs solo aparece "Testing certificate renew", sin emisión nueva.
+- **Synapse**: la clave pasa a `PGPASSWORD` con el mismo texto cifrado (cluster-wide) y se inyecta con `u.envVars.fromSealedSecret`. Synapse arrancó y responde 200.

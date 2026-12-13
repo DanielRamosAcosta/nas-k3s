@@ -105,6 +105,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                         [
                           k.core.v1.envVar.new('USER_NAME', name),
                           k.core.v1.envVar.new('DB_NAME', dbName),
+                          k.core.v1.envVar.new('COUCHDB_HOST', 'http://%s:%d' % [this.service.metadata.name, this.service.spec.ports[0].port]),
                         ] +
                         u.envVars.fromSealedSecret(self.userSecret) + [
                           u.envVars.fromSealedSecretKey('COUCHDB_USER', secret, 'COUCHDB_USER'),
