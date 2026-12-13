@@ -1,6 +1,6 @@
 ---
 title: "Renombrar el volumen data de beets a config"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - media
@@ -27,9 +27,14 @@ Renombrar el volumen hostPath `data` de beets (`/data/beets/data`, montado en `/
 
 ## Acceptance Criteria
 
-- [ ] #1 El volumen y su montaje se llaman `config` y apuntan a la misma ruta del host
-- [ ] #2 beets arranca sano y conserva su biblioteca
+- [x] #1 El volumen y su montaje se llaman `config` y apuntan a la misma ruta del host
+- [x] #2 beets arranca sano y conserva su biblioteca
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+PR #477 (`98f1977`).
+
+- El diff del `tk export` solo cambia el nombre del volumen y de su montaje; el ConfigMap montado en `/config/config.yaml` se llama `config-yaml`, así que no choca.
+- beets se reinició una vez: la Application está `Synced`/`Healthy`, `/config` tiene `library.db` y el resto de ficheros, y `beet stats` da 4173 pistas.
