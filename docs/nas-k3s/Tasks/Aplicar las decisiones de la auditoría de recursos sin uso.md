@@ -89,15 +89,27 @@ Aplicar, en 7 PRs por área, lo decidido con el usuario el 2026-12-13 sobre los 
 
 ## Acceptance Criteria
 
-- [ ] #1 PR 1: render idéntico y documentación al día
-- [ ] #2 PR 2: los scripts y agentes funcionan contra los Deployments
-- [ ] #3 PR 3: ningún Secret se inyecta donde no se lee; ningún objeto de chart sin uso en `manifests`; métricas de sealed-secrets en VictoriaMetrics
-- [ ] #4 PR 4: métricas nativas de Immich con `up=1`; job duplicado fuera y sus series borradas
-- [ ] #5 PR 5: MariaDB ya no bloquea `10.42.1.1`; crowdsec se limpia solo y la limpieza puntual está hecha
+- [x] #1 PR 1: render idéntico y documentación al día
+- [x] #2 PR 2: los scripts y agentes funcionan contra los Deployments
+- [x] #3 PR 3: ningún Secret se inyecta donde no se lee; ningún objeto de chart sin uso en `manifests`; métricas de sealed-secrets en VictoriaMetrics
+- [x] #4 PR 4: métricas nativas de Immich con `up=1`; job duplicado fuera y sus series borradas
+- [x] #5 PR 5: MariaDB ya no bloquea `10.42.1.1`; crowdsec se limpia solo y la limpieza puntual está hecha
 - [ ] #6 PR 6: Authelia arranca sin avisos de clientes (salvo el de FacturaScripts, que va en su tarea); logins verificados
-- [ ] #7 PR 7: `/metrics` de kube-state-metrics exige token y VictoriaMetrics lo sigue scrapeando
-- [ ] #8 Nada roto: todas las Applications Synced/Healthy tras cada PR
+- [x] #7 PR 7: `/metrics` de kube-state-metrics exige token y VictoriaMetrics lo sigue scrapeando
+- [x] #8 Nada roto: todas las Applications Synced/Healthy tras cada PR
 
 ## Implementation Plan
 
+Las 7 PRs del plan se agruparon en 3, para poder revertir por nivel de riesgo: (A) PR 1 + PR 2 + docs, sin cambios en ejecución; (B) PRs 3–6, cambios en el clúster; (C) PR 7, kube-state-metrics.
+
 ## Implementation Notes
+
+- **#460 (`e1a647c`) — helpers, scripts y docs**: render idéntico (diff de `tk export` vacío). Quitados `u.command`, `forTls`, `wide.forFile`, `tlsStore`, `u.labelApp`, los 11 locals, la entrada `jq` y el repo `stable`. AGENTS.md y README describen el patrón plantilla + envsubst en lugar del merge con jq y registran apps con `u.Environment`. Scripts y agentes usan `deploy/<app>`; probado `navidrome-clean-rated.sh --dry-run` y el `exec` a `deploy/lidarr`. **Corrección a la auditoría**: `lib/k.libsonnet` no se borra, lo importa `ksonnet-util` (`k-compat.libsonnet`) por el jpath.
+- **#461 (`8f8da56`) — secretos, charts, métricas, probes y Authelia**: todos los rollouts completos (immich, mariadb, wger ×3, facturascripts, crowdsec-lapi, authelia, grafana, synapse, victoriametrics) y los Jobs `wger-provision-oidc` y `couchdb-create-user-obsidian` terminaron bien.
+  - Métricas: immich `:8081` y `sealed-secrets-metrics` con `up=1`; el job `kubernetes-apiservers` desaparece y sus series se borraron con `delete_series` (HTTP 204); `kubernetes-nodes` conserva sus ~45k series.
+  - MariaDB: probes `mariadb-admin ping` (readiness y startup) y `flush-hosts` hecho. `Aborted_connects` pasa de 1 cada 10 s a 5 en 11 min (los de mis propias pruebas) y 0 en los siguientes 40 s.
+  - crowdsec: la autolimpieza borró 21 bouncers al arrancar (quedan 4: el activo, que hace pull tras el reinicio, y 3 del 8-dic que caerán a los 7 días); `cscli machines prune` borró 46 máquinas (quedan 63, que caerán con la autolimpieza).
+  - Authelia: desaparecen los 3 avisos de `offline_access`; solo quedan el de `audience` (FacturaScripts, en su tarea) y el de `access_control` sin reglas, que es anterior.
+  - Errores en Loki tras el despliegue: solo los conocidos (7 de crowdsec al arrancar; el `permission denied` del plugin elasticsearch de Grafana, que sale en cada arranque desde hace al menos 14 días).
+- **#462 (`d50a69f`) — kube-state-metrics con `--auth-filter`**: sin token responde 401; con el token del ServiceAccount de VictoriaMetrics (que ya tenía `get /metrics`) devuelve las ~9.6k líneas `kube_*`. Scrapeado desde un job propio `kube-state-metrics` (así el token no se manda a todos los servicios anotados); las series conservan sus labels salvo `job`. Las 11 alertas de Grafana en `normal`/`ok` (3 dieron un error puntual durante el reinicio de VictoriaMetrics y se recuperaron solas).
+- **Pendiente (AC #6)**: verificar con logins reales, que requieren al usuario: ArgoCD web, ArgoCD CLI (y que renueva la sesión sin volver a pedir login), Grimmory, SFTPGo (que el error `client_secret_basic` ya no aparece) y Grafana (rol Admin).
