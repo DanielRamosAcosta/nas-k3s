@@ -42,7 +42,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
         php -r "$bootstrap"' FacturaScripts\Core\Plugins::init(); FacturaScripts\Core\Plugins::deploy(true, true);'
         exec apache2-foreground
       |||]) +
-      // Not /deploy: it would rebuild routes.json without the plugin routes again.
+      // Not /deploy (see the startup command above).
       u.probes.withStartup.http('/login', 80),
     ]) + deployment.spec.template.spec.withInitContainers([
       container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
