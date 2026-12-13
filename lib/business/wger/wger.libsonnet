@@ -20,6 +20,12 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   // Script que provisiona el SocialApp de allauth + hardening SSO-only (fila en Postgres,
   // fuera de git). Idempotente y reproducible desde cero. Se invoca via manage.py shell -c,
   // que lee los settings Django de env vars (no depende del entrypoint de la imagen).
+  // Además anula toda contraseña local usable: mata el login local y, de paso, el password
+  // reset de Django (PasswordResetForm.get_users omite las cuentas sin contraseña usable).
+  // Y promociona a OIDC_ADMIN_USERNAME; en un rebuild desde cero esa cuenta no existe hasta
+  // su primer login OIDC (se auto-aprovisiona), así que la promoción llega en el sync siguiente.
+  // Los ficheros que se montan desde ConfigMaps se publican en la rama manifests, que es
+  // pública: el porqué de este blindaje vive aquí y no en ellos.
   local provisionOidcSnippet = importstr './wger.provision-oidc.py',
 
   local staticVolumeName = 'static',
@@ -29,6 +35,12 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   // Override de settings (DJANGO_SETTINGS_MODULE=settings.custom) + módulo del adapter
   // social. Se montan en TODOS los contenedores que corren Django con esos settings
   // (web, celery worker/beat y el Job de provisión), si no fallarían con ImportError.
+  // settings.custom abre SOLO el alta por login social, para auto-aprovisionar usuarios en
+  // su primer login contra Authelia; el alta local sigue cerrada porque wger ata
+  // is_open_for_signup a ALLOW_REGISTRATION (=False) vía su ACCOUNT_ADAPTER. El adapter
+  // social vive en un módulo aparte porque no se puede importar al cargar los settings.
+  // SOCIALACCOUNT_EMAIL_AUTHENTICATION(_AUTO_CONNECT) enlaza con una cuenta local que ya
+  // tenga el mismo email verificado (Authelia envía email_verified) en vez de duplicarla.
   local djangoSettingsMounts(this) = [
     u.volumeMount.fromFile(this.djangoSettings, '/home/wger/src/settings'),
     u.volumeMount.fromFile(this.ssoAdapter, '/home/wger/src'),
@@ -66,7 +78,9 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   container.withVolumeMounts([
                     volumeMount.new(staticVolumeName, '/home/wger/static'),
                     volumeMount.new(mediaVolumeName, '/home/wger/media'),
-                    // Override SSO-only del login: reemplaza el account/login.html de la imagen.
+                    // Override SSO-only del login: reemplaza el account/login.html de la imagen y
+                    // solo ofrece el botón OIDC (sin formulario local, registro ni reset). Aunque se
+                    // alcanzaran, no funcionarían: el Job de provisión anula las contraseñas locales.
                     u.volumeMount.fromFile(this.loginTemplate, '/home/wger/src/wger/core/templates/account'),
                   ] + djangoSettingsMounts(this)) +
                   u.probes.withStartup.http('/api/v2/version/', 8000),
@@ -163,6 +177,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
       // client_id legible en claro; client_secret llega vía sealedSecret. El registro SocialApp
       // (fila en Postgres) lo provisiona el Job 'wger-provision-oidc' (hook PostSync de ArgoCD).
       WGER_SOCIAL_PROVIDERS: 'openid_connect',
+      OIDC_SERVER_URL: 'https://auth.danielramos.me',
       OIDC_CLIENT_ID: 'wger',
 
       // SSO-only + auto-aprovisionamiento: settings.custom abre solo el alta social

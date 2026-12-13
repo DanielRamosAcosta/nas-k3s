@@ -28,9 +28,16 @@ created_date: 2026-12-13 20:00
 
 ## Acceptance Criteria
 
-- [ ] #1 El diff del `tk export` solo contiene los cambios pedidos
-- [ ] #2 Matrix, Minecraft y wger quedan `Synced`/`Healthy` y siguen respondiendo
+- [x] #1 El diff del `tk export` solo contiene los cambios pedidos
+- [x] #2 Matrix, Minecraft y wger quedan `Synced`/`Healthy` y siguen respondiendo
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+PR #484 (`793c2cd`).
+
+- El diff del `tk export` solo toca los 6 Deployments y los nombres de puerto de 3 Services (`matrix-synapse-http`/`-metrics`, `matrix-mautrix-whatsapp-appservice`, `minecraft-router-minecraft`).
+- matrix, minecraft y wger `Synced`/`Healthy`. Synapse, wger y el mapa responden 200, y `minecraft-router` conserva su IP externa.
+- El bridge nuevo conectó con Synapse y con WhatsApp; el pod viejo recibió "stream replaced" durante el relevo, lo normal en un rolling update.
+- Las etiquetas `container`/`service` de Loki cambian con el nombre del contenedor: las consultas que filtren por los nombres antiguos (`synapse`, `mautrix-whatsapp`, `mc-router`, `celery-*`) dejan de encontrar logs nuevos.
