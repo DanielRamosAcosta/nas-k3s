@@ -11,7 +11,7 @@ Always respond in Spanish.
 
 ## Environment
 
-- Beets runs in pod `beets-0` in namespace `media`
+- Beets runs as Deployment `beets` in namespace `media` (exec with `deploy/beets`)
 - Music library is mounted at `/music` (host: `/cold-data/media/music/library/all`)
 - Beets data/DB at `/config` (`library.db`, `state.pickle`, `beet.log`; host: `/data/beets/data`)
 
@@ -26,7 +26,7 @@ tmux-cli launch "zsh"  # Returns pane ID like remote-cli-session:1
 
 ### Running beet commands
 ```bash
-tmux-cli send "kubectl exec -it -n media beets-0 -- s6-setuidgid abc beet <command>" --pane=<PANE_ID>
+tmux-cli send "kubectl exec -it -n media deploy/beets -- s6-setuidgid abc beet <command>" --pane=<PANE_ID>
 ```
 
 **CRITICAL**: Always use `s6-setuidgid abc` before `beet` commands. Without it, `kubectl exec` runs as root (UID 0) and any files written (cover art, etc.) will be owned by root instead of UID 1000. The `s6-setuidgid abc` drops privileges to the correct user (1000:100).

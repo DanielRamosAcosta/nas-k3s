@@ -1,16 +1,4 @@
 {
-  tlsStore(sealedSecret):: {
-    apiVersion: 'traefik.io/v1alpha1',
-    kind: 'TLSStore',
-    metadata: {
-      name: 'default',
-    },
-    spec: {
-      defaultCertificate: {
-        secretName: sealedSecret.metadata.name,
-      },
-    },
-  },
   tlsStoreGenerated(resolver, mainDomain, sans=[]):: {
     apiVersion: 'traefik.io/v1alpha1',
     kind: 'TLSStore',

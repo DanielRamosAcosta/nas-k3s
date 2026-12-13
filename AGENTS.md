@@ -117,9 +117,9 @@ ssh -fN -L 6443:localhost:6443 nas
 - **`lib/`** - Librerías de Jsonnet que definen cada aplicación. Cada app es un módulo `.libsonnet` con una factory `new(version)` que devuelve todos sus recursos de K8s (StatefulSet/Deployment, Service, ConfigMap, Secret, IngressRoute).
   - `utils.libsonnet` - Helpers compartidos para volúmenes hostPath, secretos, config maps, ingress routes, RBAC, volume mounts y middleware de Traefik
   - `<appname>.secrets.json` - Valores de secretos cifrados con Kubeseal (en gitignore), uno por app junto a su `.libsonnet`
+  - `versions.json` - Versiones centralizadas de las imágenes de contenedor de todas las apps (las actualiza Renovate)
   - Subdirectorios: `arr/`, `auth/`, `databases/`, `media/`, `monitoring/`, `system/`
 - **`environments/`** - Definiciones de entornos de Tanka. Cada uno tiene `main.jsonnet` (importa librerías, conecta versiones) + `spec.json` (namespace, API server).
-  - `versions.json` - Versiones centralizadas de las imágenes de contenedor de todas las apps
 - **`dist/`** - Manifiestos YAML generados (en gitignore, salida de `tk export`)
 - **`charts/`** - Helm charts vendorizados (Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) gestionados vía `chartfile.yaml`
 - **`vendor/`** - Dependencias de Jsonnet (en gitignore, instaladas vía `jb install`)
@@ -193,27 +193,22 @@ Los datos cifrados viven en archivos `<appname>.secrets.json` junto a cada `.lib
 **Ámbito cluster-wide** (compartido entre namespaces):
 - `u.sealedSecret.wide.forEnv(component, encryptedData)`
 - `u.sealedSecret.wide.forEnvNamed(name, encryptedData)`
-- `u.sealedSecret.wide.forFile(fileName, encryptedValue)`
 
 **Referenciar secretos**:
 - `u.envVars.fromSealedSecret(sealedSecret)` — genera referencias de variables de entorno
 - `u.volumeMount.fromSealedSecretFile(sealedSecret, path)` — monta un archivo desde un SealedSecret
 - `u.volume.fromSealedSecret(sealedSecret)` — volumen que referencia el Secret descifrado
 
-#### Patrón: Config con secretos embebidos (merge con jq)
+#### Patrón: Config con secretos embebidos (plantilla + envsubst)
 
-Para apps que necesitan un archivo de configuración que mezcla config pública + secretos (p. ej. invidious, immich):
+Para apps que necesitan un archivo de configuración que mezcla config pública + secretos (p. ej. immich, invidious, authelia, facturascripts, mautrix-whatsapp):
 
-1. **ConfigMap** con la config pública (visible en git)
-2. **SealedSecret** con solo los campos secretos como archivo JSON
-3. **Init container** con `jq` que hace un deep-merge de ambos: `jq -s '.[0] * .[1]' public.json secret.json > merged.json`
-4. **Contenedor principal** lee el resultado fusionado
+1. **ConfigMap** con la plantilla de la config (visible en git), con los secretos como `${VARIABLE}`
+2. **SealedSecret** con los secretos como claves individuales, inyectadas como variables de entorno en el init container (`u.envVars.fromSealedSecretKey(...)`)
+3. **Init container** `render-config` (imagen `versions.envsubst`) que ejecuta `envsubst < /templates/<fichero> > /output/<fichero>` sobre un `emptyDir`
+4. **Contenedor principal** monta el fichero renderizado del `emptyDir`
 
-```jsonnet
-invidiousConfigPublic: u.configMap.forFile('invidious-config.json', std.manifestJsonEx(config, '  ')),
-invidiousConfigSecret: u.sealedSecret.wide.forFile('invidious-config-secret.json', secrets.configSecretFile),
-// el init container fusiona ambos, el contenedor principal lee vía variable de entorno o montaje de archivo
-```
+Reloader reinicia el pod cuando cambia la plantilla o el SealedSecret, así que el fichero se vuelve a renderizar solo.
 
 ### ArgoCD
 
@@ -229,12 +224,12 @@ ArgoCD gestiona todos los despliegues vía GitOps. Vive en `environments/argocd/
 
 **Stakater Reloader está instalado a nivel de clúster y se encarga de esto por ti. Nunca reinicies un pod manualmente solo para recoger un cambio de ConfigMap/Secret.**
 
-`u.labelApp()` (vía `u.Environment`, en `lib/utils/core.libsonnet`) estampa automáticamente cada Deployment/StatefulSet/DaemonSet con la anotación `reloader.stakater.com/auto: "true"`. Reloader vigila los ConfigMaps/Secrets que cada workload referencia y **reinicia el pod automáticamente (en unos segundos) cada vez que su contenido cambia** — incluyendo plantillas de config renderizadas con envsubst como `synapse-homeserver-tpl`.
+`u.Environment` (vía `core.labelApp`, en `lib/utils/core.libsonnet`) estampa automáticamente cada Deployment/StatefulSet/DaemonSet con la anotación `reloader.stakater.com/auto: "true"`. Reloader vigila los ConfigMaps/Secrets que cada workload referencia y **reinicia el pod automáticamente (en unos segundos) cada vez que su contenido cambia** — incluyendo plantillas de config renderizadas con envsubst como `synapse-homeserver-tpl`.
 
 Consecuencia para el flujo de despliegue: un cambio que solo afecta a un ConfigMap/Secret (sin cambio en el spec del Deployment) reinicia el pod por sí solo. Tras `/deploy`, ArgoCD sincroniza el nuevo ConfigMap automáticamente y Reloader reinicia el workload — todo sin intervención manual. Confirma vía los logs de Reloader (`{namespace="kube-system", pod=~"reloader.*"}` en Loki — busca "Changes detected in '<configmap>' ... updated '<workload>'") en lugar de reiniciar a mano.
 
 #### Applications
-Una Application por servicio (no por namespace). Se generan dinámicamente en `argocd/main.jsonnet` importando todos los demás entornos y extrayendo las etiquetas `app` de los recursos. Al añadir un nuevo servicio, basta con añadirlo al `main.jsonnet` del entorno con `u.labelApp()` y ArgoCD lo recoge automáticamente.
+Una Application por servicio (no por namespace). Se generan dinámicamente en `argocd/main.jsonnet` importando todos los demás entornos y extrayendo las etiquetas `app` de los recursos. Al añadir un nuevo servicio, basta con añadirlo al `u.Environment({ ... })` del `main.jsonnet` de su entorno y ArgoCD lo recoge automáticamente.
 
 #### OIDC
 ArgoCD usa Authelia para SSO. Los client IDs y el secret se almacenan en el SealedSecret `argocd-oidc-secret` y se referencian desde `argocd-cm` con la sintaxis `$argocd-oidc-secret:key-name`. El `argocd-secret` (con `server.secretkey` y `webhook.github.secret`) también es un SealedSecret — el `createSecret` del Helm chart está deshabilitado.

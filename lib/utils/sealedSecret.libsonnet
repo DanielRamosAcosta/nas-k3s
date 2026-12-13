@@ -22,17 +22,6 @@ local core = import 'utils/core.libsonnet';
       encryptedData: encryptedData,
     },
   },
-  forTls(name, encryptedData):: {
-    apiVersion: 'bitnami.com/v1alpha1',
-    kind: 'SealedSecret',
-    metadata: {
-      name: name,
-    },
-    spec: {
-      template: { type: 'kubernetes.io/tls' },
-      encryptedData: encryptedData,
-    },
-  },
   forFile(fileName, encryptedValue):: {
     apiVersion: 'bitnami.com/v1alpha1',
     kind: 'SealedSecret',
@@ -72,21 +61,6 @@ local core = import 'utils/core.libsonnet';
       },
       spec: {
         encryptedData: encryptedData,
-      },
-    },
-    forFile(fileName, encryptedValue):: {
-      apiVersion: 'bitnami.com/v1alpha1',
-      kind: 'SealedSecret',
-      metadata: {
-        name: core.normalizeName(fileName) + '-sealed-secret',
-        annotations: {
-          'sealedsecrets.bitnami.com/cluster-wide': 'true',
-        },
-      },
-      spec: {
-        encryptedData: {
-          [fileName]: encryptedValue,
-        },
       },
     },
   },

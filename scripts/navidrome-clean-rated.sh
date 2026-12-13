@@ -4,7 +4,7 @@
 set -euo pipefail
 
 NAMESPACE="media"
-POD="navidrome-0"
+POD="deploy/navidrome"
 DB="/data/navidrome.db"
 PLAYLIST_ID="QVqmtVlZbnWtOhzKAYe2p6"
 USER_NAME="dani"

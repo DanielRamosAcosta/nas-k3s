@@ -11,10 +11,10 @@ Always respond in Spanish.
 
 ## Environment
 
-- Lidarr runs in pod `lidarr-0` in namespace `arr`
+- Lidarr runs as Deployment `lidarr` in namespace `arr` (exec with `deploy/lidarr`)
 - API base URL: `http://localhost:8686/api/v1`
 - Music library root: `/data/music/library/all` (inside container), mapped to `/cold-data/media/music/library/all` on the host
-- API key: retrieve with `kubectl exec -n arr lidarr-0 -- cat /config/config.xml 2>/dev/null | grep -oP '(?<=<ApiKey>)[^<]+'`
+- API key: retrieve with `kubectl exec -n arr deploy/lidarr -- cat /config/config.xml 2>/dev/null | grep -oP '(?<=<ApiKey>)[^<]+'`
 
 ## Authentication
 
@@ -32,7 +32,7 @@ curl -s -X POST "http://localhost:8686/api/v1/<endpoint>?apikey=$API_KEY" \
 
 Cache the API key at the start of each session:
 ```bash
-API_KEY=$(kubectl exec -n arr lidarr-0 -- cat /config/config.xml 2>/dev/null | grep -oP '(?<=<ApiKey>)[^<]+')
+API_KEY=$(kubectl exec -n arr deploy/lidarr -- cat /config/config.xml 2>/dev/null | grep -oP '(?<=<ApiKey>)[^<]+')
 ```
 
 ---

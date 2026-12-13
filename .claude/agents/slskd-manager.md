@@ -11,7 +11,7 @@ Always respond in Spanish.
 
 ## Environment
 
-- slskd runs as StatefulSet `slskd-0` in namespace `arr`
+- slskd runs as Deployment `slskd` in namespace `arr` (exec with `deploy/slskd`)
 - API base URL: `http://localhost:5030/api/v0`
 - API key: stored in Kubernetes secret `slskd-sealed-secret` in namespace `arr`, key `SLSKD_API_KEY`
 - Music shared directory: `/music` (container) → `/cold-data/media/music/library/all` (host)

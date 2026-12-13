@@ -183,10 +183,6 @@
     "image": "lscr.io/linuxserver/mariadb",
     "version": "11.4.8-r0-ls201"
   },
-  "jq": {
-    "image": "ghcr.io/danielramosacosta/jq",
-    "version": "main-5231ab6"
-  },
   "envsubst": {
     "image": "docker.io/bhgedigital/envsubst",
     "version": "v1.0-alpine3.6"
