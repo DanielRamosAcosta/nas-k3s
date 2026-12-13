@@ -1,6 +1,8 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
   labels:
     app: postgres
   name: postgres-create-user-grafana
