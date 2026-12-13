@@ -55,12 +55,24 @@ private fun canonicalizeConfigFiles(doc: Map<String, Any?>) {
         }
     // Some "YAML" files are really templates (e.g. Prowlarr's Go-templated definitions).
     val content =
-        runCatching { mapper.readValue(value.toString(), Any::class.java) }.getOrNull()
-            ?: return@replaceAll value
+        runCatching { mapper.readValue(quoteTemplateValues(value.toString()), Any::class.java) }
+            .getOrNull() ?: return@replaceAll value
     (content as? MutableMap<String, Any?>)?.remove("\$schema")
     mapper.writerWithDefaultPrettyPrinter().writeValueAsString(content)
   }
 }
+
+/**
+ * A template expanding to YAML syntax goes unquoted (Authelia's multi-line secrets), which no YAML
+ * parser accepts. Quoted, it is compared as the string it is.
+ */
+private val unquotedTemplateValue =
+    Regex("""^(\s*(?:- )?[\w.-]+: )(\{\{.*}})\s*$""", RegexOption.MULTILINE)
+
+private fun quoteTemplateValues(text: String) =
+    unquotedTemplateValue.replace(text) {
+      it.groupValues[1] + json.writeValueAsString(it.groupValues[2])
+    }
 
 private fun write(resources: List<Resource>, out: File) {
   resources.forEach {
