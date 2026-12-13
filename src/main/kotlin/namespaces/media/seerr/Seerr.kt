@@ -6,6 +6,8 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.sealedClientSecret
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -18,6 +20,21 @@ import platform.PublicHost
 import platform.Timezone
 import platform.Variables
 import platform.publishing
+
+private val host = PublicHost("seerr")
+
+val SeerrOidcClient =
+    OidcClient(
+        clientId = "seerr",
+        clientName = "Seerr",
+        clientSecret = sealedClientSecret("SEERR"),
+        consentMode = "implicit",
+        requirePkce = true,
+        pkceChallengeMethod = "S256",
+        redirectUris = host.urls("/login", "/profile/settings/linked-accounts"),
+        scopes = listOf("openid", "profile", "email"),
+        tokenEndpointAuthMethod = "client_secret_post",
+    )
 
 context(_: RootScope)
 fun Seerr(image: String, database: DatabaseServer<PostgresUser>) =
@@ -36,5 +53,5 @@ fun Seerr(image: String, database: DatabaseServer<PostgresUser>) =
           ProbesWithStartup(http("/api/v1/settings/public"))
         }
       }
-      IngressRoute.publishing(Service.exposing(seerr), at = PublicHost("seerr"))
+      IngressRoute.publishing(Service.exposing(seerr), at = host)
     }

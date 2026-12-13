@@ -8,6 +8,14 @@ import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import namespaces.auth.authelia.ClaimsPolicy
+import namespaces.auth.authelia.CustomClaim
+import namespaces.auth.authelia.CustomScope
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.OidcProvider
+import namespaces.auth.authelia.UserAttribute
+import namespaces.auth.authelia.sealedClientId
+import namespaces.auth.authelia.sealedClientSecret
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -15,19 +23,43 @@ import platform.App
 import platform.ColdData
 import platform.MetricsPort
 import platform.Namespace
-import platform.OidcProvider
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
 import platform.publishing
 
-/** SFTPGo's default for the web UI (WebAdmin, WebClient, REST API), the app's main port. */
-private const val DEFAULT_WEB_PORT = 8080
+private val host = PublicHost("cloud")
+
+internal val usernameClaim = CustomClaim("username", UserAttribute("username"))
+
+/** `admin` makes the user an SFTPGo admin. */
+internal val roleClaim =
+    CustomClaim(
+        "sftpgo_role",
+        UserAttribute("sftpgo_role", expression = """username == "admin" ? "admin" : "user""""),
+    )
+
+val SftpgoOidcClient =
+    OidcClient(
+        clientId = sealedClientId("SFTPGO"),
+        clientName = "SFTPGo",
+        clientSecret = sealedClientSecret("SFTPGO"),
+        claimsPolicy =
+            ClaimsPolicy(
+                "sftpgo",
+                idToken = listOf(usernameClaim.name, roleClaim.name),
+                customClaims = listOf(usernameClaim, roleClaim),
+            ),
+        consentMode = "implicit",
+        redirectUris = host.urls("/web/oidc/redirect"),
+        scopes = listOf("openid", "profile", "email"),
+        customScopes = listOf(CustomScope("sftpgo", claims = listOf(usernameClaim, roleClaim))),
+        tokenEndpointAuthMethod = "client_secret_post",
+    )
 
 context(_: RootScope)
 fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvider) =
     App("sftpgo", Namespace.MEDIA) {
-      val host = PublicHost("cloud")
       val db = database.login(PostgresUser.SFTPGO)
       val config = sftpgoConfig(db, host, sso)
 
@@ -37,7 +69,7 @@ fun Sftpgo(image: String, database: DatabaseServer<PostgresUser>, sso: OidcProvi
         RunAs(user = 0, group = 0)
         FsGroup(0)
         Container(image) {
-          Port(DEFAULT_WEB_PORT)
+          Port(8080)
           MetricsPort(config.telemetry.bindPort)
           Env {
             SealedSecret(Secrets.oidc)

@@ -1,7 +1,7 @@
 package namespaces.media.immich
 
+import namespaces.auth.authelia.OidcProvider
 import namespaces.system.smtprelay.Mailer
-import platform.OidcProvider
 import platform.PublicHost
 import platform.templateVar
 

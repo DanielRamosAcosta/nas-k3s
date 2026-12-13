@@ -1,7 +1,7 @@
 package namespaces.media.sftpgo
 
+import namespaces.auth.authelia.OidcProvider
 import namespaces.databases.DatabaseLogin
-import platform.OidcProvider
 import platform.PublicHost
 
 internal fun sftpgoConfig(
@@ -27,9 +27,9 @@ internal fun sftpgoConfig(
                             Oidc(
                                 configUrl = sso.issuerUrl,
                                 redirectBaseUrl = host.url,
-                                usernameField = "username",
-                                scopes = listOf("openid", "profile", "email", "sftpgo"),
-                                roleField = "sftpgo_role",
+                                usernameField = usernameClaim.name,
+                                scopes = SftpgoOidcClient.grantedScopes,
+                                roleField = roleClaim.name,
                             ),
                     )
                 )

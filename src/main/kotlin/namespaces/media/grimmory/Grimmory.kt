@@ -7,6 +7,9 @@ import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
+import namespaces.auth.authelia.ClaimsPolicy
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.sealedClientId
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.mariadb.MariaDbUser
@@ -19,6 +22,25 @@ import platform.PublicHost
 import platform.Timezone
 import platform.Variables
 import platform.publishing
+
+private val host = PublicHost("books")
+
+val GrimmoryOidcClient =
+    OidcClient(
+        clientId = sealedClientId("GRIMMORY"),
+        clientName = "Grimmory",
+        public = true,
+        claimsPolicy =
+            ClaimsPolicy(
+                "grimmory",
+                idToken = listOf("email", "email_verified", "preferred_username", "name", "groups"),
+            ),
+        consentMode = "implicit",
+        pkceChallengeMethod = "S256",
+        redirectUris = host.urls("/oauth2-callback"),
+        scopes = listOf("openid", "offline_access", "profile", "email", "groups"),
+        grantTypes = listOf("authorization_code", "refresh_token"),
+    )
 
 context(_: RootScope)
 fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
@@ -46,5 +68,5 @@ fun Grimmory(image: String, database: DatabaseServer<MariaDbUser>) =
           ProbesWithStartup(http("/api/v1/healthcheck"), startupTimeout = 10.minutes)
         }
       }
-      IngressRoute.publishing(Service.exposing(grimmory), at = PublicHost("books"))
+      IngressRoute.publishing(Service.exposing(grimmory), at = host)
     }

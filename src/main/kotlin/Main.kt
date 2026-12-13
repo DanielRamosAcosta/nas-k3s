@@ -7,17 +7,23 @@ import namespaces.arr.prowlarr.Prowlarr
 import namespaces.arr.radarr.Radarr
 import namespaces.arr.slskd.Slskd
 import namespaces.arr.sonarr.Sonarr
+import namespaces.auth.authelia.Authelia
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.valkey.Valkey
 import namespaces.media.beets.Beets
 import namespaces.media.grimmory.Grimmory
+import namespaces.media.grimmory.GrimmoryOidcClient
 import namespaces.media.immich.Immich
+import namespaces.media.immich.ImmichOidcClient
 import namespaces.media.invidious.Invidious
 import namespaces.media.jellyfin.Jellyfin
+import namespaces.media.jellyfin.JellyfinOidcClient
 import namespaces.media.navidrome.Navidrome
 import namespaces.media.seerr.Seerr
+import namespaces.media.seerr.SeerrOidcClient
 import namespaces.media.sftpgo.Sftpgo
+import namespaces.media.sftpgo.SftpgoOidcClient
 import namespaces.monitoring.blackboxexporter.BlackboxExporter
 import namespaces.monitoring.kubestatemetrics.KubeStateMetrics
 import namespaces.monitoring.nodeexporter.NodeExporter
@@ -26,8 +32,6 @@ import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
 import namespaces.system.smtprelay.SmtpRelay
 import platform.NasPolicies
-import platform.OidcProvider
-import platform.PublicHost
 
 fun main() =
     render(NasPolicies) {
@@ -41,9 +45,21 @@ fun main() =
               "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0",
               exporterImage = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
           )
-      // TODO: returned by Authelia(...) once it is ported.
       val mail = SmtpRelay("boky/postfix:v5.2.1")
-      val authelia = OidcProvider(PublicHost("auth"))
+      val authelia =
+          Authelia(
+              "ghcr.io/authelia/authelia:4.39.28",
+              database = postgres,
+              mail = mail,
+              clients =
+                  listOf(
+                      ImmichOidcClient,
+                      SftpgoOidcClient,
+                      JellyfinOidcClient,
+                      GrimmoryOidcClient,
+                      SeerrOidcClient,
+                  ),
+          )
       val mariadb =
           MariaDb(
               "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201",

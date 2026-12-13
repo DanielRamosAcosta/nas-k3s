@@ -8,6 +8,9 @@ import dsl.pod.HostPathType
 import dsl.pod.http
 import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.sealedClientId
+import namespaces.auth.authelia.sealedClientSecret
 import platform.App
 import platform.AppData
 import platform.Gpu
@@ -19,10 +22,24 @@ import platform.PublicHost
 import platform.Variables
 import platform.publishing
 
+private val host = PublicHost("media")
+
+val JellyfinOidcClient =
+    OidcClient(
+        clientId = sealedClientId("JELLYFIN"),
+        clientName = "Jellyfin",
+        clientSecret = sealedClientSecret("JELLYFIN"),
+        consentMode = "implicit",
+        requirePkce = true,
+        pkceChallengeMethod = "S256",
+        redirectUris = host.urls("/sso/OID/redirect/Authelia"),
+        scopes = listOf("openid", "profile", "groups"),
+        tokenEndpointAuthMethod = "client_secret_post",
+    )
+
 context(_: RootScope)
 fun Jellyfin(image: String): ServiceRef =
     App("jellyfin", Namespace.MEDIA) {
-      val host = PublicHost("media")
       val jellyfin = Deployment {
         Container(image) {
           Port(8096)

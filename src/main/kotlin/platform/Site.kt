@@ -6,6 +6,8 @@ const val DOMAIN = "danielramos.me"
 class PublicHost(subdomain: String) {
   val name = "$subdomain.$DOMAIN"
   val url = "https://$name"
+
+  fun urls(vararg paths: String) = paths.map { "$url$it" }
 }
 
 /** Owner of the media library on the NAS: user 1000, group `users`. */

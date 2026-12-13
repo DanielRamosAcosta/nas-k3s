@@ -12,6 +12,10 @@ import dsl.traefik.RateLimit
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import kotlin.time.Duration.Companion.seconds
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.OidcProvider
+import namespaces.auth.authelia.sealedClientId
+import namespaces.auth.authelia.sealedClientSecret
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
@@ -24,7 +28,6 @@ import platform.Exporter
 import platform.GeoBlock
 import platform.MetricsPort
 import platform.Namespace
-import platform.OidcProvider
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
@@ -33,6 +36,19 @@ import platform.Variables
 import platform.publishing
 
 private const val CONFIG_FILE = "/app/config/immich.json"
+
+private val host = PublicHost("photos")
+
+val ImmichOidcClient =
+    OidcClient(
+        clientId = sealedClientId("IMMICH"),
+        clientName = "Immich",
+        clientSecret = sealedClientSecret("IMMICH"),
+        consentMode = "implicit",
+        redirectUris = host.urls("/auth/login", "/user-settings") + "app.immich:///oauth-callback",
+        scopes = listOf("openid", "profile", "email"),
+        tokenEndpointAuthMethod = "client_secret_post",
+    )
 
 context(_: RootScope)
 fun Immich(
@@ -45,7 +61,6 @@ fun Immich(
     mail: Mailer,
 ) =
     App("immich", Namespace.MEDIA) {
-      val host = PublicHost("photos")
       val db = database.login(PostgresUser.IMMICH)
 
       // Immich's default machine-learning URL relies on this Service's name and port, so keep both.
