@@ -8,7 +8,6 @@ local prowlarr = import 'arr/prowlarr/prowlarr.libsonnet';
 local radarr = import 'arr/radarr/radarr.libsonnet';
 local slskd = import 'arr/slskd/slskd.libsonnet';
 local sonarr = import 'arr/sonarr/sonarr.libsonnet';
-local torProxy = import 'arr/tor-proxy/tor-proxy.libsonnet';
 local u = import 'utils.libsonnet';
 
 u.Environment({
@@ -23,6 +22,5 @@ u.Environment({
   },
   jdownloader: jdownloader.new(),
   norznab: norznab.new(),
-  torProxy: torProxy.new(),
   laligaProxy: laligaProxy.new(),
 })
