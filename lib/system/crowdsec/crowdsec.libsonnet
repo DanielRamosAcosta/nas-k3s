@@ -6,6 +6,7 @@ local u = import 'utils.libsonnet';
 local helm = tanka.helm.new(std.thisFile);
 local crowdsecConfig = importstr './config.yaml';
 local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
+local seerrApiWhitelist = importstr './seerr-api-whitelist.yaml';
 
 {
   new():: helm.template('crowdsec', '../../../charts/crowdsec', {
@@ -21,6 +22,11 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
       },
       config: {
         'config.yaml.local': crowdsecConfig,
+        parsers: {
+          's02-enrich': {
+            'seerr-api-whitelist.yaml': seerrApiWhitelist,
+          },
+        },
         scenarios: {
           'couchdb-http-auth-bf.yaml': couchDbConfig,
         },
