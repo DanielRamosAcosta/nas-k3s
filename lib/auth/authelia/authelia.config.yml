@@ -116,6 +116,8 @@ identity_providers:
           - profile
           - email
           - sftpgo
+        # SFTPGo's basic-auth attempt is rejected by Authelia, so it only logs in with post.
+        token_endpoint_auth_method: client_secret_post
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
         client_name: Grafana
