@@ -21,7 +21,7 @@ spec:
     metadata:
       annotations:
         checksum/lapi-configmap: 019312792dae271706ab52bb85f26bec484ac2afe0e1a9262dd06468ea123be2
-        checksum/lapi-secret: 3bd1be734c3a2e8a61d1dfa160999cfbee1a1fec2d1de5e8d281991473637698
+        checksum/lapi-secret: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
@@ -42,12 +42,12 @@ spec:
           valueFrom:
             secretKeyRef:
               key: csLapiSecret
-              name: crowdsec-lapi-secrets
+              name: crowdsec-lapi-sealed-secret
         - name: REGISTRATION_TOKEN
           valueFrom:
             secretKeyRef:
               key: registrationToken
-              name: crowdsec-lapi-secrets
+              name: crowdsec-lapi-sealed-secret
         - name: CUSTOM_HOSTNAME
           valueFrom:
             fieldRef:

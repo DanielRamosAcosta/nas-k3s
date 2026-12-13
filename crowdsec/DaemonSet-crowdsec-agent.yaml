@@ -116,7 +116,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: registrationToken
-              name: crowdsec-lapi-secrets
+              name: crowdsec-lapi-sealed-secret
         - name: USERNAME
           valueFrom:
             fieldRef:
