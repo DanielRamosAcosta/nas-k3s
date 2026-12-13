@@ -1,17 +1,20 @@
 // TODO: temporary Tanka → Kotlin migration tooling, delete with the migration/ directory.
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator
 import java.io.File
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.dataformat.yaml.YAMLFactory
+import tools.jackson.dataformat.yaml.YAMLMapper
+import tools.jackson.dataformat.yaml.YAMLWriteFeature
 
 private val yaml =
-    ObjectMapper(
-            YAMLFactory()
-                .disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
-                .enable(YAMLGenerator.Feature.MINIMIZE_QUOTES)
+    YAMLMapper.builder(
+            YAMLFactory.builder()
+                .disable(YAMLWriteFeature.WRITE_DOC_START_MARKER)
+                .enable(YAMLWriteFeature.MINIMIZE_QUOTES)
+                .build()
         )
         .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+        .build()
 
 private data class Resource(val app: String, val kind: String, val name: String, val body: Any)
 
@@ -38,7 +41,8 @@ private fun readResources(dir: File): List<Resource> =
         }
         .toList()
 
-private val json = ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+private val json =
+    JsonMapper.builder().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build()
 
 /**
  * JSON/YAML files inside ConfigMaps are compared by content, not formatting: Kotlin serializes

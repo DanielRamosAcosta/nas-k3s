@@ -8,7 +8,7 @@ plugins {
 
 repositories { mavenCentral() }
 
-dependencies { implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0") }
+dependencies { implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.0") }
 
 kotlin { jvmToolchain(25) }
 

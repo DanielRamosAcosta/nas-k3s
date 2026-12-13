@@ -1,8 +1,5 @@
 package dsl.helm
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadKind
@@ -10,6 +7,9 @@ import dsl.defaultsFor
 import dsl.networking.ServiceRef
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import java.io.File
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.dataformat.yaml.YAMLMapper
 
 private val helmOutput = YAMLMapper()
 
@@ -80,7 +80,7 @@ private fun helmTemplate(
 ): List<GenericKubernetesResource> {
   // JSON is YAML too, and leaves no string for Helm's YAML 1.1 parser to read as a boolean.
   val valuesFile = File.createTempFile("$chart-values", ".json").apply { deleteOnExit() }
-  ObjectMapper().writeValue(valuesFile, values)
+  JsonMapper().writeValue(valuesFile, values)
   val process =
       ProcessBuilder(
               "helm",

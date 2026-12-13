@@ -9,14 +9,13 @@ repositories {
 }
 
 dependencies {
-  // 8.x moved to Jackson 3; 7.x shares the Jackson 2 the rest of the project uses.
-  implementation(platform("io.fabric8:kubernetes-client-bom:7.9.0"))
+  implementation(platform("io.fabric8:kubernetes-client-bom:8.0.0"))
   implementation("io.fabric8:kubernetes-model-core")
   implementation("io.fabric8:kubernetes-model-apps")
   implementation("io.fabric8:kubernetes-model-batch")
   implementation("io.fabric8:kubernetes-model-rbac")
-  implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.0")
-  implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0")
+  implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
+  implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.0")
 }
 
 kotlin {
