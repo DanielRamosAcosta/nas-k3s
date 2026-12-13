@@ -1,6 +1,6 @@
 ---
 title: "Retoques de wger, Traefik y Synapse"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - cleanup
