@@ -165,7 +165,7 @@
   },
   "norznab": {
     "image": "ghcr.io/danielramosacosta/norznab",
-    "version": "main-8f2d0ee"
+    "version": "main-4f65c5c"
   },
   "laligaProxy": {
     "image": "ghcr.io/danielramosacosta/laliga-proxy",
