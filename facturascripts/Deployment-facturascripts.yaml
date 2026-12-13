@@ -118,6 +118,3 @@ spec:
       - configMap:
           name: config-php
         name: config-php
-      - name: facturascripts-shared-sealed-secret
-        secret:
-          secretName: facturascripts-shared-sealed-secret

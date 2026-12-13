@@ -4,17 +4,8 @@ data:
     global:
       scrape_interval: 30s
     scrape_configs:
-      - job_name: 'kubernetes-apiservers'
-        kubernetes_sd_configs:
-        - role: endpoints
-        scheme: https
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        relabel_configs:
-        - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
-          action: keep
-          regex: default;kubernetes;https
+      # No kubernetes-apiservers job: on k3s every component shares one metrics registry,
+      # so it would scrape exactly the same series as kubernetes-nodes.
       - job_name: 'kubernetes-nodes'
         scheme: https
         tls_config:

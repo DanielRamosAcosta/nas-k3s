@@ -24,20 +24,15 @@ spec:
             secretKeyRef:
               key: USER_PASSWORD
               name: couchdb-create-user-obsidian-sealed-secret
-        - name: COUCHDB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: COUCHDB_PASSWORD
-              name: couchdb-sealed-secret
-        - name: COUCHDB_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: COUCHDB_SECRET
-              name: couchdb-sealed-secret
         - name: COUCHDB_USER
           valueFrom:
             secretKeyRef:
               key: COUCHDB_USER
+              name: couchdb-sealed-secret
+        - name: COUCHDB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: COUCHDB_PASSWORD
               name: couchdb-sealed-secret
         image: docker.io/curlimages/curl:8.23.0
         imagePullPolicy: IfNotPresent

@@ -236,11 +236,6 @@ spec:
             secretKeyRef:
               key: JWT_PUBLIC_KEY
               name: wger-sealed-secret
-        - name: OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: OIDC_CLIENT_SECRET
-              name: wger-sealed-secret
         - name: SECRET_KEY
           valueFrom:
             secretKeyRef:

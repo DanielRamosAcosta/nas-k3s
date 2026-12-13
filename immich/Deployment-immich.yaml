@@ -36,6 +36,11 @@ spec:
             configMapKeyRef:
               key: IMMICH_CONFIG_FILE
               name: immich-config-env
+        - name: IMMICH_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: IMMICH_HOST
+              name: immich-config-env
         - name: IMMICH_LOG_FORMAT
           valueFrom:
             configMapKeyRef:

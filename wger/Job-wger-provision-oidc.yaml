@@ -229,11 +229,6 @@ spec:
             secretKeyRef:
               key: JWT_PUBLIC_KEY
               name: wger-sealed-secret
-        - name: OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: OIDC_CLIENT_SECRET
-              name: wger-sealed-secret
         - name: SECRET_KEY
           valueFrom:
             secretKeyRef:
@@ -246,6 +241,11 @@ spec:
               name: wger-shared-sealed-secret
         - name: TZ
           value: Atlantic/Canary
+        - name: OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: OIDC_CLIENT_SECRET
+              name: wger-sealed-secret
         image: docker.io/wger/server:2.7
         imagePullPolicy: IfNotPresent
         name: provision-oidc

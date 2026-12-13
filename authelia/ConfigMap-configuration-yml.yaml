@@ -35,10 +35,9 @@ data:
     SFTPGo\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST`
     }}'\n        claims_policy: sftpgo\n        consent_mode: 'implicit'\n        redirect_uris:\n
     \         - 'https://cloud.danielramos.me/web/oidc/redirect'\n        scopes:\n
-    \         - openid\n          - profile\n          - email\n          - sftpgo\n
-    \       token_endpoint_auth_method: client_secret_post\n\n      - client_id: '{{
-    env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'\n        client_name:
-    Grafana\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST`
+    \         - openid\n          - profile\n          - email\n          - sftpgo\n\n
+    \     - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID`
+    }}'\n        client_name: Grafana\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST`
     }}'\n        claims_policy: grafana\n        consent_mode: 'implicit'\n        require_pkce:
     true\n        pkce_challenge_method: 'S256'\n        redirect_uris:\n          -
     'https://grafana.danielramos.me/login/generic_oauth'\n        scopes:\n          -
@@ -54,15 +53,20 @@ data:
     'implicit'\n        pkce_challenge_method: 'S256'\n        redirect_uris:\n          -
     'https://books.danielramos.me/oauth2-callback'\n        scopes:\n          - openid\n
     \         - offline_access\n          - profile\n          - email\n          -
-    groups\n        grant_types:\n          - authorization_code\n          - refresh_token\n\n
-    \     - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID`
-    }}'\n        client_name: ArgoCD\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST`
+    groups\n        grant_types:\n          - authorization_code\n          - refresh_token\n
+    \       # 'code' is the default, but Authelia checks offline_access before applying
+    it and\n        # warns on every start (a future error) unless response_types
+    is explicit.\n        response_types:\n          - code\n\n      - client_id:
+    '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID` }}'\n        client_name:
+    ArgoCD\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST`
     }}'\n        claims_policy: argocd\n        consent_mode: 'implicit'\n        redirect_uris:\n
     \         - 'https://argocd.danielramos.me/auth/callback'\n        scopes:\n          -
     openid\n          - email\n          - groups\n          - offline_access\n        grant_types:\n
-    \         - authorization_code\n          - refresh_token\n\n      - client_id:
-    '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID` }}'\n        client_name:
-    FacturaScripts\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST`
+    \         - authorization_code\n          - refresh_token\n        # 'code' is
+    the default, but Authelia checks offline_access before applying it and\n        #
+    warns on every start (a future error) unless response_types is explicit.\n        response_types:\n
+    \         - code\n\n      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID`
+    }}'\n        client_name: FacturaScripts\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST`
     }}'\n        consent_mode: 'implicit'\n        require_pkce: true\n        pkce_challenge_method:
     'S256'\n        redirect_uris:\n          - 'https://facturas.danielramos.me/oidc/callback'\n
     \       scopes:\n          - openid\n          - profile\n          - email\n
@@ -76,15 +80,18 @@ data:
     argocd\n        consent_mode: 'implicit'\n        pkce_challenge_method: 'S256'\n
     \       redirect_uris:\n          - 'http://localhost:8085/auth/callback'\n        scopes:\n
     \         - openid\n          - offline_access\n          - email\n          -
-    groups\n\n      - client_id: 'seerr'\n        client_name: Seerr\n        client_secret:
-    '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST` }}'\n        consent_mode:
-    'implicit'\n        require_pkce: true\n        pkce_challenge_method: 'S256'\n
-    \       redirect_uris:\n          - 'https://seerr.danielramos.me/login'\n          -
-    'https://seerr.danielramos.me/profile/settings/linked-accounts'\n        scopes:\n
-    \         - openid\n          - profile\n          - email\n        token_endpoint_auth_method:
-    client_secret_post\n\n      - client_id: 'wger'\n        client_name: wger\n        client_secret:
-    '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST` }}'\n        consent_mode:
-    'implicit'\n        redirect_uris:\n          - 'https://gym.danielramos.me/account/oidc/authelia/login/callback/'\n
+    groups\n        grant_types:\n          - authorization_code\n          - refresh_token\n
+    \       # 'code' is the default, but Authelia checks offline_access before applying
+    it and\n        # warns on every start (a future error) unless response_types
+    is explicit.\n        response_types:\n          - code\n\n      - client_id:
+    'seerr'\n        client_name: Seerr\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST`
+    }}'\n        consent_mode: 'implicit'\n        require_pkce: true\n        pkce_challenge_method:
+    'S256'\n        redirect_uris:\n          - 'https://seerr.danielramos.me/login'\n
+    \         - 'https://seerr.danielramos.me/profile/settings/linked-accounts'\n
+    \       scopes:\n          - openid\n          - profile\n          - email\n
+    \       token_endpoint_auth_method: client_secret_post\n\n      - client_id: 'wger'\n
+    \       client_name: wger\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST`
+    }}'\n        consent_mode: 'implicit'\n        redirect_uris:\n          - 'https://gym.danielramos.me/account/oidc/authelia/login/callback/'\n
     \       scopes:\n          - openid\n          - profile\n          - email\n
     \       token_endpoint_auth_method: client_secret_post\n"
 kind: ConfigMap

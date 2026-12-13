@@ -37,17 +37,23 @@ spec:
         - containerPort: 3306
           name: mariadb
         readinessProbe:
+          exec:
+            command:
+            - mariadb-admin
+            - ping
+            - --silent
           failureThreshold: 3
           initialDelaySeconds: 5
           periodSeconds: 10
-          tcpSocket:
-            port: 3306
           timeoutSeconds: 5
         startupProbe:
+          exec:
+            command:
+            - mariadb-admin
+            - ping
+            - --silent
           failureThreshold: 30
           periodSeconds: 10
-          tcpSocket:
-            port: 3306
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /config

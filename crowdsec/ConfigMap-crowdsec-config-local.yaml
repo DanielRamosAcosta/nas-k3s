@@ -19,6 +19,13 @@ data:
       host:     postgres.databases.svc.cluster.local
       port:     5432
       sslmode:  disable
+      # Every new agent pod and every new Traefik pod IP registers a new machine/bouncer;
+      # without this the old ones pile up forever.
+      flush:
+        agents_autodelete:
+          login_password: 7d
+        bouncers_autodelete:
+          api_key: 7d
 kind: ConfigMap
 metadata:
   labels:

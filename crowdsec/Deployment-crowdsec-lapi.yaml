@@ -20,7 +20,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/lapi-configmap: 019312792dae271706ab52bb85f26bec484ac2afe0e1a9262dd06468ea123be2
+        checksum/lapi-configmap: f396e4eedbf1e808b094db4e085fb2d84ad8aad20e15d66b8f8db36a74d1da45
         checksum/lapi-secret: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
