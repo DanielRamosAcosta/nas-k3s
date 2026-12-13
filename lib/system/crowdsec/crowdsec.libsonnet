@@ -11,6 +11,12 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
   new():: helm.template('crowdsec', '../../../charts/crowdsec', {
     namespace: 'system',
     values: {
+      // Without this the chart renders crowdsec-lapi-secrets with random values on
+      // every export (its lookup of the live Secret can't reach the cluster), which
+      // publishes them in plain text and restarts the LAPI on each deploy.
+      secrets: {
+        externalSecret: { name: 'crowdsec-lapi-sealed-secret' },
+      },
       config: {
         'config.yaml.local': crowdsecConfig,
         scenarios: {
@@ -86,6 +92,10 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
       },
     },
   }) + {
+    lapiSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-lapi-sealed-secret', {
+      csLapiSecret: secrets.lapiCsLapiSecret,
+      registrationToken: secrets.lapiRegistrationToken,
+    }),
     consoleEnrollmentSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-console-sealed-secret', {
       CROWDSEC_CONSOLE_ENROLLMENT_KEY: secrets.crowdsecConsoleEnrollmentKey,
     }),
