@@ -32,6 +32,11 @@ class ClusterAccessScope internal constructor() {
             .verbs(verbs.toList())
             .build()
   }
+
+  /** Access to URLs of the API server that are no resource, like `/metrics`. */
+  fun AllowUrls(urls: List<String>, vararg verbs: String) {
+    rules += PolicyRule.builder().nonResourceUrLs(urls).verbs(verbs.toList()).build()
+  }
 }
 
 /**

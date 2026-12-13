@@ -73,14 +73,24 @@ fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Wo
   return workload
 }
 
+@K8sDsl
+class StatefulSetScope internal constructor(app: AppScope, defaults: WorkloadDefaults) :
+    PodScope(app, defaults, defaults.name) {
+  /** Null when something else scales it, so that the sync does not fight it. */
+  var replicas: Int? = 1
+  /** The Service exposing the set gives its pods their network identity. */
+  var governedByItsService = false
+}
+
 /** Named after the app, or `<app>-<purpose>`. */
 context(scope: AppScope)
-fun StatefulSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
+fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): Workload {
   val defaults = scope.defaultsFor(WorkloadKind.STATEFUL_SET, workloadName(purpose))
-  val pod = PodScope(scope, defaults, defaults.name).apply(content)
+  val pod = StatefulSetScope(scope, defaults).apply(content)
   val workload = workloadOf(defaults, pod)
 
-  KubeStatefulSet(
+  val statefulSet =
+      KubeStatefulSet(
           scope.chart,
           "statefulset-${workload.name}",
           KubeStatefulSetProps.builder()
@@ -88,7 +98,7 @@ fun StatefulSet(purpose: String? = null, content: PodScope.() -> Unit): Workload
               .spec(
                   StatefulSetSpec.builder()
                       .serviceName(workload.name)
-                      .replicas(1)
+                      .replicas(pod.replicas)
                       .selector(LabelSelector.builder().matchLabels(workload.selector).build())
                       .template(pod.buildTemplate(workload.selector))
                       .updateStrategy(
@@ -100,8 +110,8 @@ fun StatefulSet(purpose: String? = null, content: PodScope.() -> Unit): Workload
               )
               .build(),
       )
-      // The imported schema marks serviceName as required, but the API server accepts it unset.
-      .addJsonPatch(JsonPatch.remove("/spec/serviceName"))
+  // The imported schema marks serviceName as required, but the API server accepts it unset.
+  if (!pod.governedByItsService) statefulSet.addJsonPatch(JsonPatch.remove("/spec/serviceName"))
   return workload
 }
 

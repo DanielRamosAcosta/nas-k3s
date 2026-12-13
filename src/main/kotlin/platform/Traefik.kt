@@ -7,6 +7,16 @@ import dsl.traefik.IngressRouteScope
 import dsl.traefik.MiddlewareRef
 import dsl.traefik.Plugin
 
+/** The community plugins Traefik loads, which the middlewares refer to by [key]. */
+enum class TraefikPlugin(val moduleName: String, val version: String) {
+  /** Synchronous country-based filtering. */
+  GEOBLOCK("github.com/PascalMinder/geoblock", "v0.3.7"),
+  /** Asks CrowdSec's LAPI and blocks the IPs with an active decision. */
+  BOUNCER("github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin", "v1.5.1");
+
+  val key = name.lowercase()
+}
+
 /** Publishes [service] at [at], a host of the NAS domain. */
 context(_: AppScope)
 fun IngressRoute.publishing(
@@ -24,7 +34,7 @@ context(_: AppScope)
 fun GeoBlock(vararg countries: String) =
     Plugin(
         "geoblock-${countries.joinToString("-") { it.lowercase() }}",
-        "geoblock",
+        TraefikPlugin.GEOBLOCK.key,
         mapOf(
             "silentStartUp" to false,
             "allowLocalRequests" to true,

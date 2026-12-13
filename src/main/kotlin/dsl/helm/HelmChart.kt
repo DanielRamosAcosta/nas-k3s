@@ -17,12 +17,34 @@ private val workloadKinds =
         "DaemonSet" to WorkloadKind.DAEMON_SET,
     )
 
+/** Kinds that live outside any namespace, which the chart's namespace must not reach. */
+private val clusterScopedKinds =
+    setOf(
+        "APIService",
+        "ClusterRole",
+        "ClusterRoleBinding",
+        "CustomResourceDefinition",
+        "IngressClass",
+        "MutatingWebhookConfiguration",
+        "Namespace",
+        "PersistentVolume",
+        "PriorityClass",
+        "StorageClass",
+        "ValidatingWebhookConfiguration",
+    )
+
 @K8sDsl
 class HelmChartScope internal constructor(private val scope: AppScope, private val helm: Helm) {
   /** A Service the chart renders, for the apps that talk to it. */
   fun Service(name: String, port: Int): ServiceRef {
     find("Service", name)
     return ServiceRef(name, port, scope.namespace)
+  }
+
+  /** Adds [annotations] to a resource the chart renders. */
+  fun Annotate(kind: String, name: String, annotations: Map<String, String>) {
+    val metadata = find(kind, name).metadata
+    annotations.forEach { (key, value) -> metadata.addAnnotation(key, value) }
   }
 
   /** Leaves out a resource the chart renders but the app does not want. */
@@ -38,15 +60,15 @@ class HelmChartScope internal constructor(private val scope: AppScope, private v
 
 /**
  * The manifests of [chart] at [version] from the Helm repository [repo], rendered with [values] by
- * `helm template` (without the chart's test pods), released as the app. The chart owns the shape of
- * its workloads; of the render's policies, they only get the pod annotations.
+ * `helm template` (with its CRDs, without its test pods), released as the app. The chart owns the
+ * shape of its workloads; of the render's policies, they only get the pod annotations.
  */
 context(scope: AppScope)
 fun <T> HelmChart(
     repo: String,
     chart: String,
     version: String,
-    values: Map<String, Any>,
+    values: Map<String, Any> = emptyMap(),
     content: HelmChartScope.() -> T,
 ): T {
   val helm =
@@ -60,12 +82,13 @@ fun <T> HelmChart(
               .releaseName(scope.name)
               .namespace(scope.namespace)
               .values(values)
-              .helmFlags(listOf("--skip-tests"))
+              .helmFlags(listOf("--skip-tests", "--include-crds"))
               .build(),
       )
   helm.apiObjects.forEach { obj ->
     scope.chart.labels.forEach { (key, value) -> obj.metadata.addLabel(key, value) }
     obj.addPolicyPodAnnotations()
+    if (obj.kind in clusterScopedKinds) obj.addJsonPatch(JsonPatch.remove("/metadata/namespace"))
   }
   return HelmChartScope(scope, helm).content()
 }

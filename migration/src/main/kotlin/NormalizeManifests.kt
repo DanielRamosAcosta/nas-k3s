@@ -31,9 +31,9 @@ private fun readResources(dir: File): List<Resource> =
               kind = doc["kind"].toString(),
               name = metadata["name"].toString(),
               body =
-                  (withoutTankaArtifacts(doc) as MutableMap<String, Any?>).also(
-                      ::canonicalizeConfigFiles
-                  ),
+                  (withoutTankaArtifacts(doc) as MutableMap<String, Any?>)
+                      .also(::withoutNamespaceIfClusterScoped)
+                      .also(::canonicalizeConfigFiles),
           )
         }
         .toList()
@@ -46,6 +46,9 @@ private val json = ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_
  * editor-only key the apps never read.
  */
 @Suppress("UNCHECKED_CAST")
+private fun parsesAsYamlMap(value: Any?) =
+    runCatching { yaml.readValue(value.toString(), Any::class.java) }.getOrNull() is Map<*, *>
+
 private fun canonicalizeConfigFiles(doc: Map<String, Any?>) {
   if (doc["kind"] != "ConfigMap") return
   val data = doc["data"] as? MutableMap<String, Any?> ?: return
@@ -55,7 +58,8 @@ private fun canonicalizeConfigFiles(doc: Map<String, Any?>) {
           "json" -> json
           "yml",
           "yaml" -> yaml
-          else -> return@replaceAll value
+          // Settings embedded as YAML under a plain key (e.g. Argo CD's `oidc.config`).
+          else -> if (parsesAsYamlMap(value)) yaml else return@replaceAll value
         }
     // Some "YAML" files are really templates (e.g. Prowlarr's Go-templated definitions).
     val content =
@@ -78,6 +82,9 @@ private fun quoteTemplateValues(text: String) =
       it.groupValues[1] + json.writeValueAsString(it.groupValues[2])
     }
 
+/** What a chart's `.Release.Service` is under Tanka and under `helm template`. */
+private val helmReleaseServices = setOf("Helmraiser", "Helm")
+
 /**
  * What Tanka adds to a Helm chart's render and cdk8s does not: its `managed-by` label and the
  * explicit nulls of the chart's empty values. The `checksum/` annotations hash the ConfigMaps,
@@ -90,7 +97,7 @@ private fun withoutTankaArtifacts(value: Any?): Any? =
           value
               .filterValues { it != null }
               .filterNot { (key, it) ->
-                key == "app.kubernetes.io/managed-by" && it == "Helmraiser"
+                key == "app.kubernetes.io/managed-by" && it in helmReleaseServices
               }
               .mapValues { (key, it) ->
                 if (key.toString().startsWith("checksum/")) "<checksum>"
@@ -98,8 +105,19 @@ private fun withoutTankaArtifacts(value: Any?): Any? =
               }
               .toMutableMap()
       is List<*> -> value.map(::withoutTankaArtifacts)
+      // Jsonnet writes the large integers of the CRDs as decimals.
+      is Number -> value.toDouble()
       else -> value
     }
+
+/** Kinds outside any namespace: Tanka gives some of them one, which the API server ignores. */
+private val clusterScopedKinds = setOf("IngressClass", "ClusterRole", "ClusterRoleBinding")
+
+@Suppress("UNCHECKED_CAST")
+private fun withoutNamespaceIfClusterScoped(doc: MutableMap<String, Any?>) {
+  if (doc["kind"] in clusterScopedKinds)
+      (doc["metadata"] as? MutableMap<String, Any?>)?.remove("namespace")
+}
 
 private fun write(resources: List<Resource>, out: File) {
   resources.forEach {

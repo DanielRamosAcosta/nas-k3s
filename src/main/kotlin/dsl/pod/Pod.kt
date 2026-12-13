@@ -9,6 +9,7 @@ import imports.k8s.PodSecurityContext
 import imports.k8s.PodSpec
 import imports.k8s.PodTemplateSpec
 import imports.k8s.Toleration
+import kotlin.time.Duration
 
 @K8sDsl
 open class PodScope
@@ -31,6 +32,7 @@ internal constructor(
   private var dnsPolicy: String? = null
   private var tolerations: List<Toleration>? = null
   internal var serviceAccount: String? = null
+  private var terminationGracePeriod: Duration? = null
   private var runAsUser: Int? = null
   private var runAsGroup: Int? = null
   private var fsGroup: Int? = null
@@ -53,6 +55,11 @@ internal constructor(
   fun RunAs(user: Int, group: Int) {
     runAsUser = user
     runAsGroup = group
+  }
+
+  /** How long the pod's containers may take to stop before they are killed. */
+  fun TerminationGracePeriod(period: Duration) {
+    terminationGracePeriod = period
   }
 
   fun FsGroup(group: Int) {
@@ -89,7 +96,7 @@ internal constructor(
         .dnsPolicy(dnsPolicy)
         .tolerations(tolerations)
         .serviceAccountName(serviceAccount)
-        .automountServiceAccountToken(serviceAccount?.let { true })
+        .terminationGracePeriodSeconds(terminationGracePeriod?.inWholeSeconds)
         .enableServiceLinks(defaults.enableServiceLinks)
         .build()
   }

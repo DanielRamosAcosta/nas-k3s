@@ -39,9 +39,25 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
     vars += secret.keys.map { key -> secretVar(key, secret, key) }
   }
 
+  /** One variable per key of [secret] in [keys], named after the key. */
+  fun Secret(secret: SecretRef, keys: Collection<String>) {
+    require(secret.keys.containsAll(keys)) {
+      "Secret '${secret.name}' has no keys ${keys - secret.keys}"
+    }
+    vars += keys.sorted().map { key -> secretVar(key, secret, key) }
+  }
+
   fun Secret(name: String, secret: SecretRef, key: String) {
     require(key in secret.keys) { "Secret '${secret.name}' has no key '$key'" }
     vars += secretVar(name, secret, key)
+  }
+
+  /** [name] with the pod's own namespace (downward API). */
+  fun PodNamespace(name: String) {
+    vars +=
+        valueFrom(name) {
+          fieldRef(ObjectFieldSelector.builder().fieldPath("metadata.namespace").build())
+        }
   }
 
   /** `POD_NAME` with the pod's own name (downward API). */

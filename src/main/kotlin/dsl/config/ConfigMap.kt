@@ -10,10 +10,11 @@ class ConfigMapRef internal constructor(val name: String, val fileName: String)
 
 /** ConfigMap holding a single file of the app's resource directory, keyed by its file name. */
 context(scope: AppScope)
-fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName) { resource(fileName) }
+fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName) { Resource(fileName) }
 
+/** The content of [fileName] in the app's resource directory. */
 context(scope: AppScope)
-private fun resource(fileName: String): String {
+fun Resource(fileName: String): String {
   val resource = "${scope.resourceDir}/$fileName"
   return checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
         "Resource not found: $resource"
@@ -37,16 +38,25 @@ fun ConfigMap(fileName: String, content: () -> String): ConfigMapRef =
       ref
     }
 
-/** ConfigMap [name] with plain values, typically consumed as environment variables. */
+/**
+ * ConfigMap [name] with plain values, typically consumed as environment variables. Several
+ * workloads may share it by declaring the very same values.
+ */
 context(scope: AppScope)
 internal fun ValuesConfigMap(name: String, values: Map<String, Any>): List<String> {
-  KubeConfigMap(
-      scope.chart,
-      "configmap-$name",
-      KubeConfigMapProps.builder()
-          .metadata(ObjectMeta.builder().name(name).build())
-          .data(values.mapValues { it.value.toString() })
-          .build(),
-  )
+  val data = values.mapValues { it.value.toString() }
+  val declared =
+      scope.once("valuesconfigmap:$name") {
+        KubeConfigMap(
+            scope.chart,
+            "configmap-$name",
+            KubeConfigMapProps.builder()
+                .metadata(ObjectMeta.builder().name(name).build())
+                .data(data)
+                .build(),
+        )
+        data
+      }
+  check(declared == data) { "ConfigMap '$name' declared twice with different values" }
   return values.keys.sorted()
 }

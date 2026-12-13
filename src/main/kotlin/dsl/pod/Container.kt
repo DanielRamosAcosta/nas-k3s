@@ -6,6 +6,9 @@ import imports.k8s.Capabilities
 import imports.k8s.Container
 import imports.k8s.ContainerPort
 import imports.k8s.EnvVar
+import imports.k8s.ExecAction
+import imports.k8s.Lifecycle
+import imports.k8s.LifecycleHandler
 import imports.k8s.Probe
 import imports.k8s.Quantity
 import imports.k8s.ResourceRequirements
@@ -39,6 +42,9 @@ internal constructor(
   private var runtimeDefaultSeccomp = false
   private var privileged: Boolean? = null
   private var readOnlyRootFilesystem: Boolean? = null
+  private var nonRoot: Boolean? = null
+  private var postStart: List<String>? = null
+  private var preStop: List<String>? = null
   private val requests = mutableMapOf<String, Quantity>()
   private val limits = mutableMapOf<String, Quantity>()
   private var readiness: ((() -> Int) -> Probe)? = null
@@ -99,6 +105,21 @@ internal constructor(
     readOnlyRootFilesystem = true
   }
 
+  /** Refuses to start if the image would run as root. */
+  fun NonRoot() {
+    nonRoot = true
+  }
+
+  /** Runs [command] in the container right after it starts. */
+  fun PostStart(vararg command: String) {
+    postStart = command.toList()
+  }
+
+  /** Runs [command] in the container before it is stopped. */
+  fun PreStop(vararg command: String) {
+    preStop = command.toList()
+  }
+
   fun Readiness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
     readiness = { mainPort -> probe(action, timing, mainPort) }
   }
@@ -143,6 +164,7 @@ internal constructor(
                   .ifEmpty { null }
           )
           .securityContext(buildSecurityContext())
+          .lifecycle(buildLifecycle())
           .resources(
               if (requests.isEmpty() && limits.isEmpty()) null
               else
@@ -158,7 +180,13 @@ internal constructor(
 
   private fun buildSecurityContext(): SecurityContext? =
       if (
-          listOf(allowPrivilegeEscalation, privileged, readOnlyRootFilesystem, keptCapabilities)
+          listOf(
+                  allowPrivilegeEscalation,
+                  privileged,
+                  readOnlyRootFilesystem,
+                  keptCapabilities,
+                  nonRoot,
+              )
               .all { it == null } && !runtimeDefaultSeccomp
       )
           null
@@ -176,7 +204,19 @@ internal constructor(
               )
               .privileged(privileged)
               .readOnlyRootFilesystem(readOnlyRootFilesystem)
+              .runAsNonRoot(nonRoot)
               .build()
+
+  private fun buildLifecycle(): Lifecycle? =
+      if (postStart == null && preStop == null) null
+      else
+          Lifecycle.builder()
+              .postStart(postStart?.let(::execHandler))
+              .preStop(preStop?.let(::execHandler))
+              .build()
+
+  private fun execHandler(command: List<String>) =
+      LifecycleHandler.builder().exec(ExecAction.builder().command(command).build()).build()
 
   private fun mainPort(): Int =
       checkNotNull(ports.firstOrNull()) { "Container '$name' has no port for its probes" }.number

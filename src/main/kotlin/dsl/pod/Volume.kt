@@ -18,6 +18,7 @@ enum class HostPathType(internal val value: String) {
   FILE("File"),
 }
 
+/** Mounts of the same host path, in any container of the pod, share one volume. */
 class HostPathVolume
 internal constructor(private val path: String, name: String?, private val type: HostPathType?) :
     Volume(name) {
@@ -26,6 +27,11 @@ internal constructor(private val path: String, name: String?, private val type: 
           .name(name)
           .hostPath(HostPathVolumeSource.builder().path(path).type(type?.value).build())
           .build()
+
+  override fun equals(other: Any?) =
+      other is HostPathVolume && path == other.path && name == other.name && type == other.type
+
+  override fun hashCode() = path.hashCode()
 }
 
 class ConfigMapVolume internal constructor(private val configMap: ConfigMapRef, name: String?) :
@@ -48,6 +54,10 @@ class SecretVolume internal constructor(private val secret: SecretRef) : Volume(
           .name(name)
           .secret(SecretVolumeSource.builder().secretName(secret.name).build())
           .build()
+
+  override fun equals(other: Any?) = other is SecretVolume && secret.name == other.secret.name
+
+  override fun hashCode() = secret.name.hashCode()
 }
 
 fun hostPath(path: String, name: String? = null, type: HostPathType? = null) =

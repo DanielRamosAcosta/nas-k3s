@@ -46,6 +46,11 @@ class MountsScope internal constructor(internal val container: ContainerScope) {
         MountPoint(configMap.asVolume(), "$directory/${configMap.fileName}", configMap.fileName)
   }
 
+  /** Every key of [secret], as a file inside [directory]. */
+  fun Files(secret: SecretRef, directory: String) {
+    container.mounts += MountPoint(SecretVolume(secret), directory)
+  }
+
   /** The single key of [secret], as a file inside [directory]. */
   fun File(secret: SecretRef, directory: String) {
     val fileName = secret.keys.single()

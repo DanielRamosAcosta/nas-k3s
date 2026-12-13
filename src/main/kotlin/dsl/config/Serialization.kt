@@ -65,6 +65,10 @@ fun toIni(value: Any, naming: Naming = Naming.AS_DECLARED): String =
 fun toJson(value: Any, naming: Naming = Naming.AS_DECLARED): String =
     json.withNaming(naming).writeValueAsString(value) + "\n"
 
+/** A configuration object as a single line of JSON, e.g. for a command-line argument. */
+fun toCompactJson(value: Any, naming: Naming = Naming.AS_DECLARED): String =
+    json.withNaming(naming).without(SerializationFeature.INDENT_OUTPUT).writeValueAsString(value)
+
 /**
  * A YAML value written as is, without the quotes every string gets: for a template expression that
  * must expand into YAML syntax itself, like a multi-line block.

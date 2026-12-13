@@ -29,7 +29,7 @@ fun MountsScope.Template(
 ) = mountTemplate(with(container.app) { ConfigMap(template) { content } }, at, env)
 
 /** A placeholder the `render-config` init container fills from the template's env [variable]. */
-fun templateVar(variable: String) = "$$variable"
+fun templateVar(variable: String) = "\${$variable}"
 
 /** The placeholder of a sealed [key], which the template's env gets from its SealedSecret. */
 fun templateVar(key: SealedKey) = templateVar(key.key)
