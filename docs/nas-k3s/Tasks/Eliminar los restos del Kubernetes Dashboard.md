@@ -1,6 +1,6 @@
 ---
 title: "Eliminar los restos del Kubernetes Dashboard"
-status: In Progress
+status: Done
 priority: 1
 labels:
   - security
@@ -49,3 +49,5 @@ Se borran a mano con `kubectl delete` (no hay nada que podar vía GitOps). En el
 - **Borrado (2026-12-13)**: `ClusterRoleBinding/admin-user`, `ClusterRoleBinding/kubernetes-dashboard-metrics-scraper`, `ClusterRole/kubernetes-dashboard-metrics-scraper` y las 12 CRDs `*.configuration.konghq.com`. Las CRDs tienen copia en el scratchpad de la sesión (`kong-crds-backup.yaml`). Los 3 objetos RBAC se borraron sin copia por un fallo del comando de backup (zsh no parte variables por espacios); no tenían datos propios y su contenido era roleRef `cluster-admin`/`kubernetes-dashboard-metrics-scraper` con subjects en `ns/dashboard`.
 - **Verificación**: el barrido posterior no encuentra nada; las 46 Applications siguen Synced/Healthy, ningún pod fuera de Running/Completed y el total de reinicios no cambió (91).
 - **Repo**: README (servicio, fila del chart 7.13.0, `lib/dashboard/` del árbol, y de paso el "forward-auth" de Authelia, quitado en #444), AGENTS.md (lista de charts, ahora la real: Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) y el filtro de CSRF del Dashboard en `scripts/golden-diff.sh`.
+- **Por qué ArgoCD no los podó**: el finalizer `resources-finalizer.argocd.argoproj.io` (borrado en cascada al eliminar una Application) se añadió en #48 (2026-03-22), tres días después de quitar el Dashboard en #27; su Application se borró sin arrastrar sus recursos. Las CRDs de Kong son de 2025-08-07, de la época de `tk apply`, y ArgoCD nunca las rastreó.
+- **De paso**: borrado también el ConfigMap huérfano `auth/satph-config-env` (tracking-id `satph:…`, servicio quitado en `115407a` el 2026-03-16, antes de #48, mismo motivo). Solo tenía `AUTHELIA_BASE_URL`; copia en el scratchpad (`satph-config-env-backup.yaml`). Authelia sigue Synced/Healthy.
