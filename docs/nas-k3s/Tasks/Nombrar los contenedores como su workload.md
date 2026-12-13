@@ -1,6 +1,6 @@
 ---
 title: "Nombrar los contenedores como su workload"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - cleanup
