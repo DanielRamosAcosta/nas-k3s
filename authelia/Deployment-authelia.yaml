@@ -216,11 +216,11 @@ spec:
       - configMap:
           name: configuration-yml
         name: configuration-yml
+      - emptyDir: {}
+        name: rendered
       - name: authelia-rsa-2048-key-sealed-secret
         secret:
           secretName: authelia-rsa-2048-key-sealed-secret
       - configMap:
           name: users-database-yml
         name: users-database-yml
-      - emptyDir: {}
-        name: rendered
