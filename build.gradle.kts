@@ -16,6 +16,7 @@ dependencies {
   implementation("io.fabric8:kubernetes-model-rbac")
   implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
   implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.0")
+  implementation("org.yaml:snakeyaml:2.4")
 }
 
 kotlin {

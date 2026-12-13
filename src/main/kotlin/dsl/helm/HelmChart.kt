@@ -7,10 +7,35 @@ import dsl.config.toCompactJson
 import dsl.defaultsFor
 import dsl.networking.ServiceRef
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
-import tools.jackson.databind.JsonNode
-import tools.jackson.dataformat.yaml.YAMLMapper
+import org.yaml.snakeyaml.DumperOptions
+import org.yaml.snakeyaml.LoaderOptions
+import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.constructor.SafeConstructor
+import org.yaml.snakeyaml.nodes.Tag
+import org.yaml.snakeyaml.representer.Representer
+import org.yaml.snakeyaml.resolver.Resolver
+import tools.jackson.databind.json.JsonMapper
 
-private val helmOutput = YAMLMapper()
+/**
+ * Kubernetes reads manifests as YAML 1.1, where `yes` and `on` are booleans and `0644` is octal, so
+ * the chart's output is read the same way, not as Jackson's YAML 1.2. Timestamps stay strings, as
+ * they reach the API server.
+ */
+private object KubernetesYamlResolver : Resolver() {
+  override fun addImplicitResolvers() {
+    addImplicitResolver(Tag.BOOL, BOOL, "yYnNtTfFoO")
+    addImplicitResolver(Tag.INT, INT, "-+0123456789")
+    addImplicitResolver(Tag.FLOAT, FLOAT, "-+0123456789.")
+    addImplicitResolver(Tag.MERGE, MERGE, "<")
+    addImplicitResolver(Tag.NULL, NULL, "~nN\u0000")
+    addImplicitResolver(Tag.NULL, EMPTY, null)
+  }
+}
+
+/** The CRDs of some charts (Traefik's) are larger than SnakeYAML's default 3 MB. */
+private val helmOutputLimits = LoaderOptions().apply { codePointLimit = 64 * 1024 * 1024 }
+
+private val helmOutputMapper = JsonMapper()
 
 private val workloadKinds =
     mapOf(
@@ -99,13 +124,18 @@ private fun helmTemplate(
   process.outputStream.bufferedWriter().use { it.write(toCompactJson(values)) }
   val output = process.inputStream.bufferedReader().readText()
   check(process.waitFor() == 0) { "helm template of chart '$chart' for '${scope.name}' failed" }
+  val yaml =
+      Yaml(
+          SafeConstructor(helmOutputLimits),
+          Representer(DumperOptions()),
+          DumperOptions(),
+          helmOutputLimits,
+          KubernetesYamlResolver,
+      )
   // Templates that render nothing still leave their empty document behind.
-  return helmOutput
-      .readerFor(JsonNode::class.java)
-      .readValues<JsonNode?>(output)
-      .readAll()
-      .filter { it?.isObject == true }
-      .map { helmOutput.treeToValue(it, GenericKubernetesResource::class.java) }
+  return yaml.loadAll(output).filterIsInstance<Map<*, *>>().map {
+    helmOutputMapper.convertValue(it, GenericKubernetesResource::class.java)
+  }
 }
 
 context(scope: AppScope)
