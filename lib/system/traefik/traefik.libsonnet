@@ -24,24 +24,15 @@ local helm = tanka.helm.new(std.thisFile);
       // Let's Encrypt ACME resolver (DNS-01 via Cloudflare API). Issues the
       // `*.danielramos.me` wildcard used by the default TLSStore, which serves
       // both gray-cloud (e.g. photos.danielramos.me) and orange-proxied services.
-      additionalArguments: [
-        '--certificatesresolvers.letsencrypt.acme.email=danielramosacosta1@gmail.com',
-        '--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json',
-        '--certificatesresolvers.letsencrypt.acme.dnschallenge=true',
-        '--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare',
-        // Trust Cloudflare edges as proxies so X-Forwarded-For reflects the
-        // real client IP for orange-proxied hostnames (logs, rate limits,
-        // Crowdsec detection).
-        '--entryPoints.websecure.forwardedHeaders.trustedIPs=' + std.join(',', cloudflare.allCidrs),
-        '--entryPoints.web.forwardedHeaders.trustedIPs=' + std.join(',', cloudflare.allCidrs),
-        // Raise the read timeout from Traefik's 60s default. `readTimeout`
-        // bounds reading the *entire* request including the body, so the
-        // default silently kills any upload that takes longer than a minute
-        // to transfer — e.g. large immich video uploads (a 1.35GiB clip can
-        // never finish in 60s on a home uplink, and even ~120MB clips hit it).
-        // 1h gives ample headroom; large uploads are the only long requests.
-        '--entryPoints.websecure.transport.respondingTimeouts.readTimeout=3600s',
-      ],
+      certificatesResolvers: {
+        letsencrypt: {
+          acme: {
+            email: 'danielramosacosta1@gmail.com',
+            storage: '/acme/acme.json',
+            dnsChallenge: { provider: 'cloudflare' },
+          },
+        },
+      },
       // Community plugins loaded by Traefik.
       //   - `geoblock` provides synchronous country-based filtering.
       //   - `bouncer` consults Crowdsec LAPI to block IPs with active
@@ -69,18 +60,11 @@ local helm = tanka.helm.new(std.thisFile);
           },
         },
       ],
-      // The chart always creates a volume named `persistence.name` mounted at
-      // `persistence.path`. We park its default emptyDir at /var/unused and
-      // mount our real hostPath-backed /data via additionalVolumes below, so
-      // acme.json persists across pod restarts under /data/traefik on the NAS.
-      persistence: {
-        name: 'unused-data',
-        path: '/var/unused',
-      },
       deployment+: {
         additionalVolumes: [
           {
-            name: 'data',
+            // acme.json, so the certificate survives pod restarts.
+            name: 'acme',
             hostPath: {
               path: '/data/traefik',
               type: 'DirectoryOrCreate',
@@ -98,8 +82,8 @@ local helm = tanka.helm.new(std.thisFile);
       },
       additionalVolumeMounts: [
         {
-          name: 'data',
-          mountPath: '/data',
+          name: 'acme',
+          mountPath: '/acme',
         },
         {
           name: 'crowdsec-bouncer-key-sealed-secret',
@@ -117,6 +101,20 @@ local helm = tanka.helm.new(std.thisFile);
               },
             },
           },
+          forwardedHeaders: { trustedIPs: cloudflare.allCidrs },
+        },
+        websecure: {
+          // Trust Cloudflare edges as proxies so X-Forwarded-For reflects the
+          // real client IP for orange-proxied hostnames (logs, rate limits,
+          // Crowdsec detection).
+          forwardedHeaders: { trustedIPs: cloudflare.allCidrs },
+          // Raise the read timeout from Traefik's 60s default. `readTimeout`
+          // bounds reading the *entire* request including the body, so the
+          // default silently kills any upload that takes longer than a minute
+          // to transfer — e.g. large immich video uploads (a 1.35GiB clip can
+          // never finish in 60s on a home uplink, and even ~120MB clips hit it).
+          // 1h gives ample headroom; large uploads are the only long requests.
+          transport: { respondingTimeouts: { readTimeout: '3600s' } },
         },
       },
       logs: {
