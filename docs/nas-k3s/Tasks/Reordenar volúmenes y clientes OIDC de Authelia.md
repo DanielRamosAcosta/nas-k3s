@@ -1,6 +1,6 @@
 ---
 title: "Reordenar volúmenes y clientes OIDC de Authelia"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - auth
@@ -28,9 +28,15 @@ Cambio cosmético en Authelia, sin efecto funcional: reordenar los volúmenes de
 
 ## Acceptance Criteria
 
-- [ ] #1 Volúmenes y clientes en el orden pedido, sin cambiar su contenido
-- [ ] #2 Authelia arranca sana tras el reinicio y el login OIDC sigue funcionando
+- [x] #1 Volúmenes y clientes en el orden pedido, sin cambiar su contenido
+- [x] #2 Authelia arranca sana tras el reinicio y el login OIDC sigue funcionando
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+PR #476 (`c079f5a`).
+
+- Los clientes se reordenaron moviendo bloques enteros: el fichero tiene exactamente las mismas líneas (comparadas ordenadas), solo en otro orden. El diff del `tk export` solo mueve el emptyDir `rendered` en el Deployment y los bloques del ConfigMap.
+- Authelia se reinició una vez: `Startup complete` y sin errores en Loki, solo el aviso de siempre de `access_control`. La Application está `Synced`/`Healthy`.
+- Login OIDC verificado en Immich por el usuario, ya con el orden de clientes posterior de [[Alinear el código con las convenciones nuevas]].
