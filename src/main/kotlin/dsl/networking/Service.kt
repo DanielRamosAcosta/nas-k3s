@@ -3,12 +3,12 @@ package dsl.networking
 import dsl.AppScope
 import dsl.workloads.Workload
 import dsl.workloads.workloadName
-import imports.k8s.IntOrString
-import imports.k8s.KubeService
-import imports.k8s.KubeServiceProps
-import imports.k8s.ObjectMeta
-import imports.k8s.ServicePort
-import imports.k8s.ServiceSpec
+import org.cdk8s.plus33.k8s.IntOrString
+import org.cdk8s.plus33.k8s.KubeService
+import org.cdk8s.plus33.k8s.KubeServiceProps
+import org.cdk8s.plus33.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.ServicePort
+import org.cdk8s.plus33.k8s.ServiceSpec
 
 class ServiceRef internal constructor(val name: String, val port: Int, val namespace: String) {
   val host = "$name.$namespace.svc.cluster.local"

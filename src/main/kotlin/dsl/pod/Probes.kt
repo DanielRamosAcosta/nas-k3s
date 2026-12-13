@@ -1,12 +1,12 @@
 package dsl.pod
 
-import imports.k8s.ExecAction
-import imports.k8s.HttpGetAction
-import imports.k8s.HttpHeader
-import imports.k8s.IntOrString
-import imports.k8s.Probe
-import imports.k8s.TcpSocketAction
 import kotlin.time.Duration
+import org.cdk8s.plus33.k8s.ExecAction
+import org.cdk8s.plus33.k8s.HttpGetAction
+import org.cdk8s.plus33.k8s.HttpHeader
+import org.cdk8s.plus33.k8s.IntOrString
+import org.cdk8s.plus33.k8s.Probe
+import org.cdk8s.plus33.k8s.TcpSocketAction
 
 /** What a probe checks. Without an explicit port it targets the container's main (first) port. */
 fun interface ProbeAction {

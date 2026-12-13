@@ -1,16 +1,16 @@
 package dsl.pod
 
 import dsl.K8sDsl
-import imports.k8s.KubeRole
-import imports.k8s.KubeRoleBinding
-import imports.k8s.KubeRoleBindingProps
-import imports.k8s.KubeRoleProps
-import imports.k8s.KubeServiceAccount
-import imports.k8s.KubeServiceAccountProps
-import imports.k8s.ObjectMeta
-import imports.k8s.PolicyRule
-import imports.k8s.RoleRef
-import imports.k8s.Subject
+import org.cdk8s.plus33.k8s.KubeRole
+import org.cdk8s.plus33.k8s.KubeRoleBinding
+import org.cdk8s.plus33.k8s.KubeRoleBindingProps
+import org.cdk8s.plus33.k8s.KubeRoleProps
+import org.cdk8s.plus33.k8s.KubeServiceAccount
+import org.cdk8s.plus33.k8s.KubeServiceAccountProps
+import org.cdk8s.plus33.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.PolicyRule
+import org.cdk8s.plus33.k8s.RoleRef
+import org.cdk8s.plus33.k8s.Subject
 
 @K8sDsl
 class NamespaceAccessScope internal constructor() {

@@ -7,21 +7,21 @@ import dsl.WorkloadKind
 import dsl.defaultsFor
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
-import imports.k8s.DaemonSetSpec
-import imports.k8s.DaemonSetUpdateStrategy
-import imports.k8s.DeploymentSpec
-import imports.k8s.DeploymentStrategy as K8sDeploymentStrategy
-import imports.k8s.KubeDaemonSet
-import imports.k8s.KubeDaemonSetProps
-import imports.k8s.KubeDeployment
-import imports.k8s.KubeDeploymentProps
-import imports.k8s.KubeStatefulSet
-import imports.k8s.KubeStatefulSetProps
-import imports.k8s.LabelSelector
-import imports.k8s.ObjectMeta
-import imports.k8s.StatefulSetSpec
-import imports.k8s.StatefulSetUpdateStrategy
 import org.cdk8s.JsonPatch
+import org.cdk8s.plus33.k8s.DaemonSetSpec
+import org.cdk8s.plus33.k8s.DaemonSetUpdateStrategy
+import org.cdk8s.plus33.k8s.DeploymentSpec
+import org.cdk8s.plus33.k8s.DeploymentStrategy as K8sDeploymentStrategy
+import org.cdk8s.plus33.k8s.KubeDaemonSet
+import org.cdk8s.plus33.k8s.KubeDaemonSetProps
+import org.cdk8s.plus33.k8s.KubeDeployment
+import org.cdk8s.plus33.k8s.KubeDeploymentProps
+import org.cdk8s.plus33.k8s.KubeStatefulSet
+import org.cdk8s.plus33.k8s.KubeStatefulSetProps
+import org.cdk8s.plus33.k8s.LabelSelector
+import org.cdk8s.plus33.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.StatefulSetSpec
+import org.cdk8s.plus33.k8s.StatefulSetUpdateStrategy
 
 /** A long-running workload: what a Service needs to select and expose it. */
 class Workload

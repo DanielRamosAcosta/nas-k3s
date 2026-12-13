@@ -2,9 +2,9 @@ package dsl.config
 
 import dsl.AppScope
 import dsl.toDnsLabel
-import imports.k8s.KubeConfigMap
-import imports.k8s.KubeConfigMapProps
-import imports.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.KubeConfigMap
+import org.cdk8s.plus33.k8s.KubeConfigMapProps
+import org.cdk8s.plus33.k8s.ObjectMeta
 
 class ConfigMapRef internal constructor(val name: String, val fileName: String)
 

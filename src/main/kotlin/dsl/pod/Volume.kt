@@ -2,11 +2,11 @@ package dsl.pod
 
 import dsl.config.ConfigMapRef
 import dsl.config.SecretRef
-import imports.k8s.ConfigMapVolumeSource
-import imports.k8s.EmptyDirVolumeSource
-import imports.k8s.HostPathVolumeSource
-import imports.k8s.SecretVolumeSource
-import imports.k8s.Volume as K8sVolume
+import org.cdk8s.plus33.k8s.ConfigMapVolumeSource
+import org.cdk8s.plus33.k8s.EmptyDirVolumeSource
+import org.cdk8s.plus33.k8s.HostPathVolumeSource
+import org.cdk8s.plus33.k8s.SecretVolumeSource
+import org.cdk8s.plus33.k8s.Volume as K8sVolume
 
 sealed class Volume(internal open val name: String?) {
   internal abstract fun build(name: String): K8sVolume

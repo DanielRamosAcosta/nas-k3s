@@ -1,18 +1,18 @@
 package dsl.pod
 
 import dsl.K8sDsl
-import imports.k8s.KubeClusterRole
-import imports.k8s.KubeClusterRoleBinding
-import imports.k8s.KubeClusterRoleBindingProps
-import imports.k8s.KubeClusterRoleProps
-import imports.k8s.KubeServiceAccount
-import imports.k8s.KubeServiceAccountProps
-import imports.k8s.ObjectMeta
-import imports.k8s.PolicyRule
-import imports.k8s.RoleRef
-import imports.k8s.Subject
 import org.cdk8s.ApiObject
 import org.cdk8s.JsonPatch
+import org.cdk8s.plus33.k8s.KubeClusterRole
+import org.cdk8s.plus33.k8s.KubeClusterRoleBinding
+import org.cdk8s.plus33.k8s.KubeClusterRoleBindingProps
+import org.cdk8s.plus33.k8s.KubeClusterRoleProps
+import org.cdk8s.plus33.k8s.KubeServiceAccount
+import org.cdk8s.plus33.k8s.KubeServiceAccountProps
+import org.cdk8s.plus33.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.PolicyRule
+import org.cdk8s.plus33.k8s.RoleRef
+import org.cdk8s.plus33.k8s.Subject
 
 @K8sDsl
 class ClusterAccessScope internal constructor() {

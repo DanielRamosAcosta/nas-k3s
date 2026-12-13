@@ -3,11 +3,11 @@ package dsl.pod
 import dsl.K8sDsl
 import dsl.config.SecretRef
 import dsl.config.ValuesConfigMap
-import imports.k8s.ConfigMapKeySelector
-import imports.k8s.EnvVar
-import imports.k8s.EnvVarSource
-import imports.k8s.ObjectFieldSelector
-import imports.k8s.SecretKeySelector
+import org.cdk8s.plus33.k8s.ConfigMapKeySelector
+import org.cdk8s.plus33.k8s.EnvVar
+import org.cdk8s.plus33.k8s.EnvVarSource
+import org.cdk8s.plus33.k8s.ObjectFieldSelector
+import org.cdk8s.plus33.k8s.SecretKeySelector
 
 @K8sDsl
 class EnvScope internal constructor(internal val container: ContainerScope) {

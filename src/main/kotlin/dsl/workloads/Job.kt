@@ -6,14 +6,14 @@ import dsl.WorkloadDefaults
 import dsl.WorkloadKind
 import dsl.defaultsFor
 import dsl.pod.PodScope
-import imports.k8s.CronJobSpec
-import imports.k8s.JobSpec
-import imports.k8s.JobTemplateSpec
-import imports.k8s.KubeCronJob
-import imports.k8s.KubeCronJobProps
-import imports.k8s.KubeJob
-import imports.k8s.KubeJobProps
-import imports.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.CronJobSpec
+import org.cdk8s.plus33.k8s.JobSpec
+import org.cdk8s.plus33.k8s.JobTemplateSpec
+import org.cdk8s.plus33.k8s.KubeCronJob
+import org.cdk8s.plus33.k8s.KubeCronJobProps
+import org.cdk8s.plus33.k8s.KubeJob
+import org.cdk8s.plus33.k8s.KubeJobProps
+import org.cdk8s.plus33.k8s.ObjectMeta
 
 enum class RestartPolicy(val value: String) {
   ON_FAILURE("OnFailure"),

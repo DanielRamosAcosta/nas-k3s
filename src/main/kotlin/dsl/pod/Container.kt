@@ -2,19 +2,19 @@ package dsl.pod
 
 import dsl.AppScope
 import dsl.K8sDsl
-import imports.k8s.Capabilities
-import imports.k8s.Container
-import imports.k8s.ContainerPort
-import imports.k8s.EnvVar
-import imports.k8s.ExecAction
-import imports.k8s.Lifecycle
-import imports.k8s.LifecycleHandler
-import imports.k8s.Probe
-import imports.k8s.Quantity
-import imports.k8s.ResourceRequirements
-import imports.k8s.SeccompProfile
-import imports.k8s.SecurityContext
-import imports.k8s.VolumeMount
+import org.cdk8s.plus33.k8s.Capabilities
+import org.cdk8s.plus33.k8s.Container
+import org.cdk8s.plus33.k8s.ContainerPort
+import org.cdk8s.plus33.k8s.EnvVar
+import org.cdk8s.plus33.k8s.ExecAction
+import org.cdk8s.plus33.k8s.Lifecycle
+import org.cdk8s.plus33.k8s.LifecycleHandler
+import org.cdk8s.plus33.k8s.Probe
+import org.cdk8s.plus33.k8s.Quantity
+import org.cdk8s.plus33.k8s.ResourceRequirements
+import org.cdk8s.plus33.k8s.SeccompProfile
+import org.cdk8s.plus33.k8s.SecurityContext
+import org.cdk8s.plus33.k8s.VolumeMount
 
 data class NamedPort(val name: String, val number: Int, val udp: Boolean = false)
 

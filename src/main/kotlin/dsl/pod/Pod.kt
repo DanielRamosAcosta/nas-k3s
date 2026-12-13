@@ -4,12 +4,12 @@ import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.toDnsLabel
-import imports.k8s.ObjectMeta
-import imports.k8s.PodSecurityContext
-import imports.k8s.PodSpec
-import imports.k8s.PodTemplateSpec
-import imports.k8s.Toleration
 import kotlin.time.Duration
+import org.cdk8s.plus33.k8s.ObjectMeta
+import org.cdk8s.plus33.k8s.PodSecurityContext
+import org.cdk8s.plus33.k8s.PodSpec
+import org.cdk8s.plus33.k8s.PodTemplateSpec
+import org.cdk8s.plus33.k8s.Toleration
 
 @K8sDsl
 open class PodScope
