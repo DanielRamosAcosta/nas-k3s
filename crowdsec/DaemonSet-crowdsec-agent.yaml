@@ -18,7 +18,7 @@ spec:
     metadata:
       annotations:
         checksum/acquis-configmap: 10cc7b46398a71cf0b25eac2c8c89d283970beffd4676ecf2cd28b9d1c7d404b
-        checksum/agent-configmap: 747194116ced3339df7ee4cfe27f4c999ca500125dfe0716ad1429dab473eeed
+        checksum/agent-configmap: d29eadadeff4c5ba4c3c7d8805495edeae9924fc9adb943cab4aed90066efce5
         prometheus.io/port: "6060"
         prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
@@ -91,6 +91,9 @@ spec:
         volumeMounts:
         - mountPath: /tmp_config
           name: crowdsec-config
+        - mountPath: /etc/crowdsec/parsers/s02-enrich/seerr-api-whitelist.yaml
+          name: crowdsec-parsers-s02-enrich-seerr-api-whitelist
+          subPath: seerr-api-whitelist.yaml
         - mountPath: /etc/crowdsec/scenarios/couchdb-http-auth-bf.yaml
           name: crowdsec-scenarios-couchdb-http-auth-bf
           subPath: couchdb-http-auth-bf.yaml
@@ -152,6 +155,12 @@ spec:
       - hostPath:
           path: /var/log
         name: varlog
+      - configMap:
+          items:
+          - key: seerr-api-whitelist.yaml
+            path: seerr-api-whitelist.yaml
+          name: crowdsec-parsers-s02-enrich
+        name: crowdsec-parsers-s02-enrich-seerr-api-whitelist
       - configMap:
           items:
           - key: couchdb-http-auth-bf.yaml

@@ -120,6 +120,7 @@
     "crowdsec/ConfigMap-acquis-configmap.yaml": "environments/system/main.jsonnet",
     "crowdsec/ConfigMap-crowdsec-config-local.yaml": "environments/system/main.jsonnet",
     "crowdsec/ConfigMap-crowdsec-docker-start-script-configmap.yaml": "environments/system/main.jsonnet",
+    "crowdsec/ConfigMap-crowdsec-parsers-s02-enrich.yaml": "environments/system/main.jsonnet",
     "crowdsec/ConfigMap-crowdsec-scenarios.yaml": "environments/system/main.jsonnet",
     "crowdsec/DaemonSet-crowdsec-agent.yaml": "environments/system/main.jsonnet",
     "crowdsec/Deployment-crowdsec-lapi.yaml": "environments/system/main.jsonnet",
