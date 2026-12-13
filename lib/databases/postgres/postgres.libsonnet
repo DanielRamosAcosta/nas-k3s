@@ -18,8 +18,13 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local logicalDumpScript = importstr './postgres.logical-dump.sh',
   local logicalPruneScript = importstr './postgres.logical-prune.sh',
   local restoreScript = importstr './postgres.restore.sh',
+  local backupsPath = '/backups',
 
   new():: {
+    local this = self,
+    local hostEnv(name) = k.core.v1.envVar.new(name, this.service.metadata.name),
+    local logicalDirEnv = k.core.v1.envVar.new('LOGICAL_DIR', backupsPath + '/logical'),
+
     statefulSet: statefulSet.new('postgres', replicas=1, containers=[
       container.new('postgres', u.image(versions.postgres.image, versions.postgres.version)) +
       container.withPorts(
@@ -67,6 +72,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                                container.new('create-monitoring-user', u.image(versions.postgres.image, versions.postgres.version)) +
                                container.withCommand(['/bin/bash', '/mnt/scripts/postgres.create-monitoring-user.sh']) +
                                container.withEnv(
+                                 [hostEnv('POSTGRES_HOST')] +
                                  u.envVars.fromSealedSecret(self.monitoringUserSecret) +
                                  u.envVars.fromSealedSecret(self.sealedSecret)
                                ) +
@@ -91,10 +97,12 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                          container.new('logical-dump', u.image(versions.postgres.image, versions.postgres.version)) +
                          container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-dump.sh']) +
                          container.withEnv([
+                           hostEnv('PGHOST'),
+                           logicalDirEnv,
                            u.envVars.fromSealedSecretKey('PGPASSWORD', self.sealedSecret, 'POSTGRES_PASSWORD'),
                          ]) +
                          container.withVolumeMounts([
-                           volumeMount.new('backups', '/backups'),
+                           volumeMount.new('backups', backupsPath),
                            u.volumeMount.fromFile(self.logicalDumpScriptConfigMap, '/mnt/scripts'),
                          ]),
                        ]
@@ -114,8 +122,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                         containers=[
                           container.new('logical-prune', u.image(versions.postgres.image, versions.postgres.version)) +
                           container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-prune.sh']) +
+                          container.withEnv([logicalDirEnv]) +
                           container.withVolumeMounts([
-                            volumeMount.new('backups', '/backups'),
+                            volumeMount.new('backups', backupsPath),
                             u.volumeMount.fromFile(self.logicalPruneScriptConfigMap, '/mnt/scripts'),
                           ]),
                         ]
@@ -137,11 +146,12 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                      container.new('restore', u.image(versions.postgres.image, versions.postgres.version)) +
                      container.withCommand(['/bin/bash', '/mnt/scripts/postgres.restore.sh']) +
                      container.withEnv(
+                       [hostEnv('PGHOST'), logicalDirEnv] +
                        [u.envVars.fromSealedSecretKey('PGPASSWORD', self.sealedSecret, 'POSTGRES_PASSWORD')] +
                        [{ name: 'POD_NAME', valueFrom: { fieldRef: { fieldPath: 'metadata.name' } } }]
                      ) +
                      container.withVolumeMounts([
-                       volumeMount.new('backups', '/backups'),
+                       volumeMount.new('backups', backupsPath),
                        u.volumeMount.fromFile(self.restoreScriptConfigMap, '/mnt/scripts'),
                      ]),
                    ]
@@ -163,7 +173,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                       container.new('create-user-' + name, u.image(versions.postgres.image, versions.postgres.version)) +
                       container.withCommand(['/bin/bash', '/mnt/scripts/postgres.create-user.sh']) +
                       container.withEnv(
-                        [k.core.v1.envVar.new('USER_NAME', name)] +
+                        [k.core.v1.envVar.new('USER_NAME', name), hostEnv('POSTGRES_HOST')] +
                         u.envVars.fromSealedSecret(self.userSecret) +
                         u.envVars.fromSealedSecret(secret)
                       ) +
