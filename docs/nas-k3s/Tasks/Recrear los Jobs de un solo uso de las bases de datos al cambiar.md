@@ -1,6 +1,6 @@
 ---
 title: "Recrear los Jobs de un solo uso de las bases de datos al cambiar"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - databases
@@ -28,11 +28,18 @@ Dar a los Jobs de un solo uso de Postgres y MariaDB la misma anotación `Replace
 
 ## Acceptance Criteria
 
-- [ ] #1 Los Jobs `create-user-*` y `create-monitoring-user` de Postgres y MariaDB llevan la anotación; los CronJobs no
-- [ ] #2 El contenedor del Job de CouchDB se llama `create-user-<name>`
-- [ ] #3 CouchDB sigue aceptando CORS de los tres orígenes
-- [ ] #4 Todos los Jobs recreados terminan bien
+- [x] #1 Los Jobs `create-user-*` y `create-monitoring-user` de Postgres y MariaDB llevan la anotación; los CronJobs no
+- [x] #2 El contenedor del Job de CouchDB se llama `create-user-<name>`
+- [x] #3 CouchDB sigue aceptando CORS de los tres orígenes
+- [x] #4 Todos los Jobs recreados terminan bien
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+PR #479 (`8e20d06`).
+
+- La anotación vive en `u.argocd.recreateOnChange` (`lib/utils/argocd.libsonnet`), con la explicación que antes estaba solo en CouchDB. La llevan los 15 Jobs de un solo uso: 11 `postgres-create-user-*`, `postgres-create-monitoring-user`, `mariadb-create-user-grimmory`, `mariadb-create-monitoring-user` y `couchdb-create-user-obsidian`. Los tres CronJobs de Postgres no la llevan.
+- Antes de aplicarla se revisaron los scripts de Postgres y MariaDB: todos usan `IF NOT EXISTS` o equivalentes, así que se pueden recrear.
+- Al sincronizar, Argo CD recreó los 15 Jobs a la vez (la anotación nueva los dejaba OutOfSync) y todos terminaron bien. postgres, mariadb y couchdb están `Synced`/`Healthy`.
+- CouchDB cargó el `cors.origins` con `, `: un preflight `OPTIONS` devuelve `Access-Control-Allow-Origin` para los tres orígenes y nada para uno ajeno.
