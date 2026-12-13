@@ -16,6 +16,12 @@ local app = argocdLib.argoproj.v1alpha1.application;
     + app.spec.syncPolicy.automated.withPrune(true)
     + app.spec.syncPolicy.automated.withSelfHeal(true),
 
+  // A Job's spec.template (and spec.selector) is immutable, so any change to it (e.g. an
+  // image bump) fails the sync with "field is immutable". Replace=true alone still hits the
+  // immutable fields; Force=true makes Argo CD run `replace --force`, which deletes and
+  // recreates the Job. Only for Jobs whose script is idempotent: it runs again.
+  recreateOnChange:: { metadata+: { annotations+: { 'argocd.argoproj.io/sync-options': 'Replace=true,Force=true' } } },
+
   appKey(name):: 'app_' + std.strReplace(name, '-', '_'),
 
   env(spec, resources):: {

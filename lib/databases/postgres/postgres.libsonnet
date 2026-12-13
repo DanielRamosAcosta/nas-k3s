@@ -61,6 +61,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     createMonitoringUserMigration: u.configMap.forFile('postgres.create-monitoring-user.sh', createMonitoringUserMigration),
 
     createMonitoringUserJob: k.batch.v1.job.new('postgres-create-monitoring-user') +
+                             u.argocd.recreateOnChange +
                              k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                              k.batch.v1.job.spec.template.spec.withContainers([
                                container.new('create-monitoring-user', u.image(versions.postgres.image, versions.postgres.version)) +
@@ -156,6 +157,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     createUser(name, password, configMap, secret):: {
       migrationJob: k.batch.v1.job.new('postgres-create-user-' + name) +
+                    u.argocd.recreateOnChange +
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
                       container.new('create-user-' + name, u.image(versions.postgres.image, versions.postgres.version)) +

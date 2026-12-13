@@ -52,6 +52,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     createMonitoringUserMigration: u.configMap.forFile('mariadb.create-monitoring-user.sh', createMonitoringUserMigration),
 
     createMonitoringUserJob: k.batch.v1.job.new('mariadb-create-monitoring-user') +
+                             u.argocd.recreateOnChange +
                              k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                              k.batch.v1.job.spec.template.spec.withContainers([
                                container.new('create-monitoring-user', u.image(versions.mariadb.image, versions.mariadb.version)) +
@@ -70,6 +71,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     createUser(name, password, configMap, secret):: {
       migrationJob: k.batch.v1.job.new('mariadb-create-user-' + name) +
+                    u.argocd.recreateOnChange +
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
                       container.new('create-user-' + name, u.image(versions.mariadb.image, versions.mariadb.version)) +
