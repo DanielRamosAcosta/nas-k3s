@@ -169,7 +169,7 @@
   },
   "laligaProxy": {
     "image": "ghcr.io/danielramosacosta/laliga-proxy",
-    "version": "main-252206e"
+    "version": "main-26782b7"
   },
   "torProxy": {
     "image": "docker.io/osminogin/tor-simple",
