@@ -50,7 +50,7 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
       GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH: 'groups',
       GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: 'name',
       GF_AUTH_GENERIC_OAUTH_USE_PKCE: 'true',
-      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], 'admins') && 'Admin' || contains(groups[*], 'editors') && 'Editor' || 'Viewer'",
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], 'admins') && 'Admin' || 'Viewer'",
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: 'true',
 
       GF_SMTP_ENABLED: 'true',

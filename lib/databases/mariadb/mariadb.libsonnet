@@ -32,7 +32,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       container.withVolumeMounts([
         volumeMount.new(dataVolumeName, '/config'),
       ]) +
-      u.probes.stateful.tcp(3306),
+      // A TCP probe opens and drops 3306 without a handshake every 10s; MariaDB counts each
+      // one as a connection error and ends up blocking the node's own IP (max_connect_errors).
+      u.probes.stateful.exec(['mariadb-admin', 'ping', '--silent']),
     ]) + statefulSet.spec.template.spec.withVolumes([
       volume.fromHostPath(dataVolumeName, '/data/mariadb/data'),
     ]),

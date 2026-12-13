@@ -36,9 +36,11 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   ],
   local djangoSettingsVolume = { name: djangoSettingsVolumeName, configMap: { name: 'wger-django-settings' } },
 
+  // OIDC_CLIENT_SECRET only reaches the provisioning Job: allauth reads the secret
+  // from the SocialApp row that Job writes, not from the environment.
   local commonEnv(this) =
     u.envVars.fromConfigMap(this.configEnv) +
-    u.envVars.fromSealedSecret(this.sealedSecret) +
+    std.filter(function(env) env.name != 'OIDC_CLIENT_SECRET', u.envVars.fromSealedSecret(this.sealedSecret)) +
     u.envVars.fromSealedSecret(this.sealedSecretShared) +
     [u.envVars.tz()],
 
@@ -111,7 +113,9 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                       job.spec.template.spec.withContainers([
                         container.new('provision-oidc', u.image(versions.wger.image, versions.wger.version)) +
                         container.withCommand(['python3', 'manage.py', 'shell', '-c', provisionOidcSnippet]) +
-                        container.withEnv(commonEnv(this)) +
+                        container.withEnv(commonEnv(this) + [
+                          u.envVars.fromSealedSecretKey('OIDC_CLIENT_SECRET', this.sealedSecret, 'OIDC_CLIENT_SECRET'),
+                        ]) +
                         container.withVolumeMounts(djangoSettingsMounts),
                       ]),
 

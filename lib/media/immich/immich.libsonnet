@@ -57,6 +57,9 @@ local immichConfig = importstr './immich.config.json';
       REDIS_HOSTNAME: 'valkey.databases.svc.cluster.local',
       IMMICH_CONFIG_FILE: '/app/config/immich.json',
       IMMICH_TELEMETRY_INCLUDE: 'all',
+      // Immich 3.x passes its default host '::' to the metrics exporter, which builds the
+      // invalid URL http://:::8081/ and answers 400 to every scrape. Fixed in 4.0: drop this then.
+      IMMICH_HOST: '0.0.0.0',
       IMMICH_LOG_FORMAT: 'json',
     }),
 

@@ -10,6 +10,8 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
 {
   new():: helm.template('crowdsec', '../../../charts/crowdsec', {
     namespace: 'system',
+    // The chart's `helm test` pods; Argo CD never runs them.
+    skipTests: true,
     values: {
       // Without this the chart renders crowdsec-lapi-secrets with random values on
       // every export (its lookup of the live Secret can't reach the cluster), which
@@ -92,6 +94,8 @@ local couchDbConfig = importstr './couchdb-http-auth-bf.yaml';
       },
     },
   }) + {
+    // Only the test pods above talk to it; the agent's metrics are scraped through its pod annotations.
+    service_crowdsec_agent_service:: super.service_crowdsec_agent_service,
     lapiSealedSecret: u.sealedSecret.forEnvNamed('crowdsec-lapi-sealed-secret', {
       csLapiSecret: secrets.lapiCsLapiSecret,
       registrationToken: secrets.lapiRegistrationToken,
