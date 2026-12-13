@@ -121,7 +121,7 @@ ssh -fN -L 6443:localhost:6443 nas
 - **`environments/`** - Definiciones de entornos de Tanka. Cada uno tiene `main.jsonnet` (importa librerías, conecta versiones) + `spec.json` (namespace, API server).
   - `versions.json` - Versiones centralizadas de las imágenes de contenedor de todas las apps
 - **`dist/`** - Manifiestos YAML generados (en gitignore, salida de `tk export`)
-- **`charts/`** - Helm charts vendorizados (Traefik, K8s Dashboard) gestionados vía `chartfile.yaml`
+- **`charts/`** - Helm charts vendorizados (Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) gestionados vía `chartfile.yaml`
 - **`vendor/`** - Dependencias de Jsonnet (en gitignore, instaladas vía `jb install`)
 
 ### Patrón de módulo de app

@@ -16,10 +16,6 @@ tk export "$CURRENT_DIR" environments/ \
 
 echo "Comparing..."
 
-# Remove non-deterministic files before comparing
-# kubernetes-dashboard Helm chart generates random CSRF secrets on each export
-find "$GOLDEN_DIR" "$CURRENT_DIR" -name '*kubernetes-dashboard*' -delete 2>/dev/null || true
-
 DIFF_OUTPUT=$(diff -r "$GOLDEN_DIR" "$CURRENT_DIR" 2>&1 || true)
 
 rm -rf "$CURRENT_DIR"
