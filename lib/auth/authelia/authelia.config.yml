@@ -117,21 +117,6 @@ identity_providers:
           - email
           - sftpgo
 
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
-        client_name: Grafana
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST` }}'
-        claims_policy: grafana
-        consent_mode: 'implicit'
-        require_pkce: true
-        pkce_challenge_method: 'S256'
-        redirect_uris:
-          - 'https://grafana.danielramos.me/login/generic_oauth'
-        scopes:
-          - openid
-          - profile
-          - email
-          - groups
-
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_ID` }}'
         client_name: Jellyfin
         client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST` }}'
@@ -167,6 +152,36 @@ identity_providers:
         # warns on every start (a future error) unless response_types is explicit.
         response_types:
           - code
+
+      - client_id: 'seerr'
+        client_name: Seerr
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST` }}'
+        consent_mode: 'implicit'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://seerr.danielramos.me/login'
+          - 'https://seerr.danielramos.me/profile/settings/linked-accounts'
+        scopes:
+          - openid
+          - profile
+          - email
+        token_endpoint_auth_method: client_secret_post
+
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
+        client_name: Grafana
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST` }}'
+        claims_policy: grafana
+        consent_mode: 'implicit'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://grafana.danielramos.me/login/generic_oauth'
+        scopes:
+          - openid
+          - profile
+          - email
+          - groups
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID` }}'
         client_name: ArgoCD
@@ -233,21 +248,6 @@ identity_providers:
         # warns on every start (a future error) unless response_types is explicit.
         response_types:
           - code
-
-      - client_id: 'seerr'
-        client_name: Seerr
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST` }}'
-        consent_mode: 'implicit'
-        require_pkce: true
-        pkce_challenge_method: 'S256'
-        redirect_uris:
-          - 'https://seerr.danielramos.me/login'
-          - 'https://seerr.danielramos.me/profile/settings/linked-accounts'
-        scopes:
-          - openid
-          - profile
-          - email
-        token_endpoint_auth_method: client_secret_post
 
       - client_id: 'wger'
         client_name: wger
