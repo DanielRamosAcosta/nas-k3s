@@ -2,6 +2,7 @@ package namespaces.arr.laligaproxy
 
 import dsl.RootScope
 import dsl.networking.Service
+import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
@@ -23,7 +24,7 @@ class LaligaBypass internal constructor(host: String) {
 }
 
 context(_: RootScope)
-fun LaligaProxy(image: String): LaligaBypass =
+fun LaligaProxy(image: String, vpn: ServiceRef): LaligaBypass =
     App("laliga-proxy", Namespace.ARR) {
       val proxy = Deployment {
         strategy = DeploymentStrategy.RECREATE
@@ -36,8 +37,8 @@ fun LaligaProxy(image: String): LaligaBypass =
                 // count: our ISP's and the Cloudflare range hosting api.radarr.video, torrentio…
                 "LALIGA_PROXY_HAYAHORA_ISPS" to "Vodafone",
                 "LALIGA_PROXY_HAYAHORA_NETWORKS" to "188.114.96.0/23",
-                // TODO: gluetun's ServiceRef once it is ported.
-                "LALIGA_PROXY_UPSTREAM" to "gluetun.system.svc.cluster.local:8888",
+                // Where to chain the requests while LaLiga is blocking.
+                "LALIGA_PROXY_UPSTREAM" to "${vpn.host}:${vpn.port}",
             )
           }
           Requests(cpu = "10m", memory = "16Mi")

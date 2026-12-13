@@ -31,6 +31,7 @@ import namespaces.monitoring.nodeexporter.NodeExporter
 import namespaces.monitoring.nutexporter.NutExporter
 import namespaces.monitoring.scraparr.Scraparr
 import namespaces.monitoring.smartctlexporter.SmartctlExporter
+import namespaces.system.gluetun.Gluetun
 import namespaces.system.smtprelay.SmtpRelay
 import platform.NasPolicies
 
@@ -97,7 +98,8 @@ fun main() =
       )
       JDownloader("docker.io/jlesage/jdownloader-2:v26.11.2")
       Slskd("slskd/slskd:0.26.2")
-      val laliga = LaligaProxy("ghcr.io/danielramosacosta/laliga-proxy:main-26782b7")
+      val vpn = Gluetun("ghcr.io/qdm12/gluetun:v3.41.3")
+      val laliga = LaligaProxy("ghcr.io/danielramosacosta/laliga-proxy:main-26782b7", vpn = vpn)
       Norznab("ghcr.io/danielramosacosta/norznab:main-26acf44", cache = valkey, laliga = laliga)
       Beets("lscr.io/linuxserver/beets:2.6.1-ls311")
 

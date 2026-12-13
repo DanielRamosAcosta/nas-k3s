@@ -4,7 +4,6 @@ import dsl.App
 import dsl.RootScope
 import dsl.config.toJson
 import dsl.networking.Service
-import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.IngressRoute
@@ -19,6 +18,8 @@ import namespaces.auth.authelia.sealedClientSecret
 import namespaces.databases.DatabasePassword
 import namespaces.databases.DatabaseServer
 import namespaces.databases.postgres.PostgresUser
+import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyServer
 import namespaces.system.smtprelay.Mailer
 import platform.App
 import platform.AppData
@@ -56,7 +57,7 @@ fun Immich(
     machineLearningImage: String,
     exporterImage: String,
     database: DatabaseServer<PostgresUser>,
-    cache: ServiceRef,
+    cache: ValkeyServer,
     sso: OidcProvider,
     mail: Mailer,
 ) =
@@ -92,7 +93,7 @@ fun Immich(
                 "IMMICH_HOST" to "0.0.0.0",
                 "IMMICH_LOG_FORMAT" to "json",
                 "IMMICH_TELEMETRY_INCLUDE" to "all",
-                "REDIS_HOSTNAME" to cache.host,
+                "REDIS_HOSTNAME" to cache.database(ValkeyDatabase.IMMICH).host,
             )
             DatabasePassword("DB_PASSWORD", db)
           }

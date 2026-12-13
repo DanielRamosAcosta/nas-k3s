@@ -3,7 +3,6 @@ package namespaces.databases.valkey
 import dsl.App
 import dsl.RootScope
 import dsl.networking.Service
-import dsl.networking.ServiceRef
 import dsl.pod.tcp
 import dsl.workloads.Deployment
 import platform.App
@@ -14,7 +13,7 @@ import platform.StatefulProbes
 import platform.Variables
 
 context(_: RootScope)
-fun Valkey(image: String, exporterImage: String): ServiceRef =
+fun Valkey(image: String, exporterImage: String): ValkeyServer =
     App("valkey", Namespace.DATABASES) {
       val deployment = Deployment {
         Container(image) {
@@ -28,5 +27,5 @@ fun Valkey(image: String, exporterImage: String): ServiceRef =
         Env { Variables("REDIS_ADDR" to valkey.clusterUrl("redis")) }
       }
 
-      valkey
+      ValkeyServer(valkey)
     }
