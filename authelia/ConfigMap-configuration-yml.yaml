@@ -35,9 +35,11 @@ data:
     SFTPGo\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST`
     }}'\n        claims_policy: sftpgo\n        consent_mode: 'implicit'\n        redirect_uris:\n
     \         - 'https://cloud.danielramos.me/web/oidc/redirect'\n        scopes:\n
-    \         - openid\n          - profile\n          - email\n          - sftpgo\n\n
-    \     - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID`
-    }}'\n        client_name: Grafana\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST`
+    \         - openid\n          - profile\n          - email\n          - sftpgo\n
+    \       # SFTPGo's basic-auth attempt is rejected by Authelia, so it only logs
+    in with post.\n        token_endpoint_auth_method: client_secret_post\n\n      -
+    client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'\n        client_name:
+    Grafana\n        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST`
     }}'\n        claims_policy: grafana\n        consent_mode: 'implicit'\n        require_pkce:
     true\n        pkce_challenge_method: 'S256'\n        redirect_uris:\n          -
     'https://grafana.danielramos.me/login/generic_oauth'\n        scopes:\n          -
