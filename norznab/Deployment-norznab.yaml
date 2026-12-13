@@ -33,27 +33,22 @@ spec:
             configMapKeyRef:
               key: DON_TORRENT_BASE_URL
               name: norznab-config-env
-        - name: DON_TORRENT_TOR_PROXY
+        - name: FALLBACK_PROXY_URL
           valueFrom:
             configMapKeyRef:
-              key: DON_TORRENT_TOR_PROXY
+              key: FALLBACK_PROXY_URL
               name: norznab-config-env
-        - name: DON_TORRENT_USE_TOR
+        - name: REDIS_URL
           valueFrom:
             configMapKeyRef:
-              key: DON_TORRENT_USE_TOR
+              key: REDIS_URL
               name: norznab-config-env
-        - name: MARCIANO_TORRENT_BASE_URL
+        - name: ROUTE_ADVISOR_URL
           valueFrom:
             configMapKeyRef:
-              key: MARCIANO_TORRENT_BASE_URL
+              key: ROUTE_ADVISOR_URL
               name: norznab-config-env
-        - name: REQUEST_TIMEOUT_MS
-          valueFrom:
-            configMapKeyRef:
-              key: REQUEST_TIMEOUT_MS
-              name: norznab-config-env
-        image: ghcr.io/danielramosacosta/norznab:main-8f2d0ee
+        image: ghcr.io/danielramosacosta/norznab:main-4f65c5c
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
