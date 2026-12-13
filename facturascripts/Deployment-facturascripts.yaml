@@ -30,6 +30,12 @@ spec:
             cp /var/www/html/htaccess-sample /var/www/html/.htaccess
             chmod -R o+w /var/www/html
           fi
+          # Build Dinamic/ and routes.json the way AdminPlugins' "Reconstruir" does. Plugin routes
+          # (the OIDC plugin's /oidc/callback and its /login override) are only registered by
+          # Plugins::init(), which /deploy skips, so a routes.json built there drops them.
+          cd /var/www/html
+          php -r 'const FS_FOLDER = "/var/www/html"; require "vendor/autoload.php"; require "config.php";
+            FacturaScripts\Core\Kernel::init(); FacturaScripts\Core\Plugins::init(); FacturaScripts\Core\Plugins::deploy(true, true);'
           exec apache2-foreground
         env:
         - name: APACHE_RUN_GROUP
@@ -49,7 +55,7 @@ spec:
         livenessProbe:
           failureThreshold: 3
           httpGet:
-            path: /deploy
+            path: /login
             port: 80
             scheme: HTTP
           initialDelaySeconds: 15
@@ -62,7 +68,7 @@ spec:
         readinessProbe:
           failureThreshold: 3
           httpGet:
-            path: /deploy
+            path: /login
             port: 80
             scheme: HTTP
           initialDelaySeconds: 5
@@ -71,7 +77,7 @@ spec:
         startupProbe:
           failureThreshold: 30
           httpGet:
-            path: /deploy
+            path: /login
             port: 80
             scheme: HTTP
           periodSeconds: 10
