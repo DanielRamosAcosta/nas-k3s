@@ -30,14 +30,14 @@ class DatabaseLogin internal constructor(service: ServiceRef, internal val user:
 }
 
 /**
- * The login's password as Secret `<app>-shared-sealed-secret`, under [key]: the app's copy of the
- * user's sealed password, since a Secret is only readable from its own namespace.
+ * The login's password as Secret `<app>-<purpose>-sealed-secret`, under [key]: the app's copy of
+ * the user's sealed password, since a Secret is only readable from its own namespace.
  */
 context(_: AppScope)
-fun DatabaseLogin.PasswordSecret(key: String): SecretRef =
-    SealedSecret(mapOf(key to user.sealedPassword), purpose = "shared", clusterWide = true)
+fun DatabaseLogin.PasswordSecret(key: String, purpose: String = "shared"): SecretRef =
+    SealedSecret(mapOf(key to user.sealedPassword), purpose = purpose, clusterWide = true)
 
-/** The login's password as the variable [name]. */
-fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin) {
-  Secret(with(app) { login.PasswordSecret(key = name) })
+/** The login's password as the variable [name], from Secret `<app>-<purpose>-sealed-secret`. */
+fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin, purpose: String = "shared") {
+  Secret(with(app) { login.PasswordSecret(key = name, purpose = purpose) })
 }

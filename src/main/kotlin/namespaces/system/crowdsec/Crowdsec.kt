@@ -6,6 +6,7 @@ import dsl.config.SecretRef
 import dsl.config.toValues
 import dsl.config.toYaml
 import dsl.helm.HelmChart
+import dsl.networking.ServiceRef
 import dsl.prometheus.podScrapeAnnotations
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.DatabaseServer
@@ -26,6 +27,7 @@ fun Crowdsec(
     database: DatabaseServer<PostgresUser>,
     whitelists: List<Whitelist>,
     scenarios: List<LeakyScenario>,
+    logs: ServiceRef,
 ): CrowdsecLapi =
     App("crowdsec", Namespace.SYSTEM) {
       val db = database.login(PostgresUser.CROWDSEC)
@@ -76,8 +78,7 @@ fun Crowdsec(
                           listOf(
                               Acquisition(
                                   source = "loki",
-                                  // TODO: Loki's ServiceRef once it is ported.
-                                  url = "http://loki.monitoring.svc.cluster.local:3100/",
+                                  url = "${logs.clusterUrl()}/",
                                   query = """{namespace="system",pod=~"traefik-.*"}""",
                                   labels = mapOf("type" to "traefik"),
                               )
@@ -105,7 +106,7 @@ fun Crowdsec(
       ) {
         // Only the chart's test pods talk to it; the agents' metrics are scraped from their pods.
         Without("Service", "crowdsec-agent-service")
-        CrowdsecLapi(Service("crowdsec-service", port = 8080))
+        CrowdsecLapi(Service("crowdsec-service", port = 8080), bouncerKey)
       }
     }
 

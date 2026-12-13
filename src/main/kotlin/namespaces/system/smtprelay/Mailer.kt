@@ -16,5 +16,6 @@ class Mailer internal constructor(service: ServiceRef) {
   val host = service.host
   val port = service.port
   val address = NAS_ADDRESS
-  val sender = "NAS <$address>"
+  val name = "NAS"
+  val sender = "$name <$address>"
 }

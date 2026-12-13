@@ -13,149 +13,77 @@ internal fun autheliaConfig(
     usersFile: String,
     jwksKeyFile: String,
     clients: List<OidcClient>,
-): AutheliaConfig {
-  val allClients = clients + clientsOfAppsNotPortedYet
-  return AutheliaConfig(
-      telemetry = Telemetry(Metrics(enabled = true)),
-      log = Log(format = "json"),
-      authenticationBackend =
-          AuthenticationBackend(
-              passwordReset = PasswordReset(disable = true),
-              file = FileBackend(path = usersFile),
-          ),
-      storage =
-          Storage(
-              Postgres(
-                  address = "tcp://${database.host}",
-                  username = database.username,
-                  database = database.name,
-              )
-          ),
-      accessControl = AccessControl(defaultPolicy = "two_factor"),
-      webauthn = Webauthn(enablePasskeyLogin = true, experimentalEnablePasskeyUvTwoFactors = true),
-      session =
-          Session(
-              listOf(
-                  SessionCookie(
-                      domain = DOMAIN,
-                      autheliaUrl = host.url,
-                  )
-              )
-          ),
-      notifier =
-          Notifier(
-              Smtp(
-                  address = "smtp://${mail.host}:${mail.port}",
-                  sender = mail.sender,
-                  subject = "[NAS] {title}",
-                  disableRequireTls = true,
-                  tls = Tls(skipVerify = true),
-              )
-          ),
-      definitions = Definitions(userAttributes(allClients)),
-      identityProviders =
-          IdentityProviders(
-              Oidc(
-                  cors =
-                      Cors(
-                          endpoints =
-                              listOf(
-                                  "authorization",
-                                  "pushed-authorization-request",
-                                  "token",
-                                  "revocation",
-                                  "introspection",
-                                  "userinfo",
-                              ),
-                          allowedOriginsFromClientRedirectUris = true,
-                      ),
-                  jwks =
-                      listOf(
-                          Jwk(
-                              keyId = "main",
-                              key =
-                                  Verbatim(
-                                      """{{ secret "$jwksKeyFile" | mindent 10 "|" | msquote }}"""
-                                  ),
-                          )
-                      ),
-                  claimsPolicies = claimsPolicies(allClients),
-                  scopes = customScopes(allClients),
-                  clients = allClients.map { it.toDefinition() },
-              )
-          ),
-  )
-}
-
-private val argocdPolicy = ClaimsPolicy("argocd", idToken = listOf("email", "groups"))
-
-// Each one moves to its app once the app is ported.
-private val clientsOfAppsNotPortedYet =
-    listOf(
-        OidcClient(
-            clientId = sealed(OidcClientCredential.GRAFANA_CLIENT_ID),
-            clientName = "Grafana",
-            clientSecret = sealed(OidcClientCredential.GRAFANA_CLIENT_SECRET_DIGEST),
-            claimsPolicy =
-                ClaimsPolicy(
-                    "grafana",
-                    idToken = listOf("email", "name", "groups", "preferred_username"),
-                ),
-            consentMode = "implicit",
-            requirePkce = true,
-            pkceChallengeMethod = "S256",
-            redirectUris = PublicHost("grafana").urls("/login/generic_oauth"),
-            scopes = listOf("openid", "profile", "email", "groups"),
-        ),
-        OidcClient(
-            clientId = sealed(OidcClientCredential.ARGOCD_CLIENT_ID),
-            clientName = "ArgoCD",
-            clientSecret = sealed(OidcClientCredential.ARGOCD_CLIENT_SECRET_DIGEST),
-            claimsPolicy = argocdPolicy,
-            consentMode = "implicit",
-            redirectUris = PublicHost("argocd").urls("/auth/callback"),
-            scopes = listOf("openid", "email", "groups", "offline_access"),
-            grantTypes = listOf("authorization_code", "refresh_token"),
-        ),
-        OidcClient(
-            clientId = sealed(OidcClientCredential.FACTURASCRIPTS_CLIENT_ID),
-            clientName = "FacturaScripts",
-            clientSecret = sealed(OidcClientCredential.FACTURASCRIPTS_CLIENT_SECRET_DIGEST),
-            consentMode = "implicit",
-            requirePkce = true,
-            pkceChallengeMethod = "S256",
-            redirectUris = PublicHost("facturas").urls("/oidc/callback"),
-            scopes = listOf("openid", "profile", "email"),
-            userinfoSignedResponseAlg = "RS256",
-        ),
-        OidcClient(
-            clientId = "synapse",
-            clientName = "Synapse",
-            clientSecret = sealed(OidcClientCredential.SYNAPSE_CLIENT_SECRET_DIGEST),
-            consentMode = "implicit",
-            redirectUris = PublicHost("matrix").urls("/_synapse/client/oidc/callback"),
-            scopes = listOf("openid", "profile", "email"),
-        ),
-        OidcClient(
-            clientId = sealed(OidcClientCredential.ARGOCD_CLI_CLIENT_ID),
-            clientName = "ArgoCD CLI",
-            public = true,
-            claimsPolicy = argocdPolicy,
-            consentMode = "implicit",
-            pkceChallengeMethod = "S256",
-            redirectUris = listOf("http://localhost:8085/auth/callback"),
-            scopes = listOf("openid", "offline_access", "email", "groups"),
-            grantTypes = listOf("authorization_code", "refresh_token"),
-        ),
-        OidcClient(
-            clientId = "wger",
-            clientName = "wger",
-            clientSecret = sealed(OidcClientCredential.WGER_CLIENT_SECRET_DIGEST),
-            consentMode = "implicit",
-            redirectUris = PublicHost("gym").urls("/account/oidc/authelia/login/callback/"),
-            scopes = listOf("openid", "profile", "email"),
-            tokenEndpointAuthMethod = "client_secret_post",
-        ),
+): AutheliaConfig =
+    AutheliaConfig(
+        telemetry = Telemetry(Metrics(enabled = true)),
+        log = Log(format = "json"),
+        authenticationBackend =
+            AuthenticationBackend(
+                passwordReset = PasswordReset(disable = true),
+                file = FileBackend(path = usersFile),
+            ),
+        storage =
+            Storage(
+                Postgres(
+                    address = "tcp://${database.host}",
+                    username = database.username,
+                    database = database.name,
+                )
+            ),
+        accessControl = AccessControl(defaultPolicy = "two_factor"),
+        webauthn =
+            Webauthn(enablePasskeyLogin = true, experimentalEnablePasskeyUvTwoFactors = true),
+        session =
+            Session(
+                listOf(
+                    SessionCookie(
+                        domain = DOMAIN,
+                        autheliaUrl = host.url,
+                    )
+                )
+            ),
+        notifier =
+            Notifier(
+                Smtp(
+                    address = "smtp://${mail.host}:${mail.port}",
+                    sender = mail.sender,
+                    subject = "[NAS] {title}",
+                    disableRequireTls = true,
+                    tls = Tls(skipVerify = true),
+                )
+            ),
+        definitions = Definitions(userAttributes(clients)),
+        identityProviders =
+            IdentityProviders(
+                Oidc(
+                    cors =
+                        Cors(
+                            endpoints =
+                                listOf(
+                                    "authorization",
+                                    "pushed-authorization-request",
+                                    "token",
+                                    "revocation",
+                                    "introspection",
+                                    "userinfo",
+                                ),
+                            allowedOriginsFromClientRedirectUris = true,
+                        ),
+                    jwks =
+                        listOf(
+                            Jwk(
+                                keyId = "main",
+                                key =
+                                    Verbatim(
+                                        """{{ secret "$jwksKeyFile" | mindent 10 "|" | msquote }}"""
+                                    ),
+                            )
+                        ),
+                    claimsPolicies = claimsPolicies(clients),
+                    scopes = customScopes(clients),
+                    clients = clients.map { it.toDefinition() },
+                )
+            ),
     )
 
 private fun claimsPolicies(clients: List<OidcClient>) =

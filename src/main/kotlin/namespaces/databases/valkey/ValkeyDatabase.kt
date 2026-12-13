@@ -20,5 +20,6 @@ class ValkeyServer internal constructor(private val service: ServiceRef) {
 /** What an app needs to use its own Valkey database. */
 class ValkeyConnection internal constructor(service: ServiceRef, database: ValkeyDatabase) {
   val host = service.host
+  val index = database.index
   val url = "redis://$host:${service.port}/${database.index}"
 }

@@ -1,0 +1,6 @@
+from settings.main import *  # noqa: F401,F403
+
+SOCIALACCOUNT_ADAPTER = 'wger_sso_adapter.OpenSocialSignupAdapter'
+
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
