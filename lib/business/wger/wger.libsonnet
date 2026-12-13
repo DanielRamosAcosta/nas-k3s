@@ -25,16 +25,18 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   local staticVolumeName = 'static',
   local mediaVolumeName = 'media',
   local beatVolumeName = 'beat',
-  local djangoSettingsVolumeName = 'django-settings',
 
   // Override de settings (DJANGO_SETTINGS_MODULE=settings.custom) + módulo del adapter
   // social. Se montan en TODOS los contenedores que corren Django con esos settings
   // (web, celery worker/beat y el Job de provisión), si no fallarían con ImportError.
-  local djangoSettingsMounts = [
-    volumeMount.new(djangoSettingsVolumeName, '/home/wger/src/settings/custom.py') + volumeMount.withSubPath('custom.py') + volumeMount.withReadOnly(true),
-    volumeMount.new(djangoSettingsVolumeName, '/home/wger/src/wger_sso_adapter.py') + volumeMount.withSubPath('wger_sso_adapter.py') + volumeMount.withReadOnly(true),
+  local djangoSettingsMounts(this) = [
+    u.volumeMount.fromFile(this.djangoSettings, '/home/wger/src/settings'),
+    u.volumeMount.fromFile(this.ssoAdapter, '/home/wger/src'),
   ],
-  local djangoSettingsVolume = { name: djangoSettingsVolumeName, configMap: { name: 'wger-django-settings' } },
+  local djangoSettingsVolumes(this) = [
+    u.volume.fromConfigMap(this.djangoSettings),
+    u.volume.fromConfigMap(this.ssoAdapter),
+  ],
 
   // OIDC_CLIENT_SECRET only reaches the provisioning Job: allauth reads the secret
   // from the SocialApp row that Job writes, not from the environment.
@@ -52,7 +54,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   container.new('nginx', u.image(versions.nginx.image, versions.nginx.version)) +
                   container.withPorts([containerPort.new('http', 80)]) +
                   container.withVolumeMounts([
-                    volumeMount.new(this.nginxConfig.metadata.name, '/etc/nginx/conf.d/default.conf') + volumeMount.withSubPath('default.conf') + volumeMount.withReadOnly(true),
+                    u.volumeMount.fromFile(this.nginxConfig, '/etc/nginx/conf.d'),
                     volumeMount.new(staticVolumeName, '/wger/static') + volumeMount.withReadOnly(true),
                     volumeMount.new(mediaVolumeName, '/wger/media') + volumeMount.withReadOnly(true),
                   ]) +
@@ -65,17 +67,16 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                     volumeMount.new(staticVolumeName, '/home/wger/static'),
                     volumeMount.new(mediaVolumeName, '/home/wger/media'),
                     // Override SSO-only del login: reemplaza el account/login.html de la imagen.
-                    volumeMount.new(this.loginTemplate.metadata.name, '/home/wger/src/wger/core/templates/account/login.html') + volumeMount.withSubPath('login.html') + volumeMount.withReadOnly(true),
-                  ] + djangoSettingsMounts) +
+                    u.volumeMount.fromFile(this.loginTemplate, '/home/wger/src/wger/core/templates/account'),
+                  ] + djangoSettingsMounts(this)) +
                   u.probes.withStartup.http('/api/v2/version/', 8000),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   volume.fromEmptyDir(staticVolumeName),
                   volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
-                  { name: this.nginxConfig.metadata.name, configMap: { name: this.nginxConfig.metadata.name } },
-                  { name: this.loginTemplate.metadata.name, configMap: { name: this.loginTemplate.metadata.name } },
-                  djangoSettingsVolume,
-                ]),
+                  u.volume.fromConfigMap(this.nginxConfig),
+                  u.volume.fromConfigMap(this.loginTemplate),
+                ] + djangoSettingsVolumes(this)),
 
     celeryWorker: deployment.new('wger-celery-worker', replicas=1, containers=[
                     container.new('celery-worker', u.image(versions.wger.image, versions.wger.version)) +
@@ -83,12 +84,11 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                     container.withEnv(commonEnv(this)) +
                     container.withVolumeMounts([
                       volumeMount.new(mediaVolumeName, '/home/wger/media'),
-                    ] + djangoSettingsMounts),
+                    ] + djangoSettingsMounts(this)),
                   ]) +
                   deployment.spec.template.spec.withVolumes([
                     volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
-                    djangoSettingsVolume,
-                  ]),
+                  ] + djangoSettingsVolumes(this)),
 
     celeryBeat: deployment.new('wger-celery-beat', replicas=1, containers=[
                   container.new('celery-beat', u.image(versions.wger.image, versions.wger.version)) +
@@ -96,12 +96,11 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   container.withEnv(commonEnv(this)) +
                   container.withVolumeMounts([
                     volumeMount.new(beatVolumeName, '/home/wger/beat'),
-                  ] + djangoSettingsMounts),
+                  ] + djangoSettingsMounts(this)),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   volume.fromHostPath(beatVolumeName, '/data/wger/celery-beat'),
-                  djangoSettingsVolume,
-                ]),
+                ] + djangoSettingsVolumes(this)),
 
     provisionOidcJob: job.new('wger-provision-oidc') +
                       job.metadata.withAnnotationsMixin({
@@ -109,26 +108,25 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                         'argocd.argoproj.io/hook-delete-policy': 'BeforeHookCreation',
                       }) +
                       job.spec.template.spec.withRestartPolicy('OnFailure') +
-                      job.spec.template.spec.withVolumes([djangoSettingsVolume]) +
+                      job.spec.template.spec.withVolumes(djangoSettingsVolumes(this)) +
                       job.spec.template.spec.withContainers([
                         container.new('provision-oidc', u.image(versions.wger.image, versions.wger.version)) +
                         container.withCommand(['python3', 'manage.py', 'shell', '-c', provisionOidcSnippet]) +
                         container.withEnv(commonEnv(this) + [
                           u.envVars.fromSealedSecretKey('OIDC_CLIENT_SECRET', this.sealedSecret, 'OIDC_CLIENT_SECRET'),
                         ]) +
-                        container.withVolumeMounts(djangoSettingsMounts),
+                        container.withVolumeMounts(djangoSettingsMounts(this)),
                       ]),
 
     service: k.util.serviceFor(self.deployment) + u.metrics(port='8000', path='/prometheus/metrics'),
 
-    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent) + { metadata+: { name: 'wger-nginx-conf' } },
+    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent),
 
-    loginTemplate: u.configMap.forFile('login.html', loginTemplateContent) + { metadata+: { name: 'wger-login-template' } },
+    loginTemplate: u.configMap.forFile('login.html', loginTemplateContent),
 
-    djangoSettings: k.core.v1.configMap.new('wger-django-settings', {
-      'custom.py': djangoSettingsCustom,
-      'wger_sso_adapter.py': ssoAdapterContent,
-    }),
+    djangoSettings: u.configMap.forFile('custom.py', djangoSettingsCustom),
+
+    ssoAdapter: u.configMap.forFile('wger_sso_adapter.py', ssoAdapterContent),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       TIME_ZONE: u.timezone,

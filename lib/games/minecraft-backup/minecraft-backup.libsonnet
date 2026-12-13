@@ -26,7 +26,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
              ]) +
              cronJob.spec.jobTemplate.spec.template.spec.withRestartPolicy('OnFailure') +
              cronJob.spec.withConcurrencyPolicy('Forbid') +
-             cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
              cronJob.spec.withFailedJobsHistoryLimit(3) +
              cronJob.spec.jobTemplate.spec.template.spec.securityContext.withRunAsUser(1000) +
              cronJob.spec.jobTemplate.spec.template.spec.securityContext.withRunAsGroup(1000) +

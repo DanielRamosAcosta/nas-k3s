@@ -34,7 +34,7 @@ local configuration = importstr './config.alloy';
                  'prometheus.io/scrape': 'true',
                  'prometheus.io/port': '12345',
                }) +
-               daemonSet.spec.template.spec.withServiceAccount('alloy') +
+               daemonSet.spec.template.spec.withServiceAccountName('alloy') +
                daemonSet.spec.template.spec.withVolumes([
                  u.volume.fromConfigMap(self.configuration),
                  volume.fromHostPath('data', '/data/alloy') + volume.hostPath.withType('DirectoryOrCreate'),

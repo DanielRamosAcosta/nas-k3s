@@ -23,7 +23,7 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
   new():: {
     local this = self,
 
-    deployment: deployment.new('mautrix-whatsapp', replicas=1, containers=[
+    deployment: deployment.new('matrix-mautrix-whatsapp', replicas=1, containers=[
                   container.new('mautrix-whatsapp', u.image(versions.mautrixWhatsapp.image, versions.mautrixWhatsapp.version)) +
                   // Bypass the image entrypoint, which needs a writable /data/config.yaml and a
                   // /data/registration.yaml (the registration is rendered by Synapse instead).

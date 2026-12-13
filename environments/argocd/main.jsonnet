@@ -15,7 +15,8 @@ local envs = [
   u.argocd.env(import '../system/spec.json', import '../system/main.jsonnet'),
 ];
 
-local apps = u.argocd.buildAppsMap(envs, { argocd: 'argocd' });
+// Their resources live in kube-system, not in the system environment's namespace.
+local apps = u.argocd.buildAppsMap(envs, { argocd: 'argocd' }) + { reloader: 'kube-system', 'sealed-secrets': 'kube-system' };
 
 u.Environment({
   argocd: argocd.new(apps),

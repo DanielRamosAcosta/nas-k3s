@@ -35,11 +35,11 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    ]) +
                    u.probes.withStartup.http('/-/healthy', 8428),
                  ]) +
-                 statefulSet.spec.template.spec.withServiceAccount('victoriametrics') +
+                 statefulSet.spec.template.spec.withServiceAccountName('victoriametrics') +
                  statefulSet.spec.template.spec.withVolumes([
+                   volume.fromHostPath(dataVolumeName, '/data/victoriametrics/data'),
                    u.injectFile(self.configuration),
                    u.volume.fromSealedSecret(self.sealedSecretLicense),
-                   volume.fromHostPath(dataVolumeName, '/data/victoriametrics/data'),
                  ]),
 
     service: k.util.serviceFor(self.statefulSet) + u.metrics(port='8428'),
