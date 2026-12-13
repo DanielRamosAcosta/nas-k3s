@@ -54,8 +54,15 @@ jobs:
           exit $failed
 
       - name: Export manifests
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: tk export dist/ environments/ --recursive --format '{{index .metadata.labels "app"}}/{{.kind}}-{{.metadata.name}}'
+
+      # The manifests branch is public: every Secret must reach it sealed.
+      - name: Reject plain Secrets
+        run: |
+          if grep -rlx 'kind: Secret' dist/; then
+            echo "::error::Plain Secrets would be published to the manifests branch; use a SealedSecret instead"
+            exit 1
+          fi
 
       - name: Publish to manifests branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
