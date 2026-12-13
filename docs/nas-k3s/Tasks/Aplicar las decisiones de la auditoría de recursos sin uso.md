@@ -1,0 +1,103 @@
+---
+title: "Aplicar las decisiones de la auditoría de recursos sin uso"
+status: In Progress
+priority: 2
+labels:
+  - cleanup
+  - security
+  - monitoring
+parent:
+dependencies: []
+references:
+  - "[[Auditoría de recursos sin uso]]"
+created_date: 2026-12-13 14:00
+---
+
+## Description
+
+## 📌 TLDR
+
+Aplicar, en 7 PRs por área, lo decidido con el usuario el 2026-12-13 sobre los hallazgos de [[Auditoría de recursos sin uso]]: código muerto, scripts rotos, secretos inyectados de más, objetos de charts sin uso, métricas rotas o duplicadas, una probe que hace que MariaDB bloquee al nodo, autolimpieza de crowdsec, avisos de Authelia y el endpoint de métricas de kube-state-metrics.
+
+## 🎯 Contexto funcional
+
+**Ya hecho** (no entra en esta tarea):
+
+- Secret de la LAPI de crowdsec sellado y CI que rechaza Secrets en claro: [[Sellar el Secret de la LAPI de crowdsec y bloquear Secrets en claro en CI]] (#456).
+- Restos del Kubernetes Dashboard (RBAC con `cluster-admin`, 12 CRDs de Kong) y ConfigMap `satph-config-env`: [[Eliminar los restos del Kubernetes Dashboard]] (#458, #459).
+- Roles Postgres `koel` y `mediamanager` y los 4 dumps manuales `*-pre2026-*` de `/cold-data/postgres-backups/`, borrados a mano.
+- Middleware `authelia-forwardauth` y `allowCrossNamespace` de Traefik (#444), y `default_redirection_url` de Authelia (#446).
+
+**Se mantiene a propósito** (sin cambios):
+
+- Cliente OIDC de ArgoCD CLI (se usa).
+- Extensiones `vector`/`vchord`/`cube`/`earthdistance` en todas las BBDD de Postgres: documentado en `Docs/Postgres — restaurar desde un backup.md`.
+- JSON Schemas `*.config.schema.json` (referencia para el editor).
+- Todos los exporters (se usan para depurar): graficarlos y alertarlos en [[Graficar y alertar las métricas de los exporters]].
+- Service `media/beets` (se usa con port-forward) y scripts `golden-*.sh`.
+- API simétrica de `u.probes` (`withStartup.tcp/.exec`, `stateful.http/.exec`).
+- Controlador de ApplicationSet de Argo CD: la migración queda en [[Migrar la generación de Applications de Argo CD a ApplicationSet]].
+- Permisos `tokenreviews`/`subjectaccessreviews` de kube-state-metrics: pasan a usarse (PR 7).
+- `cscli` se usa con `kubectl -n system exec -it deploy/crowdsec-lapi -- cscli …` (sin alias ni instalación local).
+
+**Tareas aparte**: [[Arreglar el login OIDC de FacturaScripts]], [[Actualizar los charts de Helm con Renovate]], [[Backup de data a cold-data]], [[Graficar y alertar las métricas de los exporters]], [[Migrar la generación de Applications de Argo CD a ApplicationSet]].
+
+## ⚙️ Contexto técnico
+
+### PR 1 — Helpers y documentación (render idéntico)
+
+1. Quitar `u.command` (`lib/utils/command.libsonnet` y su import en `lib/utils.libsonnet`), `sealedSecret.forTls`, `ingressRoute.tlsStore`, `sealedSecret.wide.forFile` y el alias `u.labelApp`.
+2. Quitar los 11 `local` sin uso: jdownloader:9, norznab:10, invidious:11 y 18, blackbox-exporter:9, loki:9 y 12, nut-exporter:10 y 11, cloudflare:9, probes:2; y `lib/k.libsonnet`, que se queda sin uso.
+3. Quitar la entrada `jq` de `lib/versions.json` y el repo Helm `stable` de `chartfile.yaml`.
+4. AGENTS.md y README: quitar el patrón "merge con jq", `wide.forFile` y `u.labelApp` (el ejemplo pasa a `u.Environment`), y corregir la ruta de `versions.json` (`lib/`, no `environments/`).
+
+### PR 2 — Scripts y agentes
+
+5. `<app>-0` → `deploy/<app>` en `scripts/navidrome-clean-rated.sh`, `scripts/lidarr-empty-artists.sh` y los agentes `.claude/agents/{beets-tagger,lidarr-manager,slskd-manager}.md` (las apps ya son Deployments).
+
+### PR 3 — Secretos y objetos de charts
+
+6. Synapse: quitar la clave `form_secret` (ninguna config la lee desde #420).
+7. FacturaScripts: quitar el volumen `facturascripts-shared-sealed-secret`, declarado y nunca montado.
+8. CouchDB: el Job `couchdb-create-user-obsidian` recibe solo `COUCHDB_USER`/`COUCHDB_PASSWORD`, no `COUCHDB_SECRET`.
+9. wger: `OIDC_CLIENT_SECRET` solo en el Job `wger-provision-oidc` (allauth lee el secret del SocialApp en BBDD).
+10. crowdsec: `skipTests: true` en el `helm.template` (pods de `helm test`, que ArgoCD nunca crea) y ocultar `service_crowdsec_agent_service` (solo lo usaban esos tests; las métricas van por la anotación del pod).
+11. sealed-secrets: anotar el Service `sealed-secrets-metrics` para que VictoriaMetrics lo scrapee (métricas del controlador, p. ej. errores al descifrar).
+
+### PR 4 — Monitorización
+
+12. Immich: `IMMICH_HOST: '0.0.0.0'`, con comentario para quitarlo al subir a 4.0. El host por defecto `::` hace que el exporter monte `http://:::8081/` y responda 400 (bug de 3.4.2, arreglado en 4.0).
+13. Quitar el job `kubernetes-apiservers` de `victoriametrics.yml` (duplicado exacto de `kubernetes-nodes`, ~31 % de las series) y, tras el despliegue, borrar sus series con `/api/v1/admin/tsdb/delete_series?match[]={job="kubernetes-apiservers"}` (~5 GB estimados).
+
+### PR 5 — Probes y limpieza
+
+14. MariaDB: probe `u.probes.stateful.exec(['mariadb-admin', 'ping', '--silent'])` en lugar de TCP. Las probes TCP del kubelet abren y cierran el 3306 sin autenticarse cada 10 s desde `10.42.1.1` (el bridge `cni0` del nodo) y MariaDB acaba bloqueando esa IP. Tras el despliegue, `mariadb-admin flush-hosts` una vez.
+15. crowdsec: en `config.yaml`, `db_config.flush.agents_autodelete.login_password: 7d` y `bouncers_autodelete.api_key: 7d`; tras el despliegue, `cscli machines prune -d 168h --force` y `cscli bouncers prune -d 168h --force` (hoy 364 máquinas y 25 bouncers, solo 3 y 1 activos).
+
+### PR 6 — Authelia
+
+16. `response_types: ['code']` en ArgoCD, ArgoCD CLI y Grimmory, con un comentario de por qué. Sin él, Authelia avisa de `offline_access` en cada arranque (valida antes de aplicar el default) y avisa de que en el futuro será un error.
+17. ArgoCD CLI: `grant_types: [authorization_code, refresh_token]`. Hoy no recibe refresh tokens (0 frente a 40 access tokens), por eso la sesión de la CLI caduca a menudo.
+18. SFTPGo: `token_endpoint_auth_method: client_secret_basic` (el default del estándar y de Authelia; `client_secret_post` es "NOT RECOMMENDED" en RFC 6749). SFTPGo ya prueba basic primero, así que desaparece el error que deja cada login.
+19. Grafana: quitar el grupo `editors` del `role_attribute_path` (ningún usuario lo tiene); queda `contains(groups[*], 'admins') && 'Admin' || 'Viewer'`.
+20. Verificar con logins reales (requieren al usuario): ArgoCD web, ArgoCD CLI (y que renueva sin pedir login), Grimmory, SFTPGo y Grafana.
+
+### PR 7 — kube-state-metrics con `--auth-filter`
+
+21. Activar `--auth-filter` en kube-state-metrics para que `/metrics` exija un token con permiso (usa los `tokenreviews`/`subjectaccessreviews` que ya tiene su ClusterRole).
+22. Dar a VictoriaMetrics un token con permiso de lectura de métricas de kube-state-metrics (RBAC `nonResourceURLs: [/metrics]` o el que indique upstream) y configurar el scrape con `bearer_token_file` / `authorization`. Comprobar antes cómo se scrapea hoy kube-state-metrics (job y anotaciones) y que la alerta "Pod Not Ready" y los paneles `kube_*` siguen con datos.
+
+## Acceptance Criteria
+
+- [ ] #1 PR 1: render idéntico y documentación al día
+- [ ] #2 PR 2: los scripts y agentes funcionan contra los Deployments
+- [ ] #3 PR 3: ningún Secret se inyecta donde no se lee; ningún objeto de chart sin uso en `manifests`; métricas de sealed-secrets en VictoriaMetrics
+- [ ] #4 PR 4: métricas nativas de Immich con `up=1`; job duplicado fuera y sus series borradas
+- [ ] #5 PR 5: MariaDB ya no bloquea `10.42.1.1`; crowdsec se limpia solo y la limpieza puntual está hecha
+- [ ] #6 PR 6: Authelia arranca sin avisos de clientes (salvo el de FacturaScripts, que va en su tarea); logins verificados
+- [ ] #7 PR 7: `/metrics` de kube-state-metrics exige token y VictoriaMetrics lo sigue scrapeando
+- [ ] #8 Nada roto: todas las Applications Synced/Healthy tras cada PR
+
+## Implementation Plan
+
+## Implementation Notes

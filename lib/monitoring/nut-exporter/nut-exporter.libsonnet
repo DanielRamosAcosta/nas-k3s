@@ -7,8 +7,6 @@ local secrets = import 'monitoring/nut-exporter/nut-exporter.secrets.json';
   local daemonSet = k.apps.v1.daemonSet,
   local container = k.core.v1.container,
   local containerPort = k.core.v1.containerPort,
-  local volume = k.core.v1.volume,
-  local volumeMount = k.core.v1.volumeMount,
 
   new():: {
     daemonSet: daemonSet.new('nut-exporter', containers=[

@@ -1,7 +1,5 @@
 directory: charts
 repositories:
-- name: stable
-  url: https://charts.helm.sh/stable
 - name: traefik
   url: https://helm.traefik.io/traefik
 - name: sealed-secrets

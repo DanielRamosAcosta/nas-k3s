@@ -119,7 +119,7 @@ Direct `tk apply` is never used. ArgoCD is the single source of truth for what r
 ```
 nas-k3s/
 ├── lib/                        # Jsonnet libraries (one .libsonnet per app)
-│   ├── utils.libsonnet         #   Shared helpers (PV, PVC, secrets, ingress, etc.)
+│   ├── utils.libsonnet         #   Shared helpers (volumes, secrets, ingress, probes, etc.)
 │   ├── versions.json           #   Centralized container image versions
 │   ├── arr/                    #   Download/media automation apps
 │   ├── auth/                   #   Authentication (Authelia)
@@ -161,12 +161,12 @@ local u = import 'utils.libsonnet';
 
 ```jsonnet
 local myapp = import '<category>/myapp.libsonnet';
-{
-  myapp: u.labelApp('myapp', myapp.new()),
-}
+u.Environment({
+  myapp: myapp.new(),
+})
 ```
 
-The `u.labelApp()` wrapper assigns an `app` label that ArgoCD uses to auto-discover services. No ArgoCD configuration changes needed — it dynamically generates an `Application` resource for every labeled app.
+`u.Environment` assigns each resource an `app` label (the key, in kebab-case) that ArgoCD uses to auto-discover services. No ArgoCD configuration changes needed — it dynamically generates an `Application` resource for every labeled app.
 
 3. **Commit and push** — CI exports manifests, ArgoCD picks up the new app automatically.
 

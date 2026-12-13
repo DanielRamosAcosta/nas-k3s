@@ -1,6 +1,3 @@
-local k = import '../k.libsonnet';
-local container = k.core.v1.container;
-
 // Timing presets
 local readinessTiming = {
   initialDelaySeconds: 5,

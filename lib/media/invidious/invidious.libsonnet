@@ -8,14 +8,12 @@ local invidiousConfig = import './invidious.config.json';
 
 {
   local deployment = k.apps.v1.deployment,
-  local statefulSet = k.apps.v1.statefulSet,
   local container = k.core.v1.container,
   local containerPort = k.core.v1.containerPort,
   local volume = k.core.v1.volume,
   local volumeMount = k.core.v1.volumeMount,
 
   new():: {
-    local this = self,
 
     deployment: deployment.new('invidious', replicas=1, containers=[
                   container.new('invidious', u.image(versions.invidious.image, versions.invidious.version)) +
