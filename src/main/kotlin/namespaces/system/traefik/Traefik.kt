@@ -1,15 +1,12 @@
 package namespaces.system.traefik
 
 import dsl.AppScope
+import dsl.CustomResource
 import dsl.RootScope
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.sealedsecrets.SealedSecret
 import namespaces.system.crowdsec.CrowdsecLapi
-import org.cdk8s.ApiObject
-import org.cdk8s.ApiObjectMetadata
-import org.cdk8s.ApiObjectProps
-import org.cdk8s.JsonPatch
 import platform.App
 import platform.CLOUDFLARE_EDGES
 import platform.DOMAIN
@@ -124,27 +121,15 @@ fun Traefik(chartVersion: String, acmeEmail: String, crowdsec: CrowdsecLapi) =
       DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
     }
 
-context(scope: AppScope)
+context(_: AppScope)
 private fun DefaultTlsStore(resolver: String, main: String, sans: List<String>) {
-  ApiObject(
-          scope.chart,
-          "tlsstore-default",
-          ApiObjectProps.builder()
-              .apiVersion("traefik.io/v1alpha1")
-              .kind("TLSStore")
-              .metadata(ApiObjectMetadata.builder().name("default").build())
-              .build(),
-      )
-      .addJsonPatch(
-          JsonPatch.add(
-              "/spec",
-              mapOf(
-                  "defaultGeneratedCert" to
-                      mapOf(
-                          "resolver" to resolver,
-                          "domain" to mapOf("main" to main, "sans" to sans),
-                      )
-              ),
-          )
-      )
+  CustomResource(
+      "traefik.io/v1alpha1",
+      "TLSStore",
+      "default",
+      mapOf(
+          "defaultGeneratedCert" to
+              mapOf("resolver" to resolver, "domain" to mapOf("main" to main, "sans" to sans))
+      ),
+  )
 }

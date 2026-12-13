@@ -4,12 +4,16 @@ import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.toDnsLabel
+import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
+import io.fabric8.kubernetes.api.model.PodSecurityContext
+import io.fabric8.kubernetes.api.model.PodSecurityContextBuilder
+import io.fabric8.kubernetes.api.model.PodSpec
+import io.fabric8.kubernetes.api.model.PodSpecBuilder
+import io.fabric8.kubernetes.api.model.PodTemplateSpec
+import io.fabric8.kubernetes.api.model.PodTemplateSpecBuilder
+import io.fabric8.kubernetes.api.model.Toleration
+import io.fabric8.kubernetes.api.model.TolerationBuilder
 import kotlin.time.Duration
-import org.cdk8s.plus33.k8s.ObjectMeta
-import org.cdk8s.plus33.k8s.PodSecurityContext
-import org.cdk8s.plus33.k8s.PodSpec
-import org.cdk8s.plus33.k8s.PodTemplateSpec
-import org.cdk8s.plus33.k8s.Toleration
 
 @K8sDsl
 open class PodScope
@@ -49,7 +53,8 @@ internal constructor(
 
   /** Also schedules on nodes tainted NoSchedule, e.g. the control plane. */
   fun TolerateNoSchedule() {
-    tolerations = listOf(Toleration.builder().operator("Exists").effect("NoSchedule").build())
+    tolerations =
+        listOf(TolerationBuilder().withOperator("Exists").withEffect("NoSchedule").build())
   }
 
   fun RunAs(user: Int, group: Int) {
@@ -85,19 +90,19 @@ internal constructor(
 
   internal fun buildSpec(restartPolicy: String? = null): PodSpec {
     val volumeNames = resolveVolumeNames()
-    return PodSpec.builder()
-        .containers(containers.map { it.build(volumeNames::getValue) })
-        .initContainers(initContainers.map { it.build(volumeNames::getValue) }.ifEmpty { null })
-        .volumes(volumeNames.map { (volume, name) -> volume.build(name) }.ifEmpty { null })
-        .restartPolicy(restartPolicy)
-        .securityContext(buildSecurityContext())
-        .hostNetwork(hostNetwork)
-        .hostPid(hostPID)
-        .dnsPolicy(dnsPolicy)
-        .tolerations(tolerations)
-        .serviceAccountName(serviceAccount)
-        .terminationGracePeriodSeconds(terminationGracePeriod?.inWholeSeconds)
-        .enableServiceLinks(defaults.enableServiceLinks)
+    return PodSpecBuilder()
+        .withContainers(containers.map { it.build(volumeNames::getValue) })
+        .withInitContainers(initContainers.map { it.build(volumeNames::getValue) })
+        .withVolumes(volumeNames.map { (volume, name) -> volume.build(name) })
+        .withRestartPolicy(restartPolicy)
+        .withSecurityContext(buildSecurityContext())
+        .withHostNetwork(hostNetwork)
+        .withHostPID(hostPID)
+        .withDnsPolicy(dnsPolicy)
+        .withTolerations(tolerations)
+        .withServiceAccountName(serviceAccount)
+        .withTerminationGracePeriodSeconds(terminationGracePeriod?.inWholeSeconds)
+        .withEnableServiceLinks(defaults.enableServiceLinks)
         .build()
   }
 
@@ -107,27 +112,23 @@ internal constructor(
   ): PodTemplateSpec {
     val podLabels = labels + defaults.podLabels
     val annotations = defaults.podAnnotations.toMap()
-    return PodTemplateSpec.builder()
-        .metadata(
+    return PodTemplateSpecBuilder()
+        .withMetadata(
             if (podLabels.isEmpty() && annotations.isEmpty()) null
-            else
-                ObjectMeta.builder()
-                    .labels(podLabels.ifEmpty { null })
-                    .annotations(annotations.ifEmpty { null })
-                    .build()
+            else ObjectMetaBuilder().addToLabels(podLabels).addToAnnotations(annotations).build()
         )
-        .spec(buildSpec(restartPolicy))
+        .withSpec(buildSpec(restartPolicy))
         .build()
   }
 
   private fun buildSecurityContext(): PodSecurityContext? =
       if (listOf(runAsUser, runAsGroup, fsGroup, supplementalGroups).all { it == null }) null
       else
-          PodSecurityContext.builder()
-              .runAsUser(runAsUser)
-              .runAsGroup(runAsGroup)
-              .fsGroup(fsGroup)
-              .supplementalGroups(supplementalGroups)
+          PodSecurityContextBuilder()
+              .withRunAsUser(runAsUser?.toLong())
+              .withRunAsGroup(runAsGroup?.toLong())
+              .withFsGroup(fsGroup?.toLong())
+              .withSupplementalGroups(supplementalGroups?.map { it.toLong() })
               .build()
 
   /** Volumes come from the mounts; unnamed ones take the last segment of their first mount path. */

@@ -1,4 +1,4 @@
-// TODO: temporary Tanka → cdk8s migration tooling, delete with the migration/ directory.
+// TODO: temporary Tanka → Kotlin migration tooling, delete with the migration/ directory.
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
@@ -86,8 +86,8 @@ private fun quoteTemplateValues(text: String) =
 private val helmReleaseServices = setOf("Helmraiser", "Helm")
 
 /**
- * What Tanka adds to a Helm chart's render and cdk8s does not: its `managed-by` label and the
- * explicit nulls of the chart's empty values. The `checksum/` annotations hash the ConfigMaps,
+ * What Tanka adds to a Helm chart's render and `helm template` does not: its `managed-by` label and
+ * the explicit nulls of the chart's empty values. The `checksum/` annotations hash the ConfigMaps,
  * which are compared by content, so their formatting would make them differ anyway.
  */
 @Suppress("UNCHECKED_CAST")

@@ -1,14 +1,17 @@
 package dsl.helm
 
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadKind
 import dsl.defaultsFor
 import dsl.networking.ServiceRef
-import org.cdk8s.ApiObject
-import org.cdk8s.Helm
-import org.cdk8s.HelmProps
-import org.cdk8s.JsonPatch
+import io.fabric8.kubernetes.api.model.GenericKubernetesResource
+import java.io.File
+
+private val helmOutput = YAMLMapper()
 
 private val workloadKinds =
     mapOf(
@@ -17,24 +20,12 @@ private val workloadKinds =
         "DaemonSet" to WorkloadKind.DAEMON_SET,
     )
 
-/** Kinds that live outside any namespace, which the chart's namespace must not reach. */
-private val clusterScopedKinds =
-    setOf(
-        "APIService",
-        "ClusterRole",
-        "ClusterRoleBinding",
-        "CustomResourceDefinition",
-        "IngressClass",
-        "MutatingWebhookConfiguration",
-        "Namespace",
-        "PersistentVolume",
-        "PriorityClass",
-        "StorageClass",
-        "ValidatingWebhookConfiguration",
-    )
-
 @K8sDsl
-class HelmChartScope internal constructor(private val scope: AppScope, private val helm: Helm) {
+class HelmChartScope
+internal constructor(
+    private val scope: AppScope,
+    private val rendered: List<GenericKubernetesResource>,
+) {
   /** A Service the chart renders, for the apps that talk to it. */
   fun Service(name: String, port: Int): ServiceRef {
     find("Service", name)
@@ -44,16 +35,16 @@ class HelmChartScope internal constructor(private val scope: AppScope, private v
   /** Adds [annotations] to a resource the chart renders. */
   fun Annotate(kind: String, name: String, annotations: Map<String, String>) {
     val metadata = find(kind, name).metadata
-    annotations.forEach { (key, value) -> metadata.addAnnotation(key, value) }
+    metadata.annotations = metadata.annotations.orEmpty() + annotations
   }
 
   /** Leaves out a resource the chart renders but the app does not want. */
   fun Without(kind: String, name: String) {
-    helm.node.tryRemoveChild(find(kind, name).node.id)
+    scope.objects.remove(find(kind, name))
   }
 
-  private fun find(kind: String, name: String): ApiObject =
-      checkNotNull(helm.apiObjects.singleOrNull { it.kind == kind && it.name == name }) {
+  private fun find(kind: String, name: String): GenericKubernetesResource =
+      checkNotNull(rendered.singleOrNull { it.kind == kind && it.metadata.name == name }) {
         "Chart of '${scope.name}' renders no $kind '$name'"
       }
 }
@@ -71,37 +62,63 @@ fun <T> HelmChart(
     values: Map<String, Any> = emptyMap(),
     content: HelmChartScope.() -> T,
 ): T {
-  val helm =
-      Helm(
-          scope.chart,
-          "helm-$chart",
-          HelmProps.builder()
-              .repo(repo)
-              .chart(chart)
-              .version(version)
-              .releaseName(scope.name)
-              .namespace(scope.namespace)
-              .values(values)
-              .helmFlags(listOf("--skip-tests", "--include-crds"))
-              .build(),
-      )
-  helm.apiObjects.forEach { obj ->
-    scope.chart.labels.forEach { (key, value) -> obj.metadata.addLabel(key, value) }
+  val rendered = helmTemplate(repo, chart, version, values)
+  rendered.forEach { obj ->
+    obj.metadata.labels = obj.metadata.labels.orEmpty() + scope.labels
     obj.addPolicyPodAnnotations()
-    if (obj.kind in clusterScopedKinds) obj.addJsonPatch(JsonPatch.remove("/metadata/namespace"))
+    scope.add(obj)
   }
-  return HelmChartScope(scope, helm).content()
+  return HelmChartScope(scope, rendered).content()
+}
+
+context(scope: AppScope)
+private fun helmTemplate(
+    repo: String,
+    chart: String,
+    version: String,
+    values: Map<String, Any>,
+): List<GenericKubernetesResource> {
+  // JSON is YAML too, and leaves no string for Helm's YAML 1.1 parser to read as a boolean.
+  val valuesFile = File.createTempFile("$chart-values", ".json").apply { deleteOnExit() }
+  ObjectMapper().writeValue(valuesFile, values)
+  val process =
+      ProcessBuilder(
+              "helm",
+              "template",
+              scope.name,
+              chart,
+              "--repo",
+              repo,
+              "--version",
+              version,
+              "--namespace",
+              scope.namespace,
+              "--values",
+              valuesFile.path,
+              "--skip-tests",
+              "--include-crds",
+          )
+          .redirectError(ProcessBuilder.Redirect.INHERIT)
+          .start()
+  val output = process.inputStream.bufferedReader().readText()
+  check(process.waitFor() == 0) { "helm template of chart '$chart' for '${scope.name}' failed" }
+  // Templates that render nothing still leave their empty document behind.
+  return helmOutput
+      .readerFor(JsonNode::class.java)
+      .readValues<JsonNode?>(output)
+      .readAll()
+      .filter { it?.isObject == true }
+      .map { helmOutput.treeToValue(it, GenericKubernetesResource::class.java) }
 }
 
 context(scope: AppScope)
 @Suppress("UNCHECKED_CAST")
-private fun ApiObject.addPolicyPodAnnotations() {
+private fun GenericKubernetesResource.addPolicyPodAnnotations() {
   val kind = workloadKinds[kind] ?: return
-  val annotations = scope.defaultsFor(kind, name).podAnnotations
+  val annotations = scope.defaultsFor(kind, metadata.name).podAnnotations
   if (annotations.isEmpty()) return
-  val template = (toJson() as Map<String, Any?>)["spec"].let { it as Map<String, Any?> }["template"]
-  val existing =
-      ((template as Map<String, Any?>)["metadata"] as? Map<String, Any?>)?.get("annotations")
-          as? Map<String, String> ?: emptyMap()
-  addJsonPatch(JsonPatch.add("/spec/template/metadata/annotations", existing + annotations))
+  val template = (additionalProperties["spec"] as Map<String, Any?>)["template"]
+  val metadata = (template as MutableMap<String, Any?>)["metadata"] as MutableMap<String, Any?>
+  metadata["annotations"] =
+      (metadata["annotations"] as? Map<String, String>).orEmpty() + annotations
 }

@@ -1,12 +1,9 @@
 package dsl.traefik
 
 import dsl.AppScope
+import dsl.CustomResource
 import dsl.K8sDsl
 import dsl.networking.ServiceRef
-import org.cdk8s.ApiObject
-import org.cdk8s.ApiObjectMetadata
-import org.cdk8s.ApiObjectProps
-import org.cdk8s.JsonPatch
 
 @K8sDsl
 class IngressRouteScope
@@ -55,24 +52,15 @@ private fun publish(
   val hostRoute = routes.route("Host(`$host`)", middlewares)
   routes.extraRoutes()
 
-  ApiObject(
-          scope.chart,
-          "ingressroute-${service.name}",
-          ApiObjectProps.builder()
-              .apiVersion("traefik.io/v1alpha1")
-              .kind("IngressRoute")
-              .metadata(ApiObjectMetadata.builder().name("${service.name}-ingressroute").build())
-              .build(),
-      )
-      .addJsonPatch(
-          JsonPatch.add(
-              "/spec",
-              mapOf(
-                  "entryPoints" to listOf(entryPoint),
-                  "routes" to listOf(hostRoute) + routes.routes,
-                  "tls" to mapOf("store" to mapOf("name" to tlsStore)),
-              ),
-          )
-      )
+  CustomResource(
+      "traefik.io/v1alpha1",
+      "IngressRoute",
+      "${service.name}-ingressroute",
+      mapOf(
+          "entryPoints" to listOf(entryPoint),
+          "routes" to listOf(hostRoute) + routes.routes,
+          "tls" to mapOf("store" to mapOf("name" to tlsStore)),
+      ),
+  )
   return service
 }

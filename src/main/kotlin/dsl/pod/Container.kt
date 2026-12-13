@@ -2,19 +2,22 @@ package dsl.pod
 
 import dsl.AppScope
 import dsl.K8sDsl
-import org.cdk8s.plus33.k8s.Capabilities
-import org.cdk8s.plus33.k8s.Container
-import org.cdk8s.plus33.k8s.ContainerPort
-import org.cdk8s.plus33.k8s.EnvVar
-import org.cdk8s.plus33.k8s.ExecAction
-import org.cdk8s.plus33.k8s.Lifecycle
-import org.cdk8s.plus33.k8s.LifecycleHandler
-import org.cdk8s.plus33.k8s.Probe
-import org.cdk8s.plus33.k8s.Quantity
-import org.cdk8s.plus33.k8s.ResourceRequirements
-import org.cdk8s.plus33.k8s.SeccompProfile
-import org.cdk8s.plus33.k8s.SecurityContext
-import org.cdk8s.plus33.k8s.VolumeMount
+import io.fabric8.kubernetes.api.model.CapabilitiesBuilder
+import io.fabric8.kubernetes.api.model.Container
+import io.fabric8.kubernetes.api.model.ContainerBuilder
+import io.fabric8.kubernetes.api.model.ContainerPortBuilder
+import io.fabric8.kubernetes.api.model.EnvVar
+import io.fabric8.kubernetes.api.model.ExecActionBuilder
+import io.fabric8.kubernetes.api.model.Lifecycle
+import io.fabric8.kubernetes.api.model.LifecycleBuilder
+import io.fabric8.kubernetes.api.model.LifecycleHandlerBuilder
+import io.fabric8.kubernetes.api.model.Probe
+import io.fabric8.kubernetes.api.model.Quantity
+import io.fabric8.kubernetes.api.model.ResourceRequirementsBuilder
+import io.fabric8.kubernetes.api.model.SeccompProfileBuilder
+import io.fabric8.kubernetes.api.model.SecurityContext
+import io.fabric8.kubernetes.api.model.SecurityContextBuilder
+import io.fabric8.kubernetes.api.model.VolumeMountBuilder
 
 data class NamedPort(val name: String, val number: Int, val udp: Boolean = false)
 
@@ -72,18 +75,18 @@ internal constructor(
   }
 
   fun Requests(cpu: String? = null, memory: String? = null) {
-    cpu?.let { requests["cpu"] = Quantity.fromString(it) }
-    memory?.let { requests["memory"] = Quantity.fromString(it) }
+    cpu?.let { requests["cpu"] = Quantity(it) }
+    memory?.let { requests["memory"] = Quantity(it) }
   }
 
   fun Limits(cpu: String? = null, memory: String? = null) {
-    cpu?.let { limits["cpu"] = Quantity.fromString(it) }
-    memory?.let { limits["memory"] = Quantity.fromString(it) }
+    cpu?.let { limits["cpu"] = Quantity(it) }
+    memory?.let { limits["memory"] = Quantity(it) }
   }
 
   /** Limit on any resource, extended ones included (devices exposed by a device plugin…). */
   fun Limit(resource: String, quantity: Any) {
-    limits[resource] = Quantity.fromString(quantity.toString())
+    limits[resource] = Quantity(quantity.toString())
   }
 
   /** No privilege escalation and no Linux capabilities, except the ones it must [keep]. */
@@ -133,49 +136,41 @@ internal constructor(
   }
 
   internal fun build(volumeName: (Volume) -> String): Container =
-      Container.builder()
-          .name(name)
-          .image(image)
-          .imagePullPolicy(imagePullPolicy ?: pod.defaults.imagePullPolicy)
-          .command(command)
-          .args(args)
-          .env(env.distinct().ifEmpty { null })
-          .ports(
-              ports
-                  .map {
-                    ContainerPort.builder()
-                        .name(it.name)
-                        .containerPort(it.number)
-                        .protocol(if (it.udp) "UDP" else null)
-                        .build()
-                  }
-                  .ifEmpty { null }
+      ContainerBuilder()
+          .withName(name)
+          .withImage(image)
+          .withImagePullPolicy(imagePullPolicy ?: pod.defaults.imagePullPolicy)
+          .withCommand(command)
+          .withArgs(args)
+          .withEnv(env.distinct())
+          .withPorts(
+              ports.map {
+                ContainerPortBuilder()
+                    .withName(it.name)
+                    .withContainerPort(it.number)
+                    .withProtocol(if (it.udp) "UDP" else null)
+                    .build()
+              }
           )
-          .volumeMounts(
-              mounts
-                  .map {
-                    VolumeMount.builder()
-                        .name(volumeName(it.volume))
-                        .mountPath(it.path)
-                        .subPath(it.subPath)
-                        .readOnly(if (it.readOnly) true else null)
-                        .build()
-                  }
-                  .ifEmpty { null }
+          .withVolumeMounts(
+              mounts.map {
+                VolumeMountBuilder()
+                    .withName(volumeName(it.volume))
+                    .withMountPath(it.path)
+                    .withSubPath(it.subPath)
+                    .withReadOnly(if (it.readOnly) true else null)
+                    .build()
+              }
           )
-          .securityContext(buildSecurityContext())
-          .lifecycle(buildLifecycle())
-          .resources(
+          .withSecurityContext(buildSecurityContext())
+          .withLifecycle(buildLifecycle())
+          .withResources(
               if (requests.isEmpty() && limits.isEmpty()) null
-              else
-                  ResourceRequirements.builder()
-                      .requests(requests.ifEmpty { null })
-                      .limits(limits.ifEmpty { null })
-                      .build()
+              else ResourceRequirementsBuilder().addToRequests(requests).addToLimits(limits).build()
           )
-          .readinessProbe(readiness?.invoke(::mainPort))
-          .livenessProbe(liveness?.invoke(::mainPort))
-          .startupProbe(startup?.invoke(::mainPort))
+          .withReadinessProbe(readiness?.invoke(::mainPort))
+          .withLivenessProbe(liveness?.invoke(::mainPort))
+          .withStartupProbe(startup?.invoke(::mainPort))
           .build()
 
   private fun buildSecurityContext(): SecurityContext? =
@@ -191,32 +186,33 @@ internal constructor(
       )
           null
       else
-          SecurityContext.builder()
-              .allowPrivilegeEscalation(allowPrivilegeEscalation)
-              .capabilities(
+          SecurityContextBuilder()
+              .withAllowPrivilegeEscalation(allowPrivilegeEscalation)
+              .withCapabilities(
                   keptCapabilities?.let {
-                    Capabilities.builder().drop(listOf("ALL")).add(it.ifEmpty { null }).build()
+                    CapabilitiesBuilder().withDrop("ALL").withAdd(it).build()
                   }
               )
-              .seccompProfile(
-                  if (runtimeDefaultSeccomp) SeccompProfile.builder().type("RuntimeDefault").build()
+              .withSeccompProfile(
+                  if (runtimeDefaultSeccomp)
+                      SeccompProfileBuilder().withType("RuntimeDefault").build()
                   else null
               )
-              .privileged(privileged)
-              .readOnlyRootFilesystem(readOnlyRootFilesystem)
-              .runAsNonRoot(nonRoot)
+              .withPrivileged(privileged)
+              .withReadOnlyRootFilesystem(readOnlyRootFilesystem)
+              .withRunAsNonRoot(nonRoot)
               .build()
 
   private fun buildLifecycle(): Lifecycle? =
       if (postStart == null && preStop == null) null
       else
-          Lifecycle.builder()
-              .postStart(postStart?.let(::execHandler))
-              .preStop(preStop?.let(::execHandler))
+          LifecycleBuilder()
+              .withPostStart(postStart?.let(::execHandler))
+              .withPreStop(preStop?.let(::execHandler))
               .build()
 
   private fun execHandler(command: List<String>) =
-      LifecycleHandler.builder().exec(ExecAction.builder().command(command).build()).build()
+      LifecycleHandlerBuilder().withExec(ExecActionBuilder().withCommand(command).build()).build()
 
   private fun mainPort(): Int =
       checkNotNull(ports.firstOrNull()) { "Container '$name' has no port for its probes" }.number

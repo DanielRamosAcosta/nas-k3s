@@ -5,23 +5,19 @@ import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.WorkloadKind
 import dsl.defaultsFor
+import dsl.objectMeta
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
-import org.cdk8s.JsonPatch
-import org.cdk8s.plus33.k8s.DaemonSetSpec
-import org.cdk8s.plus33.k8s.DaemonSetUpdateStrategy
-import org.cdk8s.plus33.k8s.DeploymentSpec
-import org.cdk8s.plus33.k8s.DeploymentStrategy as K8sDeploymentStrategy
-import org.cdk8s.plus33.k8s.KubeDaemonSet
-import org.cdk8s.plus33.k8s.KubeDaemonSetProps
-import org.cdk8s.plus33.k8s.KubeDeployment
-import org.cdk8s.plus33.k8s.KubeDeploymentProps
-import org.cdk8s.plus33.k8s.KubeStatefulSet
-import org.cdk8s.plus33.k8s.KubeStatefulSetProps
-import org.cdk8s.plus33.k8s.LabelSelector
-import org.cdk8s.plus33.k8s.ObjectMeta
-import org.cdk8s.plus33.k8s.StatefulSetSpec
-import org.cdk8s.plus33.k8s.StatefulSetUpdateStrategy
+import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
+import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
+import io.fabric8.kubernetes.api.model.apps.DaemonSetSpecBuilder
+import io.fabric8.kubernetes.api.model.apps.DaemonSetUpdateStrategyBuilder
+import io.fabric8.kubernetes.api.model.apps.DeploymentBuilder
+import io.fabric8.kubernetes.api.model.apps.DeploymentSpecBuilder
+import io.fabric8.kubernetes.api.model.apps.DeploymentStrategyBuilder
+import io.fabric8.kubernetes.api.model.apps.StatefulSetBuilder
+import io.fabric8.kubernetes.api.model.apps.StatefulSetSpecBuilder
+import io.fabric8.kubernetes.api.model.apps.StatefulSetUpdateStrategyBuilder
 
 /** A long-running workload: what a Service needs to select and expose it. */
 class Workload
@@ -49,26 +45,24 @@ fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Wo
   val deployment = DeploymentScope(scope, defaults).apply(content)
   val workload = workloadOf(defaults, deployment)
 
-  KubeDeployment(
-      scope.chart,
-      "deployment-${workload.name}",
-      KubeDeploymentProps.builder()
-          .metadata(ObjectMeta.builder().name(workload.name).build())
-          .spec(
-              DeploymentSpec.builder()
-                  .replicas(deployment.replicas)
-                  .minReadySeconds(defaults.minReadySeconds)
-                  .revisionHistoryLimit(defaults.revisionHistoryLimit)
-                  .strategy(
+  scope.add(
+      DeploymentBuilder()
+          .withMetadata(objectMeta(workload.name))
+          .withSpec(
+              DeploymentSpecBuilder()
+                  .withReplicas(deployment.replicas)
+                  .withMinReadySeconds(defaults.minReadySeconds)
+                  .withRevisionHistoryLimit(defaults.revisionHistoryLimit)
+                  .withStrategy(
                       deployment.strategy?.let {
-                        K8sDeploymentStrategy.builder().type(it.value).build()
+                        DeploymentStrategyBuilder().withType(it.value).build()
                       }
                   )
-                  .selector(LabelSelector.builder().matchLabels(workload.selector).build())
-                  .template(deployment.buildTemplate(workload.selector))
+                  .withSelector(selectorOf(workload))
+                  .withTemplate(deployment.buildTemplate(workload.selector))
                   .build()
           )
-          .build(),
+          .build()
   )
   return workload
 }
@@ -89,29 +83,24 @@ fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): 
   val pod = StatefulSetScope(scope, defaults).apply(content)
   val workload = workloadOf(defaults, pod)
 
-  val statefulSet =
-      KubeStatefulSet(
-          scope.chart,
-          "statefulset-${workload.name}",
-          KubeStatefulSetProps.builder()
-              .metadata(ObjectMeta.builder().name(workload.name).build())
-              .spec(
-                  StatefulSetSpec.builder()
-                      .serviceName(workload.name)
-                      .replicas(pod.replicas)
-                      .selector(LabelSelector.builder().matchLabels(workload.selector).build())
-                      .template(pod.buildTemplate(workload.selector))
-                      .updateStrategy(
-                          if (defaults.explicitRollingUpdate)
-                              StatefulSetUpdateStrategy.builder().type("RollingUpdate").build()
-                          else null
-                      )
-                      .build()
-              )
-              .build(),
-      )
-  // The imported schema marks serviceName as required, but the API server accepts it unset.
-  if (!pod.governedByItsService) statefulSet.addJsonPatch(JsonPatch.remove("/spec/serviceName"))
+  scope.add(
+      StatefulSetBuilder()
+          .withMetadata(objectMeta(workload.name))
+          .withSpec(
+              StatefulSetSpecBuilder()
+                  .withServiceName(if (pod.governedByItsService) workload.name else null)
+                  .withReplicas(pod.replicas)
+                  .withSelector(selectorOf(workload))
+                  .withTemplate(pod.buildTemplate(workload.selector))
+                  .withUpdateStrategy(
+                      if (defaults.explicitRollingUpdate)
+                          StatefulSetUpdateStrategyBuilder().withType("RollingUpdate").build()
+                      else null
+                  )
+                  .build()
+          )
+          .build()
+  )
   return workload
 }
 
@@ -122,27 +111,28 @@ fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
   val pod = PodScope(scope, defaults, defaults.name).apply(content)
   val workload = workloadOf(defaults, pod)
 
-  KubeDaemonSet(
-      scope.chart,
-      "daemonset-${workload.name}",
-      KubeDaemonSetProps.builder()
-          .metadata(ObjectMeta.builder().name(workload.name).build())
-          .spec(
-              DaemonSetSpec.builder()
-                  .minReadySeconds(defaults.minReadySeconds)
-                  .selector(LabelSelector.builder().matchLabels(workload.selector).build())
-                  .template(pod.buildTemplate(workload.selector))
-                  .updateStrategy(
+  scope.add(
+      DaemonSetBuilder()
+          .withMetadata(objectMeta(workload.name))
+          .withSpec(
+              DaemonSetSpecBuilder()
+                  .withMinReadySeconds(defaults.minReadySeconds)
+                  .withSelector(selectorOf(workload))
+                  .withTemplate(pod.buildTemplate(workload.selector))
+                  .withUpdateStrategy(
                       if (defaults.explicitRollingUpdate)
-                          DaemonSetUpdateStrategy.builder().type("RollingUpdate").build()
+                          DaemonSetUpdateStrategyBuilder().withType("RollingUpdate").build()
                       else null
                   )
                   .build()
           )
-          .build(),
+          .build()
   )
   return workload
 }
+
+private fun selectorOf(workload: Workload) =
+    LabelSelectorBuilder().addToMatchLabels(workload.selector).build()
 
 private fun workloadOf(defaults: WorkloadDefaults, pod: PodScope) =
     Workload(defaults.name, mapOf(defaults.selectorLabel to defaults.name), pod.containers)

@@ -1,40 +1,41 @@
 package dsl.pod
 
+import io.fabric8.kubernetes.api.model.ExecActionBuilder
+import io.fabric8.kubernetes.api.model.HTTPGetActionBuilder
+import io.fabric8.kubernetes.api.model.HTTPHeaderBuilder
+import io.fabric8.kubernetes.api.model.IntOrString
+import io.fabric8.kubernetes.api.model.Probe
+import io.fabric8.kubernetes.api.model.ProbeBuilder
+import io.fabric8.kubernetes.api.model.TCPSocketActionBuilder
 import kotlin.time.Duration
-import org.cdk8s.plus33.k8s.ExecAction
-import org.cdk8s.plus33.k8s.HttpGetAction
-import org.cdk8s.plus33.k8s.HttpHeader
-import org.cdk8s.plus33.k8s.IntOrString
-import org.cdk8s.plus33.k8s.Probe
-import org.cdk8s.plus33.k8s.TcpSocketAction
 
 /** What a probe checks. Without an explicit port it targets the container's main (first) port. */
 fun interface ProbeAction {
-  fun applyTo(probe: Probe.Builder, mainPort: () -> Int): Probe.Builder
+  fun applyTo(probe: ProbeBuilder, mainPort: () -> Int): ProbeBuilder
 }
 
 fun tcp(port: Int? = null) = ProbeAction { probe, mainPort ->
-  probe.tcpSocket(
-      TcpSocketAction.builder().port(IntOrString.fromNumber(port ?: mainPort())).build()
-  )
+  probe.withTcpSocket(TCPSocketActionBuilder().withPort(IntOrString(port ?: mainPort())).build())
 }
 
 /**
  * [host]: `Host` header, for apps that filter requests by hostname (the kubelet sends the pod IP).
  */
 fun http(path: String, port: Int? = null, host: String? = null) = ProbeAction { probe, mainPort ->
-  probe.httpGet(
-      HttpGetAction.builder()
-          .path(path)
-          .port(IntOrString.fromNumber(port ?: mainPort()))
-          .httpHeaders(host?.let { listOf(HttpHeader.builder().name("Host").value(it).build()) })
-          .scheme("HTTP")
+  probe.withHttpGet(
+      HTTPGetActionBuilder()
+          .withPath(path)
+          .withPort(IntOrString(port ?: mainPort()))
+          .withHttpHeaders(
+              host?.let { listOf(HTTPHeaderBuilder().withName("Host").withValue(it).build()) }
+          )
+          .withScheme("HTTP")
           .build()
   )
 }
 
 fun exec(vararg command: String) = ProbeAction { probe, _ ->
-  probe.exec(ExecAction.builder().command(command.toList()).build())
+  probe.withExec(ExecActionBuilder().withCommand(command.toList()).build())
 }
 
 /** A probe's timing; unset fields keep the Kubernetes defaults. */
@@ -47,9 +48,9 @@ data class ProbeTiming(
 
 internal fun probe(action: ProbeAction, timing: ProbeTiming, mainPort: () -> Int): Probe =
     action
-        .applyTo(Probe.builder(), mainPort)
-        .initialDelaySeconds(timing.initialDelay?.inWholeSeconds?.toInt())
-        .periodSeconds(timing.period?.inWholeSeconds?.toInt())
-        .timeoutSeconds(timing.timeout?.inWholeSeconds?.toInt())
-        .failureThreshold(timing.failureThreshold)
+        .applyTo(ProbeBuilder(), mainPort)
+        .withInitialDelaySeconds(timing.initialDelay?.inWholeSeconds?.toInt())
+        .withPeriodSeconds(timing.period?.inWholeSeconds?.toInt())
+        .withTimeoutSeconds(timing.timeout?.inWholeSeconds?.toInt())
+        .withFailureThreshold(timing.failureThreshold)
         .build()

@@ -9,9 +9,12 @@ repositories {
 }
 
 dependencies {
-  implementation("org.cdk8s:cdk8s:2.70.129")
-  implementation("org.cdk8s:cdk8s-plus-33:2.5.63")
-  implementation("software.constructs:constructs:10.8.1")
+  // 8.x moved to Jackson 3; 7.x shares the Jackson 2 the rest of the project uses.
+  implementation(platform("io.fabric8:kubernetes-client-bom:7.9.0"))
+  implementation("io.fabric8:kubernetes-model-core")
+  implementation("io.fabric8:kubernetes-model-apps")
+  implementation("io.fabric8:kubernetes-model-batch")
+  implementation("io.fabric8:kubernetes-model-rbac")
   implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.0")
   implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0")
 }
@@ -25,8 +28,8 @@ application {
 }
 
 tasks.register("synth") {
-  group = "cdk8s"
-  description = "Synthesizes Kubernetes manifests into dist/"
+  group = "build"
+  description = "Synthesizes the Kubernetes manifests into dist/<app>/"
   dependsOn("run")
 }
 

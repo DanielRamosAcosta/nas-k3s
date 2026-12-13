@@ -3,11 +3,11 @@ package dsl.pod
 import dsl.K8sDsl
 import dsl.config.SecretRef
 import dsl.config.ValuesConfigMap
-import org.cdk8s.plus33.k8s.ConfigMapKeySelector
-import org.cdk8s.plus33.k8s.EnvVar
-import org.cdk8s.plus33.k8s.EnvVarSource
-import org.cdk8s.plus33.k8s.ObjectFieldSelector
-import org.cdk8s.plus33.k8s.SecretKeySelector
+import io.fabric8.kubernetes.api.model.ConfigMapKeySelectorBuilder
+import io.fabric8.kubernetes.api.model.EnvVarBuilder
+import io.fabric8.kubernetes.api.model.EnvVarSourceBuilder
+import io.fabric8.kubernetes.api.model.ObjectFieldSelectorBuilder
+import io.fabric8.kubernetes.api.model.SecretKeySelectorBuilder
 
 @K8sDsl
 class EnvScope internal constructor(internal val container: ContainerScope) {
@@ -25,13 +25,13 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
     val keys = with(app) { ValuesConfigMap(name, values.toMap()) }
     vars += keys.map { key ->
       valueFrom(key) {
-        configMapKeyRef(ConfigMapKeySelector.builder().name(name).key(key).build())
+        withConfigMapKeyRef(ConfigMapKeySelectorBuilder().withName(name).withKey(key).build())
       }
     }
   }
 
   fun Value(name: String, value: Any) {
-    vars += EnvVar.builder().name(name).value(value.toString()).build()
+    vars += EnvVarBuilder().withName(name).withValue(value.toString()).build()
   }
 
   /** One variable per key of [secret], named after the key. */
@@ -56,7 +56,7 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
   fun PodNamespace(name: String) {
     vars +=
         valueFrom(name) {
-          fieldRef(ObjectFieldSelector.builder().fieldPath("metadata.namespace").build())
+          withFieldRef(ObjectFieldSelectorBuilder().withFieldPath("metadata.namespace").build())
         }
   }
 
@@ -64,15 +64,15 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
   fun PodName() {
     vars +=
         valueFrom("POD_NAME") {
-          fieldRef(ObjectFieldSelector.builder().fieldPath("metadata.name").build())
+          withFieldRef(ObjectFieldSelectorBuilder().withFieldPath("metadata.name").build())
         }
   }
 
   private fun secretVar(name: String, secret: SecretRef, key: String) =
       valueFrom(name) {
-        secretKeyRef(SecretKeySelector.builder().name(secret.name).key(key).build())
+        withSecretKeyRef(SecretKeySelectorBuilder().withName(secret.name).withKey(key).build())
       }
 
-  private fun valueFrom(name: String, source: EnvVarSource.Builder.() -> EnvVarSource.Builder) =
-      EnvVar.builder().name(name).valueFrom(EnvVarSource.builder().source().build()).build()
+  private fun valueFrom(name: String, source: EnvVarSourceBuilder.() -> EnvVarSourceBuilder) =
+      EnvVarBuilder().withName(name).withValueFrom(EnvVarSourceBuilder().source().build()).build()
 }

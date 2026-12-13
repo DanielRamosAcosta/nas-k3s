@@ -2,11 +2,9 @@ package dsl.sealedsecrets
 
 import dsl.AppScope
 import dsl.config.SecretRef
+import dsl.customResource
+import dsl.objectMeta
 import dsl.pod.EnvScope
-import org.cdk8s.ApiObject
-import org.cdk8s.ApiObjectMetadata
-import org.cdk8s.ApiObjectProps
-import org.cdk8s.JsonPatch
 
 /**
  * Bitnami SealedSecret `<app>[-<purpose>]-sealed-secret`, unsealed in-cluster into a Secret of the
@@ -55,37 +53,25 @@ private fun declareSealedSecret(
 ): SecretRef {
   val (data, ref) =
       scope.once("sealedsecret:$name") {
-        ApiObject(
-                scope.chart,
-                "sealedsecret-$name",
-                ApiObjectProps.builder()
-                    .apiVersion("bitnami.com/v1alpha1")
-                    .kind("SealedSecret")
-                    .metadata(
-                        ApiObjectMetadata.builder()
-                            .name(name)
-                            .labels(labels.ifEmpty { null })
-                            .annotations(
-                                if (clusterWide)
-                                    mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true")
-                                else null
-                            )
-                            .build()
+        scope.add(
+            customResource(
+                "bitnami.com/v1alpha1",
+                "SealedSecret",
+                objectMeta(
+                    name,
+                    labels,
+                    if (clusterWide) mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true")
+                    else null,
+                ),
+                listOfNotNull(
+                        "encryptedData" to encryptedData,
+                        labels
+                            .takeIf { it.isNotEmpty() }
+                            ?.let { "template" to mapOf("metadata" to mapOf("labels" to it)) },
                     )
-                    .build(),
+                    .toMap(),
             )
-            .addJsonPatch(
-                JsonPatch.add(
-                    "/spec",
-                    listOfNotNull(
-                            "encryptedData" to encryptedData,
-                            labels
-                                .takeIf { it.isNotEmpty() }
-                                ?.let { "template" to mapOf("metadata" to mapOf("labels" to it)) },
-                        )
-                        .toMap(),
-                )
-            )
+        )
         encryptedData to SecretRef(name, encryptedData.keys.sorted())
       }
   check(data == encryptedData) { "SealedSecret '$name' declared twice with different data" }

@@ -1,18 +1,14 @@
 package dsl.pod
 
 import dsl.K8sDsl
-import org.cdk8s.ApiObject
-import org.cdk8s.JsonPatch
-import org.cdk8s.plus33.k8s.KubeClusterRole
-import org.cdk8s.plus33.k8s.KubeClusterRoleBinding
-import org.cdk8s.plus33.k8s.KubeClusterRoleBindingProps
-import org.cdk8s.plus33.k8s.KubeClusterRoleProps
-import org.cdk8s.plus33.k8s.KubeServiceAccount
-import org.cdk8s.plus33.k8s.KubeServiceAccountProps
-import org.cdk8s.plus33.k8s.ObjectMeta
-import org.cdk8s.plus33.k8s.PolicyRule
-import org.cdk8s.plus33.k8s.RoleRef
-import org.cdk8s.plus33.k8s.Subject
+import dsl.objectMeta
+import io.fabric8.kubernetes.api.model.ServiceAccountBuilder
+import io.fabric8.kubernetes.api.model.rbac.ClusterRoleBindingBuilder
+import io.fabric8.kubernetes.api.model.rbac.ClusterRoleBuilder
+import io.fabric8.kubernetes.api.model.rbac.PolicyRule
+import io.fabric8.kubernetes.api.model.rbac.PolicyRuleBuilder
+import io.fabric8.kubernetes.api.model.rbac.RoleRefBuilder
+import io.fabric8.kubernetes.api.model.rbac.SubjectBuilder
 
 @K8sDsl
 class ClusterAccessScope internal constructor() {
@@ -26,16 +22,16 @@ class ClusterAccessScope internal constructor() {
 
   fun Allow(apiGroup: String, resources: List<String>, vararg verbs: String) {
     rules +=
-        PolicyRule.builder()
-            .apiGroups(listOf(apiGroup))
-            .resources(resources)
-            .verbs(verbs.toList())
+        PolicyRuleBuilder()
+            .withApiGroups(apiGroup)
+            .withResources(resources)
+            .withVerbs(verbs.toList())
             .build()
   }
 
   /** Access to URLs of the API server that are no resource, like `/metrics`. */
   fun AllowUrls(urls: List<String>, vararg verbs: String) {
-    rules += PolicyRule.builder().nonResourceUrLs(urls).verbs(verbs.toList()).build()
+    rules += PolicyRuleBuilder().withNonResourceURLs(urls).withVerbs(verbs.toList()).build()
   }
 }
 
@@ -46,48 +42,27 @@ class ClusterAccessScope internal constructor() {
 fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
   val access = ClusterAccessScope().apply(rules)
   val name = workloadName
-  val chart = app.chart
 
-  KubeServiceAccount(
-      chart,
-      "serviceaccount-$name",
-      KubeServiceAccountProps.builder().metadata(ObjectMeta.builder().name(name).build()).build(),
+  app.add(ServiceAccountBuilder().withMetadata(objectMeta(name)).build())
+  app.add(ClusterRoleBuilder().withMetadata(objectMeta(name)).withRules(access.rules).build())
+  app.add(
+      ClusterRoleBindingBuilder()
+          .withMetadata(objectMeta(name))
+          .withRoleRef(
+              RoleRefBuilder()
+                  .withApiGroup("rbac.authorization.k8s.io")
+                  .withKind("ClusterRole")
+                  .withName(name)
+                  .build()
+          )
+          .withSubjects(
+              SubjectBuilder()
+                  .withKind("ServiceAccount")
+                  .withName(name)
+                  .withNamespace(app.namespace)
+                  .build()
+          )
+          .build()
   )
-  KubeClusterRole(
-          chart,
-          "clusterrole-$name",
-          KubeClusterRoleProps.builder()
-              .metadata(ObjectMeta.builder().name(name).build())
-              .rules(access.rules)
-              .build(),
-      )
-      .clusterScoped()
-  KubeClusterRoleBinding(
-          chart,
-          "clusterrolebinding-$name",
-          KubeClusterRoleBindingProps.builder()
-              .metadata(ObjectMeta.builder().name(name).build())
-              .roleRef(
-                  RoleRef.builder()
-                      .apiGroup("rbac.authorization.k8s.io")
-                      .kind("ClusterRole")
-                      .name(name)
-                      .build()
-              )
-              .subjects(
-                  listOf(
-                      Subject.builder()
-                          .kind("ServiceAccount")
-                          .name(name)
-                          .namespace(app.namespace)
-                          .build()
-                  )
-              )
-              .build(),
-      )
-      .clusterScoped()
   serviceAccount = name
 }
-
-/** The chart gives every object its namespace; cluster-wide kinds must not carry one. */
-private fun ApiObject.clusterScoped() = addJsonPatch(JsonPatch.remove("/metadata/namespace"))

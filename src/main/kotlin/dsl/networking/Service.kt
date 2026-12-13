@@ -1,14 +1,13 @@
 package dsl.networking
 
 import dsl.AppScope
+import dsl.objectMeta
 import dsl.workloads.Workload
 import dsl.workloads.workloadName
-import org.cdk8s.plus33.k8s.IntOrString
-import org.cdk8s.plus33.k8s.KubeService
-import org.cdk8s.plus33.k8s.KubeServiceProps
-import org.cdk8s.plus33.k8s.ObjectMeta
-import org.cdk8s.plus33.k8s.ServicePort
-import org.cdk8s.plus33.k8s.ServiceSpec
+import io.fabric8.kubernetes.api.model.IntOrString
+import io.fabric8.kubernetes.api.model.ServiceBuilder
+import io.fabric8.kubernetes.api.model.ServicePortBuilder
+import io.fabric8.kubernetes.api.model.ServiceSpecBuilder
 
 class ServiceRef internal constructor(val name: String, val port: Int, val namespace: String) {
   val host = "$name.$namespace.svc.cluster.local"
@@ -66,16 +65,16 @@ private fun expose(
   val ports =
       workload.containers.flatMap { container ->
         container.ports.map {
-          ServicePort.builder()
-              .name(
+          ServicePortBuilder()
+              .withName(
                   when (portNaming) {
                     PortNaming.CONTAINER_AND_PORT -> "${container.name}-${it.name}"
                     PortNaming.PORT -> it.name
                   }
               )
-              .port(it.number)
-              .targetPort(IntOrString.fromNumber(it.number))
-              .protocol(if (it.udp) "UDP" else null)
+              .withPort(it.number)
+              .withTargetPort(IntOrString(it.number))
+              .withProtocol(if (it.udp) "UDP" else null)
               .build()
         }
       }
@@ -86,27 +85,19 @@ private fun expose(
         all + container.serviceAnnotations
       } + extraAnnotations
 
-  KubeService(
-      scope.chart,
-      "service-${workload.name}",
-      KubeServiceProps.builder()
-          .metadata(
-              ObjectMeta.builder()
-                  .name(workload.name)
-                  .labels(workload.selector)
-                  .annotations(annotations.ifEmpty { null })
+  scope.add(
+      ServiceBuilder()
+          .withMetadata(objectMeta(workload.name, workload.selector, annotations))
+          .withSpec(
+              ServiceSpecBuilder()
+                  .withType(type.value)
+                  .addToSelector(workload.selector)
+                  .withPorts(ports)
                   .build()
           )
-          .spec(
-              ServiceSpec.builder()
-                  .type(type.value)
-                  .selector(workload.selector)
-                  .ports(ports)
-                  .build()
-          )
-          .build(),
+          .build()
   )
-  val ref = ServiceRef(workload.name, ports.first().port.toInt(), scope.namespace)
+  val ref = ServiceRef(workload.name, ports.first().port, scope.namespace)
   val expectedPort = scope.once("expected-service:${workload.name}") { ref.port }
   check(expectedPort == ref.port) {
     "Service '${workload.name}' was expected on port $expectedPort, but its first port is ${ref.port}"

@@ -1,10 +1,9 @@
 package dsl.config
 
 import dsl.AppScope
+import dsl.objectMeta
 import dsl.toDnsLabel
-import org.cdk8s.plus33.k8s.KubeConfigMap
-import org.cdk8s.plus33.k8s.KubeConfigMapProps
-import org.cdk8s.plus33.k8s.ObjectMeta
+import io.fabric8.kubernetes.api.model.ConfigMapBuilder
 
 class ConfigMapRef internal constructor(val name: String, val fileName: String)
 
@@ -27,13 +26,11 @@ context(scope: AppScope)
 fun ConfigMap(fileName: String, content: () -> String): ConfigMapRef =
     scope.once("configmap:$fileName") {
       val ref = ConfigMapRef(toDnsLabel(fileName), fileName)
-      KubeConfigMap(
-          scope.chart,
-          "configmap-${ref.name}",
-          KubeConfigMapProps.builder()
-              .metadata(ObjectMeta.builder().name(ref.name).build())
-              .data(mapOf(fileName to content()))
-              .build(),
+      scope.add(
+          ConfigMapBuilder()
+              .withMetadata(objectMeta(ref.name))
+              .addToData(mapOf(fileName to content()))
+              .build()
       )
       ref
     }
@@ -47,14 +44,7 @@ internal fun ValuesConfigMap(name: String, values: Map<String, Any>): List<Strin
   val data = values.mapValues { it.value.toString() }
   val declared =
       scope.once("valuesconfigmap:$name") {
-        KubeConfigMap(
-            scope.chart,
-            "configmap-$name",
-            KubeConfigMapProps.builder()
-                .metadata(ObjectMeta.builder().name(name).build())
-                .data(data)
-                .build(),
-        )
+        scope.add(ConfigMapBuilder().withMetadata(objectMeta(name)).addToData(data).build())
         data
       }
   check(declared == data) { "ConfigMap '$name' declared twice with different values" }

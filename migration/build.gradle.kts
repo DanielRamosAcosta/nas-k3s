@@ -1,4 +1,4 @@
-// TODO: temporary Tanka → cdk8s golden-master tooling. Delete this directory (and its include in
+// TODO: temporary Tanka → Kotlin golden-master tooling. Delete this directory (and its include in
 // settings.gradle.kts) once the migration is done.
 plugins {
   kotlin("jvm")

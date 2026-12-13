@@ -5,15 +5,13 @@ import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.WorkloadKind
 import dsl.defaultsFor
+import dsl.objectMeta
 import dsl.pod.PodScope
-import org.cdk8s.plus33.k8s.CronJobSpec
-import org.cdk8s.plus33.k8s.JobSpec
-import org.cdk8s.plus33.k8s.JobTemplateSpec
-import org.cdk8s.plus33.k8s.KubeCronJob
-import org.cdk8s.plus33.k8s.KubeCronJobProps
-import org.cdk8s.plus33.k8s.KubeJob
-import org.cdk8s.plus33.k8s.KubeJobProps
-import org.cdk8s.plus33.k8s.ObjectMeta
+import io.fabric8.kubernetes.api.model.batch.v1.CronJobBuilder
+import io.fabric8.kubernetes.api.model.batch.v1.CronJobSpecBuilder
+import io.fabric8.kubernetes.api.model.batch.v1.JobBuilder
+import io.fabric8.kubernetes.api.model.batch.v1.JobSpecBuilder
+import io.fabric8.kubernetes.api.model.batch.v1.JobTemplateSpecBuilder
 
 enum class RestartPolicy(val value: String) {
   ON_FAILURE("OnFailure"),
@@ -30,20 +28,15 @@ fun Job(
   val defaults = scope.defaultsFor(WorkloadKind.JOB, workloadName(purpose))
   val pod = PodScope(scope, defaults, purpose).apply(content)
 
-  KubeJob(
-      scope.chart,
-      "job-${defaults.name}",
-      KubeJobProps.builder()
-          .metadata(
-              ObjectMeta.builder()
-                  .name(defaults.name)
-                  .annotations(defaults.annotations.ifEmpty { null })
+  scope.add(
+      JobBuilder()
+          .withMetadata(objectMeta(defaults.name, annotations = defaults.annotations))
+          .withSpec(
+              JobSpecBuilder()
+                  .withTemplate(pod.buildTemplate(emptyMap(), restartPolicy.value))
                   .build()
           )
-          .spec(
-              JobSpec.builder().template(pod.buildTemplate(emptyMap(), restartPolicy.value)).build()
-          )
-          .build(),
+          .build()
   )
 }
 
@@ -67,22 +60,20 @@ fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Uni
   val defaults = scope.defaultsFor(WorkloadKind.CRON_JOB, workloadName(purpose))
   val cron = CronJobScope(scope, defaults, purpose, schedule).apply(content)
 
-  KubeCronJob(
-      scope.chart,
-      "cronjob-${defaults.name}",
-      KubeCronJobProps.builder()
-          .metadata(ObjectMeta.builder().name(defaults.name).build())
-          .spec(
-              CronJobSpec.builder()
-                  .schedule(schedule.expression)
-                  .suspend(cron.suspend)
-                  .concurrencyPolicy(defaults.concurrencyPolicy)
-                  .failedJobsHistoryLimit(cron.failedHistoryLimit)
-                  .jobTemplate(
-                      JobTemplateSpec.builder()
-                          .spec(
-                              JobSpec.builder()
-                                  .template(
+  scope.add(
+      CronJobBuilder()
+          .withMetadata(objectMeta(defaults.name))
+          .withSpec(
+              CronJobSpecBuilder()
+                  .withSchedule(schedule.expression)
+                  .withSuspend(cron.suspend)
+                  .withConcurrencyPolicy(defaults.concurrencyPolicy)
+                  .withFailedJobsHistoryLimit(cron.failedHistoryLimit)
+                  .withJobTemplate(
+                      JobTemplateSpecBuilder()
+                          .withSpec(
+                              JobSpecBuilder()
+                                  .withTemplate(
                                       cron.buildTemplate(emptyMap(), cron.restartPolicy.value)
                                   )
                                   .build()
@@ -91,6 +82,6 @@ fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Uni
                   )
                   .build()
           )
-          .build(),
+          .build()
   )
 }

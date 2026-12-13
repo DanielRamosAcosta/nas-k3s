@@ -2,11 +2,12 @@ package dsl.pod
 
 import dsl.config.ConfigMapRef
 import dsl.config.SecretRef
-import org.cdk8s.plus33.k8s.ConfigMapVolumeSource
-import org.cdk8s.plus33.k8s.EmptyDirVolumeSource
-import org.cdk8s.plus33.k8s.HostPathVolumeSource
-import org.cdk8s.plus33.k8s.SecretVolumeSource
-import org.cdk8s.plus33.k8s.Volume as K8sVolume
+import io.fabric8.kubernetes.api.model.ConfigMapVolumeSourceBuilder
+import io.fabric8.kubernetes.api.model.EmptyDirVolumeSource
+import io.fabric8.kubernetes.api.model.HostPathVolumeSourceBuilder
+import io.fabric8.kubernetes.api.model.SecretVolumeSourceBuilder
+import io.fabric8.kubernetes.api.model.Volume as K8sVolume
+import io.fabric8.kubernetes.api.model.VolumeBuilder
 
 sealed class Volume(internal open val name: String?) {
   internal abstract fun build(name: String): K8sVolume
@@ -23,9 +24,9 @@ class HostPathVolume
 internal constructor(private val path: String, name: String?, private val type: HostPathType?) :
     Volume(name) {
   override fun build(name: String): K8sVolume =
-      K8sVolume.builder()
-          .name(name)
-          .hostPath(HostPathVolumeSource.builder().path(path).type(type?.value).build())
+      VolumeBuilder()
+          .withName(name)
+          .withHostPath(HostPathVolumeSourceBuilder().withPath(path).withType(type?.value).build())
           .build()
 
   override fun equals(other: Any?) =
@@ -37,22 +38,22 @@ internal constructor(private val path: String, name: String?, private val type: 
 class ConfigMapVolume internal constructor(private val configMap: ConfigMapRef, name: String?) :
     Volume(name ?: configMap.name) {
   override fun build(name: String): K8sVolume =
-      K8sVolume.builder()
-          .name(name)
-          .configMap(ConfigMapVolumeSource.builder().name(configMap.name).build())
+      VolumeBuilder()
+          .withName(name)
+          .withConfigMap(ConfigMapVolumeSourceBuilder().withName(configMap.name).build())
           .build()
 }
 
 class EmptyDirVolume internal constructor(name: String?) : Volume(name) {
   override fun build(name: String): K8sVolume =
-      K8sVolume.builder().name(name).emptyDir(EmptyDirVolumeSource.builder().build()).build()
+      VolumeBuilder().withName(name).withEmptyDir(EmptyDirVolumeSource()).build()
 }
 
 class SecretVolume internal constructor(private val secret: SecretRef) : Volume(secret.name) {
   override fun build(name: String): K8sVolume =
-      K8sVolume.builder()
-          .name(name)
-          .secret(SecretVolumeSource.builder().secretName(secret.name).build())
+      VolumeBuilder()
+          .withName(name)
+          .withSecret(SecretVolumeSourceBuilder().withSecretName(secret.name).build())
           .build()
 
   override fun equals(other: Any?) = other is SecretVolume && secret.name == other.secret.name

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TODO: temporary Tanka → cdk8s migration tooling. Delete the whole migration/ directory (and its
+# TODO: temporary Tanka → Kotlin migration tooling. Delete the whole migration/ directory (and its
 # include in settings.gradle.kts) once the migration is done.
 #
 # Compares the manifests synthesized by this project against the ones currently

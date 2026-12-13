@@ -1,11 +1,8 @@
 package dsl.traefik
 
 import dsl.AppScope
+import dsl.CustomResource
 import kotlin.time.Duration
-import org.cdk8s.ApiObject
-import org.cdk8s.ApiObjectMetadata
-import org.cdk8s.ApiObjectProps
-import org.cdk8s.JsonPatch
 
 class MiddlewareRef internal constructor(val name: String)
 
@@ -13,16 +10,7 @@ class MiddlewareRef internal constructor(val name: String)
 context(scope: AppScope)
 fun Middleware(purpose: String, spec: Map<String, Any>): MiddlewareRef {
   val name = "${scope.name}-$purpose"
-  ApiObject(
-          scope.chart,
-          "middleware-$name",
-          ApiObjectProps.builder()
-              .apiVersion("traefik.io/v1alpha1")
-              .kind("Middleware")
-              .metadata(ApiObjectMetadata.builder().name(name).build())
-              .build(),
-      )
-      .addJsonPatch(JsonPatch.add("/spec", spec))
+  CustomResource("traefik.io/v1alpha1", "Middleware", name, spec)
   return MiddlewareRef(name)
 }
 
