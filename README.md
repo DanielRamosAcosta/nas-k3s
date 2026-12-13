@@ -88,11 +88,10 @@ Direct `tk apply` is never used. ArgoCD is the single source of truth for what r
 | **Gluetun** | VPN client (shared by download services) |
 | **Heartbeat** | Uptime health check |
 
-### Auth & Dashboard
+### Auth
 | Service | Description |
 |---------|-------------|
-| **Authelia** | SSO, OIDC provider, and forward-auth |
-| **Kubernetes Dashboard** | Cluster web UI |
+| **Authelia** | SSO and OIDC provider |
 
 ## Tech Stack
 
@@ -114,7 +113,6 @@ Direct `tk apply` is never used. ArgoCD is the single source of truth for what r
 | Traefik | 36.3.0 |
 | ArgoCD | 9.4.10 |
 | Sealed Secrets | 2.18.4 |
-| Kubernetes Dashboard | 7.13.0 |
 
 ## Directory Layout
 
@@ -128,8 +126,7 @@ nas-k3s/
 │   ├── databases/              #   PostgreSQL, MariaDB, Valkey
 │   ├── media/                  #   Media servers and tools
 │   ├── monitoring/             #   Prometheus, Grafana, Loki, exporters
-│   ├── system/                 #   Traefik, ArgoCD, Sealed Secrets, Cloudflare
-│   └── dashboard/              #   Kubernetes Dashboard
+│   └── system/                 #   Traefik, ArgoCD, Sealed Secrets, Cloudflare
 ├── environments/               # Tanka environments (one per namespace)
 │   ├── <category>/main.jsonnet #   Composes app modules for the namespace
 │   └── <category>/spec.json    #   Namespace and API server config
