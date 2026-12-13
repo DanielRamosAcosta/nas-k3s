@@ -79,7 +79,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
                          name='facturascripts-myfiles-backup',
                          schedule='0 3 * * *',
                          containers=[
-                           container.new('rsync', u.image(versions.rsync.image, versions.rsync.version)) +
+                           container.new('myfiles-backup', u.image(versions.rsync.image, versions.rsync.version)) +
                            container.withCommand(['sh', '-c', |||
                              rsync -a --delete \
                                --exclude='Cache/' \
@@ -98,7 +98,6 @@ local configPhpTemplate = importstr './facturascripts.config.php';
                        cronJob.spec.jobTemplate.spec.template.spec.securityContext.withRunAsGroup(1000) +
                        cronJob.spec.jobTemplate.spec.template.spec.withRestartPolicy('OnFailure') +
                        cronJob.spec.withConcurrencyPolicy('Forbid') +
-                       cronJob.spec.withSuccessfulJobsHistoryLimit(3) +
                        cronJob.spec.withFailedJobsHistoryLimit(3) +
                        cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
                          volume.fromHostPath('source', '/data/facturascripts/myfiles'),

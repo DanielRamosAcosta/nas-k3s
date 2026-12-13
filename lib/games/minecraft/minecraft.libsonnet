@@ -50,7 +50,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  ]) +
                  statefulSet.spec.withServiceName('minecraft') +
                  statefulSet.spec.template.spec.withTerminationGracePeriodSeconds(90) +
-                 statefulSet.spec.template.spec.securityContext.withRunAsNonRoot(true) +
                  statefulSet.spec.template.spec.securityContext.withRunAsUser(1000) +
                  statefulSet.spec.template.spec.securityContext.withRunAsGroup(1000) +
                  statefulSet.spec.template.spec.withVolumes([

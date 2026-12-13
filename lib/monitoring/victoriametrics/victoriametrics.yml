@@ -25,7 +25,7 @@ scrape_configs:
     relabel_configs:
     - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
       action: keep
-      regex: true
+      regex: "true"
     - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
       target_label: __metrics_path__
       regex: (.+)
@@ -77,7 +77,7 @@ scrape_configs:
     relabel_configs:
     - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scrape]
       action: keep
-      regex: true
+      regex: "true"
     - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scheme]
       target_label: __scheme__
       regex: (https?)

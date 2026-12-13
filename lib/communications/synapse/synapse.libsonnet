@@ -18,7 +18,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
   new():: {
     local this = self,
 
-    deployment: deployment.new('synapse', replicas=1, containers=[
+    deployment: deployment.new('matrix-synapse', replicas=1, containers=[
                   container.new('synapse', u.image(versions.synapse.image, versions.synapse.version)) +
                   container.withEnv([
                     { name: 'SYNAPSE_CONFIG_PATH', value: '/config/homeserver.yaml' },
@@ -29,21 +29,21 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                     containerPort.new('metrics', 9090),
                   ]) +
                   container.withVolumeMounts([
-                    volumeMount.new('synapse-config', '/config'),
+                    u.volumeMount.fromFile(this.homeserverConfig, '/config'),
                     volumeMount.new(this.secretFiles.metadata.name, '/secrets'),
                     u.volumeMount.fromSealedSecretFile(this.signingKey, '/keys'),
-                    volumeMount.new('appservice', '/appservice'),
+                    volumeMount.new('rendered', '/appservice/registration.yaml') + volumeMount.withSubPath('registration.yaml'),
                     volumeMount.new('media', '/media'),
                   ]) +
                   u.probes.withStartup.http('/_matrix/client/versions', 8008),
                 ]) +
                 deployment.spec.template.spec.withInitContainers([
-                  container.new('render-registration', u.image(versions.envsubst.image, versions.envsubst.version)) +
-                  container.withCommand(['sh', '-c', 'envsubst < /templates/registration.yaml > /appservice/registration.yaml']) +
+                  container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
+                  container.withCommand(['sh', '-c', 'envsubst < /templates/registration.yaml > /output/registration.yaml']) +
                   container.withEnv(u.envVars.fromSealedSecret(this.appserviceSecret)) +
                   container.withVolumeMounts([
                     u.volumeMount.fromFile(this.registrationTemplate, '/templates'),
-                    volumeMount.new('appservice', '/appservice'),
+                    volumeMount.new('rendered', '/output'),
                   ]),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
@@ -51,7 +51,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                   u.volume.fromSealedSecret(this.secretFiles),
                   u.volume.fromSealedSecret(this.signingKey),
                   u.volume.fromConfigMap(this.registrationTemplate),
-                  volume.fromEmptyDir('appservice'),
+                  volume.fromEmptyDir('rendered'),
                   volume.fromHostPath('media', '/cold-data/synapse/media'),
                 ]),
 
@@ -59,8 +59,8 @@ local registrationTemplate = importstr './synapse.registration.yaml';
 
     ingressRoute: u.ingressRoute.from(self.service, 'matrix.danielramos.me'),
 
-    homeserverConfig: u.configMap.forFile('homeserver.yaml', homeserverConfig) + { metadata+: { name: 'synapse-config' } },
-    registrationTemplate: u.configMap.forFile('registration.yaml', registrationTemplate) + { metadata+: { name: 'synapse-registration-tpl' } },
+    homeserverConfig: u.configMap.forFile('homeserver.yaml', homeserverConfig),
+    registrationTemplate: u.configMap.forFile('registration.yaml', registrationTemplate),
 
     secretFiles: u.sealedSecret.forEnvNamed('matrix-synapse-sealed-secret', secrets.synapseSecrets),
     signingKey: u.sealedSecret.forFile('signing.key', secrets.signingKey) + { metadata+: { name: 'matrix-signing-key-sealed-secret' } },

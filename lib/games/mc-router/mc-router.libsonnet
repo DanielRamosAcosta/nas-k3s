@@ -12,9 +12,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local roleBinding = k.rbac.v1.roleBinding,
 
   new():: {
-    serviceAccount: serviceAccount.new('mc-router'),
+    serviceAccount: serviceAccount.new('minecraft-router'),
 
-    role: role.new('mc-router') +
+    role: role.new('minecraft-router') +
           role.withRules([
             { apiGroups: [''], resources: ['services'], verbs: ['list', 'watch'] },
             { apiGroups: ['apps'], resources: ['statefulsets'], verbs: ['list', 'watch'] },
@@ -26,15 +26,15 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
             },
           ]),
 
-    roleBinding: roleBinding.new('mc-router') +
+    roleBinding: roleBinding.new('minecraft-router') +
                  roleBinding.roleRef.withApiGroup('rbac.authorization.k8s.io') +
                  roleBinding.roleRef.withKind('Role') +
-                 roleBinding.roleRef.withName('mc-router') +
+                 roleBinding.roleRef.withName('minecraft-router') +
                  roleBinding.withSubjects([
-                   { kind: 'ServiceAccount', name: 'mc-router', namespace: 'games' },
+                   { kind: 'ServiceAccount', name: 'minecraft-router', namespace: 'games' },
                  ]),
 
-    deployment: deployment.new('mc-router', replicas=1, containers=[
+    deployment: deployment.new('minecraft-router', replicas=1, containers=[
                   container.new('mc-router', u.image(versions.mcRouter.image, versions.mcRouter.version)) +
                   container.withPorts([containerPort.new('minecraft', 25565)]) +
                   container.withArgs([
@@ -59,7 +59,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   } +
                   u.probes.tcp(25565),
                 ]) +
-                deployment.spec.template.spec.withServiceAccountName('mc-router'),
+                deployment.spec.template.spec.withServiceAccountName('minecraft-router'),
 
     service: k.util.serviceFor(self.deployment) +
              service.spec.withType('LoadBalancer'),

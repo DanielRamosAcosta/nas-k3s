@@ -14,24 +14,24 @@ local nginxConfContent = importstr './squaremap.nginx.conf';
   new():: {
     local this = self,
 
-    deployment: deployment.new('squaremap', replicas=1, containers=[
+    deployment: deployment.new('minecraft-squaremap', replicas=1, containers=[
                   container.new('nginx', u.image(versions.nginx.image, versions.nginx.version)) +
                   container.withPorts([containerPort.new('http', 80)]) +
                   container.withVolumeMounts([
                     volumeMount.new('html', '/usr/share/nginx/html', true),
-                    volumeMount.new(this.nginxConfig.metadata.name, '/etc/nginx/conf.d/default.conf') + volumeMount.withSubPath('default.conf') + volumeMount.withReadOnly(true),
+                    u.volumeMount.fromFile(this.nginxConfig, '/etc/nginx/conf.d'),
                   ]) +
                   u.probes.http('/', 80),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
                   volume.fromHostPath('html', '/data/minecraft/plugins/squaremap/web'),
-                  { name: this.nginxConfig.metadata.name, configMap: { name: this.nginxConfig.metadata.name } },
+                  u.volume.fromConfigMap(this.nginxConfig),
                 ]),
 
     service: k.util.serviceFor(self.deployment),
 
     ingressRoute: u.ingressRoute.from(self.service, 'mcmap.danielramos.me'),
 
-    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent) + { metadata+: { name: 'squaremap-nginx-conf' } },
+    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent),
   },
 }
