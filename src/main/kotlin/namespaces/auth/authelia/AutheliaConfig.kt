@@ -126,7 +126,6 @@ private val clientsOfAppsNotPortedYet =
             pkceChallengeMethod = "S256",
             redirectUris = PublicHost("facturas").urls("/oidc/callback"),
             scopes = listOf("openid", "profile", "email"),
-            accessTokenSignedResponseAlg = "RS256",
             userinfoSignedResponseAlg = "RS256",
         ),
         OidcClient(
@@ -146,6 +145,7 @@ private val clientsOfAppsNotPortedYet =
             pkceChallengeMethod = "S256",
             redirectUris = listOf("http://localhost:8085/auth/callback"),
             scopes = listOf("openid", "offline_access", "email", "groups"),
+            grantTypes = listOf("authorization_code", "refresh_token"),
         ),
         OidcClient(
             clientId = "wger",
@@ -208,7 +208,9 @@ private fun OidcClient.toDefinition() =
         redirectUris = redirectUris,
         scopes = grantedScopes,
         grantTypes = grantTypes,
+        // `code` is the default, but Authelia checks offline_access before applying it and warns on
+        // every start (a future error) unless response_types is explicit.
+        responseTypes = if ("offline_access" in grantedScopes) listOf("code") else null,
         tokenEndpointAuthMethod = tokenEndpointAuthMethod,
-        accessTokenSignedResponseAlg = accessTokenSignedResponseAlg,
         userinfoSignedResponseAlg = userinfoSignedResponseAlg,
     )

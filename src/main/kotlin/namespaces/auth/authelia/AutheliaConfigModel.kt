@@ -156,7 +156,7 @@ internal data class ClientDefinition(
     val redirectUris: List<String>,
     val scopes: List<String>,
     val grantTypes: List<String>?,
+    val responseTypes: List<String>?,
     val tokenEndpointAuthMethod: String?,
-    val accessTokenSignedResponseAlg: String?,
     val userinfoSignedResponseAlg: String?,
 )

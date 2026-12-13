@@ -54,7 +54,6 @@ val SftpgoOidcClient =
         redirectUris = host.urls("/web/oidc/redirect"),
         scopes = listOf("openid", "profile", "email"),
         customScopes = listOf(CustomScope("sftpgo", claims = listOf(usernameClaim, roleClaim))),
-        tokenEndpointAuthMethod = "client_secret_post",
     )
 
 context(_: RootScope)

@@ -30,8 +30,6 @@ class OidcClient(
     val grantTypes: List<String>? = null,
     /** Default: `client_secret_basic` for a confidential client, `none` for a public one. */
     val tokenEndpointAuthMethod: String? = null,
-    /** Signs access tokens as JWTs with this algorithm, instead of issuing opaque ones. */
-    val accessTokenSignedResponseAlg: String? = null,
     /** Signs the userinfo response with this algorithm, instead of returning plain JSON. */
     val userinfoSignedResponseAlg: String? = null,
 ) {
