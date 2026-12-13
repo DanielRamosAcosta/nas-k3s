@@ -1,6 +1,6 @@
 ---
 title: "Evitar que CrowdSec banee la navegación legítima por Seerr"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - security
@@ -33,9 +33,9 @@ Al abrir Seerr, el navegador pide en paralelo la ficha de cada título visible (
 
 ## Acceptance Criteria
 
-- [ ] #1 Whitelist de CrowdSec (parser `s02-enrich`) que descarta los eventos con `target_fqdn` de Seerr, path `/api/v1/*` y status 200
-- [ ] #2 Desplegado y verificado: el agente carga el parser (`cscli parsers list`) y navegar a fondo por Seerr ya no genera la alerta `http-crawl-non_statics`
-- [ ] #3 Postmortem del incidente en `docs/nas-k3s/Docs/`
+- [x] #1 Whitelist de CrowdSec (parser `s02-enrich`) que descarta los eventos con `target_fqdn` de Seerr, path `/api/v1/*` y status 200
+- [x] #2 Desplegado y verificado: el agente carga el parser (`cscli parsers list`) y navegar a fondo por Seerr ya no genera la alerta `http-crawl-non_statics`
+- [x] #3 Postmortem del incidente en `docs/nas-k3s/Docs/`
 
 ## Implementation Plan
 
@@ -46,3 +46,10 @@ Al abrir Seerr, el navegador pide en paralelo la ficha de cada título visible (
 
 ## Implementation Notes
 
+- Whitelist en `lib/system/crowdsec/seerr-api-whitelist.yaml`, montada vía `config.parsers.s02-enrich` → ConfigMap `crowdsec-parsers-s02-enrich` en `/etc/crowdsec/parsers/s02-enrich/` del agente. Desplegado en la PR #469.
+- Verificado tras el rollout del DaemonSet: `cscli parsers list` muestra `nas-k3s/seerr-api-whitelist` como `enabled,local`.
+- `cscli explain --type traefik` con una línea real de Traefik para `GET /api/v1/movie/<id>`:
+  - status 401 → no se descarta y llega a `crowdsecurity/http-crawl-non_statics` (el tráfico sin sesión sigue protegido).
+  - status 200 → `ignored by whitelist (authenticated Seerr API traffic)`.
+- El CLI de Obsidian falló con "No template folder configured", así que la nota se creó copiando la plantilla a mano.
+- Postmortem: [[Postmortem — CrowdSec baneó la IP de casa por navegar en Seerr]].
