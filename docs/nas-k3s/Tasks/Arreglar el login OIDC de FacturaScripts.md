@@ -1,6 +1,6 @@
 ---
 title: "Arreglar el login OIDC de FacturaScripts"
-status: To Do
+status: Done
 priority: 2
 labels:
   - auth
@@ -35,10 +35,23 @@ El login con Authelia en FacturaScripts acaba en 404: la ruta `/oidc/callback` q
 
 ## Acceptance Criteria
 
-- [ ] #1 El login OIDC de FacturaScripts funciona de principio a fin
-- [ ] #2 Sigue funcionando tras reiniciar el pod de FacturaScripts
-- [ ] #3 Authelia ya no avisa de `audience` para FacturaScripts al arrancar
+- [x] #1 El login OIDC de FacturaScripts funciona de principio a fin
+- [x] #2 Sigue funcionando tras reiniciar el pod de FacturaScripts
+- [x] #3 Authelia ya no avisa de `audience` para FacturaScripts al arrancar
 
 ## Implementation Plan
 
+En lugar de mover el callback a `/OidcCallback` (plan original), arreglar la causa en el arranque del contenedor: reconstruir `Dinamic/` y `routes.json` como el botón "Reconstruir" de AdminPlugins y dejar de usar `/deploy` como probe. Así sobreviven todas las rutas del plugin, no solo el callback.
+
 ## Implementation Notes
+
+PRs #467 (`b6bcfe3`) y #468 (`304d497`).
+
+- **Hallazgo extra (seguridad)**: además de `/oidc/callback`, el plugin sobrescribe `/login` con su controlador, que bloquea el login con contraseña en modo solo-OIDC. Esa ruta se perdía igual, así que `/login` apuntaba al `Login` del core y el login con usuario y contraseña estaba abierto, aunque la pantalla solo mostrara el botón de Authelia.
+- **Causa**: las dos rutas se registran con `Kernel::addRoutes` en el `Init` del plugin, que solo corre tras `Plugins::init()`. La probe de arranque llamaba a `/deploy`, que se salta `Plugins::init()` y reescribe `routes.json` sin ellas (está documentado como "Lockout gotcha" en el `CLAUDE.md` del repo del plugin, `apps/facturascript/facturascript-oidc`).
+- **Arreglo**: antes de Apache, el contenedor reconstruye las rutas en dos pasadas (`deploy`, luego `init` + `deploy`), como el botón "Reconstruir", y la startup probe pasa a `/login`. Hacen falta dos porque en un pod nuevo no existe `Dinamic/` y `Plugins::init()` la necesita: con una sola (#467) el pod nuevo daba 500 en `/login` (el antiguo siguió sirviendo, sin corte). Ya no hace falta pulsar "Reconstruir" a mano.
+- **Authelia**: quitado `access_token_signed_response_alg: RS256` del cliente; ya no sale el aviso de `audience`. El JWT de userinfo sigue en RS256.
+- **Verificado**: pod nuevo Ready a la primera; `routes.json` con las dos rutas del plugin; el login con contraseña redirige a `/login`; login OIDC con passkey hasta el Dashboard.
+- **Por qué `/login` acababa en el `Login` del core** (hipótesis coherente con todo lo observado): al reconstruir, el core elige `Dinamic\Controller\Login` solo si `class_exists()` la encuentra, y guarda esa elección en `routes.json`, que en cada petición pisa las rutas por defecto. Composer recuerda las clases que no encontró durante el proceso (`missingClasses`), así que si se reconstruye en un proceso que buscó la clase antes de que existiera `Dinamic/` (la probe en `/deploy` de un pod nuevo), se guarda el `Login` del core. Por eso hacen falta dos procesos, y el arreglo actual está a la altura correcta.
+- **Limpieza posible en el plugin (opcional)**: quitar `Kernel::addRoutes` de `Init.php` y usar lo que el core ya da: `/OidcCallback` sale solo de `Controller/OidcCallback.php` (ya está en `routes.json`) y `/login` se resuelve a `Dinamic\Controller\Login` al reconstruir. Habría que cambiar el `redirect_uri` a `/OidcCallback` en `OidcHelper.php` y en Authelia. Así el callback deja de depender de `Plugins::init()` y sobran la "Lockout gotcha" y la regla de "rebuild solo desde AdminPlugins". `/login` seguiría necesitando la reconstrucción limpia del arranque.
+- `/deploy` no es un riesgo: no hace nada si `Dinamic/` existe, y `?action=rebuild` pide token (se puede desactivar con `disable_deploy_actions`).
