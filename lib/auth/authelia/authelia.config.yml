@@ -200,7 +200,6 @@ identity_providers:
           - openid
           - profile
           - email
-        access_token_signed_response_alg: RS256
         userinfo_signed_response_alg: RS256
 
       - client_id: 'synapse'

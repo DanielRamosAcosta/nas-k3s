@@ -32,9 +32,16 @@ local configPhpTemplate = importstr './facturascripts.config.php';
           cp /var/www/html/htaccess-sample /var/www/html/.htaccess
           chmod -R o+w /var/www/html
         fi
+        # Build Dinamic/ and routes.json the way AdminPlugins' "Reconstruir" does. Plugin routes
+        # (the OIDC plugin's /oidc/callback and its /login override) are only registered by
+        # Plugins::init(), which /deploy skips, so a routes.json built there drops them.
+        cd /var/www/html
+        php -r 'const FS_FOLDER = "/var/www/html"; require "vendor/autoload.php"; require "config.php";
+          FacturaScripts\Core\Kernel::init(); FacturaScripts\Core\Plugins::init(); FacturaScripts\Core\Plugins::deploy(true, true);'
         exec apache2-foreground
       |||]) +
-      u.probes.withStartup.http('/deploy', 80),
+      // Not /deploy: it would rebuild routes.json without the plugin routes again.
+      u.probes.withStartup.http('/login', 80),
     ]) + deployment.spec.template.spec.withInitContainers([
       container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
       container.withCommand(['sh', '-c', 'envsubst < /templates/config.php > /output/config.php']) +
