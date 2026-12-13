@@ -3,12 +3,11 @@ package dsl.helm
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadKind
+import dsl.config.toCompactJson
 import dsl.defaultsFor
 import dsl.networking.ServiceRef
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
-import java.io.File
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.json.JsonMapper
 import tools.jackson.dataformat.yaml.YAMLMapper
 
 private val helmOutput = YAMLMapper()
@@ -64,7 +63,6 @@ fun <T> HelmChart(
 ): T {
   val rendered = helmTemplate(repo, chart, version, values)
   rendered.forEach { obj ->
-    obj.metadata.labels = obj.metadata.labels.orEmpty() + scope.labels
     obj.addPolicyPodAnnotations()
     scope.add(obj)
   }
@@ -78,9 +76,6 @@ private fun helmTemplate(
     version: String,
     values: Map<String, Any>,
 ): List<GenericKubernetesResource> {
-  // JSON is YAML too, and leaves no string for Helm's YAML 1.1 parser to read as a boolean.
-  val valuesFile = File.createTempFile("$chart-values", ".json").apply { deleteOnExit() }
-  JsonMapper().writeValue(valuesFile, values)
   val process =
       ProcessBuilder(
               "helm",
@@ -94,12 +89,14 @@ private fun helmTemplate(
               "--namespace",
               scope.namespace,
               "--values",
-              valuesFile.path,
+              "-",
               "--skip-tests",
               "--include-crds",
           )
           .redirectError(ProcessBuilder.Redirect.INHERIT)
           .start()
+  // JSON is YAML too, and leaves no string for Helm's YAML 1.1 parser to read as a boolean.
+  process.outputStream.bufferedWriter().use { it.write(toCompactJson(values)) }
   val output = process.inputStream.bufferedReader().readText()
   check(process.waitFor() == 0) { "helm template of chart '$chart' for '${scope.name}' failed" }
   // Templates that render nothing still leave their empty document behind.

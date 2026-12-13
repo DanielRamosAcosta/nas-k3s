@@ -8,25 +8,17 @@ import tools.jackson.databind.ObjectMapper
 import tools.jackson.dataformat.yaml.YAMLFactory
 import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.dataformat.yaml.YAMLWriteFeature
-import tools.jackson.dataformat.yaml.util.StringQuotingChecker
 
 /**
- * Kubernetes parses YAML 1.1, which reads an unquoted `1970-01-01T00:00:00Z` as a timestamp and
- * `100` as a number: a string starting like either keeps its quotes.
+ * Every string quoted, multi-line ones as literal blocks: Kubernetes parses YAML 1.1, whose
+ * implicit types would turn a bare `100`, `on` or `1970-01-01T00:00:00Z` into a number, a boolean
+ * or a date.
  */
-private object QuoteNumbersAndTimestamps : StringQuotingChecker.Default() {
-  override fun needToQuoteValue(value: String) =
-      super.needToQuoteValue(value) || value.firstOrNull()?.isDigit() == true
-}
-
 private val manifestYaml: ObjectMapper =
     YAMLMapper.builder(
             YAMLFactory.builder()
-                .stringQuotingChecker(QuoteNumbersAndTimestamps)
                 .disable(YAMLWriteFeature.WRITE_DOC_START_MARKER)
                 .disable(YAMLWriteFeature.SPLIT_LINES)
-                .enable(YAMLWriteFeature.MINIMIZE_QUOTES)
-                .enable(YAMLWriteFeature.ALWAYS_QUOTE_NUMBERS_AS_STRINGS)
                 .enable(YAMLWriteFeature.LITERAL_BLOCK_STYLE)
                 .enable(YAMLWriteFeature.INDENT_ARRAYS_WITH_INDICATOR)
                 .build()
@@ -36,9 +28,9 @@ private val manifestYaml: ObjectMapper =
 internal fun toManifest(obj: HasMetadata): String = manifestYaml.writeValueAsString(obj)
 
 internal fun objectMeta(
-    name: String,
-    labels: Map<String, String>? = null,
-    annotations: Map<String, String>? = null,
+    name: String? = null,
+    labels: Map<String, String> = emptyMap(),
+    annotations: Map<String, String> = emptyMap(),
 ): ObjectMeta =
     ObjectMetaBuilder().withName(name).addToLabels(labels).addToAnnotations(annotations).build()
 

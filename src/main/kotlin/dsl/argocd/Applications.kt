@@ -2,7 +2,7 @@ package dsl.argocd
 
 import dsl.RootScope
 import dsl.customResource
-import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
+import dsl.objectMeta
 
 /**
  * One Argo CD Application per app of the render, declared in the app [argocd] (app of apps): each
@@ -16,10 +16,9 @@ fun RootScope.Applications(argocd: String, repoUrl: String, revision: String) {
         customResource(
             "argoproj.io/v1alpha1",
             "Application",
-            ObjectMetaBuilder()
-                .withName(app.name)
-                .withFinalizers("resources-finalizer.argocd.argoproj.io")
-                .build(),
+            objectMeta(app.name).apply {
+              finalizers = listOf("resources-finalizer.argocd.argoproj.io")
+            },
             mapOf(
                 "project" to "default",
                 "source" to

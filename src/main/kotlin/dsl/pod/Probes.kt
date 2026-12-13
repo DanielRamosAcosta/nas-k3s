@@ -2,7 +2,6 @@ package dsl.pod
 
 import io.fabric8.kubernetes.api.model.ExecActionBuilder
 import io.fabric8.kubernetes.api.model.HTTPGetActionBuilder
-import io.fabric8.kubernetes.api.model.HTTPHeaderBuilder
 import io.fabric8.kubernetes.api.model.IntOrString
 import io.fabric8.kubernetes.api.model.Probe
 import io.fabric8.kubernetes.api.model.ProbeBuilder
@@ -26,9 +25,7 @@ fun http(path: String, port: Int? = null, host: String? = null) = ProbeAction { 
       HTTPGetActionBuilder()
           .withPath(path)
           .withPort(IntOrString(port ?: mainPort()))
-          .withHttpHeaders(
-              host?.let { listOf(HTTPHeaderBuilder().withName("Host").withValue(it).build()) }
-          )
+          .apply { host?.let { addNewHttpHeader("Host", it) } }
           .withScheme("HTTP")
           .build()
   )

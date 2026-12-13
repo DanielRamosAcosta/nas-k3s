@@ -7,8 +7,6 @@ import io.fabric8.kubernetes.api.model.rbac.PolicyRule
 import io.fabric8.kubernetes.api.model.rbac.PolicyRuleBuilder
 import io.fabric8.kubernetes.api.model.rbac.RoleBindingBuilder
 import io.fabric8.kubernetes.api.model.rbac.RoleBuilder
-import io.fabric8.kubernetes.api.model.rbac.RoleRefBuilder
-import io.fabric8.kubernetes.api.model.rbac.SubjectBuilder
 
 @K8sDsl
 class NamespaceAccessScope internal constructor() {
@@ -47,20 +45,8 @@ fun PodScope.NamespaceAccess(rules: NamespaceAccessScope.() -> Unit) {
   app.add(
       RoleBindingBuilder()
           .withMetadata(objectMeta(name))
-          .withRoleRef(
-              RoleRefBuilder()
-                  .withApiGroup("rbac.authorization.k8s.io")
-                  .withKind("Role")
-                  .withName(name)
-                  .build()
-          )
-          .withSubjects(
-              SubjectBuilder()
-                  .withKind("ServiceAccount")
-                  .withName(name)
-                  .withNamespace(app.namespace)
-                  .build()
-          )
+          .withNewRoleRef("rbac.authorization.k8s.io", "Role", name)
+          .addNewSubject(null, "ServiceAccount", name, app.namespace)
           .build()
   )
   serviceAccount = name

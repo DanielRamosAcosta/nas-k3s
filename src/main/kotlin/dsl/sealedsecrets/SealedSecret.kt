@@ -61,7 +61,7 @@ private fun declareSealedSecret(
                     name,
                     labels,
                     if (clusterWide) mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true")
-                    else null,
+                    else emptyMap(),
                 ),
                 listOfNotNull(
                         "encryptedData" to encryptedData,

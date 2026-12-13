@@ -7,8 +7,6 @@ import io.fabric8.kubernetes.api.model.rbac.ClusterRoleBindingBuilder
 import io.fabric8.kubernetes.api.model.rbac.ClusterRoleBuilder
 import io.fabric8.kubernetes.api.model.rbac.PolicyRule
 import io.fabric8.kubernetes.api.model.rbac.PolicyRuleBuilder
-import io.fabric8.kubernetes.api.model.rbac.RoleRefBuilder
-import io.fabric8.kubernetes.api.model.rbac.SubjectBuilder
 
 @K8sDsl
 class ClusterAccessScope internal constructor() {
@@ -48,20 +46,8 @@ fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
   app.add(
       ClusterRoleBindingBuilder()
           .withMetadata(objectMeta(name))
-          .withRoleRef(
-              RoleRefBuilder()
-                  .withApiGroup("rbac.authorization.k8s.io")
-                  .withKind("ClusterRole")
-                  .withName(name)
-                  .build()
-          )
-          .withSubjects(
-              SubjectBuilder()
-                  .withKind("ServiceAccount")
-                  .withName(name)
-                  .withNamespace(app.namespace)
-                  .build()
-          )
+          .withNewRoleRef("rbac.authorization.k8s.io", "ClusterRole", name)
+          .addNewSubject(null, "ServiceAccount", name, app.namespace)
           .build()
   )
   serviceAccount = name

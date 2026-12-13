@@ -3,8 +3,8 @@ package dsl.pod
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
+import dsl.objectMeta
 import dsl.toDnsLabel
-import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
 import io.fabric8.kubernetes.api.model.PodSecurityContext
 import io.fabric8.kubernetes.api.model.PodSecurityContextBuilder
 import io.fabric8.kubernetes.api.model.PodSpec
@@ -37,10 +37,10 @@ internal constructor(
   private var tolerations: List<Toleration>? = null
   internal var serviceAccount: String? = null
   private var terminationGracePeriod: Duration? = null
-  private var runAsUser: Int? = null
-  private var runAsGroup: Int? = null
-  private var fsGroup: Int? = null
-  private var supplementalGroups: List<Int>? = null
+  private var runAsUser: Long? = null
+  private var runAsGroup: Long? = null
+  private var fsGroup: Long? = null
+  private var supplementalGroups: List<Long>? = null
 
   /**
    * Shares the node's network namespace. [clusterDns] keeps resolving cluster services, which host
@@ -58,8 +58,8 @@ internal constructor(
   }
 
   fun RunAs(user: Int, group: Int) {
-    runAsUser = user
-    runAsGroup = group
+    runAsUser = user.toLong()
+    runAsGroup = group.toLong()
   }
 
   /** How long the pod's containers may take to stop before they are killed. */
@@ -68,11 +68,11 @@ internal constructor(
   }
 
   fun FsGroup(group: Int) {
-    fsGroup = group
+    fsGroup = group.toLong()
   }
 
   fun SupplementalGroups(vararg groups: Int) {
-    supplementalGroups = groups.toList()
+    supplementalGroups = groups.map { it.toLong() }
   }
 
   /** Container named after its workload; enough for the usual single-container pod. */
@@ -115,7 +115,7 @@ internal constructor(
     return PodTemplateSpecBuilder()
         .withMetadata(
             if (podLabels.isEmpty() && annotations.isEmpty()) null
-            else ObjectMetaBuilder().addToLabels(podLabels).addToAnnotations(annotations).build()
+            else objectMeta(labels = podLabels, annotations = annotations)
         )
         .withSpec(buildSpec(restartPolicy))
         .build()
@@ -125,10 +125,10 @@ internal constructor(
       if (listOf(runAsUser, runAsGroup, fsGroup, supplementalGroups).all { it == null }) null
       else
           PodSecurityContextBuilder()
-              .withRunAsUser(runAsUser?.toLong())
-              .withRunAsGroup(runAsGroup?.toLong())
-              .withFsGroup(fsGroup?.toLong())
-              .withSupplementalGroups(supplementalGroups?.map { it.toLong() })
+              .withRunAsUser(runAsUser)
+              .withRunAsGroup(runAsGroup)
+              .withFsGroup(fsGroup)
+              .withSupplementalGroups(supplementalGroups)
               .build()
 
   /** Volumes come from the mounts; unnamed ones take the last segment of their first mount path. */

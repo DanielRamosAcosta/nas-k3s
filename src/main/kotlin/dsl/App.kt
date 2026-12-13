@@ -83,9 +83,12 @@ private val clusterScopedKinds =
         "ValidatingWebhookConfiguration",
     )
 
-/** The app's namespace, unless the object is cluster-wide or names its own; the app's labels. */
+/**
+ * The app's namespace, unless the object is cluster-wide or names its own; the app's labels, over
+ * the object's own (a chart's `app` label included), so that every object belongs to the app.
+ */
 private fun AppScope.place(obj: HasMetadata) {
   val metadata = obj.metadata
   metadata.namespace = if (obj.kind in clusterScopedKinds) null else metadata.namespace ?: namespace
-  metadata.labels = labels + metadata.labels.orEmpty()
+  metadata.labels = metadata.labels.orEmpty() + labels
 }
