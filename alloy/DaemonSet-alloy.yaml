@@ -62,7 +62,7 @@ spec:
           name: machine-id
           readOnly: true
       enableServiceLinks: false
-      serviceAccount: alloy
+      serviceAccountName: alloy
       tolerations:
       - effect: NoSchedule
         operator: Exists

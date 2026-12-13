@@ -19,7 +19,6 @@ spec:
       labels:
         name: kube-state-metrics
     spec:
-      automountServiceAccountToken: true
       containers:
       - args:
         - --auth-filter

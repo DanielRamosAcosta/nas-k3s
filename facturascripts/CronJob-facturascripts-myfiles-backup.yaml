@@ -28,7 +28,7 @@ spec:
                 /mnt/source/ /mnt/dest/
             image: instrumentisto/rsync-ssh:alpine3.23-r3
             imagePullPolicy: IfNotPresent
-            name: rsync
+            name: myfiles-backup
             volumeMounts:
             - mountPath: /mnt/source
               name: source
@@ -48,4 +48,3 @@ spec:
               path: /cold-data/contabilidad
             name: dest
   schedule: 0 3 * * *
-  successfulJobsHistoryLimit: 3

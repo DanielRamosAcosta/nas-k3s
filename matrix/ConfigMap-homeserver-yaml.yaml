@@ -74,5 +74,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: synapse-config
+  name: homeserver-yaml
   namespace: communications

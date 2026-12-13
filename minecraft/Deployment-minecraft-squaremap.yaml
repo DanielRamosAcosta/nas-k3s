@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     app: minecraft
-  name: squaremap
+  name: minecraft-squaremap
   namespace: games
 spec:
   minReadySeconds: 10
@@ -11,13 +11,13 @@ spec:
   revisionHistoryLimit: 10
   selector:
     matchLabels:
-      name: squaremap
+      name: minecraft-squaremap
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: squaremap
+        name: minecraft-squaremap
     spec:
       containers:
       - image: docker.io/nginx:1.31.11-alpine
@@ -49,8 +49,7 @@ spec:
           name: html
           readOnly: true
         - mountPath: /etc/nginx/conf.d/default.conf
-          name: squaremap-nginx-conf
-          readOnly: true
+          name: default-conf
           subPath: default.conf
       enableServiceLinks: false
       volumes:
@@ -58,5 +57,5 @@ spec:
           path: /data/minecraft/plugins/squaremap/web
         name: html
       - configMap:
-          name: squaremap-nginx-conf
-        name: squaremap-nginx-conf
+          name: default-conf
+        name: default-conf

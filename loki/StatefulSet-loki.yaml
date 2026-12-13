@@ -58,11 +58,11 @@ spec:
           subPath: local-config.yaml
       enableServiceLinks: false
       volumes:
-      - configMap:
-          name: local-config-yaml
-        name: local-config-yaml
       - hostPath:
           path: /data/loki/data
         name: loki
+      - configMap:
+          name: local-config-yaml
+        name: local-config-yaml
   updateStrategy:
     type: RollingUpdate

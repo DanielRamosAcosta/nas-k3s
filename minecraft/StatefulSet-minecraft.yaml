@@ -142,7 +142,6 @@ spec:
       enableServiceLinks: false
       securityContext:
         runAsGroup: 1000
-        runAsNonRoot: true
         runAsUser: 1000
       terminationGracePeriodSeconds: 90
       volumes:

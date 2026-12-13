@@ -3,7 +3,7 @@ kind: IngressRoute
 metadata:
   labels:
     app: matrix
-  name: synapse-ingressroute
+  name: matrix-synapse-ingressroute
   namespace: communications
 spec:
   entryPoints:
@@ -12,7 +12,7 @@ spec:
   - kind: Rule
     match: Host(`matrix.danielramos.me`)
     services:
-    - name: synapse
+    - name: matrix-synapse
       port: 8008
   tls:
     store:

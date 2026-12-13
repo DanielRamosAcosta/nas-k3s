@@ -2,7 +2,7 @@ apiVersion: v1
 data:
   registration.yaml: |
     id: whatsapp
-    url: http://mautrix-whatsapp.communications.svc.cluster.local:29318
+    url: http://matrix-mautrix-whatsapp.communications.svc.cluster.local:29318
     as_token: "${AS_TOKEN}"
     hs_token: "${HS_TOKEN}"
     sender_localpart: whatsappbot
@@ -19,5 +19,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: synapse-registration-tpl
+  name: registration-yaml
   namespace: communications

@@ -3,13 +3,13 @@ kind: RoleBinding
 metadata:
   labels:
     app: minecraft
-  name: mc-router
+  name: minecraft-router
   namespace: games
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: mc-router
+  name: minecraft-router
 subjects:
 - kind: ServiceAccount
-  name: mc-router
+  name: minecraft-router
   namespace: games

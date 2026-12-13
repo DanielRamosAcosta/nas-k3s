@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     app: matrix
-  name: synapse
+  name: matrix-synapse
   namespace: communications
 spec:
   minReadySeconds: 10
@@ -11,13 +11,13 @@ spec:
   revisionHistoryLimit: 10
   selector:
     matchLabels:
-      name: synapse
+      name: matrix-synapse
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: synapse
+        name: matrix-synapse
     spec:
       containers:
       - env:
@@ -63,15 +63,17 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /config
-          name: synapse-config
+        - mountPath: /config/homeserver.yaml
+          name: homeserver-yaml
+          subPath: homeserver.yaml
         - mountPath: /secrets
           name: matrix-synapse-sealed-secret
         - mountPath: /keys/signing.key
           name: matrix-signing-key-sealed-secret
           subPath: signing.key
-        - mountPath: /appservice
-          name: appservice
+        - mountPath: /appservice/registration.yaml
+          name: rendered
+          subPath: registration.yaml
         - mountPath: /media
           name: media
       enableServiceLinks: false
@@ -79,7 +81,7 @@ spec:
       - command:
         - sh
         - -c
-        - envsubst < /templates/registration.yaml > /appservice/registration.yaml
+        - envsubst < /templates/registration.yaml > /output/registration.yaml
         env:
         - name: AS_TOKEN
           valueFrom:
@@ -93,17 +95,17 @@ spec:
               name: matrix-whatsapp-appservice-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent
-        name: render-registration
+        name: render-config
         volumeMounts:
         - mountPath: /templates/registration.yaml
-          name: synapse-registration-tpl
+          name: registration-yaml
           subPath: registration.yaml
-        - mountPath: /appservice
-          name: appservice
+        - mountPath: /output
+          name: rendered
       volumes:
       - configMap:
-          name: synapse-config
-        name: synapse-config
+          name: homeserver-yaml
+        name: homeserver-yaml
       - name: matrix-synapse-sealed-secret
         secret:
           secretName: matrix-synapse-sealed-secret
@@ -111,10 +113,10 @@ spec:
         secret:
           secretName: matrix-signing-key-sealed-secret
       - configMap:
-          name: synapse-registration-tpl
-        name: synapse-registration-tpl
+          name: registration-yaml
+        name: registration-yaml
       - emptyDir: {}
-        name: appservice
+        name: rendered
       - hostPath:
           path: /cold-data/synapse/media
         name: media

@@ -38,5 +38,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: wger
-  name: wger-login-template
+  name: login-html
   namespace: business

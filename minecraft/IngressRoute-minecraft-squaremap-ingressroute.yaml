@@ -3,7 +3,7 @@ kind: IngressRoute
 metadata:
   labels:
     app: minecraft
-  name: squaremap-ingressroute
+  name: minecraft-squaremap-ingressroute
   namespace: games
 spec:
   entryPoints:
@@ -12,7 +12,7 @@ spec:
   - kind: Rule
     match: Host(`mcmap.danielramos.me`)
     services:
-    - name: squaremap
+    - name: minecraft-squaremap
       port: 80
   tls:
     store:

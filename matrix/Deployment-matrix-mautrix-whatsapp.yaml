@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     app: matrix
-  name: mautrix-whatsapp
+  name: matrix-mautrix-whatsapp
   namespace: communications
 spec:
   minReadySeconds: 10
@@ -11,13 +11,13 @@ spec:
   revisionHistoryLimit: 10
   selector:
     matchLabels:
-      name: mautrix-whatsapp
+      name: matrix-mautrix-whatsapp
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: mautrix-whatsapp
+        name: matrix-mautrix-whatsapp
     spec:
       containers:
       - command:

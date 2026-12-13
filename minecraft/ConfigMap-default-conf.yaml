@@ -19,5 +19,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: minecraft
-  name: squaremap-nginx-conf
+  name: default-conf
   namespace: games

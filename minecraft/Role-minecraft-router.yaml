@@ -3,7 +3,7 @@ kind: Role
 metadata:
   labels:
     app: minecraft
-  name: mc-router
+  name: minecraft-router
   namespace: games
 rules:
 - apiGroups:

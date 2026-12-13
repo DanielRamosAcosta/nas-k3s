@@ -63,5 +63,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: wger
-  name: wger-nginx-conf
+  name: default-conf
   namespace: business

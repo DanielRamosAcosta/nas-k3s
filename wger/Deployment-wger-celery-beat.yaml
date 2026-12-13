@@ -222,12 +222,10 @@ spec:
         - mountPath: /home/wger/beat
           name: beat
         - mountPath: /home/wger/src/settings/custom.py
-          name: django-settings
-          readOnly: true
+          name: custom-py
           subPath: custom.py
         - mountPath: /home/wger/src/wger_sso_adapter.py
-          name: django-settings
-          readOnly: true
+          name: wger-sso-adapter-py
           subPath: wger_sso_adapter.py
       enableServiceLinks: false
       volumes:
@@ -235,5 +233,8 @@ spec:
           path: /data/wger/celery-beat
         name: beat
       - configMap:
-          name: wger-django-settings
-        name: django-settings
+          name: custom-py
+        name: custom-py
+      - configMap:
+          name: wger-sso-adapter-py
+        name: wger-sso-adapter-py

@@ -81,4 +81,3 @@ spec:
               path: /cold-data/minecraft
             name: backups
   schedule: 0 5 * * *
-  successfulJobsHistoryLimit: 3

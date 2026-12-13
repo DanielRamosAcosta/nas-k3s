@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     app: minecraft
-  name: mc-router
+  name: minecraft-router
   namespace: games
 spec:
   minReadySeconds: 10
@@ -11,13 +11,13 @@ spec:
   revisionHistoryLimit: 10
   selector:
     matchLabels:
-      name: mc-router
+      name: minecraft-router
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: mc-router
+        name: minecraft-router
     spec:
       containers:
       - args:
@@ -62,4 +62,4 @@ spec:
           seccompProfile:
             type: RuntimeDefault
       enableServiceLinks: false
-      serviceAccountName: mc-router
+      serviceAccountName: minecraft-router
