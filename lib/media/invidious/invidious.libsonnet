@@ -44,7 +44,7 @@ local invidiousConfig = import './invidious.config.json';
 
     invidiousConfigPublic: u.configMap.forFile('invidious', 'config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
 
-    sealedSecret: u.sealedSecret.wide.forEnv(self.deployment, secrets.invidious),
+    sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.invidious),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('invidious-shared-sealed-secret', {
       USER_PASSWORD: postgresSecrets.userInvidious,
