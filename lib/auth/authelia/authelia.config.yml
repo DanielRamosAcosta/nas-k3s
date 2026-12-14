@@ -90,46 +90,75 @@ identity_providers:
           - sftpgo_role
     
     clients:
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_ID` }}'
-        client_name: Immich
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST` }}'
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID` }}'
+        client_name: ArgoCD
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST` }}'
+        claims_policy: argocd
         consent_mode: 'implicit'
         redirect_uris:
-          - 'https://photos.danielramos.me/auth/login'
-          - 'https://photos.danielramos.me/user-settings'
-          - 'app.immich:///oauth-callback'
+          - 'https://argocd.danielramos.me/auth/callback'
         scopes:
           - openid
-          - profile
           - email
-        token_endpoint_auth_method: client_secret_post
+          - groups
+          - offline_access
+        grant_types:
+          - authorization_code
+          - refresh_token
+        # 'code' is the default, but Authelia checks offline_access before applying it and
+        # warns on every start (a future error) unless response_types is explicit.
+        response_types:
+          - code
       
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_ID` }}'
-        client_name: SFTPGo
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST` }}'
-        claims_policy: sftpgo
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLI_CLIENT_ID` }}'
+        client_name: ArgoCD CLI
+        public: true
+        claims_policy: argocd
         consent_mode: 'implicit'
+        pkce_challenge_method: 'S256'
         redirect_uris:
-          - 'https://cloud.danielramos.me/web/oidc/redirect'
+          - 'http://localhost:8085/auth/callback'
         scopes:
           - openid
-          - profile
+          - offline_access
           - email
-          - sftpgo
+          - groups
+        grant_types:
+          - authorization_code
+          - refresh_token
+        # 'code' is the default, but Authelia checks offline_access before applying it and
+        # warns on every start (a future error) unless response_types is explicit.
+        response_types:
+          - code
 
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_ID` }}'
-        client_name: Jellyfin
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST` }}'
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID` }}'
+        client_name: FacturaScripts
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST` }}'
         consent_mode: 'implicit'
         require_pkce: true
         pkce_challenge_method: 'S256'
         redirect_uris:
-          - 'https://media.danielramos.me/sso/OID/redirect/Authelia'
+          - 'https://facturas.danielramos.me/oidc/callback'
         scopes:
           - openid
           - profile
+          - email
+        userinfo_signed_response_alg: RS256
+
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
+        client_name: Grafana
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST` }}'
+        claims_policy: grafana
+        consent_mode: 'implicit'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://grafana.danielramos.me/login/generic_oauth'
+        scopes:
+          - openid
+          - profile
+          - email
           - groups
-        token_endpoint_auth_method: client_secret_post
 
       - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRIMMORY_CLIENT_ID` }}'
         client_name: Grimmory
@@ -153,6 +182,48 @@ identity_providers:
         response_types:
           - code
 
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_ID` }}'
+        client_name: Immich
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST` }}'
+        consent_mode: 'implicit'
+        redirect_uris:
+          - 'https://photos.danielramos.me/auth/login'
+          - 'https://photos.danielramos.me/user-settings'
+          - 'app.immich:///oauth-callback'
+        scopes:
+          - openid
+          - profile
+          - email
+        token_endpoint_auth_method: client_secret_post
+
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_ID` }}'
+        client_name: Jellyfin
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST` }}'
+        consent_mode: 'implicit'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://media.danielramos.me/sso/OID/redirect/Authelia'
+        scopes:
+          - openid
+          - profile
+          - groups
+        token_endpoint_auth_method: client_secret_post
+
+      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_ID` }}'
+        client_name: SFTPGo
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST` }}'
+        claims_policy: sftpgo
+        consent_mode: 'implicit'
+        redirect_uris:
+          - 'https://cloud.danielramos.me/web/oidc/redirect'
+        scopes:
+          - openid
+          - profile
+          - email
+          - sftpgo
+
+
       - client_id: 'seerr'
         client_name: Seerr
         client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST` }}'
@@ -168,34 +239,16 @@ identity_providers:
           - email
         token_endpoint_auth_method: client_secret_post
 
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID` }}'
-        client_name: Grafana
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST` }}'
-        claims_policy: grafana
+      - client_id: 'synapse'
+        client_name: Synapse
+        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST` }}'
         consent_mode: 'implicit'
-        require_pkce: true
-        pkce_challenge_method: 'S256'
         redirect_uris:
-          - 'https://grafana.danielramos.me/login/generic_oauth'
+          - 'https://matrix.danielramos.me/_synapse/client/oidc/callback'
         scopes:
           - openid
           - profile
           - email
-          - groups
-
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID` }}'
-        client_name: FacturaScripts
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST` }}'
-        consent_mode: 'implicit'
-        require_pkce: true
-        pkce_challenge_method: 'S256'
-        redirect_uris:
-          - 'https://facturas.danielramos.me/oidc/callback'
-        scopes:
-          - openid
-          - profile
-          - email
-        userinfo_signed_response_alg: RS256
 
       - client_id: 'wger'
         client_name: wger
@@ -208,56 +261,3 @@ identity_providers:
           - profile
           - email
         token_endpoint_auth_method: client_secret_post
-
-
-      - client_id: 'synapse'
-        client_name: Synapse
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST` }}'
-        consent_mode: 'implicit'
-        redirect_uris:
-          - 'https://matrix.danielramos.me/_synapse/client/oidc/callback'
-        scopes:
-          - openid
-          - profile
-          - email
-
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID` }}'
-        client_name: ArgoCD
-        client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST` }}'
-        claims_policy: argocd
-        consent_mode: 'implicit'
-        redirect_uris:
-          - 'https://argocd.danielramos.me/auth/callback'
-        scopes:
-          - openid
-          - email
-          - groups
-          - offline_access
-        grant_types:
-          - authorization_code
-          - refresh_token
-        # 'code' is the default, but Authelia checks offline_access before applying it and
-        # warns on every start (a future error) unless response_types is explicit.
-        response_types:
-          - code
-
-      - client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLI_CLIENT_ID` }}'
-        client_name: ArgoCD CLI
-        public: true
-        claims_policy: argocd
-        consent_mode: 'implicit'
-        pkce_challenge_method: 'S256'
-        redirect_uris:
-          - 'http://localhost:8085/auth/callback'
-        scopes:
-          - openid
-          - offline_access
-          - email
-          - groups
-        grant_types:
-          - authorization_code
-          - refresh_token
-        # 'code' is the default, but Authelia checks offline_access before applying it and
-        # warns on every start (a future error) unless response_types is explicit.
-        response_types:
-          - code
