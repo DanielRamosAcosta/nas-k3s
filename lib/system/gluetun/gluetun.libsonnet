@@ -21,6 +21,9 @@ local secrets = import 'system/gluetun/gluetun.secrets.json';
                   ) +
                   u.probes.tcp(8888),
                 ]) +
+                // gluetun's DNS never answers the cluster search domains, so with the default
+                // ndots:5 every external lookup first waits 3 x 2s timeouts on *.cluster.local.
+                deployment.spec.template.spec.dnsConfig.withOptions([{ name: 'ndots', value: '1' }]) +
                 deployment.spec.strategy.withType('Recreate'),
 
     service: k.util.serviceFor(self.deployment),
