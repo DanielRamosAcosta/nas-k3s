@@ -61,7 +61,7 @@ object Images {
   const val SYNAPSE = "ghcr.io/element-hq/synapse:v1.166.0"
   const val VALKEY = "valkey/valkey:9.2.2-alpine"
   const val VALKEY_EXPORTER = "docker.io/oliver006/redis_exporter:v1.99.0"
-  const val VICTORIAMETRICS = "victoriametrics/victoria-metrics:v1.156.0-enterprise"
+  const val VICTORIAMETRICS = "victoriametrics/victoria-metrics:v1.158.0-enterprise"
   const val WGER = "docker.io/wger/server:2.7"
 }
 
