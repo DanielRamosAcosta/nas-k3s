@@ -26,12 +26,26 @@ No YAML is written by hand. Every app is a Kotlin object that declares its Kuber
 
 ## GitOps flow
 
-1. **Push to `main`**
-2. **CI** checks the formatting (`spotlessCheck`), synthesizes every manifest and rejects any plain `Secret`
-3. **CI publishes** `dist/` to the `manifests` branch
-4. **Argo CD** gets a webhook and syncs the changed apps
+1. **Pull request** — CI checks it (below) and comments the diff of the manifests: which apps change and how, field by field
+2. **Merge to `main`** — CI publishes `dist/` to the `manifests` branch
+3. **Argo CD** gets a webhook and syncs the changed apps
 
 Nothing is applied to the cluster by hand: the `manifests` branch is what runs.
+
+## Checks
+
+| Check | Tool |
+|-------|------|
+| Formatting | ktfmt (Spotless) |
+| Static analysis | detekt (`config/detekt.yml`, findings to pay down in `config/detekt-baseline.xml`) |
+| Architecture rules | Konsist tests (`src/test/kotlin`) |
+| No plain `Secret` reaches the public `manifests` branch | grep on `dist/` |
+| Manifests valid against the Kubernetes and CRD schemas | kubeconform |
+| Security misconfigurations (HIGH and CRITICAL) | Trivy, with the accepted ones in `.trivyignore.yaml` |
+| Deprecated Kubernetes APIs | Pluto |
+| Leaked secrets in the files and in the pull request's commits | gitleaks (`.gitleaks.toml`) |
+| Workflow security | zizmor |
+| Code scanning | CodeQL (Kotlin and Actions) |
 
 ## Golden master
 

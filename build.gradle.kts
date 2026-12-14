@@ -2,6 +2,7 @@ plugins {
   kotlin("jvm") version "2.4.21"
   application
   id("com.diffplug.spotless") version "8.12.0"
+  id("dev.detekt") version "2.0.0-alpha.7"
 }
 
 repositories {
@@ -17,6 +18,11 @@ dependencies {
   implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
   implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.0")
   implementation("org.yaml:snakeyaml:2.4")
+
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+  testImplementation("com.lemonappdev:konsist:1.0.0-beta.1")
 }
 
 kotlin {
@@ -25,6 +31,14 @@ kotlin {
 
 application {
   mainClass.set("MainKt")
+}
+
+tasks.test { useJUnitPlatform() }
+
+detekt {
+  buildUponDefaultConfig = true
+  config.setFrom("config/detekt.yml")
+  baseline = file("config/detekt-baseline.xml")
 }
 
 tasks.register("synth") {
