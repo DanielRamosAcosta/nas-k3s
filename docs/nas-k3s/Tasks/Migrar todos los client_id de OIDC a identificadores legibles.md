@@ -1,6 +1,6 @@
 ---
 title: "Migrar todos los client_id de OIDC a identificadores legibles"
-status: To Do
+status: Done
 priority: 3
 labels:
   - authelia
@@ -37,12 +37,26 @@ Cada migración fuerza re-login OIDC de ese servicio (el cambio de `client_id` i
 
 ## Acceptance Criteria
 
-- [ ] #1 Convención de nombres legibles acordada y aplicada de forma única por cliente
-- [ ] #2 Cada cliente tiene su `client_id` legible en `authelia.config.yml` (plaintext) y en la config del servicio consumidor, con el `client_secret` intacto y sellado
-- [ ] #3 Eliminadas todas las entradas selladas `IDENTITY_PROVIDERS_OIDC_CLIENTS_*_CLIENT_ID` de `authelia.secrets.json` y cualquier `client_id` sellado en los `secrets.json` de cada servicio
-- [ ] #4 Verificado el login OIDC de cada servicio tras el despliegue (re-login forzado)
-- [ ] #5 `tk eval` de los entornos afectados sin errores
+- [x] #1 Convención de nombres legibles acordada y aplicada de forma única por cliente
+- [x] #2 Cada cliente tiene su `client_id` legible en `authelia.config.yml` (plaintext) y en la config del servicio consumidor, con el `client_secret` intacto y sellado
+- [x] #3 Eliminadas todas las entradas selladas `IDENTITY_PROVIDERS_OIDC_CLIENTS_*_CLIENT_ID` de `authelia.secrets.json` y cualquier `client_id` sellado en los `secrets.json` de cada servicio
+- [x] #4 Verificado el login OIDC de cada servicio tras el despliegue (re-login forzado)
+- [x] #5 `tk eval` de los entornos afectados sin errores
 
 ## Implementation Plan
 
+Todo en una PR (los lados en git) y, nada más desplegar, cambiar a mano los lados que no están en git, aceptando unos minutos de logins rotos. Después, cerrar sesión y volver a entrar en cada app.
+
 ## Implementation Notes
+
+PR #492 (`fdc523b`). Slugs: `argocd`, `argocd-cli`, `facturascripts`, `grafana`, `grimmory`, `immich`, `jellyfin`, `sftpgo`.
+
+- **En git**: Authelia con `client_id` en claro y sin las 8 `IDENTITY_PROVIDERS_OIDC_CLIENTS_*_CLIENT_ID`; Immich (`immich.config.json`), SFTPGo (`sftpgo.config.json`), Grafana (`GF_AUTH_GENERIC_OAUTH_CLIENT_ID` en el ConfigMap de env) y ArgoCD (`clientID`/`cliClientID` en `argocd-cm`) dejan de leerlo de su secreto. La skill `integrate-new-oidc-service` ya no genera ni sella el id.
+- **Fuera de git**, actualizado a mano tras el despliegue y reiniciando la app para vaciar la caché:
+  - Jellyfin: `<OidClientId>` en `/data/jellyfin/config/plugins/configurations/SSO-Auth.xml` (copia previa `SSO-Auth.xml.bak-20261214`).
+  - Grimmory: `clientId` dentro del JSON `app_settings.oidc_provider_details` (MariaDB).
+  - FacturaScripts: `oidc_providers.clientid` (Postgres).
+  - Las tres enlazan usuarios por `sub`, así que no se perdió ninguna cuenta.
+- El cambio de `argocd-cm` reinicia server, repo-server y application-controller por el `checksum/cm` del chart.
+- Authelia perdió las sesiones al reiniciarse; la passkey la hizo el usuario (el diálogo nativo de WebAuthn no se puede aprobar desde Claude in Chrome). Grimmory, ArgoCD y ArgoCD CLI piden consentimiento por `offline_access`.
+- **Verificado**: logout + login en Immich, SFTPGo, Grafana, Jellyfin, Grimmory, FacturaScripts y ArgoCD web; `argocd login --sso` OK. Traefik muestra las 8 autorizaciones con el slug y Authelia no registra `invalid_client`.
