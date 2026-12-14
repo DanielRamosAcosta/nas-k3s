@@ -27,7 +27,7 @@ object Images {
   const val IMMICH_SERVER = "ghcr.io/immich-app/immich-server:v3.4.2"
   const val INVIDIOUS = "quay.io/invidious/invidious:2.20261114.0"
   const val INVIDIOUS_COMPANION = "quay.io/invidious/invidious-companion:2026.11.27-2476628"
-  const val JDOWNLOADER = "docker.io/jlesage/jdownloader-2:v26.11.2"
+  const val JDOWNLOADER = "docker.io/jlesage/jdownloader-2:v26.12.1"
   const val JELLYFIN = "docker.io/jellyfin/jellyfin:10.11.11"
   const val KUBE_STATE_METRICS = "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0"
   const val LALIGA_PROXY = "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7"
