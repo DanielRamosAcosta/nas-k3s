@@ -29,9 +29,9 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
       u.probes.withStartup.http('/api/v1/healthcheck', 6060) +
       { startupProbe+: { failureThreshold: 60 } },
     ]) + deployment.spec.template.spec.withVolumes([
-      volume.fromHostPath('data', '/cold-data/grimmory/data'),
-      volume.fromHostPath('books', '/cold-data/grimmory/books'),
-      volume.fromHostPath('bookdrop', '/cold-data/grimmory/bookdrop'),
+      u.volume.fromHostPath('data', '/cold-data/grimmory/data'),
+      u.volume.fromHostPath('books', '/cold-data/grimmory/books'),
+      u.volume.fromHostPath('bookdrop', '/cold-data/grimmory/bookdrop'),
       u.injectFile(self.logbackConfiguration),
     ]),
 

@@ -27,9 +27,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  u.probes.tcp(9100),
                ]) +
                daemonSet.spec.template.spec.withVolumes([
-                 volume.fromHostPath('host', '/') + volume.hostPath.withType('Directory'),
-                 volume.fromHostPath('proc', '/proc') + volume.hostPath.withType('Directory'),
-                 volume.fromHostPath('sys', '/sys') + volume.hostPath.withType('Directory'),
+                 u.volume.fromHostPath('host', '/', 'Directory'),
+                 u.volume.fromHostPath('proc', '/proc', 'Directory'),
+                 u.volume.fromHostPath('sys', '/sys', 'Directory'),
                ]) +
                daemonSet.spec.template.spec.withHostPID(true) +
                daemonSet.spec.template.spec.withHostNetwork(true),

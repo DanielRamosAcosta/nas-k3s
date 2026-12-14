@@ -40,7 +40,7 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
                 deployment.spec.template.spec.securityContext.withRunAsGroup(0) +
                 deployment.spec.template.spec.securityContext.withFsGroup(0) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('sftpgo', '/cold-data/sftpgo/data'),
+                  u.volume.fromHostPath('sftpgo', '/cold-data/sftpgo/data'),
                   u.injectFile(self.configuration),
                 ]),
 

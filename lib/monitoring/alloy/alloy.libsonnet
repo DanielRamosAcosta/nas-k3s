@@ -37,9 +37,9 @@ local configuration = importstr './config.alloy';
                daemonSet.spec.template.spec.withServiceAccountName('alloy') +
                daemonSet.spec.template.spec.withVolumes([
                  u.volume.fromConfigMap(self.configuration),
-                 volume.fromHostPath('data', '/data/alloy') + volume.hostPath.withType('DirectoryOrCreate'),
-                 volume.fromHostPath('log', '/var/log'),
-                 volume.fromHostPath('machine-id', '/etc/machine-id') + volume.hostPath.withType('File'),
+                 u.volume.fromHostPath('data', '/data/alloy'),
+                 u.volume.fromHostPath('log', '/var/log'),
+                 u.volume.fromHostPath('machine-id', '/etc/machine-id', 'File'),
                ]),
 
     configuration: u.configMap.forFile('alloy', 'config.alloy', configuration),

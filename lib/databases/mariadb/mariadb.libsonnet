@@ -39,7 +39,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       // one as a connection error and ends up blocking the node's own IP (max_connect_errors).
       u.probes.stateful.exec(['mariadb-admin', 'ping', '--silent']),
     ]) + statefulSet.spec.template.spec.withVolumes([
-      volume.fromHostPath(dataVolumeName, '/data/mariadb/data'),
+      u.volume.fromHostPath(dataVolumeName, '/data/mariadb/data'),
     ]),
 
     service: u.service.forWorkload(self.statefulSet),

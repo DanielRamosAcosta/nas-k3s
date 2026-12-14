@@ -44,7 +44,7 @@ local immichConfig = importstr './immich.config.json';
                   ])
                 ) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('upload', '/cold-data/immich/upload'),
+                  u.volume.fromHostPath('upload', '/cold-data/immich/upload'),
                   volume.fromEmptyDir('rendered'),
                   u.volume.fromConfigMap(self.immichConfigPublic),
                 ]),
@@ -196,7 +196,7 @@ local immichConfig = importstr './immich.config.json';
                     u.probes.withStartup.http('/ping', 3003),
                   ]) +
                   deployment.spec.template.spec.withVolumes([
-                    volume.fromHostPath('cache', '/data/immich/ml-cache'),
+                    u.volume.fromHostPath('cache', '/data/immich/ml-cache'),
                   ]) +
                   deployment.spec.strategy.withType('Recreate'),
 

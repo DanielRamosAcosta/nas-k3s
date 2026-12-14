@@ -25,7 +25,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   u.probes.withStartup.http('/api/v1/settings/public', 5055),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('config', '/data/seerr'),
+                  u.volume.fromHostPath('config', '/data/seerr'),
                 ]),
 
     service: u.service.forWorkload(self.deployment),

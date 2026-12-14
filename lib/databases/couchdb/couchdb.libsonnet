@@ -45,7 +45,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  statefulSet.spec.template.spec.securityContext.withRunAsGroup(5984) +
                  statefulSet.spec.template.spec.securityContext.withFsGroup(5984) +
                  statefulSet.spec.template.spec.withVolumes([
-                   volume.fromHostPath(dataVolumeName, '/data/couchdb'),
+                   u.volume.fromHostPath(dataVolumeName, '/data/couchdb'),
                    u.volume.fromConfigMap(self.config),
                  ]),
 

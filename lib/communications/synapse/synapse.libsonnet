@@ -50,7 +50,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                   u.volume.fromSealedSecret(this.secretFiles),
                   u.volume.fromSealedSecret(this.signingKey),
                   volume.fromEmptyDir('rendered'),
-                  volume.fromHostPath('media', '/cold-data/synapse/media'),
+                  u.volume.fromHostPath('media', '/cold-data/synapse/media'),
                   u.volume.fromConfigMap(this.registrationTemplate),
                 ]),
 

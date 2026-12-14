@@ -64,7 +64,7 @@ local invidiousConfig = import './invidious.config.json';
                            u.probes.tcp(8282),
                          ]) +
                          deployment.spec.template.spec.withVolumes([
-                           volume.fromHostPath('youtubei-js', '/data/invidious/companion-cache') + volume.hostPath.withType('DirectoryOrCreate'),
+                           u.volume.fromHostPath('youtubei-js', '/data/invidious/companion-cache'),
                          ]),
 
     companionService: u.service.forWorkload(self.companionDeployment),

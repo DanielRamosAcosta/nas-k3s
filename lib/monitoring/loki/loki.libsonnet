@@ -25,7 +25,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    u.probes.withStartup.http('/ready', 3100),
                  ]) +
                  statefulSet.spec.template.spec.withVolumes([
-                   volume.fromHostPath(dataVolumeName, '/data/loki/data'),
+                   u.volume.fromHostPath(dataVolumeName, '/data/loki/data'),
                    u.injectFile(self.configuration),
                  ]),
 
