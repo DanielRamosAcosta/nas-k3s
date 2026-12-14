@@ -23,7 +23,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.volume.fromSealedSecret(self.myCnfSecret),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('9104'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('9104'),
 
     myCnfSecret: u.sealedSecret.forFile('my.cnf', secrets.monitoringMycnf['my.cnf']) + { metadata+: { name: 'mariadb-exporter-my-cnf-sealed-secret' } },
   },

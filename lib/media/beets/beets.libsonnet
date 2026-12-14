@@ -33,7 +33,7 @@ local beetsConfig = import './beets.config.json';
                   u.volume.fromConfigMap(self.configFile),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       PUID: '1000',

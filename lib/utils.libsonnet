@@ -9,6 +9,7 @@ local metricsMod = import 'utils/metrics.libsonnet';
 local probes = import 'utils/probes.libsonnet';
 local rbac = import 'utils/rbac.libsonnet';
 local sealedSecret = import 'utils/sealedSecret.libsonnet';
+local service = import 'utils/service.libsonnet';
 local volume = import 'utils/volume.libsonnet';
 local volumeMountMod = import 'utils/volumeMount.libsonnet';
 
@@ -34,6 +35,7 @@ local volumeMountMod = import 'utils/volumeMount.libsonnet';
   timezone:: envVars.timezone,
   labels: labels,
   ingressRoute: ingressRoute,
+  service: service,
   rbac(name, namespace, rules):: rbac.new(name, namespace, rules),
   metrics(port, path='/metrics'):: metricsMod.annotations(port, path),
   argocd: argocdUtil,

@@ -49,7 +49,7 @@ local immichConfig = importstr './immich.config.json';
                   u.volume.fromConfigMap(self.immichConfigPublic),
                 ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='8081'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='8081'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       DB_HOSTNAME: 'postgres.databases.svc.cluster.local',
@@ -200,7 +200,7 @@ local immichConfig = importstr './immich.config.json';
                   ]) +
                   deployment.spec.strategy.withType('Recreate'),
 
-    mlService: k.util.serviceFor(self.mlDeployment),
+    mlService: u.service.forWorkload(self.mlDeployment),
 
   },
 }

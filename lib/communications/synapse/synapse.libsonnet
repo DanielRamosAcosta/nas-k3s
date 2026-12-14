@@ -54,7 +54,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                   u.volume.fromConfigMap(this.registrationTemplate),
                 ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='9090', path='/metrics'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='9090', path='/metrics'),
 
     ingressRoute: u.ingressRoute.from(self.service, 'matrix.danielramos.me'),
 

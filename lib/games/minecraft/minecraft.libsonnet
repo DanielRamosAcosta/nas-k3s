@@ -58,7 +58,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  ]) +
                  { spec+: { replicas:: null } },
 
-    service: k.util.serviceFor(self.statefulSet, nameFormat='%(port)s') +
+    service: u.service.forWorkload(self.statefulSet) +
              { metadata+: { annotations+: { 'mc-router.itzg.me/defaultServer': 'true' } } },
 
     sealedSecret: u.sealedSecret.forEnvNamed('minecraft-rcon-sealed-secret', secrets.minecraftRcon),

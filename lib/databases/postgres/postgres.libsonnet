@@ -41,7 +41,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       volume.fromHostPath(dataVolumeName, '/data/postgres/data'),
     ]),
 
-    service: k.util.serviceFor(self.statefulSet),
+    service: u.service.forWorkload(self.statefulSet),
 
     sealedSecret: u.sealedSecret.wide.forEnv(self.statefulSet, secrets.postgres),
 

@@ -18,6 +18,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.probes.http('/metrics', 8080),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('8080'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('8080'),
   },
 }

@@ -48,7 +48,7 @@ local usersDatabase = importstr './users_database.yml';
                   u.volume.fromConfigMap(self.usersDatabasePublic),
                 ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='9959'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='9959'),
 
     configuration: u.configMap.forFile('configuration.yml', autheliaConfig),
 

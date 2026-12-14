@@ -44,7 +44,7 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
                   u.injectFile(self.configuration),
                 ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='9219', path='/metrics'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='9219', path='/metrics'),
 
     configuration: u.configMap.forFile('sftpgo.json', std.manifestJsonEx(sftpgoConfig, '  ')),
 

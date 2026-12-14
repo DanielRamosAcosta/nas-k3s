@@ -23,7 +23,7 @@ local secrets = import 'monitoring/nut-exporter/nut-exporter.secrets.json';
                daemonSet.spec.template.spec.withHostNetwork(true) +
                daemonSet.spec.template.spec.withDnsPolicy('ClusterFirstWithHostNet'),
 
-    service: k.util.serviceFor(self.daemonSet),
+    service: u.service.forWorkload(self.daemonSet),
 
     sealedSecret: u.sealedSecret.forEnv(self.daemonSet, secrets.nutExporter),
   },

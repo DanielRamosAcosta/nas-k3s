@@ -132,7 +132,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                         container.withVolumeMounts(djangoSettingsMounts(this)),
                       ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='8000', path='/prometheus/metrics'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='8000', path='/prometheus/metrics'),
 
     nginxConfig: u.configMap.forFile('default.conf', nginxConfContent),
 

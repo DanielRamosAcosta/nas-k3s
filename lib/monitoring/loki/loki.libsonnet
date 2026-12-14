@@ -29,7 +29,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    u.injectFile(self.configuration),
                  ]),
 
-    service: k.util.serviceFor(self.statefulSet) + u.metrics(port='3100'),
+    service: u.service.forWorkload(self.statefulSet) + u.metrics(port='3100'),
 
     configuration: u.configMap.forFile('local-config.yaml', configuration),
 

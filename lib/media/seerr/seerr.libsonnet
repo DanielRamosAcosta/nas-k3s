@@ -28,7 +28,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   volume.fromHostPath('config', '/data/seerr'),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       DB_TYPE: 'postgres',

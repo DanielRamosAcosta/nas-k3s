@@ -19,7 +19,7 @@ local secrets = import 'media/immich/immich.secrets.json';
       u.probes.http('/metrics', 3000),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('3000'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('3000'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       IMMICH_HOST: 'http://immich.media.svc.cluster.local:2283',

@@ -30,7 +30,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   volume.fromHostPath('media', '/cold-data/media') + volume.hostPath.withType('DirectoryOrCreate'),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       JELLYFIN_PublishedServerUrl: 'https://media.danielramos.me',

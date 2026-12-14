@@ -57,7 +57,7 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
                 deployment.spec.template.spec.securityContext.withRunAsGroup(1337) +
                 deployment.spec.template.spec.securityContext.withFsGroup(1337),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configTemplate: u.configMap.forFile('config.yaml', configTemplate),
 

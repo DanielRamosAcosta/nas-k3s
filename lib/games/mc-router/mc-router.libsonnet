@@ -61,7 +61,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                 ]) +
                 deployment.spec.template.spec.withServiceAccountName('minecraft-router'),
 
-    service: k.util.serviceFor(self.deployment) +
+    service: u.service.forWorkload(self.deployment) +
              service.spec.withType('LoadBalancer'),
   },
 }

@@ -29,7 +29,7 @@ local secrets = import 'system/smtp-relay/smtp-relay.secrets.json';
                 ])
                 + deployment.spec.strategy.withType('Recreate'),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     config: u.configMap.forEnv(self.deployment, {
       RELAYHOST: 'smtp.eu.mailgun.org:587',

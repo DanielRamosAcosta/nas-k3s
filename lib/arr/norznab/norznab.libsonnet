@@ -22,7 +22,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                 ]) +
                 deployment.spec.strategy.withType('Recreate'),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     config: u.configMap.forEnv(self.deployment, {
       DON_TORRENT_BASE_URL: 'https://dontorrent.bargains',

@@ -43,7 +43,7 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
                   u.volume.fromConfigMap(self.configFile),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       SLSKD_SHARED_DIR: '/music',
