@@ -1,18 +1,12 @@
-.idea
-clean.js
-temp.*
-._DS_Store
+.gradle/
+build/
+dist/
+.kotlin/
+.idea/
+*.iml
 .DS_Store
-*.pdf
+.playwright-mcp
 
 *.priv.yaml
-vendor
-dist
-dist-reference
-charts
-dist-*
-.playwright-mcp
-.golden
-
 # Secreto temporal (API key en claro) — nunca commitear
 TORRENTCLAW_APIKEY.txt

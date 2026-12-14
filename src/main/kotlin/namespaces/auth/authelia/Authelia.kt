@@ -1,0 +1,78 @@
+package namespaces.auth.authelia
+
+import dsl.AppScope
+import dsl.config.ConfigMap
+import dsl.config.toYaml
+import dsl.networking.Service
+import dsl.pod.http
+import dsl.prometheus.Scrape
+import dsl.sealedsecrets.SealedSecret
+import dsl.workloads.Deployment
+import namespaces.databases.postgres.Postgres
+import namespaces.databases.postgres.PostgresUser
+import namespaces.system.smtprelay.SmtpRelay
+import platform.Cluster
+import platform.IngressRoute
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.PublicHost
+import platform.RenderTemplates
+import platform.StandardProbes
+import platform.Variables
+import platform.at
+import versions.Images
+
+private const val CONFIG_DIR = "/config"
+private const val USERS_FILE = "$CONFIG_DIR/users_database.yml"
+private const val JWKS_DIR = "$CONFIG_DIR/secrets/oidc/jwks"
+
+/** The NAS login: single sign-on for the apps, as their OpenID Connect provider. */
+object Authelia : NasApp("authelia", Namespace.AUTH) {
+  val host = PublicHost("auth")
+  val provider = OidcProvider(host)
+  private val api = service(9091)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val db = Postgres.login(PostgresUser.AUTHELIA)
+    val dbPassword = SealedSecret(db.password())
+    val clients = cluster.all<UsesSso>().flatMap { it.oidcClients }.sortedBy { it.clientName }
+    val jwksKey = SealedSecret(AutheliaJwksKey.entries, purpose = "rsa-2048-key")
+    val userPasswords = SealedSecret(AutheliaUserPassword.entries, purpose = "user-passwords")
+    val config =
+        ConfigMap(
+            "configuration.yml",
+            autheliaConfig(
+                    host,
+                    db,
+                    SmtpRelay.mailer,
+                    USERS_FILE,
+                    jwksKeyFile = "$JWKS_DIR/rsa.2048.key",
+                    clients,
+                )
+                .toYaml(),
+        )
+    val users = ConfigMap("users_database.yml", usersDatabase().toYaml())
+
+    val authelia = Deployment {
+      val rendered = RenderTemplates(users) { Secret(userPasswords) }
+      Container(Images.AUTHELIA) {
+        Port(9091)
+        Scrape(9959)
+        Env {
+          SealedSecret(AutheliaSecret.entries + OidcClientCredential.entries)
+          "AUTHELIA_STORAGE_POSTGRES_PASSWORD" from dbPassword
+          Variables("X_AUTHELIA_CONFIG_FILTERS" to "template")
+        }
+        Mounts {
+          config at CONFIG_DIR
+          rendered[users] at USERS_FILE
+          jwksKey at JWKS_DIR
+        }
+        StandardProbes(http("/api/health"))
+      }
+    }
+    Service(api, exposing = authelia)
+    IngressRoute(api, at = host)
+  }
+}

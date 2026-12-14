@@ -1,0 +1,46 @@
+package namespaces.media.beets
+
+import dsl.AppScope
+import dsl.config.ConfigMap
+import dsl.config.toYaml
+import dsl.networking.Service
+import dsl.pod.http
+import dsl.workloads.Deployment
+import platform.AppData
+import platform.Cluster
+import platform.MediaLibrary
+import platform.MediaOwner
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.StandardProbes
+import platform.Timezone
+import platform.Variables
+import versions.Images
+
+object Beets : NasApp("beets", Namespace.MEDIA) {
+  private const val CONFIG_DIR = "/config"
+  private const val MUSIC_DIR = "/music"
+
+  private val api = service(8337)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
+    val beets = Deployment {
+      Container(Images.BEETS) {
+        Port(8337)
+        Env {
+          Variables(*MediaOwner.linuxServerEnv)
+          Timezone()
+        }
+        Mounts {
+          AppData("data") at CONFIG_DIR
+          MediaLibrary("music/library/all") at MUSIC_DIR
+          config at CONFIG_DIR
+        }
+        StandardProbes(http("/"))
+      }
+    }
+    Service(api, exposing = beets)
+  }
+}

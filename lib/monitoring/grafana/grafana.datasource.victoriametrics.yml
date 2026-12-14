@@ -1,9 +1,0 @@
-apiVersion: 1
-prune: true
-
-datasources:
-  - name: VictoriaMetrics
-    type: victoriametrics-metrics-datasource
-    url: http://victoriametrics.monitoring.svc.cluster.local:8428
-    jsonData:
-      timeout: 60

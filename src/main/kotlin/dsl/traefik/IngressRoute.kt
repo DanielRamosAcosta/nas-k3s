@@ -1,0 +1,55 @@
+package dsl.traefik
+
+import dsl.AppScope
+import dsl.CustomResource
+import dsl.K8sDsl
+import dsl.networking.ServiceRef
+
+@K8sDsl
+class IngressRouteScope
+internal constructor(private val host: String, private val service: ServiceRef) {
+  internal val routes = mutableListOf<Map<String, Any>>()
+
+  fun PathPrefix(prefix: String, middlewares: List<MiddlewareRef> = emptyList()) {
+    routes += route("Host(`$host`) && PathPrefix(`$prefix`)", middlewares)
+  }
+
+  internal fun route(match: String, middlewares: List<MiddlewareRef>): Map<String, Any> = buildMap {
+    put("match", match)
+    put("kind", "Rule")
+    put("services", listOf(mapOf("name" to service.name, "port" to service.port)))
+    if (middlewares.isNotEmpty()) put("middlewares", middlewares.map { mapOf("name" to it.name) })
+  }
+}
+
+/** Traefik's TLS entry point; the plain one only redirects here. */
+private const val TLS_ENTRY_POINT = "websecure"
+/** The TLS store Traefik fills with the wildcard certificate of the public domain. */
+private const val TLS_STORE = "default"
+
+/**
+ * Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
+ * plus any [extraRoutes] (more specific matches on the same host).
+ */
+context(scope: AppScope)
+fun IngressRoute(
+    service: ServiceRef,
+    at: String,
+    middlewares: List<MiddlewareRef> = emptyList(),
+    extraRoutes: IngressRouteScope.() -> Unit = {},
+) {
+  val routes = IngressRouteScope(at, service)
+  val hostRoute = routes.route("Host(`$at`)", middlewares)
+  routes.extraRoutes()
+
+  CustomResource(
+      "traefik.io/v1alpha1",
+      "IngressRoute",
+      "${service.name}-ingressroute",
+      mapOf(
+          "entryPoints" to listOf(TLS_ENTRY_POINT),
+          "routes" to listOf(hostRoute) + routes.routes,
+          "tls" to mapOf("store" to mapOf("name" to TLS_STORE)),
+      ),
+  )
+}

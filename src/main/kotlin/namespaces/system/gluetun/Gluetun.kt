@@ -1,0 +1,43 @@
+package namespaces.system.gluetun
+
+import dsl.AppScope
+import dsl.networking.Service
+import dsl.pod.tcp
+import dsl.sealedsecrets.SealedSecret
+import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
+import platform.Cluster
+import platform.Namespace
+import platform.NasApp
+import platform.StandardProbes
+import platform.Variables
+import versions.Images
+
+/** An HTTP proxy whose traffic leaves the NAS through a ProtonVPN tunnel. */
+object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
+  val api = service(8888)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val gluetun = Deployment {
+      strategy = DeploymentStrategy.RECREATE
+      // The tunnel's DNS never answers the cluster search domains, so with the default ndots:5
+      // every external lookup first waits out three 2s timeouts on *.cluster.local.
+      DnsOptions(ndots = 1)
+      Container(Images.GLUETUN) {
+        Port("http-proxy", 8888)
+        Env {
+          SealedSecret(GluetunSecret.entries)
+          Variables(
+              "FREE_ONLY" to "on",
+              "HTTPPROXY" to "on",
+              "VPN_SERVICE_PROVIDER" to "protonvpn",
+          )
+        }
+        // Creating the tunnel device and its firewall rules needs full privileges.
+        Privileged()
+        StandardProbes(tcp())
+      }
+    }
+    Service(api, exposing = gluetun)
+  }
+}

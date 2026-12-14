@@ -1,7 +1,0 @@
-{
-  "$schema": "./slskd.config.schema.json",
-  "directories": {
-    "downloads": "/downloads",
-    "incomplete": "/incomplete"
-  }
-}

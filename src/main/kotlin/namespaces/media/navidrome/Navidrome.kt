@@ -1,0 +1,48 @@
+package namespaces.media.navidrome
+
+import dsl.AppScope
+import dsl.networking.Service
+import dsl.pod.http
+import dsl.prometheus.Scrape
+import dsl.sealedsecrets.SealedSecret
+import dsl.workloads.Deployment
+import platform.AppData
+import platform.Cluster
+import platform.IngressRoute
+import platform.MediaLibrary
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.PublicHost
+import platform.StandardProbes
+import platform.Variables
+import versions.Images
+
+object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
+  private val host = PublicHost("music")
+  private val api = service(4533)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val navidrome = Deployment {
+      Container(Images.NAVIDROME) {
+        Port(4533)
+        Scrape(4533)
+        Env {
+          Variables(
+              "ND_BASEURL" to host.url,
+              "ND_ENABLETRANSCODINGCONFIG" to true,
+              "ND_PROMETHEUS_ENABLED" to true,
+          )
+          SealedSecret(NavidromeSecret.entries)
+        }
+        Mounts {
+          Mount(MediaLibrary("music/library"), at = "/library", readOnly = true)
+          AppData("data") at "/data"
+        }
+        StandardProbes(http("/ping"))
+      }
+    }
+    Service(api, exposing = navidrome)
+    IngressRoute(api, at = host)
+  }
+}

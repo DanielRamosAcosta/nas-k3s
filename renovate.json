@@ -6,20 +6,46 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "Container images, one \"<image>:<tag>\" per line",
       "managerFilePatterns": [
-        "/lib/versions\\.json$/"
+        "/src/main/kotlin/versions/Versions\\.kt$/"
       ],
       "matchStrings": [
-        "\"image\":\\s*\"(?<packageName>[^\"]+)\",\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\""
+        "\"(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)\""
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Helm charts, one Chart(repo, name, version) per line",
+      "managerFilePatterns": [
+        "/src/main/kotlin/versions/Versions\\.kt$/"
+      ],
+      "matchStrings": [
+        "Chart\\(\"(?<registryUrl>[^\"]+)\", \"(?<depName>[^\"]+)\", \"(?<currentValue>[^\"]+)\"\\)"
+      ],
+      "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "description": "Traefik plugins, declared as TraefikPlugin(moduleName, version)",
+      "managerFilePatterns": [
+        "/src/main/kotlin/platform/Traefik\\.kt$/"
+      ],
+      "matchStrings": [
+        "\"github\\.com/(?<depName>[^\"]+)\",\\s*\"(?<currentValue>v[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags"
     }
   ],
   "packageRules": [
     {
       "description": "Automerge digest and patch bumps once CI passes",
-      "matchUpdateTypes": ["digest", "patch"],
+      "matchUpdateTypes": [
+        "digest",
+        "patch"
+      ],
       "automerge": true,
       "platformAutomerge": true
     },

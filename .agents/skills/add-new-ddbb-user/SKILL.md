@@ -11,12 +11,12 @@ El usuario te debe haber dicho el nombre de la app (se usa como nombre de usuari
 
 ## Regla: la contraseña se sella una sola vez
 
-La contraseña de un usuario de BD tiene **una única fuente de verdad**: se sella **una sola vez**, en ámbito **cluster-wide**, y **el mismo texto cifrado** se usa en los dos secretos:
+La contraseña de un usuario de BD tiene **una única fuente de verdad**: se sella **una sola vez**, en ámbito **cluster-wide**, y vive en la entrada del enum `PostgresUser`. De ahí salen sus dos copias, ambas con la clave `USER_PASSWORD`:
 
-- `<db>-create-user-<user>-sealed-secret` (clave `USER_PASSWORD`): lo consume el Job que crea el usuario en la BD.
-- `<app>-shared-sealed-secret` (también clave `USER_PASSWORD`): lo consume la app, que la inyecta con el nombre de variable que espera vía `u.envVars.fromSealedSecretKey('<VAR>', …, 'USER_PASSWORD')`.
+- `postgres-create-user-<user>-sealed-secret`: la consume el Job que crea el usuario en la BD.
+- `<app>-shared-sealed-secret`: la consume la app, que la lee en la variable que espere.
 
-Para el segundo, el texto cifrado se **copia** del primero o se referencia desde Jsonnet (`postgresSecrets.userNombreApp`). **Nunca se sella dos veces**: aunque la contraseña sea la misma, cada sellado produce un texto cifrado distinto, y los dos lados dejan de coincidir. Esto vale igual para MariaDB.
+**Nunca se sella dos veces**: cada sellado produce un texto cifrado distinto y las dos copias dejarían de coincidir. El DSL ya lo garantiza (las dos salen del mismo `PostgresUser`); no copies el texto cifrado a mano a otro sitio. Para MariaDB es igual, con `MariaDbUser` y `MariaDb.login(...)`.
 
 ## Paso 1 — Generar contraseña y cifrar en un solo pipeline
 
@@ -30,68 +30,67 @@ openssl rand -hex 32 > /tmp/dbpass.txt && \
   rm -f /tmp/dbpass.txt
 ```
 
-Solo el valor cifrado (`AgC...`) aparece en stdout. Ese es el valor a guardar.
+Solo el valor cifrado (`AgC...`) aparece en stdout. Ese es el valor a guardar: es seguro commitearlo y mostrarlo.
 
-## Paso 3 — Añadir al secrets file
+## Paso 2 — Añadir el usuario a `PostgresUser`
 
-Edita `lib/databases/postgres/postgres.secrets.json`.
+Edita `src/main/kotlin/namespaces/databases/postgres/PostgresUser.kt` y añade una entrada al enum con el valor cifrado. El nombre de la entrada, en minúsculas, es el nombre del rol y de la base de datos:
 
-Añade una nueva entrada al final del objeto JSON, siguiendo el patrón `userNombreApp`:
-
-```json
-{
-  ...,
-  "userNombreApp": "<valor-cifrado-AgC...>"
+```kotlin
+enum class PostgresUser(override val sealedPassword: String) : DatabaseUser {
+  // ...
+  NOMBREAPP(
+      "<valor-cifrado-AgC...>"
+  ),
 }
 ```
 
-## Paso 4 — Registrar en postgres.libsonnet
+No hay que registrarlo en ningún otro sitio: `Postgres` emite un Job `postgres-create-user-<nombreapp>` (con su SealedSecret) por cada entrada del enum.
 
-Edita `lib/databases/postgres/postgres.libsonnet`.
+## Paso 3 — Conectar la app
 
-Añade una línea junto a los demás `userXxx`, en la sección `new()::`:
+En el `declare` de la app, pide su login y emite su copia de la contraseña. Después, inyéctala en la variable que espera la app:
 
-```jsonnet
-userNombreApp: self.createUser('nombreapp', secrets.userNombreApp, self.createUserMigration, self.sealedSecret),
+```kotlin
+override fun AppScope.declare(cluster: Cluster) {
+  val db = Postgres.login(PostgresUser.NOMBREAPP)
+  val dbPassword = SealedSecret(db.password())   // <app>-shared-sealed-secret, clave USER_PASSWORD
+
+  Deployment {
+    Container(Images.NOMBREAPP) {
+      Env {
+        Variables(
+            "DB_HOST" to db.host,
+            "DB_PORT" to db.port,
+            "DB_NAME" to db.name,
+            "DB_USER" to db.username,
+        )
+        "DB_PASSWORD" from dbPassword
+      }
+    }
+  }
+}
 ```
 
-El primer argumento es el nombre del rol y la base de datos que se crearán en Postgres.
+`Postgres.login` solo acepta un `PostgresUser`, así que no se puede conectar una app de Postgres a un usuario de MariaDB por error. Ejemplo real: `src/main/kotlin/namespaces/media/immich/Immich.kt`.
 
-## Paso 4b — Secreto de la app con el mismo texto cifrado
-
-En el libsonnet de la app, crea su `<app>-shared-sealed-secret` reutilizando **el mismo valor cifrado**. No vuelvas a sellar la contraseña:
-
-```jsonnet
-local postgresSecrets = import 'databases/postgres/postgres.secrets.json';
-// ...
-sealedSecretShared: u.sealedSecret.wide.forEnvNamed('nombreapp-shared-sealed-secret', {
-  USER_PASSWORD: postgresSecrets.userNombreApp,
-}),
-```
-
-Y en el `container.withEnv` de la app, inyéctala con el nombre de variable que espera (devuelve un objeto, no una lista):
-
-```jsonnet
-[u.envVars.fromSealedSecretKey('NOMBRE_VARIABLE_DE_LA_APP', self.sealedSecretShared, 'USER_PASSWORD')]
-```
-
-## Paso 5 — Validar compilación
+## Paso 4 — Comprobar el resultado
 
 ```bash
-tk eval environments/databases 2>&1 | tail -5
+scripts/golden-master.sh postgres <nombreapp>
 ```
 
-Debe terminar sin errores (última línea: `}`). Si falla, corrige el JSON/Jsonnet antes de continuar.
+Las dos apps deben salir ❌ solo con lo esperado: en `postgres`, el Job `postgres-create-user-<nombreapp>` y su SealedSecret nuevos; en la app, su `<app>-shared-sealed-secret` y la variable de la contraseña. Cualquier otro diff es un error.
 
 ## Notas sobre el script de creación
 
-El script `lib/databases/postgres/create-user.sh` crea el rol, la base de datos y configura permisos de forma idempotente:
+El script `src/main/resources/databases/postgres/create-user.sh` crea el rol, la base de datos y configura permisos de forma idempotente:
 - Si el rol ya existe, no lo toca.
 - Si la base de datos ya existe, sale sin hacer nada más.
 - La DB se crea con `ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0` — configuración correcta para cualquier app.
 
-El Job se ejecutará automáticamente cuando ArgoCD sincronice el entorno `databases`.
+El Job se ejecuta automáticamente cuando Argo CD sincroniza la app `postgres`.
 
 ## Resultado esperado
 
-Cuando ArgoCD sincronice, el Job `postgres-create-user-<nombreapp>` correrá y dejará el rol y la base de datos listos en Postgres. La contraseña en texto plano se pasa al app vía SealedSecret cluster-wide, referenciado desde el libsonnet del app.
+Cuando Argo CD sincronice, el Job `postgres-create-user-<nombreapp>` correrá y dejará el rol y la base de datos listos en Postgres. La app recibe la contraseña desde su `<app>-shared-sealed-secret`, con el mismo texto cifrado que usó el Job.

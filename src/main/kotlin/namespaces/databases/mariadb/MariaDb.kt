@@ -1,0 +1,64 @@
+package namespaces.databases.mariadb
+
+import dsl.AppScope
+import dsl.networking.Service
+import dsl.pod.exec
+import dsl.sealedsecrets.SealedSecret
+import dsl.workloads.StatefulSet
+import namespaces.databases.CreateMonitoringUserJob
+import namespaces.databases.CreateUserJobs
+import namespaces.databases.DatabaseServer
+import platform.AppData
+import platform.Cluster
+import platform.Exporter
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.StatefulProbes
+import platform.Timezone
+import versions.Images
+
+object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
+  private const val EXPORTER_DIR = "/etc/mysqld-exporter"
+
+  val api = service(3306)
+  val server = DatabaseServer<MariaDbUser>(api)
+
+  fun login(user: MariaDbUser) = server.login(user)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val admin = SealedSecret(MariaDbAdminSecret.entries, clusterWide = true)
+
+    val mariadb = StatefulSet {
+      Container(Images.MARIADB) {
+        Port("mariadb", 3306)
+        Env {
+          Value("PUID", 1000)
+          Value("PGID", 1000)
+          Secret(admin)
+          Timezone()
+        }
+        Mounts { AppData("data") at "/config" }
+        // A TCP probe opens and drops 3306 without a handshake every 10s; MariaDB counts each one
+        // as a connection error and ends up blocking the node's own IP (max_connect_errors).
+        StatefulProbes(exec("mariadb-admin", "ping", "--silent"))
+      }
+    }
+    Service(api, exposing = mariadb)
+
+    CreateUserJobs(MariaDbUser.entries, Images.MARIADB, admin, "MYSQL_HOST", api)
+    CreateMonitoringUserJob(
+        Images.MARIADB,
+        admin,
+        MariaDbMonitoringSecret.entries,
+        "MYSQL_HOST",
+        api,
+    )
+
+    val myCnf = SealedSecret(MariaDbExporterMyCnf.entries, purpose = "exporter-my-cnf")
+    Exporter(Images.MARIADB_EXPORTER, port = 9104) {
+      Args("--config.my-cnf=$EXPORTER_DIR/my.cnf")
+      Mounts { myCnf at EXPORTER_DIR }
+    }
+  }
+}

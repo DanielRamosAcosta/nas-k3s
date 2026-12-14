@@ -10,8 +10,8 @@ Deploy the current changes through the full GitOps pipeline. Follow every step i
 ## Pre-flight
 
 Before starting, determine which services are affected by the current changes:
-1. Run `git diff --name-only` to see changed files
-2. Map changed `lib/<category>/<app>` paths to their Kubernetes namespace (from `environments/<category>/spec.json`) and app/pod names
+1. Run `scripts/golden-master.sh`: it diffs the synthesized manifests against the deployed ones (`manifests` branch), so every ❌ app is one this change touches
+2. Look up each affected app's namespace in its `NasApp` declaration (`src/main/kotlin/namespaces/<category>/<app>/`)
 3. Keep this list — you'll need it for verification later
 
 ## Step 1 — Create PR

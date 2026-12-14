@@ -1,0 +1,64 @@
+package namespaces.media.jellyfin
+
+import dsl.AppScope
+import dsl.networking.Service
+import dsl.pod.http
+import dsl.workloads.Deployment
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.UsesSso
+import namespaces.auth.authelia.sealed
+import platform.AppData
+import platform.Cluster
+import platform.Gpu
+import platform.IngressRoute
+import platform.MediaLibrary
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.ProbesWithStartup
+import platform.PublicHost
+import platform.Variables
+import versions.Images
+
+object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
+  private val host = PublicHost("media")
+  val api = service(8096)
+
+  override val oidcClients =
+      listOf(
+          OidcClient(
+              clientId = "jellyfin",
+              clientName = "Jellyfin",
+              clientSecret = sealed(OidcClientCredential.JELLYFIN_CLIENT_SECRET_DIGEST),
+              consentMode = "implicit",
+              requirePkce = true,
+              pkceChallengeMethod = "S256",
+              redirectUris = host.urls("/sso/OID/redirect/Authelia"),
+              scopes = listOf("openid", "profile", "groups"),
+              tokenEndpointAuthMethod = "client_secret_post",
+          )
+      )
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val jellyfin = Deployment {
+      Container(Images.JELLYFIN) {
+        Port(8096)
+        Env { Variables("JELLYFIN_PublishedServerUrl" to host.url) }
+        Mounts {
+          AppData("config") at "/config"
+          AppData("cache") at "/cache"
+          Mount(
+              MediaLibrary(),
+              at = "/media",
+              readOnly = true,
+          )
+        }
+        Gpu()
+        ProbesWithStartup(http("/health"))
+      }
+    }
+    Service(api, exposing = jellyfin)
+    IngressRoute(api, at = host)
+  }
+}

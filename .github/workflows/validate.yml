@@ -15,51 +15,33 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate Tanka environments
+    name: Synthesize the manifests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Jsonnet & jsonnet-bundler
-        uses: kobtea/setup-jsonnet-action@v2
-
-      - name: Setup Tanka
-        uses: unfunco/setup-tanka@1.0.0
+      - uses: actions/setup-java@v6
         with:
-          tanka-version: "0.36.2"
+          distribution: temurin
+          java-version: "25"
 
-      - name: Install dependencies
-        run: |
-          jb install
-          tk tool charts vendor
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The Helm charts are rendered with `helm template` while synthesizing.
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.1
 
       - name: Check formatting
-        run: tk fmt --test environments/ lib/
+        run: ./gradlew spotlessCheck
 
-      - name: Validate all environments
-        run: |
-          failed=0
-          for env in environments/*/; do
-            env="${env%/}"
-            echo "::group::tk eval $env"
-            if tk eval "$env" > /dev/null 2>&1; then
-              echo "✓ $env"
-            else
-              echo "::error::tk eval failed for $env"
-              tk eval "$env"
-              failed=1
-            fi
-            echo "::endgroup::"
-          done
-          exit $failed
-
-      - name: Export manifests
-        run: tk export dist/ environments/ --recursive --format '{{index .metadata.labels "app"}}/{{.kind}}-{{.metadata.name}}'
+      - name: Synthesize
+        run: ./gradlew synth
 
       # The manifests branch is public: every Secret must reach it sealed.
       - name: Reject plain Secrets
         run: |
-          if grep -rlx 'kind: Secret' dist/; then
+          if grep -rlxE 'kind: "?Secret"?' dist/; then
             echo "::error::Plain Secrets would be published to the manifests branch; use a SealedSecret instead"
             exit 1
           fi
