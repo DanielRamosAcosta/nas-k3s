@@ -44,7 +44,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     service: u.service.forWorkload(self.statefulSet) + u.metrics(port='8428'),
 
-    configuration: u.configMap.forFile('victoriametrics.yml', configuration),
+    configuration: u.configMap.forFile('victoriametrics', 'victoriametrics.yml', configuration),
 
     sealedSecretLicense: u.sealedSecret.forFile('vm-license', secrets.victoriametrics.LICENSE) + { metadata+: { name: 'victoriametrics-license-sealed-secret' } },
 

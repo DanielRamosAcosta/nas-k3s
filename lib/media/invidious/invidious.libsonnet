@@ -42,7 +42,7 @@ local invidiousConfig = import './invidious.config.json';
 
     service: u.service.forWorkload(self.deployment),
 
-    invidiousConfigPublic: u.configMap.forFile('config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
+    invidiousConfigPublic: u.configMap.forFile('invidious', 'config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
 
     sealedSecret: u.sealedSecret.wide.forEnv(self.deployment, secrets.invidious),
 

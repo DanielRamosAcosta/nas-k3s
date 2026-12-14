@@ -134,13 +134,13 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
 
     service: u.service.forWorkload(self.deployment) + u.metrics(port='8000', path='/prometheus/metrics'),
 
-    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent),
+    nginxConfig: u.configMap.forFile('wger', 'default.conf', nginxConfContent),
 
-    loginTemplate: u.configMap.forFile('login.html', loginTemplateContent),
+    loginTemplate: u.configMap.forFile('wger', 'login.html', loginTemplateContent),
 
-    djangoSettings: u.configMap.forFile('custom.py', djangoSettingsCustom),
+    djangoSettings: u.configMap.forFile('wger', 'custom.py', djangoSettingsCustom),
 
-    ssoAdapter: u.configMap.forFile('wger_sso_adapter.py', ssoAdapterContent),
+    ssoAdapter: u.configMap.forFile('wger', 'wger_sso_adapter.py', ssoAdapterContent),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       TIME_ZONE: u.timezone,

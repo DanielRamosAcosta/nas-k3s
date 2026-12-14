@@ -68,8 +68,8 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.grafana),
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('grafana-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userGrafana }),
 
-    lokiDatasource: u.configMap.forFile('loki.yaml', lokiDatasource),
-    victoriametricsDatasource: u.configMap.forFile('victoriametrics.yaml', victoriametricsDatasource),
+    lokiDatasource: u.configMap.forFile('grafana', 'loki.yaml', lokiDatasource),
+    victoriametricsDatasource: u.configMap.forFile('grafana', 'victoriametrics.yaml', victoriametricsDatasource),
 
     ingressRoute: u.ingressRoute.from(self.service, 'grafana.danielramos.me'),
   },

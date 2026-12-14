@@ -12,8 +12,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
   local dataVolumeName = 'config',
 
-  local createUserMigration = importstr './mariadb.create-user.sh',
-  local createMonitoringUserMigration = importstr './mariadb.create-monitoring-user.sh',
+  local createUserMigration = importstr './create-user.sh',
+  local createMonitoringUserMigration = importstr './create-monitoring-user.sh',
 
   new():: {
     local this = self,
@@ -48,18 +48,18 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     userGrimmory: self.createUser('grimmory', secrets.userGrimmory, self.createUserMigration, self.sealedSecret),
 
-    createUserMigration: u.configMap.forFile('mariadb.create-user.sh', createUserMigration),
+    createUserMigration: u.configMap.forFile('mariadb', 'create-user.sh', createUserMigration),
 
     monitoringUserSecret: u.sealedSecret.forEnvNamed('mariadb-monitoring-sealed-secret', secrets.monitoring),
 
-    createMonitoringUserMigration: u.configMap.forFile('mariadb.create-monitoring-user.sh', createMonitoringUserMigration),
+    createMonitoringUserMigration: u.configMap.forFile('mariadb', 'create-monitoring-user.sh', createMonitoringUserMigration),
 
     createMonitoringUserJob: k.batch.v1.job.new('mariadb-create-monitoring-user') +
                              u.argocd.recreateOnChange +
                              k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                              k.batch.v1.job.spec.template.spec.withContainers([
                                container.new('create-monitoring-user', u.image(versions.mariadb.image, versions.mariadb.version)) +
-                               container.withCommand(['/bin/bash', '/mnt/scripts/mariadb.create-monitoring-user.sh']) +
+                               container.withCommand(['/bin/bash', '/mnt/scripts/create-monitoring-user.sh']) +
                                container.withEnv(
                                  [hostEnv] +
                                  u.envVars.fromSealedSecret(self.monitoringUserSecret) +
@@ -79,7 +79,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
                       container.new('create-user-' + name, u.image(versions.mariadb.image, versions.mariadb.version)) +
-                      container.withCommand(['/bin/bash', '/mnt/scripts/mariadb.create-user.sh']) +
+                      container.withCommand(['/bin/bash', '/mnt/scripts/create-user.sh']) +
                       container.withEnv(
                         [k.core.v1.envVar.new('USER_NAME', name), hostEnv] +
                         u.envVars.fromSealedSecret(self.userSecret) +

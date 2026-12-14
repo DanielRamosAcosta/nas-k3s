@@ -41,6 +41,6 @@ local beetsConfig = import './beets.config.json';
       UMASK: '002',
     }),
 
-    configFile: u.configMap.forFile('config.yaml', std.manifestYamlDoc(std.objectRemoveKey(beetsConfig, '$schema'))),
+    configFile: u.configMap.forFile('beets', 'config.yaml', std.manifestYamlDoc(std.objectRemoveKey(beetsConfig, '$schema'))),
   },
 }

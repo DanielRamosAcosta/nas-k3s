@@ -69,7 +69,7 @@ local immichConfig = importstr './immich.config.json';
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.immich),
 
-    immichConfigPublic: u.configMap.forFile('immich.json', immichConfig),
+    immichConfigPublic: u.configMap.forFile('immich', 'immich.json', immichConfig),
 
     // Rate limit against brute-force on /api/auth when photos.danielramos.me is
     // exposed directly (Cloudflare gray cloud, no WAF in front).

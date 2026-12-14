@@ -85,7 +85,7 @@ Debe terminar sin errores (última línea: `}`). Si falla, corrige el JSON/Jsonn
 
 ## Notas sobre el script de creación
 
-El script `lib/databases/postgres/postgres.create-user.sh` crea el rol, la base de datos y configura permisos de forma idempotente:
+El script `lib/databases/postgres/create-user.sh` crea el rol, la base de datos y configura permisos de forma idempotente:
 - Si el rol ya existe, no lo toca.
 - Si la base de datos ya existe, sale sin hacer nada más.
 - La DB se crea con `ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0` — configuración correcta para cualquier app.

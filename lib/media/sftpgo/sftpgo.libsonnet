@@ -46,7 +46,7 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
 
     service: u.service.forWorkload(self.deployment) + u.metrics(port='9219', path='/metrics'),
 
-    configuration: u.configMap.forFile('sftpgo.json', std.manifestJsonEx(sftpgoConfig, '  ')),
+    configuration: u.configMap.forFile('sftpgo', 'sftpgo.json', std.manifestJsonEx(sftpgoConfig, '  ')),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.sftpgo),
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('sftpgo-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userSftpgo }),

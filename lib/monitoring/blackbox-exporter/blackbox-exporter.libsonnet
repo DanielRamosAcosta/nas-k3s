@@ -26,6 +26,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     // multi-target en VictoriaMetrics contra /probe, no scrapeando /metrics.
     service: u.service.forWorkload(self.deployment),
 
-    configuration: u.configMap.forFile('config.yml', configuration),
+    configuration: u.configMap.forFile('blackbox-exporter', 'config.yml', configuration),
   },
 }

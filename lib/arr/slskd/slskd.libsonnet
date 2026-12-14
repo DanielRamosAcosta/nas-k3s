@@ -51,6 +51,6 @@ local secrets = import 'arr/slskd/slskd.secrets.json';
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.slskd),
 
-    configFile: u.configMap.forFile('slskd.yml', std.manifestYamlDoc(u.withoutSchema(slskdConfig))),
+    configFile: u.configMap.forFile('slskd', 'slskd.yml', std.manifestYamlDoc(u.withoutSchema(slskdConfig))),
   },
 }

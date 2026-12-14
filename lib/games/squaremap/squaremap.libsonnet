@@ -32,6 +32,6 @@ local nginxConfContent = importstr './squaremap.nginx.conf';
 
     ingressRoute: u.ingressRoute.from(self.service, 'mcmap.danielramos.me'),
 
-    nginxConfig: u.configMap.forFile('default.conf', nginxConfContent),
+    nginxConfig: u.configMap.forFile('minecraft', 'default.conf', nginxConfContent),
   },
 }

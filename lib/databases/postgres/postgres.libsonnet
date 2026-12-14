@@ -13,11 +13,11 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
   local dataVolumeName = 'data',
 
-  local createUserMigration = importstr './postgres.create-user.sh',
-  local createMonitoringUserMigration = importstr './postgres.create-monitoring-user.sh',
-  local logicalDumpScript = importstr './postgres.logical-dump.sh',
-  local logicalPruneScript = importstr './postgres.logical-prune.sh',
-  local restoreScript = importstr './postgres.restore.sh',
+  local createUserMigration = importstr './create-user.sh',
+  local createMonitoringUserMigration = importstr './create-monitoring-user.sh',
+  local logicalDumpScript = importstr './logical-dump.sh',
+  local logicalPruneScript = importstr './logical-prune.sh',
+  local restoreScript = importstr './restore.sh',
   local backupsPath = '/backups',
 
   new():: {
@@ -57,20 +57,20 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     userMautrixWhatsapp: self.createUser('mautrixwhatsapp', secrets.userMautrixWhatsapp, self.createUserMigration, self.sealedSecret),
     userSeerr: self.createUser('seerr', secrets.userSeerr, self.createUserMigration, self.sealedSecret),
 
-    createUserMigration: u.configMap.forFile('postgres.create-user.sh', createUserMigration),
+    createUserMigration: u.configMap.forFile('postgres', 'create-user.sh', createUserMigration),
 
     // Rol 'monitoring' (GRANT pg_monitor) + BBDD 'monitoring' + tabla backup_log.
     // El password del rol se reutiliza como DATA_SOURCE_PASS del postgres-exporter.
     monitoringUserSecret: u.sealedSecret.forEnvNamed('postgres-monitoring-sealed-secret', secrets.monitoring),
 
-    createMonitoringUserMigration: u.configMap.forFile('postgres.create-monitoring-user.sh', createMonitoringUserMigration),
+    createMonitoringUserMigration: u.configMap.forFile('postgres', 'create-monitoring-user.sh', createMonitoringUserMigration),
 
     createMonitoringUserJob: k.batch.v1.job.new('postgres-create-monitoring-user') +
                              u.argocd.recreateOnChange +
                              k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                              k.batch.v1.job.spec.template.spec.withContainers([
                                container.new('create-monitoring-user', u.image(versions.postgres.image, versions.postgres.version)) +
-                               container.withCommand(['/bin/bash', '/mnt/scripts/postgres.create-monitoring-user.sh']) +
+                               container.withCommand(['/bin/bash', '/mnt/scripts/create-monitoring-user.sh']) +
                                container.withEnv(
                                  [hostEnv('POSTGRES_HOST')] +
                                  u.envVars.fromSealedSecret(self.monitoringUserSecret) +
@@ -85,9 +85,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                              ]),
 
     // Backup scripts ConfigMaps
-    logicalDumpScriptConfigMap: u.configMap.forFile('postgres.logical-dump.sh', logicalDumpScript),
-    logicalPruneScriptConfigMap: u.configMap.forFile('postgres.logical-prune.sh', logicalPruneScript),
-    restoreScriptConfigMap: u.configMap.forFile('postgres.restore.sh', restoreScript),
+    logicalDumpScriptConfigMap: u.configMap.forFile('postgres', 'logical-dump.sh', logicalDumpScript),
+    logicalPruneScriptConfigMap: u.configMap.forFile('postgres', 'logical-prune.sh', logicalPruneScript),
+    restoreScriptConfigMap: u.configMap.forFile('postgres', 'restore.sh', restoreScript),
 
     // Logical Dump CronJob - runs daily at 1 AM (pg_dump per-DB, SQL + gzip)
     logicalDumpCron: cronJob.new(
@@ -95,7 +95,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                        schedule='0 1 * * *',
                        containers=[
                          container.new('logical-dump', u.image(versions.postgres.image, versions.postgres.version)) +
-                         container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-dump.sh']) +
+                         container.withCommand(['/bin/bash', '/mnt/scripts/logical-dump.sh']) +
                          container.withEnv([
                            hostEnv('PGHOST'),
                            logicalDirEnv,
@@ -121,7 +121,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                         schedule='0 4 * * *',
                         containers=[
                           container.new('logical-prune', u.image(versions.postgres.image, versions.postgres.version)) +
-                          container.withCommand(['/bin/bash', '/mnt/scripts/postgres.logical-prune.sh']) +
+                          container.withCommand(['/bin/bash', '/mnt/scripts/logical-prune.sh']) +
                           container.withEnv([logicalDirEnv]) +
                           container.withVolumeMounts([
                             volumeMount.new('backups', backupsPath),
@@ -144,7 +144,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    schedule='0 0 31 2 *',  // 31-feb: fecha imposible (belt-and-suspenders sobre suspend)
                    containers=[
                      container.new('restore', u.image(versions.postgres.image, versions.postgres.version)) +
-                     container.withCommand(['/bin/bash', '/mnt/scripts/postgres.restore.sh']) +
+                     container.withCommand(['/bin/bash', '/mnt/scripts/restore.sh']) +
                      container.withEnv(
                        [hostEnv('PGHOST'), logicalDirEnv] +
                        [u.envVars.fromSealedSecretKey('PGPASSWORD', self.sealedSecret, 'POSTGRES_PASSWORD')] +
@@ -171,7 +171,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
                       container.new('create-user-' + name, u.image(versions.postgres.image, versions.postgres.version)) +
-                      container.withCommand(['/bin/bash', '/mnt/scripts/postgres.create-user.sh']) +
+                      container.withCommand(['/bin/bash', '/mnt/scripts/create-user.sh']) +
                       container.withEnv(
                         [k.core.v1.envVar.new('USER_NAME', name), hostEnv('POSTGRES_HOST')] +
                         u.envVars.fromSealedSecret(self.userSecret) +

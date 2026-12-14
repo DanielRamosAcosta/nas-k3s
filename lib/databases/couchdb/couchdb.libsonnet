@@ -13,7 +13,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
   local dataVolumeName = 'data',
 
-  local createUserMigration = importstr './couchdb.create-user.sh',
+  local createUserMigration = importstr './create-user.sh',
 
   new():: {
     local this = self,
@@ -51,13 +51,13 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     service: u.service.forWorkload(self.statefulSet),
 
-    config: u.configMap.forFile('couchdb.config.ini', importstr './couchdb.config.ini'),
+    config: u.configMap.forFile('couchdb', 'config.ini', importstr './config.ini'),
 
     // Strict scope (namespace databases): el único consumidor en el clúster es el
     // Job de migración; la password de 'obsidian' se introduce a mano en el plugin.
     sealedSecret: u.sealedSecret.forEnv(self.statefulSet, secrets.couchdb),
 
-    createUserMigration: u.configMap.forFile('couchdb.create-user.sh', createUserMigration),
+    createUserMigration: u.configMap.forFile('couchdb', 'create-user.sh', createUserMigration),
 
     userObsidian: self.createUser('obsidian', 'obsidian-vault', secrets.userObsidian, self.createUserMigration, self.sealedSecret),
 
@@ -100,7 +100,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                     k.batch.v1.job.spec.template.spec.withRestartPolicy('OnFailure') +
                     k.batch.v1.job.spec.template.spec.withContainers([
                       container.new('create-user-' + name, u.image(versions.curl.image, versions.curl.version)) +
-                      container.withCommand(['/bin/sh', '/mnt/scripts/couchdb.create-user.sh']) +
+                      container.withCommand(['/bin/sh', '/mnt/scripts/create-user.sh']) +
                       container.withEnv(
                         [
                           k.core.v1.envVar.new('USER_NAME', name),

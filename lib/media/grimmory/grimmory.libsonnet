@@ -46,7 +46,7 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
 
     sealedSecret: u.sealedSecret.wide.forEnvNamed('grimmory-shared-sealed-secret', secrets.shared),
 
-    logbackConfiguration: u.configMap.forFile('logback-spring.xml', logbackConfig),
+    logbackConfiguration: u.configMap.forFile('grimmory', 'logback-spring.xml', logbackConfig),
 
     ingressRoute: u.ingressRoute.from(self.service, 'books.danielramos.me'),
   },

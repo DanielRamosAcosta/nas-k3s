@@ -50,9 +50,9 @@ local usersDatabase = importstr './users_database.yml';
 
     service: u.service.forWorkload(self.deployment) + u.metrics(port='9959'),
 
-    configuration: u.configMap.forFile('configuration.yml', autheliaConfig),
+    configuration: u.configMap.forFile('authelia', 'configuration.yml', autheliaConfig),
 
-    usersDatabasePublic: u.configMap.forFile('users_database.yml', usersDatabase),
+    usersDatabasePublic: u.configMap.forFile('authelia', 'users_database.yml', usersDatabase),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       X_AUTHELIA_CONFIG_FILTERS: 'template',

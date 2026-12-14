@@ -42,7 +42,7 @@ local configuration = importstr './config.alloy';
                  volume.fromHostPath('machine-id', '/etc/machine-id') + volume.hostPath.withType('File'),
                ]),
 
-    configuration: u.configMap.forFile('config.alloy', configuration),
+    configuration: u.configMap.forFile('alloy', 'config.alloy', configuration),
 
     rbac: u.rbac('alloy', 'monitoring', rules=[
       policyRule.withApiGroups(['']) +
