@@ -7,7 +7,7 @@ object Images {
   const val ALLOY = "docker.io/grafana/alloy:v1.22.1"
   const val AUTHELIA = "ghcr.io/authelia/authelia:4.39.28"
   const val BEETS = "lscr.io/linuxserver/beets:2.6.1-ls311"
-  const val BLACKBOX_EXPORTER = "quay.io/prometheus/blackbox-exporter:v0.29.1"
+  const val BLACKBOX_EXPORTER = "quay.io/prometheus/blackbox-exporter:v0.30.0"
   const val BUSYBOX = "busybox:1.38.0"
   const val CLOUDFLARE_DDNS = "docker.io/favonia/cloudflare-ddns:1.18.0"
   const val COUCHDB = "docker.io/apache/couchdb:3.5.4"
