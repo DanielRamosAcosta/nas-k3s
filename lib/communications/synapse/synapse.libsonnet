@@ -58,8 +58,8 @@ local registrationTemplate = importstr './synapse.registration.yaml';
 
     ingressRoute: u.ingressRoute.from(self.service, 'matrix.danielramos.me'),
 
-    homeserverConfig: u.configMap.forFile('homeserver.yaml', homeserverConfig),
-    registrationTemplate: u.configMap.forFile('registration.yaml', registrationTemplate),
+    homeserverConfig: u.configMap.forFile('matrix', 'homeserver.yaml', homeserverConfig),
+    registrationTemplate: u.configMap.forFile('matrix', 'registration.yaml', registrationTemplate),
 
     secretFiles: u.sealedSecret.forEnvNamed('matrix-synapse-sealed-secret', secrets.synapseSecrets),
     signingKey: u.sealedSecret.forFile('signing.key', secrets.signingKey) + { metadata+: { name: 'matrix-signing-key-sealed-secret' } },

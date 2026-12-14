@@ -63,7 +63,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
 
     service: u.service.forWorkload(self.deployment),
 
-    configTemplate: u.configMap.forFile('config.php', configPhpTemplate),
+    configTemplate: u.configMap.forFile('facturascripts', 'config.php', configPhpTemplate),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       APACHE_RUN_USER: '#1000',

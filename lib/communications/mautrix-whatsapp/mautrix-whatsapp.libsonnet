@@ -59,7 +59,7 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
 
     service: u.service.forWorkload(self.deployment),
 
-    configTemplate: u.configMap.forFile('config.yaml', configTemplate),
+    configTemplate: u.configMap.forFile('matrix', 'config.yaml', configTemplate),
 
     sealedSecret: u.sealedSecret.forEnvNamed('matrix-mautrix-whatsapp-sealed-secret', secrets.mautrixWhatsapp),
     sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userMautrixWhatsapp }),

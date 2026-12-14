@@ -31,7 +31,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     service: u.service.forWorkload(self.statefulSet) + u.metrics(port='3100'),
 
-    configuration: u.configMap.forFile('local-config.yaml', configuration),
+    configuration: u.configMap.forFile('loki', 'local-config.yaml', configuration),
 
   },
 }

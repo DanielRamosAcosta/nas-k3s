@@ -47,6 +47,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       PROWLARR__LOG__CONSOLEFORMAT: 'Clef',
     }),
 
-    torrentioDefinition: u.configMap.forFile('torrentio.yml', torrentioDefinition),
+    torrentioDefinition: u.configMap.forFile('prowlarr', 'torrentio.yml', torrentioDefinition),
   },
 }

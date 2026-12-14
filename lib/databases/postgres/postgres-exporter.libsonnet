@@ -9,9 +9,9 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   local containerPort = k.core.v1.containerPort,
 
   local queriesDir = '/etc/postgres-exporter',
-  local queriesFile = 'postgres-queries.yml',
+  local queriesFile = 'queries.yml',
 
-  local queries = importstr './postgres-queries.yml',
+  local queries = importstr './queries.yml',
 
   new():: {
     deployment: deployment.new('postgres-exporter', replicas=1, containers=[
@@ -38,7 +38,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       PG_EXPORTER_EXTEND_QUERY_PATH: queriesDir + '/' + queriesFile,
     }),
 
-    queriesConfigMap: u.configMap.forFile(queriesFile, queries),
+    queriesConfigMap: u.configMap.forFile('postgres', queriesFile, queries),
 
     sealedSecret: u.sealedSecret.forEnvNamed('postgres-exporter-sealed-secret', secrets.monitoringExporter),
   },
