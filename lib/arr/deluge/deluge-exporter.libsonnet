@@ -19,7 +19,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.probes.http('/', 8011),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('8011'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('8011'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       DELUGE_URL: 'http://deluge.arr.svc.cluster.local:8112',

@@ -49,7 +49,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    u.volume.fromConfigMap(self.config),
                  ]),
 
-    service: k.util.serviceFor(self.statefulSet),
+    service: u.service.forWorkload(self.statefulSet),
 
     config: u.configMap.forFile('couchdb.config.ini', importstr './couchdb.config.ini'),
 

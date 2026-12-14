@@ -28,7 +28,7 @@ local nginxConfContent = importstr './squaremap.nginx.conf';
                   u.volume.fromConfigMap(this.nginxConfig),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     ingressRoute: u.ingressRoute.from(self.service, 'mcmap.danielramos.me'),
 

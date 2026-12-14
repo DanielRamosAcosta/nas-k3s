@@ -32,7 +32,7 @@ local secrets = import 'media/navidrome/navidrome.secrets.json';
                   volume.fromHostPath('data', '/data/navidrome/data'),
                 ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics(port='4533'),
+    service: u.service.forWorkload(self.deployment) + u.metrics(port='4533'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       ND_BASEURL: 'https://music.danielramos.me',

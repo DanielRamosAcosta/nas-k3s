@@ -24,7 +24,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     // Sin anotacion prometheus.io/scrape: las sondas se obtienen via un job
     // multi-target en VictoriaMetrics contra /probe, no scrapeando /metrics.
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configuration: u.configMap.forFile('config.yml', configuration),
   },

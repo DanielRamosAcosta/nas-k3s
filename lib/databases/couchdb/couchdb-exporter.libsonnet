@@ -28,7 +28,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.probes.http('/metrics', 9984),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('9984'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('9984'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       COUCHDB_URI: 'http://couchdb.databases.svc.cluster.local:5984',

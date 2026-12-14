@@ -29,7 +29,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.volume.fromConfigMap(self.queriesConfigMap),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('9187'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('9187'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       DATA_SOURCE_URI: 'postgres.databases.svc.cluster.local:5432/monitoring?sslmode=disable',

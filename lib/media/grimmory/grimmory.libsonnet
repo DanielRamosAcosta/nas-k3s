@@ -35,7 +35,7 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
       u.injectFile(self.logbackConfiguration),
     ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       DATABASE_HOST: 'mariadb.databases.svc.cluster.local',

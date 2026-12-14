@@ -28,6 +28,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  volume.fromHostPath('udev', '/run/udev') + volume.hostPath.withType('Directory'),
                ]),
 
-    service: k.util.serviceFor(self.daemonSet) + u.metrics('9633'),
+    service: u.service.forWorkload(self.daemonSet) + u.metrics('9633'),
   },
 }

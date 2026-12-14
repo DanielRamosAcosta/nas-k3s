@@ -40,7 +40,7 @@ local invidiousConfig = import './invidious.config.json';
                   u.volume.fromConfigMap(self.invidiousConfigPublic),
                 ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     invidiousConfigPublic: u.configMap.forFile('config.json', std.manifestJsonEx(u.withoutSchema(invidiousConfig), '  ')),
 
@@ -67,6 +67,6 @@ local invidiousConfig = import './invidious.config.json';
                            volume.fromHostPath('youtubei-js', '/data/invidious/companion-cache') + volume.hostPath.withType('DirectoryOrCreate'),
                          ]),
 
-    companionService: k.util.serviceFor(self.companionDeployment),
+    companionService: u.service.forWorkload(self.companionDeployment),
   },
 }

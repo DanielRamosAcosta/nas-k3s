@@ -17,7 +17,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.probes.http('/', 9121),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('9121'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('9121'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       REDIS_ADDR: 'redis://valkey.databases.svc.cluster.local:6379',

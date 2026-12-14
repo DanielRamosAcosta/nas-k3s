@@ -19,7 +19,7 @@ local secrets = import 'monitoring/scraparr/scraparr.secrets.json';
       u.probes.http('/metrics', 7100),
     ]),
 
-    service: k.util.serviceFor(self.deployment) + u.metrics('7100'),
+    service: u.service.forWorkload(self.deployment) + u.metrics('7100'),
 
     configEnv: u.configMap.forEnv(self.deployment, {
       SONARR_URL: 'http://sonarr.arr.svc.cluster.local:8989',

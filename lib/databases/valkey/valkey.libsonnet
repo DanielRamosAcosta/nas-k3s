@@ -16,6 +16,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       u.probes.stateful.tcp(6379),
     ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
   },
 }

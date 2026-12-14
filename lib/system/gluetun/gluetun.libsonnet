@@ -26,7 +26,7 @@ local secrets = import 'system/gluetun/gluetun.secrets.json';
                 deployment.spec.template.spec.dnsConfig.withOptions([{ name: 'ndots', value: '1' }]) +
                 deployment.spec.strategy.withType('Recreate'),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     config: u.configMap.forEnv(self.deployment, {
       VPN_SERVICE_PROVIDER: 'protonvpn',

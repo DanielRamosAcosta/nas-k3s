@@ -75,6 +75,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 
     // Not annotated for the generic scrape job, which sends no token: VictoriaMetrics
     // scrapes it from its own kube-state-metrics job with its ServiceAccount token.
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
   },
 }

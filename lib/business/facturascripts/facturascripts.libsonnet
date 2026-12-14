@@ -61,7 +61,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       u.volume.fromConfigMap(self.configTemplate),
     ]),
 
-    service: k.util.serviceFor(self.deployment),
+    service: u.service.forWorkload(self.deployment),
 
     configTemplate: u.configMap.forFile('config.php', configPhpTemplate),
 
