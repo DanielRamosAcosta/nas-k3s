@@ -13,7 +13,7 @@ internal data class TraefikValues(
     val deployment: Deployment,
     val additionalVolumeMounts: List<VolumeMount>,
     val ports: Ports,
-    val logs: Logs,
+    val accessLog: AccessLogs,
     val service: ChartService,
 )
 
@@ -81,11 +81,9 @@ internal data class Redirections(val entryPoint: RedirectionTarget)
 
 internal data class RedirectionTarget(val to: String, val scheme: String)
 
-internal data class Logs(val access: AccessLogs)
-
 /** One line per request, with its status, size and duration. */
 internal data class AccessLogs(val enabled: Boolean, val format: String)
 
-internal data class ChartService(val ipFamilyPolicy: String, val spec: ServiceSpec)
+internal data class ChartService(val spec: ServiceSpec)
 
-internal data class ServiceSpec(val externalTrafficPolicy: String)
+internal data class ServiceSpec(val ipFamilyPolicy: String, val externalTrafficPolicy: String)

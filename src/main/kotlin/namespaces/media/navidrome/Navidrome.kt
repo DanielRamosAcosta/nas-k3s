@@ -31,6 +31,9 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
           Variables(
               "ND_BASEURL" to host.url,
               "ND_ENABLETRANSCODINGCONFIG" to true,
+              // 0.65 drops Last.fm from the default agents: keep it while our key can still fetch
+              // metadata.
+              "ND_AGENTS" to "lastfm,deezer,listenbrainz",
               "ND_PROMETHEUS_ENABLED" to true,
           )
           SealedSecret(NavidromeSecret.entries)
