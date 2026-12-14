@@ -58,7 +58,7 @@ object Images {
   const val SMARTCTL_EXPORTER = "quay.io/prometheuscommunity/smartctl-exporter:v0.15.0"
   const val SMTP_RELAY = "boky/postfix:v5.2.1"
   const val SONARR = "ghcr.io/hotio/sonarr:release-4.0.20.3014"
-  const val SYNAPSE = "ghcr.io/element-hq/synapse:v1.166.0"
+  const val SYNAPSE = "ghcr.io/element-hq/synapse:v1.167.0"
   const val VALKEY = "valkey/valkey:9.2.2-alpine"
   const val VALKEY_EXPORTER = "docker.io/oliver006/redis_exporter:v1.99.0"
   const val VICTORIAMETRICS = "victoriametrics/victoria-metrics:v1.156.0-enterprise"
