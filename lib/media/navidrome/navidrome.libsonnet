@@ -28,8 +28,8 @@ local secrets = import 'media/navidrome/navidrome.secrets.json';
                   u.probes.http('/ping', 4533),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('library', '/cold-data/media/music/library'),
-                  volume.fromHostPath('data', '/data/navidrome/data'),
+                  u.volume.fromHostPath('library', '/cold-data/media/music/library'),
+                  u.volume.fromHostPath('data', '/data/navidrome/data'),
                 ]),
 
     service: u.service.forWorkload(self.deployment) + u.metrics(port='4533'),

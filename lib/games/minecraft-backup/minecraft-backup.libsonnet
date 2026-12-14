@@ -30,8 +30,8 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
              cronJob.spec.jobTemplate.spec.template.spec.securityContext.withRunAsUser(1000) +
              cronJob.spec.jobTemplate.spec.template.spec.securityContext.withRunAsGroup(1000) +
              cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-               volume.fromHostPath('data', '/data/minecraft'),
-               volume.fromHostPath('backups', '/cold-data/minecraft'),
+               u.volume.fromHostPath('data', '/data/minecraft'),
+               u.volume.fromHostPath('backups', '/cold-data/minecraft'),
              ]),
 
     sealedSecret: u.sealedSecret.forEnvNamed('minecraft-restic-sealed-secret', secrets.minecraftRestic),

@@ -38,7 +38,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       ]) +
       u.probes.stateful.tcp(5432),
     ]) + statefulSet.spec.template.spec.withVolumes([
-      volume.fromHostPath(dataVolumeName, '/data/postgres/data'),
+      u.volume.fromHostPath(dataVolumeName, '/data/postgres/data'),
     ]),
 
     service: u.service.forWorkload(self.statefulSet),
@@ -111,7 +111,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                      cronJob.spec.withConcurrencyPolicy('Forbid') +
                      cronJob.spec.withFailedJobsHistoryLimit(3) +
                      cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                       volume.fromHostPath('backups', '/cold-data/postgres-backups'),
+                       u.volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                        u.volume.fromConfigMap(self.logicalDumpScriptConfigMap),
                      ]),
 
@@ -133,7 +133,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                       cronJob.spec.withConcurrencyPolicy('Forbid') +
                       cronJob.spec.withFailedJobsHistoryLimit(3) +
                       cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                        volume.fromHostPath('backups', '/cold-data/postgres-backups'),
+                        u.volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                         u.volume.fromConfigMap(self.logicalPruneScriptConfigMap),
                       ]),
 
@@ -161,7 +161,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  cronJob.spec.withConcurrencyPolicy('Forbid') +
                  cronJob.spec.withFailedJobsHistoryLimit(3) +
                  cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                   volume.fromHostPath('backups', '/cold-data/postgres-backups'),
+                   u.volume.fromHostPath('backups', '/cold-data/postgres-backups'),
                    u.volume.fromConfigMap(self.restoreScriptConfigMap),
                  ]),
 

@@ -56,8 +56,8 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       ]),
     ]) + deployment.spec.template.spec.withVolumes([
       volume.fromEmptyDir('rendered'),
-      volume.fromHostPath('plugins', '/data/facturascripts/plugins'),
-      volume.fromHostPath('myfiles', '/data/facturascripts/myfiles'),
+      u.volume.fromHostPath('plugins', '/data/facturascripts/plugins'),
+      u.volume.fromHostPath('myfiles', '/data/facturascripts/myfiles'),
       u.volume.fromConfigMap(self.configTemplate),
     ]),
 
@@ -100,8 +100,8 @@ local configPhpTemplate = importstr './facturascripts.config.php';
                        cronJob.spec.withConcurrencyPolicy('Forbid') +
                        cronJob.spec.withFailedJobsHistoryLimit(3) +
                        cronJob.spec.jobTemplate.spec.template.spec.withVolumes([
-                         volume.fromHostPath('source', '/data/facturascripts/myfiles'),
-                         volume.fromHostPath('dest', '/cold-data/contabilidad'),
+                         u.volume.fromHostPath('source', '/data/facturascripts/myfiles'),
+                         u.volume.fromHostPath('dest', '/cold-data/contabilidad'),
                        ]),
   },
 }

@@ -53,7 +53,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                  statefulSet.spec.template.spec.securityContext.withRunAsUser(1000) +
                  statefulSet.spec.template.spec.securityContext.withRunAsGroup(1000) +
                  statefulSet.spec.template.spec.withVolumes([
-                   volume.fromHostPath('data', '/data/minecraft'),
+                   u.volume.fromHostPath('data', '/data/minecraft'),
                    volume.fromEmptyDir('tmp'),
                  ]) +
                  { spec+: { replicas:: null } },

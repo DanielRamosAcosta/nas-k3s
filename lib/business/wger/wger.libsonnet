@@ -88,7 +88,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                 deployment.spec.template.spec.withVolumes([
                   u.volume.fromConfigMap(this.nginxConfig),
                   volume.fromEmptyDir(staticVolumeName),
-                  volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
+                  u.volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
                   u.volume.fromConfigMap(this.loginTemplate),
                 ] + djangoSettingsVolumes(this)),
 
@@ -101,7 +101,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                     ] + djangoSettingsMounts(this)),
                   ]) +
                   deployment.spec.template.spec.withVolumes([
-                    volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
+                    u.volume.fromHostPath(mediaVolumeName, '/cold-data/wger/media'),
                   ] + djangoSettingsVolumes(this)),
 
     celeryBeat: deployment.new('wger-celery-beat', replicas=1, containers=[
@@ -113,7 +113,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
                   ] + djangoSettingsMounts(this)),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath(beatVolumeName, '/data/wger/celery-beat'),
+                  u.volume.fromHostPath(beatVolumeName, '/data/wger/celery-beat'),
                 ] + djangoSettingsVolumes(this)),
 
     provisionOidcJob: job.new('wger-provision-oidc') +

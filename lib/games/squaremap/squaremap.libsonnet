@@ -24,7 +24,7 @@ local nginxConfContent = importstr './squaremap.nginx.conf';
                   u.probes.http('/', 80),
                 ]) +
                 deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('html', '/data/minecraft/plugins/squaremap/web'),
+                  u.volume.fromHostPath('html', '/data/minecraft/plugins/squaremap/web'),
                   u.volume.fromConfigMap(this.nginxConfig),
                 ]),
 

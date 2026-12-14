@@ -24,8 +24,7 @@ local secrets = import 'system/smtp-relay/smtp-relay.secrets.json';
                   + u.probes.exec(['/scripts/healthcheck.sh']),
                 ])
                 + deployment.spec.template.spec.withVolumes([
-                  volume.fromHostPath('postfix', '/data/smtp-relay')
-                  + volume.hostPath.withType('DirectoryOrCreate'),
+                  u.volume.fromHostPath('postfix', '/data/smtp-relay'),
                 ])
                 + deployment.spec.strategy.withType('Recreate'),
 
