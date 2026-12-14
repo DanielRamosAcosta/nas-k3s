@@ -70,4 +70,8 @@ spec:
           timeoutSeconds: 5
         securityContext:
           privileged: true
+      dnsConfig:
+        options:
+        - name: ndots
+          value: "1"
       enableServiceLinks: false
