@@ -178,7 +178,7 @@ Los datos cifrados viven en archivos `<appname>.secrets.json` junto a cada `.lib
     "SECRET_KEY": "kubeseal-encrypted-value"
   },
   "shared": {
-    "DB_PASSWORD": "kubeseal-encrypted-value-cluster-wide"
+    "USER_PASSWORD": "kubeseal-encrypted-value-cluster-wide"
   }
 }
 ```
@@ -196,6 +196,7 @@ Los datos cifrados viven en archivos `<appname>.secrets.json` junto a cada `.lib
 
 **Referenciar secretos**:
 - `u.envVars.fromSealedSecret(sealedSecret)` — genera referencias de variables de entorno
+- `u.envVars.fromSealedSecretKey(envName, sealedSecret, key)` — una variable desde una clave concreta. El `<app>-shared-sealed-secret` (contraseña de BD de la app) usa siempre la clave `USER_PASSWORD`, la misma que el `<db>-create-user-<user>-sealed-secret`, y se inyecta con `fromSealedSecretKey('<VAR>', self.sealedSecretShared, 'USER_PASSWORD')`
 - `u.volumeMount.fromSealedSecretFile(sealedSecret, path)` — monta un archivo desde un SealedSecret
 - `u.volume.fromSealedSecret(sealedSecret)` — volumen que referencia el Secret descifrado
 

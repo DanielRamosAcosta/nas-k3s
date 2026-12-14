@@ -19,7 +19,7 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
                     u.envVars.fromSealedSecret(self.sealedSecret) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared)
+                    [u.envVars.fromSealedSecretKey('GF_DATABASE_PASSWORD', self.sealedSecretShared, 'USER_PASSWORD')]
                   ) +
                   container.withVolumeMounts([
                     u.volumeMount.fromFile(self.lokiDatasource, '/etc/grafana/provisioning/datasources'),
@@ -65,7 +65,7 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
     }),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.grafana),
-    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('grafana-shared-sealed-secret', { GF_DATABASE_PASSWORD: postgresSecrets.userGrafana }),
+    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('grafana-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userGrafana }),
 
     lokiDatasource: u.configMap.forFile('loki.yaml', lokiDatasource),
     victoriametricsDatasource: u.configMap.forFile('victoriametrics.yaml', victoriametricsDatasource),

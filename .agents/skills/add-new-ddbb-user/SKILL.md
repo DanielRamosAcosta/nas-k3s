@@ -14,7 +14,7 @@ El usuario te debe haber dicho el nombre de la app (se usa como nombre de usuari
 La contraseña de un usuario de BD tiene **una única fuente de verdad**: se sella **una sola vez**, en ámbito **cluster-wide**, y **el mismo texto cifrado** se usa en los dos secretos:
 
 - `<db>-create-user-<user>-sealed-secret` (clave `USER_PASSWORD`): lo consume el Job que crea el usuario en la BD.
-- `<app>-shared-sealed-secret` (una sola clave, con el nombre de variable que espera la app): lo consume la app.
+- `<app>-shared-sealed-secret` (también clave `USER_PASSWORD`): lo consume la app, que la inyecta con el nombre de variable que espera vía `u.envVars.fromSealedSecretKey('<VAR>', …, 'USER_PASSWORD')`.
 
 Para el segundo, el texto cifrado se **copia** del primero o se referencia desde Jsonnet (`postgresSecrets.userNombreApp`). **Nunca se sella dos veces**: aunque la contraseña sea la misma, cada sellado produce un texto cifrado distinto, y los dos lados dejan de coincidir. Esto vale igual para MariaDB.
 
@@ -65,8 +65,14 @@ En el libsonnet de la app, crea su `<app>-shared-sealed-secret` reutilizando **e
 local postgresSecrets = import 'databases/postgres/postgres.secrets.json';
 // ...
 sealedSecretShared: u.sealedSecret.wide.forEnvNamed('nombreapp-shared-sealed-secret', {
-  NOMBRE_VARIABLE_DE_LA_APP: postgresSecrets.userNombreApp,
+  USER_PASSWORD: postgresSecrets.userNombreApp,
 }),
+```
+
+Y en el `container.withEnv` de la app, inyéctala con el nombre de variable que espera (devuelve un objeto, no una lista):
+
+```jsonnet
+[u.envVars.fromSealedSecretKey('NOMBRE_VARIABLE_DE_LA_APP', self.sealedSecretShared, 'USER_PASSWORD')]
 ```
 
 ## Paso 5 — Validar compilación

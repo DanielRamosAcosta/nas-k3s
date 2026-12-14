@@ -48,7 +48,7 @@ local configPhpTemplate = importstr './facturascripts.config.php';
       container.new('render-config', u.image(versions.envsubst.image, versions.envsubst.version)) +
       container.withCommand(['sh', '-c', 'envsubst < /templates/config.php > /output/config.php']) +
       container.withEnv(
-        u.envVars.fromSealedSecret(self.sealedSecret),
+        [u.envVars.fromSealedSecretKey('FS_DB_PASS', self.sealedSecret, 'USER_PASSWORD')],
       ) +
       container.withVolumeMounts([
         u.volumeMount.fromFile(self.configTemplate, '/templates'),
