@@ -1,6 +1,12 @@
 .gradle/
 build/
 dist/
+.kotlin/
 .idea/
 *.iml
-.kotlin/
+.DS_Store
+.playwright-mcp
+
+*.priv.yaml
+# Secreto temporal (API key en claro) — nunca commitear
+TORRENTCLAW_APIKEY.txt

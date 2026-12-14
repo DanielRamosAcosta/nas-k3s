@@ -10,7 +10,7 @@ tags:
 
 Restaurar **una sola BBDD** desde su dump lógico (`pg_dump` SQL + gzip), sin tocar el resto del clúster. Escenario típico: un upgrade corrompió el esquema de un servicio (p. ej. immich) y hay que volver atrás solo esa BBDD.
 
-El restore se hace con `kubectl` puro disparando el CronJob **suspendido** `postgres-restore`. El script (`postgres.restore.sh`, en ConfigMap) saca los parámetros del **nombre del Job**: `restore-<db>-<selector>`, donde `<selector>` es `latest` o `YYYYMMDD`.
+El restore se hace con `kubectl` puro disparando el CronJob **suspendido** `postgres-restore`. El script (`restore.sh`, en ConfigMap) saca los parámetros del **nombre del Job**: `restore-<db>-<selector>`, donde `<selector>` es `latest` o `YYYYMMDD`.
 
 Qué hace el Job automáticamente: guardrail (aborta si la app sigue conectada, salvo `FORCE=yes`) → **dump de seguridad pre-restore** de la BBDD actual → restore atómico (`gunzip | sed(search_path) | psql --single-transaction --set ON_ERROR_STOP=on`) → `REINDEX face_index/clip_index` **solo si la BBDD es immich**.
 
@@ -79,7 +79,7 @@ kubectl -n databases create job dropdb-<db>-$(date +%s) --from=cronjob/postgres-
 # 2. Recrear la BBDD con colación C + extensiones RELANZANDO el Job de create-user:
 kubectl -n databases delete job postgres-create-user-<db> --ignore-not-found
 argocd app sync postgres --grpc-web    # ArgoCD recrea el Job desde la rama manifests
-#    (postgres.create-user.sh crea: ENCODING UTF8 LC_COLLATE C LC_CTYPE C TEMPLATE template0
+#    (create-user.sh crea: ENCODING UTF8 LC_COLLATE C LC_CTYPE C TEMPLATE template0
 #     + extensiones vector/vchord/cube/earthdistance + ACLs)
 
 # 3. Restaurar encima (ya con la colación/ACLs correctas):
@@ -92,4 +92,7 @@ kubectl -n databases create job restore-<db>-latest --from=cronjob/postgres-rest
 - **Pre-restore dump**: la carpeta `_pre-restore/` está **excluida del pruner GFS** → **no se poda sola**. Limpia esos dumps de deshacer a mano cuando ya no los necesites (`ssh nas rm .../logical/<db>/_pre-restore/<fichero>`).
 - **El dump por-BBDD NO incluye roles/globals** ni las propiedades a nivel de BBDD (colación, template, ACLs). Por eso el restore **in-place** asume que la BBDD y su role ya existen con la colación/permisos correctos.
 - **immich y snapper**: las fotos físicas (`/cold-data/immich`) están protegidas por BTRFS+snapper con horizonte ~6 meses, alineado con la retención GFS de estos dumps. Restaurar la BBDD a un punto muy anterior puede referenciar fotos ya podadas por snapper.
+- **Extensiones en todas las BBDD**: `create-user.sh` de Postgres crea `vector`, `vchord`, `cube` y `earthdistance` en todas las BBDD, aunque solo immich las usa. Se dejan así a propósito (decidido el 2026-12-13): ocupan ~1 MB de catálogo por BBDD y no afectan al rendimiento, porque las librerías se cargan una vez al arrancar Postgres. Consecuencias a tener en cuenta:
+  - Cualquier dump por BBDD lleva `CREATE EXTENSION vchord/vector/...`, así que solo restaura en un Postgres con VectorChord (la imagen actual); por eso el restore reescribe el `search_path`.
+  - Al subir de versión VectorChord hay que ejecutar `ALTER EXTENSION vchord UPDATE` (y `vector`) en **cada** BBDD, no solo en immich, que es la única que lo hace sola.
 - **Verificado** (2026-07-16): restore de immich (con REINDEX vchord) y de un servicio no-immich (authelia, vía genérica sin REINDEX); guardrail aborta con conexiones activas y procede sin ellas; las BBDD recreadas mantienen colación `C`.

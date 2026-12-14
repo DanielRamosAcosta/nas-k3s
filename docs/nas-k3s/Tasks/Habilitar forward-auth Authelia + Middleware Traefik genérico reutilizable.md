@@ -1,6 +1,6 @@
 ---
 title: Habilitar forward-auth Authelia + Middleware Traefik genérico reutilizable
-status: To Do
+status: Archived
 created_date: '2026-05-08 06:55'
 labels:
   - auth
@@ -108,3 +108,11 @@ La pieza se diseña como genérica para que futuras apps sin OIDC nativo (paperl
 - [ ] #4 Headers `Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Groups` llegan al pod consumidor tras forward-auth
 - [ ] #5 Documentación añadida en CLAUDE.md sección Networking & Auth: cuándo OIDC vs forward-auth, cómo aplicar, hereda `two_factor`
 - [ ] #6 Validado end-to-end con wger (fase 3 de [[Desplegar wger (workout fitness tracker) reutilizando Postgres y Valkey]]) como primer consumidor
+
+## Implementation Notes
+
+**Descartada (2026-12-08).** Su único consumidor previsto era wger, que acabó usando OIDC nativo de Authelia (vía django-allauth) en lugar de `AUTH_PROXY`, así que el forward-auth no llegó a usarse. El Middleware `authelia-forwardauth` (ns `auth`) y el helper `u.middleware.autheliaForwardAuth()` estaban desplegados pero sin ninguna referencia, y se han eliminado junto a `lib/utils/middleware.libsonnet`.
+
+También se quita `providers.kubernetesCRD.allowCrossNamespace: true` de Traefik: solo existía para que IngressRoutes de otros namespaces usaran ese Middleware. Comprobado en el render (`tk export`) y en el clúster en vivo que ninguna IngressRoute/IngressRouteTCP/UDP, Middleware (chain) ni Ingress (anotación `router.middlewares`) referencia recursos de otro namespace.
+
+Si en el futuro una app sin OIDC necesita forward-auth, lo más simple es definir el Middleware en el namespace de la propia app (sin reactivar `allowCrossNamespace`).

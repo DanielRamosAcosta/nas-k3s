@@ -1,0 +1,47 @@
+---
+title: "Defaults F12 - Retención de Loki"
+status: Done
+priority: 2
+labels: [loki, monitoring]
+parent: "[[Aplicar la auditoría de defaults por fases]]"
+dependencies: ["[[Defaults F11 - Biblioteca fantasma de Navidrome]]"]
+references: ["[[Auditoría de configuración frente a los defaults]]"]
+created_date: 2026-12-08 14:30
+ordinal: 12
+---
+
+## Description
+
+## 📌 TLDR
+
+Decidir la retención de Loki y aplicarla: activarla en el compactor o quitar `retention_period`.
+
+## 🎯 Contexto funcional
+
+Problema real 2: `retention_period: 168h` no hace nada sin `compactor.retention_enabled`; hay logs desde 2026-10-01. Activarla borra todo lo anterior al periodo elegido.
+
+## ⚙️ Contexto técnico
+
+- `lib/monitoring/loki/loki.config.yml`: `compactor.retention_enabled` + `delete_request_store` (o quitar la línea).
+- Revisar espacio en disco antes y después.
+
+## Acceptance Criteria
+
+- [x] #1 Decisión del usuario sobre el periodo de retención
+- [x] #2 Configuración aplicada y compactor borrando lo antiguo (o línea eliminada)
+- [x] #3 Consultas recientes en Loki siguen funcionando
+- [x] #4 Pods afectados Ready y sin errores nuevos en Loki tras cada despliegue
+- [x] #5 Hallazgos marcados como aplicados/descartados en el informe de auditoría
+
+## Implementation Plan
+
+1. Retención de 30 días (decisión del usuario): `compactor.retention_enabled: true`, `delete_request_store: filesystem` y `limits_config.retention_period: 720h` (claves comprobadas en `configuration.md@v3.7.11`).
+2. Medir `/data/loki/data` antes y después, comprobar `/config`, los marcadores del compactor y que las consultas recientes siguen funcionando.
+
+## Implementation Notes
+
+- PR #424 (`5df3693`).
+- `/config` efectivo: `retention_enabled: true`, `delete_request_store: filesystem`, `retention_period: 30d`, `working_directory: /var/lib/loki/compactor` (derivado de `common.path_prefix`). `/ready` → `ready`.
+- El compactor ya marca chunks para borrar: aparecen ficheros en `compactor/retention/filesystem_2020-08-22/markers/` minutos después del arranque. El log no lo dice porque `log_level: warn`.
+- Disco `/data/loki/data`: 23G antes y 23G justo después. El borrado físico llega tras `retention_delete_delay` (2 h por defecto) y no se esperó.
+- Consultas recientes vía Grafana/MCP correctas. Solo hubo los `empty ring` transitorios del reinicio; App Synced/Healthy, 0 reinicios.
