@@ -97,14 +97,16 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
                         ),
                 ),
             // In JSON, so the per-request fields stay parseable in Loki.
-            logs = Logs(AccessLogs(enabled = true, format = "json")),
+            accessLog = AccessLogs(enabled = true, format = "json"),
             service =
                 ChartService(
-                    ipFamilyPolicy = "PreferDualStack",
-                    // k3s's default Cluster policy SNATs the traffic to the node's CNI gateway,
-                    // hiding the client IP from GeoBlock and CrowdSec. On a single node, Local
-                    // costs nothing.
-                    spec = ServiceSpec(externalTrafficPolicy = "Local"),
+                    ServiceSpec(
+                        ipFamilyPolicy = "PreferDualStack",
+                        // k3s's default Cluster policy SNATs the traffic to the node's CNI
+                        // gateway, hiding the client IP from GeoBlock and CrowdSec. On a single
+                        // node, Local costs nothing.
+                        externalTrafficPolicy = "Local",
+                    )
                 ),
         )
 

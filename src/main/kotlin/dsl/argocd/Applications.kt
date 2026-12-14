@@ -16,9 +16,16 @@ fun RootScope.Applications(argocd: String, repoUrl: String, revision: String) {
         customResource(
             "argoproj.io/v1alpha1",
             "Application",
-            objectMeta(app.name).apply {
-              finalizers = listOf("resources-finalizer.argocd.argoproj.io")
-            },
+            // Server-side diff, which ServerSideApply turns on since Argo CD 3.6, fails on the Jobs
+            // recreated with Replace=true (argoproj/argo-cd#29348): those apps would stop syncing.
+            objectMeta(
+                    app.name,
+                    annotations =
+                        mapOf("argocd.argoproj.io/compare-options" to "ServerSideDiff=false"),
+                )
+                .apply {
+                  finalizers = listOf("resources-finalizer.argocd.argoproj.io")
+                },
             mapOf(
                 "project" to "default",
                 "source" to
