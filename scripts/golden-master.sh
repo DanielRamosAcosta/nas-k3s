@@ -25,14 +25,6 @@ rm -rf dist
 ./gradlew -q synth
 actual="$PWD/dist"
 
-# TODO: while `manifests` is still published by Tanka, both sides are normalized to hide its
-# artifacts. Drop this block together with the migration/ directory.
-if [[ -d migration ]]; then
-  ./gradlew -q :migration:run --args="$golden $actual $work/normalized $*"
-  golden="$work/normalized/golden"
-  actual="$work/normalized/actual"
-fi
-
 if [[ $# -gt 0 ]]; then
   apps=("$@")
 else
