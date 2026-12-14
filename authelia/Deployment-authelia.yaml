@@ -31,60 +31,25 @@ spec:
             secretKeyRef:
               key: AUTHELIA_STORAGE_ENCRYPTION_KEY
               name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_ID
-              name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST
           valueFrom:
             secretKeyRef:
               key: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLI_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLI_CLIENT_ID
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_ID
               name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST
           valueFrom:
             secretKeyRef:
               key: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST
               name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_ID
-              name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST
           valueFrom:
             secretKeyRef:
               key: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST
               name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRIMMORY_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRIMMORY_CLIENT_ID
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_ID
-              name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST
           valueFrom:
             secretKeyRef:
               key: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_ID
               name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST
           valueFrom:
@@ -95,11 +60,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_ID
               name: authelia-sealed-secret
         - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST
           valueFrom:

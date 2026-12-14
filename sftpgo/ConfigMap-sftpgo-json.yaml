@@ -13,6 +13,7 @@ data:
           {
             "enabled_login_methods": 3,
             "oidc": {
+              "client_id": "sftpgo",
               "config_url": "https://auth.danielramos.me",
               "redirect_base_url": "https://cloud.danielramos.me",
               "role_field": "sftpgo_role",

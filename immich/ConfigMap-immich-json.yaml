@@ -18,7 +18,7 @@ data:
             "enabled": true,
             "buttonText": "Iniciar Sesión",
             "issuerUrl": "https://auth.danielramos.me/.well-known/openid-configuration",
-            "clientId": "${OAUTH_CLIENT_ID}",
+            "clientId": "immich",
             "clientSecret": "${OAUTH_CLIENT_SECRET}"
         },
         "notifications": {

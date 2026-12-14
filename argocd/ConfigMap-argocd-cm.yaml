@@ -5,8 +5,8 @@ data:
   application.sync.impersonation.enabled: "false"
   exec.enabled: "false"
   oidc.config: |-
-    "cliClientID": "$argocd-oidc-secret:cli-client-id"
-    "clientID": "$argocd-oidc-secret:client-id"
+    "cliClientID": "argocd-cli"
+    "clientID": "argocd"
     "clientSecret": "$argocd-oidc-secret:client-secret"
     "issuer": "https://auth.danielramos.me"
     "name": "Authelia"

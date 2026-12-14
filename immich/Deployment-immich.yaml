@@ -109,11 +109,6 @@ spec:
         - -c
         - envsubst < /templates/immich.json > /output/immich.json
         env:
-        - name: OAUTH_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: OAUTH_CLIENT_ID
-              name: immich-sealed-secret
         - name: OAUTH_CLIENT_SECRET
           valueFrom:
             secretKeyRef:

@@ -36,6 +36,11 @@ spec:
             configMapKeyRef:
               key: GF_AUTH_GENERIC_OAUTH_AUTH_URL
               name: grafana-config-env
+        - name: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              key: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+              name: grafana-config-env
         - name: GF_AUTH_GENERIC_OAUTH_ENABLED
           valueFrom:
             configMapKeyRef:
@@ -141,11 +146,6 @@ spec:
             configMapKeyRef:
               key: GF_SMTP_HOST
               name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
-              name: grafana-sealed-secret
         - name: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
           valueFrom:
             secretKeyRef:

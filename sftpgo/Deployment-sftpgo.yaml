@@ -21,11 +21,6 @@ spec:
     spec:
       containers:
       - env:
-        - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_ID
-          valueFrom:
-            secretKeyRef:
-              key: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_ID
-              name: sftpgo-sealed-secret
         - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET
           valueFrom:
             secretKeyRef:

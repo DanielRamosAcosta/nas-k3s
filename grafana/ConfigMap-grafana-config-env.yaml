@@ -3,6 +3,7 @@ data:
   GF_AUTH_DISABLE_LOGIN_FORM: "true"
   GF_AUTH_GENERIC_OAUTH_API_URL: https://auth.danielramos.me/api/oidc/userinfo
   GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://auth.danielramos.me/api/oidc/authorization
+  GF_AUTH_GENERIC_OAUTH_CLIENT_ID: grafana
   GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
   GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH: groups
   GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: preferred_username

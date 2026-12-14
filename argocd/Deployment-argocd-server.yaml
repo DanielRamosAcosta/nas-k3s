@@ -22,7 +22,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: 3e1d646480557103e2b239e07beadcdb52258ecd8759183f2c91caeb6a0f98df
+        checksum/cm: cbc74a06900fc2e825bae04298018ed5cdae5a3a045082b580ff2c780cb8b845
         checksum/cmd-params: 37187b91b4f6c2deabb54bf2e181f5b4a4780f890d31d62880b0a0b32d2533f5
         reloader.stakater.com/auto: "true"
       labels:
