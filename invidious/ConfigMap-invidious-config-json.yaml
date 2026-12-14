@@ -40,5 +40,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: invidious
-  name: config-json
+  name: invidious-config-json
   namespace: media

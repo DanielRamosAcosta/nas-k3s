@@ -66,9 +66,9 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 5
         volumeMounts:
-        - mountPath: /etc/postgres-exporter/postgres-queries.yml
+        - mountPath: /etc/postgres-exporter/queries.yml
           name: postgres-queries-yml
-          subPath: postgres-queries.yml
+          subPath: queries.yml
       enableServiceLinks: false
       volumes:
       - configMap:

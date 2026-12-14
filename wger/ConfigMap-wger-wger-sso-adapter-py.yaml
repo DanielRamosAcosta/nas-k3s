@@ -20,5 +20,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: wger
-  name: wger-sso-adapter-py
+  name: wger-wger-sso-adapter-py
   namespace: business

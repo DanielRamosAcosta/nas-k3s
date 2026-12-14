@@ -18,7 +18,7 @@ spec:
           containers:
           - command:
             - /bin/bash
-            - /mnt/scripts/postgres.restore.sh
+            - /mnt/scripts/restore.sh
             env:
             - name: PGHOST
               value: postgres
@@ -39,9 +39,9 @@ spec:
             volumeMounts:
             - mountPath: /backups
               name: backups
-            - mountPath: /mnt/scripts/postgres.restore.sh
+            - mountPath: /mnt/scripts/restore.sh
               name: postgres-restore-sh
-              subPath: postgres.restore.sh
+              subPath: restore.sh
           enableServiceLinks: false
           restartPolicy: Never
           volumes:

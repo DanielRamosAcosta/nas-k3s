@@ -11,5 +11,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: wger
-  name: custom-py
+  name: wger-custom-py
   namespace: business

@@ -60,7 +60,7 @@ spec:
         - mountPath: /victoria-metrics-data
           name: victoria-metrics-data
         - mountPath: /etc/victoriametrics/victoriametrics.yml
-          name: victoriametrics-yml
+          name: victoriametrics-victoriametrics-yml
           subPath: victoriametrics.yml
         - mountPath: /etc/vm-license/vm-license
           name: victoriametrics-license-sealed-secret
@@ -72,8 +72,8 @@ spec:
           path: /data/victoriametrics/data
         name: victoria-metrics-data
       - configMap:
-          name: victoriametrics-yml
-        name: victoriametrics-yml
+          name: victoriametrics-victoriametrics-yml
+        name: victoriametrics-victoriametrics-yml
       - name: victoriametrics-license-sealed-secret
         secret:
           secretName: victoriametrics-license-sealed-secret

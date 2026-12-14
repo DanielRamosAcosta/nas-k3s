@@ -112,7 +112,7 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /config/configuration.yml
-          name: configuration-yml
+          name: authelia-configuration-yml
           subPath: configuration.yml
         - mountPath: /config/users_database.yml
           name: rendered
@@ -168,19 +168,19 @@ spec:
         name: render-config
         volumeMounts:
         - mountPath: /templates/users_database.yml
-          name: users-database-yml
+          name: authelia-users-database-yml
           subPath: users_database.yml
         - mountPath: /output
           name: rendered
       volumes:
       - configMap:
-          name: configuration-yml
-        name: configuration-yml
+          name: authelia-configuration-yml
+        name: authelia-configuration-yml
       - emptyDir: {}
         name: rendered
       - name: authelia-rsa-2048-key-sealed-secret
         secret:
           secretName: authelia-rsa-2048-key-sealed-secret
       - configMap:
-          name: users-database-yml
-        name: users-database-yml
+          name: authelia-users-database-yml
+        name: authelia-users-database-yml

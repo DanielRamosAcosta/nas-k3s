@@ -78,5 +78,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: authelia
-  name: users-database-yml
+  name: authelia-users-database-yml
   namespace: auth

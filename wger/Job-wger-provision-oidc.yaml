@@ -249,17 +249,17 @@ spec:
         name: provision-oidc
         volumeMounts:
         - mountPath: /home/wger/src/settings/custom.py
-          name: custom-py
+          name: wger-custom-py
           subPath: custom.py
         - mountPath: /home/wger/src/wger_sso_adapter.py
-          name: wger-sso-adapter-py
+          name: wger-wger-sso-adapter-py
           subPath: wger_sso_adapter.py
       enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:
       - configMap:
-          name: custom-py
-        name: custom-py
+          name: wger-custom-py
+        name: wger-custom-py
       - configMap:
-          name: wger-sso-adapter-py
-        name: wger-sso-adapter-py
+          name: wger-wger-sso-adapter-py
+        name: wger-wger-sso-adapter-py

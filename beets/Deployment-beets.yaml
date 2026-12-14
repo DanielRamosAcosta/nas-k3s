@@ -68,7 +68,7 @@ spec:
         - mountPath: /music
           name: music
         - mountPath: /config/config.yaml
-          name: config-yaml
+          name: beets-config-yaml
           subPath: config.yaml
       enableServiceLinks: false
       volumes:
@@ -79,5 +79,5 @@ spec:
           path: /cold-data/media/music/library/all
         name: music
       - configMap:
-          name: config-yaml
-        name: config-yaml
+          name: beets-config-yaml
+        name: beets-config-yaml

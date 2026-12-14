@@ -18,5 +18,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: facturascripts
-  name: config-php
+  name: facturascripts-config-php
   namespace: business

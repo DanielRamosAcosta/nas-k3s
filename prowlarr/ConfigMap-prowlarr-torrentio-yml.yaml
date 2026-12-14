@@ -51,5 +51,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: prowlarr
-  name: torrentio-yml
+  name: prowlarr-torrentio-yml
   namespace: arr

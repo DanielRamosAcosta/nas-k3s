@@ -26,5 +26,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: grimmory
-  name: logback-spring-xml
+  name: grimmory-logback-spring-xml
   namespace: media

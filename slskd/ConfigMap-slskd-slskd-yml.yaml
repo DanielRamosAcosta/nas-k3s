@@ -8,5 +8,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: slskd
-  name: slskd-yml
+  name: slskd-slskd-yml
   namespace: arr

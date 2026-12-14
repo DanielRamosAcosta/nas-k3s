@@ -14,5 +14,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: grafana
-  name: victoriametrics-yaml
+  name: grafana-victoriametrics-yaml
   namespace: monitoring

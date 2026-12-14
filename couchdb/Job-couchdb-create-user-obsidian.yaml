@@ -13,7 +13,7 @@ spec:
       containers:
       - command:
         - /bin/sh
-        - /mnt/scripts/couchdb.create-user.sh
+        - /mnt/scripts/create-user.sh
         env:
         - name: USER_NAME
           value: obsidian
@@ -40,9 +40,9 @@ spec:
         imagePullPolicy: IfNotPresent
         name: create-user-obsidian
         volumeMounts:
-        - mountPath: /mnt/scripts/couchdb.create-user.sh
+        - mountPath: /mnt/scripts/create-user.sh
           name: couchdb-create-user-sh
-          subPath: couchdb.create-user.sh
+          subPath: create-user.sh
       enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:

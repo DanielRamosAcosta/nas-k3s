@@ -88,7 +88,7 @@ spec:
         - mountPath: /bookdrop
           name: bookdrop
         - mountPath: /config/logback-spring.xml
-          name: logback-spring-xml
+          name: grimmory-logback-spring-xml
           subPath: logback-spring.xml
       enableServiceLinks: false
       volumes:
@@ -102,5 +102,5 @@ spec:
           path: /cold-data/grimmory/bookdrop
         name: bookdrop
       - configMap:
-          name: logback-spring-xml
-        name: logback-spring-xml
+          name: grimmory-logback-spring-xml
+        name: grimmory-logback-spring-xml

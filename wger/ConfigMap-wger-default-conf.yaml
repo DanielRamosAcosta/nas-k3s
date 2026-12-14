@@ -63,5 +63,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: wger
-  name: default-conf
+  name: wger-default-conf
   namespace: business

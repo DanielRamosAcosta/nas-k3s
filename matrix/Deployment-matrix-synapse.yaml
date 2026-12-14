@@ -64,7 +64,7 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /config/homeserver.yaml
-          name: homeserver-yaml
+          name: matrix-homeserver-yaml
           subPath: homeserver.yaml
         - mountPath: /secrets
           name: matrix-synapse-sealed-secret
@@ -99,14 +99,14 @@ spec:
         name: render-config
         volumeMounts:
         - mountPath: /templates/registration.yaml
-          name: registration-yaml
+          name: matrix-registration-yaml
           subPath: registration.yaml
         - mountPath: /output
           name: rendered
       volumes:
       - configMap:
-          name: homeserver-yaml
-        name: homeserver-yaml
+          name: matrix-homeserver-yaml
+        name: matrix-homeserver-yaml
       - name: matrix-synapse-sealed-secret
         secret:
           secretName: matrix-synapse-sealed-secret
@@ -119,5 +119,5 @@ spec:
           path: /cold-data/synapse/media
         name: media
       - configMap:
-          name: registration-yaml
-        name: registration-yaml
+          name: matrix-registration-yaml
+        name: matrix-registration-yaml

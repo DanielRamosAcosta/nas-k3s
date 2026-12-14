@@ -56,9 +56,9 @@ spec:
         volumeMounts:
         - mountPath: /opt/couchdb/data
           name: data
-        - mountPath: /opt/couchdb/etc/local.d/couchdb.config.ini
+        - mountPath: /opt/couchdb/etc/local.d/config.ini
           name: couchdb-config-ini
-          subPath: couchdb.config.ini
+          subPath: config.ini
       enableServiceLinks: false
       securityContext:
         fsGroup: 5984

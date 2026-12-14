@@ -89,7 +89,7 @@ spec:
         - mountPath: /incomplete
           name: incomplete
         - mountPath: /app/slskd.yml
-          name: slskd-yml
+          name: slskd-slskd-yml
           subPath: slskd.yml
       enableServiceLinks: false
       securityContext:
@@ -109,5 +109,5 @@ spec:
           path: /cold-data/media/music/incomplete
         name: incomplete
       - configMap:
-          name: slskd-yml
-        name: slskd-yml
+          name: slskd-slskd-yml
+        name: slskd-slskd-yml

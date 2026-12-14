@@ -49,5 +49,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: loki
-  name: local-config-yaml
+  name: loki-local-config-yaml
   namespace: monitoring

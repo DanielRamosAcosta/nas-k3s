@@ -72,7 +72,7 @@ spec:
         - mountPath: /srv/sftpgo
           name: sftpgo
         - mountPath: /etc/sftpgo/sftpgo.json
-          name: sftpgo-json
+          name: sftpgo-sftpgo-json
           subPath: sftpgo.json
       enableServiceLinks: false
       securityContext:
@@ -84,5 +84,5 @@ spec:
           path: /cold-data/sftpgo/data
         name: sftpgo
       - configMap:
-          name: sftpgo-json
-        name: sftpgo-json
+          name: sftpgo-sftpgo-json
+        name: sftpgo-sftpgo-json

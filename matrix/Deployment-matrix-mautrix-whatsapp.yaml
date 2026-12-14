@@ -80,7 +80,7 @@ spec:
         name: render-config
         volumeMounts:
         - mountPath: /templates/config.yaml
-          name: config-yaml
+          name: matrix-config-yaml
           subPath: config.yaml
         - mountPath: /output
           name: rendered
@@ -92,5 +92,5 @@ spec:
       - emptyDir: {}
         name: rendered
       - configMap:
-          name: config-yaml
-        name: config-yaml
+          name: matrix-config-yaml
+        name: matrix-config-yaml

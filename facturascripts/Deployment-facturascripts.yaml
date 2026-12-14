@@ -110,7 +110,7 @@ spec:
         name: render-config
         volumeMounts:
         - mountPath: /templates/config.php
-          name: config-php
+          name: facturascripts-config-php
           subPath: config.php
         - mountPath: /output
           name: rendered
@@ -124,5 +124,5 @@ spec:
           path: /data/facturascripts/myfiles
         name: myfiles
       - configMap:
-          name: config-php
-        name: config-php
+          name: facturascripts-config-php
+        name: facturascripts-config-php

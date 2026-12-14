@@ -51,7 +51,7 @@ spec:
           readOnlyRootFilesystem: true
         volumeMounts:
         - mountPath: /etc/alloy/config.alloy
-          name: config-alloy
+          name: alloy-config-alloy
           subPath: config.alloy
         - mountPath: /var/lib/alloy/data
           name: data
@@ -68,8 +68,8 @@ spec:
         operator: Exists
       volumes:
       - configMap:
-          name: config-alloy
-        name: config-alloy
+          name: alloy-config-alloy
+        name: alloy-config-alloy
       - hostPath:
           path: /data/alloy
           type: DirectoryOrCreate

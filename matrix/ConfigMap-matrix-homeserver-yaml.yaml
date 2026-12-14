@@ -74,5 +74,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: homeserver-yaml
+  name: matrix-homeserver-yaml
   namespace: communications

@@ -40,5 +40,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: immich
-  name: immich-json
+  name: immich-immich-json
   namespace: media

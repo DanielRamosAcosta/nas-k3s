@@ -19,5 +19,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: minecraft
-  name: default-conf
+  name: minecraft-default-conf
   namespace: games

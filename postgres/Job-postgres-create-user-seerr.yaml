@@ -13,7 +13,7 @@ spec:
       containers:
       - command:
         - /bin/bash
-        - /mnt/scripts/postgres.create-user.sh
+        - /mnt/scripts/create-user.sh
         env:
         - name: USER_NAME
           value: seerr
@@ -33,9 +33,9 @@ spec:
         imagePullPolicy: IfNotPresent
         name: create-user-seerr
         volumeMounts:
-        - mountPath: /mnt/scripts/postgres.create-user.sh
+        - mountPath: /mnt/scripts/create-user.sh
           name: postgres-create-user-sh
-          subPath: postgres.create-user.sh
+          subPath: create-user.sh
       enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:

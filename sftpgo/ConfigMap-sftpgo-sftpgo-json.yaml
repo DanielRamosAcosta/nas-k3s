@@ -38,5 +38,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: sftpgo
-  name: sftpgo-json
+  name: sftpgo-sftpgo-json
   namespace: media

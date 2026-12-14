@@ -41,5 +41,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: alloy
-  name: config-alloy
+  name: alloy-config-alloy
   namespace: monitoring

@@ -182,16 +182,16 @@ spec:
           timeoutSeconds: 5
         volumeMounts:
         - mountPath: /etc/grafana/provisioning/datasources/loki.yaml
-          name: loki-yaml
+          name: grafana-loki-yaml
           subPath: loki.yaml
         - mountPath: /etc/grafana/provisioning/datasources/victoriametrics.yaml
-          name: victoriametrics-yaml
+          name: grafana-victoriametrics-yaml
           subPath: victoriametrics.yaml
       enableServiceLinks: false
       volumes:
       - configMap:
-          name: loki-yaml
-        name: loki-yaml
+          name: grafana-loki-yaml
+        name: grafana-loki-yaml
       - configMap:
-          name: victoriametrics-yaml
-        name: victoriametrics-yaml
+          name: grafana-victoriametrics-yaml
+        name: grafana-victoriametrics-yaml

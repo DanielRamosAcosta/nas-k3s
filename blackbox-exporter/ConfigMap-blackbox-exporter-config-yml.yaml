@@ -28,5 +28,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: blackbox-exporter
-  name: config-yml
+  name: blackbox-exporter-config-yml
   namespace: monitoring

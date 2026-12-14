@@ -15,5 +15,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: grafana
-  name: loki-yaml
+  name: grafana-loki-yaml
   namespace: monitoring

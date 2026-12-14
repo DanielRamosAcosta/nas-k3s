@@ -18,7 +18,7 @@ spec:
           containers:
           - command:
             - /bin/bash
-            - /mnt/scripts/postgres.logical-dump.sh
+            - /mnt/scripts/logical-dump.sh
             env:
             - name: PGHOST
               value: postgres
@@ -35,9 +35,9 @@ spec:
             volumeMounts:
             - mountPath: /backups
               name: backups
-            - mountPath: /mnt/scripts/postgres.logical-dump.sh
+            - mountPath: /mnt/scripts/logical-dump.sh
               name: postgres-logical-dump-sh
-              subPath: postgres.logical-dump.sh
+              subPath: logical-dump.sh
           enableServiceLinks: false
           restartPolicy: OnFailure
           volumes:

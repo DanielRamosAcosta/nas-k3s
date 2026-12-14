@@ -13,7 +13,7 @@ spec:
       containers:
       - command:
         - /bin/bash
-        - /mnt/scripts/mariadb.create-monitoring-user.sh
+        - /mnt/scripts/create-monitoring-user.sh
         env:
         - name: MYSQL_HOST
           value: mariadb
@@ -31,9 +31,9 @@ spec:
         imagePullPolicy: IfNotPresent
         name: create-monitoring-user
         volumeMounts:
-        - mountPath: /mnt/scripts/mariadb.create-monitoring-user.sh
+        - mountPath: /mnt/scripts/create-monitoring-user.sh
           name: mariadb-create-monitoring-user-sh
-          subPath: mariadb.create-monitoring-user.sh
+          subPath: create-monitoring-user.sh
       enableServiceLinks: false
       restartPolicy: OnFailure
       volumes:

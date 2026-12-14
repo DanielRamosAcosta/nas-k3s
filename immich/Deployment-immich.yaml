@@ -119,7 +119,7 @@ spec:
         name: render-config
         volumeMounts:
         - mountPath: /templates/immich.json
-          name: immich-json
+          name: immich-immich-json
           subPath: immich.json
         - mountPath: /output
           name: rendered
@@ -130,5 +130,5 @@ spec:
       - emptyDir: {}
         name: rendered
       - configMap:
-          name: immich-json
-        name: immich-json
+          name: immich-immich-json
+        name: immich-immich-json

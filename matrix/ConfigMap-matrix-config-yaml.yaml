@@ -48,5 +48,5 @@ kind: ConfigMap
 metadata:
   labels:
     app: matrix
-  name: config-yaml
+  name: matrix-config-yaml
   namespace: communications

@@ -18,7 +18,7 @@ spec:
           containers:
           - command:
             - /bin/bash
-            - /mnt/scripts/postgres.logical-prune.sh
+            - /mnt/scripts/logical-prune.sh
             env:
             - name: LOGICAL_DIR
               value: /backups/logical
@@ -28,9 +28,9 @@ spec:
             volumeMounts:
             - mountPath: /backups
               name: backups
-            - mountPath: /mnt/scripts/postgres.logical-prune.sh
+            - mountPath: /mnt/scripts/logical-prune.sh
               name: postgres-logical-prune-sh
-              subPath: postgres.logical-prune.sh
+              subPath: logical-prune.sh
           enableServiceLinks: false
           restartPolicy: OnFailure
           volumes:
