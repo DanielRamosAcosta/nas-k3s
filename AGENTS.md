@@ -122,7 +122,6 @@ ssh -fN -L 6443:localhost:6443 nas
 - **`src/main/kotlin/versions/Versions.kt`** — Todas las imágenes (`Images`) y charts (`Charts`), una por línea para Renovate.
 - **`src/main/resources/`** — Ficheros que se publican tal cual (scripts, dashboards, configs que no se generan desde Kotlin).
 - **`dist/`** — Manifiestos generados (en gitignore).
-- **`migration/`** — Temporal: normalizador del golden master mientras la rama `manifests` siga viniendo de Tanka. Se borra tras la primera publicación desde Kotlin.
 
 ### Patrón de app
 
