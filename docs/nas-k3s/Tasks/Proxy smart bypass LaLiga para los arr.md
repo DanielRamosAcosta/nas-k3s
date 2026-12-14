@@ -56,3 +56,5 @@ Meter todo el tráfico de los *arr permanentemente por la VPN no interesa (penal
 ## Implementation Plan
 
 ## Implementation Notes
+
+- **2026-12-14 — latencia de gluetun (~7,5 s/petición).** El 13/12 Seerr marcó como FAILED 5 peticiones (timeout de 10 s) aunque `laliga-proxy` ya había conmutado a gluetun. Causa: con el `ndots:5` por defecto, el resolver de gluetun prueba antes los 3 dominios de búsqueda `*.cluster.local`, que su DNS (127.0.0.1) nunca responde → 3 × 2 s de timeout por cada conexión nueva. Medido: `api.radarr.video` 7,70 s frente a `api.radarr.video.` (FQDN) 1,55 s. Arreglo: `dnsConfig` con `ndots:1` en el pod de gluetun.
