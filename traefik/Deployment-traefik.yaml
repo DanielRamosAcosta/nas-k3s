@@ -4,7 +4,8 @@ metadata:
   labels:
     app.kubernetes.io/name: "traefik"
     app.kubernetes.io/instance: "traefik-system"
-    helm.sh/chart: "traefik-39.0.5"
+    app.kubernetes.io/version: "v3.8.2"
+    helm.sh/chart: "traefik-43.3.0"
     app.kubernetes.io/managed-by: "Helm"
     app: "traefik"
   name: "traefik"
@@ -32,7 +33,7 @@ spec:
         app.kubernetes.io/instance: "traefik-system"
         app.kubernetes.io/managed-by: "Helm"
         app.kubernetes.io/name: "traefik"
-        helm.sh/chart: "traefik-39.0.5"
+        app.kubernetes.io/version: "v3.8.2"
     spec:
       automountServiceAccountToken: true
       containers:
@@ -46,9 +47,9 @@ spec:
             - "--metrics.prometheus=true"
             - "--metrics.prometheus.entrypoint=metrics"
             - "--experimental.plugins.bouncer.moduleName=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-            - "--experimental.plugins.bouncer.version=v1.5.1"
+            - "--experimental.plugins.bouncer.version=v1.8.4"
             - "--experimental.plugins.geoblock.moduleName=github.com/PascalMinder/geoblock"
-            - "--experimental.plugins.geoblock.version=v0.3.7"
+            - "--experimental.plugins.geoblock.version=v0.3.9"
             - "--providers.kubernetescrd"
             - "--providers.kubernetescrd.allowEmptyServices=true"
             - "--providers.kubernetesingress"
@@ -57,9 +58,11 @@ spec:
             - "--entryPoints.web.http.redirections.entryPoint.to=:443"
             - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
             - "--entryPoints.web.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32"
+            - "--entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s"
             - "--entryPoints.websecure.http.tls=true"
             - "--entryPoints.websecure.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32"
             - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=3600s"
+            - "--entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s"
             - "--log.level=INFO"
             - "--accesslog=true"
             - "--accesslog.format=json"
@@ -84,7 +87,7 @@ spec:
                 secretKeyRef:
                   key: "CF_DNS_API_TOKEN"
                   name: "traefik-cf-dns-api-token-sealed-secret"
-          image: "docker.io/traefik:v3.6.10"
+          image: "docker.io/traefik:v3.8.2"
           imagePullPolicy: "IfNotPresent"
           lifecycle: null
           livenessProbe:

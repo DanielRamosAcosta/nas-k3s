@@ -31,7 +31,7 @@ spec:
     spec:
       containers:
         - name: "crowdsec-lapi"
-          image: "crowdsecurity/crowdsec:v1.7.7"
+          image: "crowdsecurity/crowdsec:v1.8.2"
           imagePullPolicy: "IfNotPresent"
           env:
             - name: "LOCAL_API_URL"

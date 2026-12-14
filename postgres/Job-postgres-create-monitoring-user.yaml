@@ -27,7 +27,7 @@ spec:
                 secretKeyRef:
                   key: "POSTGRES_PASSWORD"
                   name: "postgres-sealed-secret"
-          image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+          image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
           name: "create-monitoring-user"
           volumeMounts:
             - mountPath: "/mnt/scripts/create-monitoring-user.sh"

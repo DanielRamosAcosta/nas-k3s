@@ -8,4 +8,5 @@ metadata:
 data:
   ND_BASEURL: "https://music.danielramos.me"
   ND_ENABLETRANSCODINGCONFIG: "true"
+  ND_AGENTS: "lastfm,deezer,listenbrainz"
   ND_PROMETHEUS_ENABLED: "true"

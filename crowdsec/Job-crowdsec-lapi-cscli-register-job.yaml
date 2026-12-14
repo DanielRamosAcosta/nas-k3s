@@ -37,7 +37,7 @@ spec:
               mountPath: "/kubectl-bin"
       containers:
         - name: "lapi-cscli-register"
-          image: "crowdsecurity/crowdsec:v1.7.7"
+          image: "crowdsecurity/crowdsec:v1.8.2"
           imagePullPolicy: "IfNotPresent"
           volumeMounts:
             - name: "kubectl-bin"

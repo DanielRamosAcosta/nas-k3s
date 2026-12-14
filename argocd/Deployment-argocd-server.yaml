@@ -2,13 +2,13 @@ apiVersion: "apps/v1"
 kind: "Deployment"
 metadata:
   labels:
-    helm.sh/chart: "argo-cd-9.4.10"
+    helm.sh/chart: "argo-cd-10.20.12"
     app.kubernetes.io/name: "argocd-server"
     app.kubernetes.io/instance: "argocd"
     app.kubernetes.io/component: "server"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "argocd"
-    app.kubernetes.io/version: "v3.3.3"
+    app.kubernetes.io/version: "v3.6.6"
     app: "argocd"
   name: "argocd-server"
   namespace: "argocd"
@@ -22,24 +22,26 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cmd-params: "37187b91b4f6c2deabb54bf2e181f5b4a4780f890d31d62880b0a0b32d2533f5"
-        checksum/cm: "b3cac46e0c95b0a869be30e024d57abdc74e0091c65d25d1f8ffb258cae178b2"
+        checksum/cmd-params: "c8250141fff6fb1a1aac89bbd1c081e8635c8dbb73376ba21c191a7a0be101ae"
+        checksum/cm: "0182e8a534e717f01dc48a248b646b313316e03b37022a4806be23536013c06b"
         reloader.stakater.com/auto: "true"
       labels:
-        helm.sh/chart: "argo-cd-9.4.10"
-        app.kubernetes.io/name: "argocd-server"
-        app.kubernetes.io/instance: "argocd"
         app.kubernetes.io/component: "server"
+        app.kubernetes.io/instance: "argocd"
         app.kubernetes.io/managed-by: "Helm"
+        app.kubernetes.io/name: "argocd-server"
         app.kubernetes.io/part-of: "argocd"
-        app.kubernetes.io/version: "v3.3.3"
+        app.kubernetes.io/version: "v3.6.6"
     spec:
+      securityContext:
+        seccompProfile:
+          type: "RuntimeDefault"
       terminationGracePeriodSeconds: 30
       serviceAccountName: "argocd-server"
       automountServiceAccountToken: true
       containers:
         - name: "server"
-          image: "quay.io/argoproj/argocd:v3.3.3"
+          image: "quay.io/argoproj/argocd:v3.6.6"
           imagePullPolicy: "IfNotPresent"
           args:
             - "/usr/local/bin/argocd-server"
@@ -48,6 +50,12 @@ spec:
           env:
             - name: "ARGOCD_SERVER_NAME"
               value: "argocd-server"
+            - name: "GRPC_ENABLE_TXT_SERVICE_CONFIG"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "server.grpc.enable.txt.service.config"
+                  optional: true
             - name: "ARGOCD_SERVER_INSECURE"
               valueFrom:
                 configMapKeyRef:
@@ -95,6 +103,12 @@ spec:
                 configMapKeyRef:
                   name: "argocd-cmd-params-cm"
                   key: "server.disable.auth"
+                  optional: true
+            - name: "ARGOCD_SERVER_DISABLE_SWAGGER_UI"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "server.disable.swagger.ui"
                   optional: true
             - name: "ARGOCD_SERVER_ENABLE_GZIP"
               valueFrom:
@@ -162,6 +176,12 @@ spec:
                   name: "argocd-cmd-params-cm"
                   key: "server.tls.ciphers"
                   optional: true
+            - name: "ARGOCD_TLS_CURVE_PREFERENCES"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "server.tls.curvepreferences"
+                  optional: true
             - name: "ARGOCD_SERVER_CONNECTION_STATUS_CACHE_EXPIRATION"
               valueFrom:
                 configMapKeyRef:
@@ -192,6 +212,18 @@ spec:
                   name: "argocd-cmd-params-cm"
                   key: "redis.server"
                   optional: true
+            - name: "REDIS_SENTINEL_HOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "redis.sentinel.hosts"
+                  optional: true
+            - name: "REDIS_SENTINEL_MASTER"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "redis.sentinel.master"
+                  optional: true
             - name: "REDIS_COMPRESSION"
               valueFrom:
                 configMapKeyRef:
@@ -203,6 +235,12 @@ spec:
                 configMapKeyRef:
                   name: "argocd-cmd-params-cm"
                   key: "redis.db"
+                  optional: true
+            - name: "ARGOCD_REDIS_KEY_PREFIX"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "redis.key.prefix"
                   optional: true
             - name: "REDIS_USERNAME"
               valueFrom:
@@ -275,6 +313,12 @@ spec:
                 configMapKeyRef:
                   name: "argocd-cmd-params-cm"
                   key: "otlp.attrs"
+                  optional: true
+            - name: "ARGOCD_SERVER_OTLP_SAMPLE_RATIO"
+              valueFrom:
+                configMapKeyRef:
+                  name: "argocd-cmd-params-cm"
+                  key: "otlp.sample.ratio"
                   optional: true
             - name: "ARGOCD_APPLICATION_NAMESPACES"
               valueFrom:
@@ -428,6 +472,7 @@ spec:
         - name: "tls-certs"
           configMap:
             name: "argocd-tls-certs-cm"
+            optional: true
         - name: "styles"
           configMap:
             name: "argocd-styles-cm"

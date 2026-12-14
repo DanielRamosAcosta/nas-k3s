@@ -50,7 +50,7 @@ spec:
                   name: "facturascripts-config-env"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "docker.io/facturascripts/facturascripts:2026.72"
+          image: "docker.io/facturascripts/facturascripts:2026.85"
           livenessProbe:
             failureThreshold: 3
             httpGet:

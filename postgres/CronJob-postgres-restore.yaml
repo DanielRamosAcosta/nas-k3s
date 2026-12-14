@@ -33,7 +33,7 @@ spec:
                   valueFrom:
                     fieldRef:
                       fieldPath: "metadata.name"
-              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
               name: "restore"
               volumeMounts:
                 - mountPath: "/backups"

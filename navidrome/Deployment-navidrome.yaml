@@ -19,6 +19,11 @@ spec:
     spec:
       containers:
         - env:
+            - name: "ND_AGENTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ND_AGENTS"
+                  name: "navidrome-config-env"
             - name: "ND_BASEURL"
               valueFrom:
                 configMapKeyRef:
@@ -44,7 +49,7 @@ spec:
                 secretKeyRef:
                   key: "ND_LASTFM_SECRET"
                   name: "navidrome-sealed-secret"
-          image: "docker.io/deluan/navidrome:0.64.2"
+          image: "docker.io/deluan/navidrome:0.65.0"
           livenessProbe:
             failureThreshold: 3
             httpGet:

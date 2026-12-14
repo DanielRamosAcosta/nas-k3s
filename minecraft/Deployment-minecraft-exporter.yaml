@@ -21,7 +21,7 @@ spec:
         - args:
             - "export-for-prometheus"
             - "--servers=minecraft.games.svc.cluster.local"
-          image: "docker.io/itzg/mc-monitor:1.21.1"
+          image: "docker.io/itzg/mc-monitor:1.22.0"
           livenessProbe:
             failureThreshold: 3
             httpGet:

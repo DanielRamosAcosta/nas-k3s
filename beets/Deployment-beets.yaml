@@ -36,7 +36,7 @@ spec:
                   name: "beets-config-env"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "lscr.io/linuxserver/beets:2.6.1-ls311"
+          image: "lscr.io/linuxserver/beets:2.15.0-ls365"
           livenessProbe:
             failureThreshold: 3
             httpGet:

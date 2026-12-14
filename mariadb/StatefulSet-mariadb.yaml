@@ -30,7 +30,7 @@ spec:
                   name: "mariadb-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201"
+          image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
           name: "mariadb"
           ports:
             - containerPort: 3306

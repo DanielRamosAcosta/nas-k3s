@@ -36,7 +36,7 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
-          image: "docker.io/curlimages/curl:8.23.0"
+          image: "docker.io/curlimages/curl:8.24.0"
           name: "create-user-obsidian"
           volumeMounts:
             - mountPath: "/mnt/scripts/create-user.sh"
