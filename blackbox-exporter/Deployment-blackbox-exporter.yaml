@@ -1,52 +1,52 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: blackbox-exporter
-  name: blackbox-exporter
-  namespace: monitoring
+    app: "blackbox-exporter"
+  name: "blackbox-exporter"
+  namespace: "monitoring"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: blackbox-exporter
+      name: "blackbox-exporter"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: blackbox-exporter
+        name: "blackbox-exporter"
     spec:
       containers:
-      - image: quay.io/prometheus/blackbox-exporter:v0.29.1
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /-/healthy
-            port: 9115
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: blackbox-exporter
-        ports:
-        - containerPort: 9115
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /-/healthy
-            port: 9115
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /etc/blackbox_exporter/config.yml
-          name: blackbox-exporter-config-yml
-          subPath: config.yml
+        - image: "quay.io/prometheus/blackbox-exporter:v0.29.1"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/-/healthy"
+              port: 9115
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "blackbox-exporter"
+          ports:
+            - containerPort: 9115
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/-/healthy"
+              port: 9115
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/etc/blackbox_exporter/config.yml"
+              name: "blackbox-exporter-config-yml"
+              subPath: "config.yml"
       enableServiceLinks: false
       volumes:
-      - configMap:
-          name: blackbox-exporter-config-yml
-        name: blackbox-exporter-config-yml
+        - configMap:
+            name: "blackbox-exporter-config-yml"
+          name: "blackbox-exporter-config-yml"

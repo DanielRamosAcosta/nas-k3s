@@ -1,15 +1,15 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   labels:
-    app: minecraft
-    name: minecraft-squaremap
-  name: minecraft-squaremap
-  namespace: games
+    name: "minecraft-squaremap"
+    app: "minecraft"
+  name: "minecraft-squaremap"
+  namespace: "games"
 spec:
   ports:
-  - name: http
-    port: 80
-    targetPort: 80
+    - name: "http"
+      port: 80
+      targetPort: 80
   selector:
-    name: minecraft-squaremap
+    name: "minecraft-squaremap"

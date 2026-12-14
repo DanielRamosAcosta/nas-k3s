@@ -1,43 +1,43 @@
-apiVersion: batch/v1
-kind: CronJob
+apiVersion: "batch/v1"
+kind: "CronJob"
 metadata:
   labels:
-    app: postgres
-  name: postgres-logical-prune
-  namespace: databases
+    app: "postgres"
+  name: "postgres-logical-prune"
+  namespace: "databases"
 spec:
-  concurrencyPolicy: Forbid
+  concurrencyPolicy: "Forbid"
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       template:
         metadata:
           labels:
-            name: postgres-logical-prune
+            name: "postgres-logical-prune"
         spec:
           containers:
-          - command:
-            - /bin/bash
-            - /mnt/scripts/logical-prune.sh
-            env:
-            - name: LOGICAL_DIR
-              value: /backups/logical
-            image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
-            name: logical-prune
-            volumeMounts:
-            - mountPath: /backups
-              name: backups
-            - mountPath: /mnt/scripts/logical-prune.sh
-              name: postgres-logical-prune-sh
-              subPath: logical-prune.sh
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/logical-prune.sh"
+              env:
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+              name: "logical-prune"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/logical-prune.sh"
+                  name: "postgres-logical-prune-sh"
+                  subPath: "logical-prune.sh"
           enableServiceLinks: false
-          restartPolicy: OnFailure
+          restartPolicy: "OnFailure"
           volumes:
-          - hostPath:
-              path: /cold-data/postgres-backups
-              type: Directory
-            name: backups
-          - configMap:
-              name: postgres-logical-prune-sh
-            name: postgres-logical-prune-sh
-  schedule: 0 4 * * *
+            - hostPath:
+                path: "/cold-data/postgres-backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "postgres-logical-prune-sh"
+              name: "postgres-logical-prune-sh"
+  schedule: "0 4 * * *"

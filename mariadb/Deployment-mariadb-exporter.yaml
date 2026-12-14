@@ -1,54 +1,54 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: mariadb
-  name: mariadb-exporter
-  namespace: databases
+    app: "mariadb"
+  name: "mariadb-exporter"
+  namespace: "databases"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: mariadb-exporter
+      name: "mariadb-exporter"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: mariadb-exporter
+        name: "mariadb-exporter"
     spec:
       containers:
-      - args:
-        - --config.my-cnf=/etc/mysqld-exporter/my.cnf
-        image: quay.io/prometheus/mysqld-exporter:v0.21.0
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 9104
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: mariadb-exporter
-        ports:
-        - containerPort: 9104
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 9104
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /etc/mysqld-exporter/my.cnf
-          name: mariadb-exporter-my-cnf-sealed-secret
-          subPath: my.cnf
+        - args:
+            - "--config.my-cnf=/etc/mysqld-exporter/my.cnf"
+          image: "quay.io/prometheus/mysqld-exporter:v0.21.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 9104
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "mariadb-exporter"
+          ports:
+            - containerPort: 9104
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 9104
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/etc/mysqld-exporter/my.cnf"
+              name: "mariadb-exporter-my-cnf-sealed-secret"
+              subPath: "my.cnf"
       enableServiceLinks: false
       volumes:
-      - name: mariadb-exporter-my-cnf-sealed-secret
-        secret:
-          secretName: mariadb-exporter-my-cnf-sealed-secret
+        - name: "mariadb-exporter-my-cnf-sealed-secret"
+          secret:
+            secretName: "mariadb-exporter-my-cnf-sealed-secret"

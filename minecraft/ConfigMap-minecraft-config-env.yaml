@@ -1,20 +1,20 @@
-apiVersion: v1
-data:
-  DIFFICULTY: hard
-  EULA: "TRUE"
-  EXISTING_OPS_FILE: SYNCHRONIZE
-  MEMORY: 4G
-  MODRINTH_PROJECTS: squaremap
-  MOTD: §c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la
-  OPS: Duning
-  PAPER_BUILD: "174"
-  PAPER_CHANNEL: experimental
-  TYPE: PAPER
-  USE_AIKAR_FLAGS: "true"
-  VERSION: "26.3"
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: minecraft
-  name: minecraft-config-env
-  namespace: games
+    app: "minecraft"
+  name: "minecraft-config-env"
+  namespace: "games"
+data:
+  EULA: "TRUE"
+  TYPE: "PAPER"
+  VERSION: "26.3"
+  PAPER_BUILD: "174"
+  PAPER_CHANNEL: "experimental"
+  MEMORY: "4G"
+  USE_AIKAR_FLAGS: "true"
+  OPS: "Duning"
+  EXISTING_OPS_FILE: "SYNCHRONIZE"
+  DIFFICULTY: "hard"
+  MOTD: "§c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la"
+  MODRINTH_PROJECTS: "squaremap"

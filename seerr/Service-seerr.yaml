@@ -1,15 +1,15 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   labels:
-    app: seerr
-    name: seerr
-  name: seerr
-  namespace: media
+    name: "seerr"
+    app: "seerr"
+  name: "seerr"
+  namespace: "media"
 spec:
   ports:
-  - name: http
-    port: 5055
-    targetPort: 5055
+    - name: "http"
+      port: 5055
+      targetPort: 5055
   selector:
-    name: seerr
+    name: "seerr"

@@ -1,9 +1,9 @@
-apiVersion: v1
-data:
-  SLSKD_SHARED_DIR: /music
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: slskd
-  name: slskd-config-env
-  namespace: arr
+    app: "slskd"
+  name: "slskd-config-env"
+  namespace: "arr"
+data:
+  SLSKD_SHARED_DIR: "/music"

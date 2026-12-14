@@ -1,4 +1,10 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "minecraft"
+  name: "minecraft-default-conf"
+  namespace: "games"
 data:
   default.conf: |
     server {
@@ -15,9 +21,3 @@ data:
             add_header Cache-Control "no-cache" always;
         }
     }
-kind: ConfigMap
-metadata:
-  labels:
-    app: minecraft
-  name: minecraft-default-conf
-  namespace: games

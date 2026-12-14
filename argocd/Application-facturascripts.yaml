@@ -1,25 +1,25 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: "argoproj.io/v1alpha1"
+kind: "Application"
 metadata:
   finalizers:
-  - resources-finalizer.argocd.argoproj.io
+    - "resources-finalizer.argocd.argoproj.io"
   labels:
-    app: argocd
-  name: facturascripts
-  namespace: argocd
+    app: "argocd"
+  name: "facturascripts"
+  namespace: "argocd"
 spec:
-  destination:
-    namespace: business
-    server: https://kubernetes.default.svc
-  project: default
+  project: "default"
   source:
-    path: facturascripts
-    repoURL: https://github.com/DanielRamosAcosta/nas-k3s.git
-    targetRevision: manifests
+    repoURL: "https://github.com/DanielRamosAcosta/nas-k3s.git"
+    targetRevision: "manifests"
+    path: "facturascripts"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: "business"
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-    - ServerSideApply=true
-    - CreateNamespace=true
+      - "ServerSideApply=true"
+      - "CreateNamespace=true"

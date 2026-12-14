@@ -1,65 +1,65 @@
-apiVersion: apps/v1
-kind: StatefulSet
+apiVersion: "apps/v1"
+kind: "StatefulSet"
 metadata:
   labels:
-    app: mariadb
-  name: mariadb
-  namespace: databases
+    app: "mariadb"
+  name: "mariadb"
+  namespace: "databases"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: mariadb
+      name: "mariadb"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: mariadb
+        name: "mariadb"
     spec:
       containers:
-      - env:
-        - name: PUID
-          value: "1000"
-        - name: PGID
-          value: "1000"
-        - name: MYSQL_ROOT_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: MYSQL_ROOT_PASSWORD
-              name: mariadb-sealed-secret
-        - name: TZ
-          value: Atlantic/Canary
-        image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
-        name: mariadb
-        ports:
-        - containerPort: 3306
-          name: mariadb
-        readinessProbe:
-          exec:
-            command:
-            - mariadb-admin
-            - ping
-            - --silent
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        startupProbe:
-          exec:
-            command:
-            - mariadb-admin
-            - ping
-            - --silent
-          failureThreshold: 30
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
+        - env:
+            - name: "PUID"
+              value: "1000"
+            - name: "PGID"
+              value: "1000"
+            - name: "MYSQL_ROOT_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "MYSQL_ROOT_PASSWORD"
+                  name: "mariadb-sealed-secret"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201"
+          name: "mariadb"
+          ports:
+            - containerPort: 3306
+              name: "mariadb"
+          readinessProbe:
+            exec:
+              command:
+                - "mariadb-admin"
+                - "ping"
+                - "--silent"
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            exec:
+              command:
+                - "mariadb-admin"
+                - "ping"
+                - "--silent"
+            failureThreshold: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/mariadb/data
-          type: DirectoryOrCreate
-        name: config
+        - hostPath:
+            path: "/data/mariadb/data"
+            type: "DirectoryOrCreate"
+          name: "config"

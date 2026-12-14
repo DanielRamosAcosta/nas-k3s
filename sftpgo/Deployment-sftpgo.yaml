@@ -1,86 +1,86 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: sftpgo
-  name: sftpgo
-  namespace: media
+    app: "sftpgo"
+  name: "sftpgo"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: sftpgo
+      name: "sftpgo"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: sftpgo
+        name: "sftpgo"
     spec:
       containers:
-      - env:
-        - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET
-              name: sftpgo-sealed-secret
-        - name: SFTPGO_DATA_PROVIDER__PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: sftpgo-shared-sealed-secret
-        image: docker.io/drakkan/sftpgo:v2.8.0-alpine
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: sftpgo
-        ports:
-        - containerPort: 8080
-          name: http
-        - containerPort: 9219
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            add:
-            - CHOWN
-            - DAC_OVERRIDE
-            - FOWNER
-            drop:
-            - ALL
-          seccompProfile:
-            type: RuntimeDefault
-        volumeMounts:
-        - mountPath: /srv/sftpgo
-          name: sftpgo
-        - mountPath: /etc/sftpgo/sftpgo.json
-          name: sftpgo-sftpgo-json
-          subPath: sftpgo.json
+        - env:
+            - name: "SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET"
+                  name: "sftpgo-sealed-secret"
+            - name: "SFTPGO_DATA_PROVIDER__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "sftpgo-shared-sealed-secret"
+          image: "docker.io/drakkan/sftpgo:v2.8.0-alpine"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "sftpgo"
+          ports:
+            - containerPort: 8080
+              name: "http"
+            - containerPort: 9219
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - "CHOWN"
+                - "DAC_OVERRIDE"
+                - "FOWNER"
+              drop:
+                - "ALL"
+            seccompProfile:
+              type: "RuntimeDefault"
+          volumeMounts:
+            - mountPath: "/srv/sftpgo"
+              name: "sftpgo"
+            - mountPath: "/etc/sftpgo/sftpgo.json"
+              name: "sftpgo-sftpgo-json"
+              subPath: "sftpgo.json"
       enableServiceLinks: false
       securityContext:
         fsGroup: 0
         runAsGroup: 0
         runAsUser: 0
       volumes:
-      - hostPath:
-          path: /cold-data/sftpgo/data
-          type: Directory
-        name: sftpgo
-      - configMap:
-          name: sftpgo-sftpgo-json
-        name: sftpgo-sftpgo-json
+        - hostPath:
+            path: "/cold-data/sftpgo/data"
+            type: "Directory"
+          name: "sftpgo"
+        - configMap:
+            name: "sftpgo-sftpgo-json"
+          name: "sftpgo-sftpgo-json"

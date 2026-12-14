@@ -1,4 +1,13 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    k8s-app: "crowdsec"
+    type: "docker-start-script"
+    version: "v1"
+    app: "crowdsec"
+  name: "crowdsec-docker-start-script-configmap"
+  namespace: "system"
 data:
   docker_start.sh: |-
     #!/bin/bash
@@ -369,13 +378,3 @@ data:
 
     # shellcheck disable=SC2086
     exec crowdsec $ARGS
-kind: ConfigMap
-metadata:
-  labels:
-    app: crowdsec
-    app.kubernetes.io/managed-by: Helmraiser
-    k8s-app: crowdsec
-    type: docker-start-script
-    version: v1
-  name: crowdsec-docker-start-script-configmap
-  namespace: system

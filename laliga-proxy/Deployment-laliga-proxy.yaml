@@ -1,71 +1,71 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: laliga-proxy
-  name: laliga-proxy
-  namespace: arr
+    app: "laliga-proxy"
+  name: "laliga-proxy"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: laliga-proxy
+      name: "laliga-proxy"
   strategy:
-    type: Recreate
+    type: "Recreate"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: laliga-proxy
+        name: "laliga-proxy"
     spec:
       containers:
-      - env:
-        - name: LALIGA_PROXY_HAYAHORA_ISPS
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_HAYAHORA_ISPS
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_HAYAHORA_NETWORKS
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_HAYAHORA_NETWORKS
-              name: laliga-proxy-config-env
-        - name: LALIGA_PROXY_UPSTREAM
-          valueFrom:
-            configMapKeyRef:
-              key: LALIGA_PROXY_UPSTREAM
-              name: laliga-proxy-config-env
-        image: ghcr.io/danielramosacosta/laliga-proxy:main-26782b7
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 9090
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: laliga-proxy
-        ports:
-        - containerPort: 8888
-          name: http-proxy
-        - containerPort: 9090
-          name: health
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 9090
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        resources:
-          limits:
-            cpu: 200m
-            memory: 64Mi
-          requests:
-            cpu: 10m
-            memory: 16Mi
+        - env:
+            - name: "LALIGA_PROXY_HAYAHORA_ISPS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LALIGA_PROXY_HAYAHORA_ISPS"
+                  name: "laliga-proxy-config-env"
+            - name: "LALIGA_PROXY_HAYAHORA_NETWORKS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LALIGA_PROXY_HAYAHORA_NETWORKS"
+                  name: "laliga-proxy-config-env"
+            - name: "LALIGA_PROXY_UPSTREAM"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LALIGA_PROXY_UPSTREAM"
+                  name: "laliga-proxy-config-env"
+          image: "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 9090
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "laliga-proxy"
+          ports:
+            - containerPort: 8888
+              name: "http-proxy"
+            - containerPort: 9090
+              name: "health"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 9090
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "200m"
+              memory: "64Mi"
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
       enableServiceLinks: false

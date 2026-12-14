@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "9959"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "9959"
+    prometheus.io/path: "/metrics"
   labels:
-    app: authelia
-    name: authelia
-  name: authelia
-  namespace: auth
+    name: "authelia"
+    app: "authelia"
+  name: "authelia"
+  namespace: "auth"
 spec:
   ports:
-  - name: http
-    port: 9091
-    targetPort: 9091
+    - name: "http"
+      port: 9091
+      targetPort: 9091
   selector:
-    name: authelia
+    name: "authelia"

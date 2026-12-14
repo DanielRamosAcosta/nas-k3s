@@ -1,4 +1,10 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "couchdb"
+  name: "couchdb-config-ini"
+  namespace: "databases"
 data:
   config.ini: |
     [couchdb]
@@ -18,9 +24,3 @@ data:
     headers = accept, authorization, content-type, origin, referer
     methods = GET, PUT, POST, HEAD, DELETE
     max_age = 3600
-kind: ConfigMap
-metadata:
-  labels:
-    app: couchdb
-  name: couchdb-config-ini
-  namespace: databases

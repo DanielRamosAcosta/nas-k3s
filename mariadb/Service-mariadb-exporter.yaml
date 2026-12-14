@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "9104"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "9104"
+    prometheus.io/path: "/metrics"
   labels:
-    app: mariadb
-    name: mariadb-exporter
-  name: mariadb-exporter
-  namespace: databases
+    name: "mariadb-exporter"
+    app: "mariadb"
+  name: "mariadb-exporter"
+  namespace: "databases"
 spec:
   ports:
-  - name: metrics
-    port: 9104
-    targetPort: 9104
+    - name: "metrics"
+      port: 9104
+      targetPort: 9104
   selector:
-    name: mariadb-exporter
+    name: "mariadb-exporter"

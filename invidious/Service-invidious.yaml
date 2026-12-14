@@ -1,15 +1,15 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   labels:
-    app: invidious
-    name: invidious
-  name: invidious
-  namespace: media
+    name: "invidious"
+    app: "invidious"
+  name: "invidious"
+  namespace: "media"
 spec:
   ports:
-  - name: http
-    port: 3000
-    targetPort: 3000
+    - name: "http"
+      port: 3000
+      targetPort: 3000
   selector:
-    name: invidious
+    name: "invidious"

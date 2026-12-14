@@ -1,22 +1,22 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /prometheus/metrics
-    prometheus.io/port: "8000"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "8000"
+    prometheus.io/path: "/prometheus/metrics"
   labels:
-    app: wger
-    name: wger
-  name: wger
-  namespace: business
+    name: "wger"
+    app: "wger"
+  name: "wger"
+  namespace: "business"
 spec:
   ports:
-  - name: http
-    port: 80
-    targetPort: 80
-  - name: gunicorn
-    port: 8000
-    targetPort: 8000
+    - name: "http"
+      port: 80
+      targetPort: 80
+    - name: "gunicorn"
+      port: 8000
+      targetPort: 8000
   selector:
-    name: wger
+    name: "wger"

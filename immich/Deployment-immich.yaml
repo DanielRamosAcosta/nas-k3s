@@ -1,131 +1,131 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: immich
-  name: immich
-  namespace: media
+    app: "immich"
+  name: "immich"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: immich
+      name: "immich"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: immich
+        name: "immich"
     spec:
       containers:
-      - env:
-        - name: DB_HOSTNAME
-          valueFrom:
-            configMapKeyRef:
-              key: DB_HOSTNAME
-              name: immich-config-env
-        - name: DB_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              key: DB_USERNAME
-              name: immich-config-env
-        - name: IMMICH_CONFIG_FILE
-          valueFrom:
-            configMapKeyRef:
-              key: IMMICH_CONFIG_FILE
-              name: immich-config-env
-        - name: IMMICH_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: IMMICH_HOST
-              name: immich-config-env
-        - name: IMMICH_LOG_FORMAT
-          valueFrom:
-            configMapKeyRef:
-              key: IMMICH_LOG_FORMAT
-              name: immich-config-env
-        - name: IMMICH_TELEMETRY_INCLUDE
-          valueFrom:
-            configMapKeyRef:
-              key: IMMICH_TELEMETRY_INCLUDE
-              name: immich-config-env
-        - name: REDIS_HOSTNAME
-          valueFrom:
-            configMapKeyRef:
-              key: REDIS_HOSTNAME
-              name: immich-config-env
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: immich-shared-sealed-secret
-        image: ghcr.io/immich-app/immich-server:v3.4.2
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/server/ping
-            port: 2283
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: immich
-        ports:
-        - containerPort: 2283
-          name: http
-        - containerPort: 8081
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/server/ping
-            port: 2283
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 30
-          httpGet:
-            path: /api/server/ping
-            port: 2283
-            scheme: HTTP
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /usr/src/app/upload
-          name: upload
-        - mountPath: /app/config/immich.json
-          name: rendered
-          readOnly: true
-          subPath: immich.json
+        - env:
+            - name: "DB_HOSTNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DB_HOSTNAME"
+                  name: "immich-config-env"
+            - name: "DB_USERNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DB_USERNAME"
+                  name: "immich-config-env"
+            - name: "IMMICH_CONFIG_FILE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "IMMICH_CONFIG_FILE"
+                  name: "immich-config-env"
+            - name: "IMMICH_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "IMMICH_HOST"
+                  name: "immich-config-env"
+            - name: "IMMICH_LOG_FORMAT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "IMMICH_LOG_FORMAT"
+                  name: "immich-config-env"
+            - name: "IMMICH_TELEMETRY_INCLUDE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "IMMICH_TELEMETRY_INCLUDE"
+                  name: "immich-config-env"
+            - name: "REDIS_HOSTNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_HOSTNAME"
+                  name: "immich-config-env"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "immich-shared-sealed-secret"
+          image: "ghcr.io/immich-app/immich-server:v3.4.2"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/server/ping"
+              port: 2283
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "immich"
+          ports:
+            - containerPort: 2283
+              name: "http"
+            - containerPort: 8081
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/server/ping"
+              port: 2283
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: "/api/server/ping"
+              port: 2283
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/usr/src/app/upload"
+              name: "upload"
+            - mountPath: "/app/config/immich.json"
+              name: "rendered"
+              readOnly: true
+              subPath: "immich.json"
       enableServiceLinks: false
       initContainers:
-      - command:
-        - sh
-        - -c
-        - envsubst < /templates/immich.json > /output/immich.json
-        env:
-        - name: OAUTH_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: OAUTH_CLIENT_SECRET
-              name: immich-sealed-secret
-        image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        name: render-config
-        volumeMounts:
-        - mountPath: /templates/immich.json
-          name: immich-immich-json
-          subPath: immich.json
-        - mountPath: /output
-          name: rendered
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/immich.json > /output/immich.json"
+          env:
+            - name: "OAUTH_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "OAUTH_CLIENT_SECRET"
+                  name: "immich-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          volumeMounts:
+            - mountPath: "/templates/immich.json"
+              name: "immich-immich-json"
+              subPath: "immich.json"
+            - mountPath: "/output"
+              name: "rendered"
       volumes:
-      - hostPath:
-          path: /cold-data/immich/upload
-          type: Directory
-        name: upload
-      - emptyDir: {}
-        name: rendered
-      - configMap:
-          name: immich-immich-json
-        name: immich-immich-json
+        - hostPath:
+            path: "/cold-data/immich/upload"
+            type: "Directory"
+          name: "upload"
+        - emptyDir: {}
+          name: "rendered"
+        - configMap:
+            name: "immich-immich-json"
+          name: "immich-immich-json"

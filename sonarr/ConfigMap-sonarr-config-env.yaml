@@ -1,10 +1,10 @@
-apiVersion: v1
-data:
-  PGID: "100"
-  SONARR__LOG__CONSOLEFORMAT: Clef
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: sonarr
-  name: sonarr-config-env
-  namespace: arr
+    app: "sonarr"
+  name: "sonarr-config-env"
+  namespace: "arr"
+data:
+  PGID: "100"
+  SONARR__LOG__CONSOLEFORMAT: "Clef"

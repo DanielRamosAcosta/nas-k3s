@@ -1,44 +1,43 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "immich"
+  name: "immich-immich-json"
+  namespace: "media"
 data:
   immich.json: |
     {
-        "$schema": "./immich.config.schema.json",
-        "backup": {
-            "database": {
-                "enabled": false
-            }
-        },
-        "storageTemplate": {
-            "enabled": true
-        },
-        "passwordLogin": {
-            "enabled": false
-        },
-        "oauth": {
-            "enabled": true,
-            "buttonText": "Iniciar Sesión",
-            "issuerUrl": "https://auth.danielramos.me/.well-known/openid-configuration",
-            "clientId": "immich",
-            "clientSecret": "${OAUTH_CLIENT_SECRET}"
-        },
-        "notifications": {
-            "smtp": {
-                "enabled": true,
-                "from": "NAS <nas@mail.danielramos.me>",
-                "replyTo": "nas@mail.danielramos.me",
-                "transport": {
-                    "host": "smtp-relay.system.svc.cluster.local",
-                    "ignoreCert": true
-                }
-            }
-        },
-        "server": {
-            "externalDomain": "https://photos.danielramos.me"
+      "backup" : {
+        "database" : {
+          "enabled" : false
         }
+      },
+      "storageTemplate" : {
+        "enabled" : true
+      },
+      "passwordLogin" : {
+        "enabled" : false
+      },
+      "oauth" : {
+        "enabled" : true,
+        "buttonText" : "Iniciar Sesión",
+        "issuerUrl" : "https://auth.danielramos.me/.well-known/openid-configuration",
+        "clientId" : "immich",
+        "clientSecret" : "${OAUTH_CLIENT_SECRET}"
+      },
+      "notifications" : {
+        "smtp" : {
+          "enabled" : true,
+          "from" : "NAS <nas@mail.danielramos.me>",
+          "replyTo" : "nas@mail.danielramos.me",
+          "transport" : {
+            "host" : "smtp-relay.system.svc.cluster.local",
+            "ignoreCert" : true
+          }
+        }
+      },
+      "server" : {
+        "externalDomain" : "https://photos.danielramos.me"
+      }
     }
-kind: ConfigMap
-metadata:
-  labels:
-    app: immich
-  name: immich-immich-json
-  namespace: media

@@ -1,120 +1,120 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: matrix
-  name: matrix-synapse
-  namespace: communications
+    app: "matrix"
+  name: "matrix-synapse"
+  namespace: "communications"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: matrix-synapse
+      name: "matrix-synapse"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: matrix-synapse
+        name: "matrix-synapse"
     spec:
       containers:
-      - env:
-        - name: SYNAPSE_CONFIG_PATH
-          value: /config/homeserver.yaml
-        - name: PGPASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: matrix-synapse-shared-sealed-secret
-        image: ghcr.io/element-hq/synapse:v1.166.0
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /_matrix/client/versions
-            port: 8008
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: matrix-synapse
-        ports:
-        - containerPort: 8008
-          name: http
-        - containerPort: 9090
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /_matrix/client/versions
-            port: 8008
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 30
-          httpGet:
-            path: /_matrix/client/versions
-            port: 8008
-            scheme: HTTP
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config/homeserver.yaml
-          name: matrix-homeserver-yaml
-          subPath: homeserver.yaml
-        - mountPath: /secrets
-          name: matrix-synapse-sealed-secret
-        - mountPath: /keys/signing.key
-          name: matrix-signing-key-sealed-secret
-          subPath: signing.key
-        - mountPath: /appservice/registration.yaml
-          name: rendered
-          readOnly: true
-          subPath: registration.yaml
-        - mountPath: /media
-          name: media
+        - env:
+            - name: "SYNAPSE_CONFIG_PATH"
+              value: "/config/homeserver.yaml"
+            - name: "PGPASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "matrix-synapse-shared-sealed-secret"
+          image: "ghcr.io/element-hq/synapse:v1.166.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/_matrix/client/versions"
+              port: 8008
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "matrix-synapse"
+          ports:
+            - containerPort: 8008
+              name: "http"
+            - containerPort: 9090
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/_matrix/client/versions"
+              port: 8008
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: "/_matrix/client/versions"
+              port: 8008
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config/homeserver.yaml"
+              name: "matrix-homeserver-yaml"
+              subPath: "homeserver.yaml"
+            - mountPath: "/secrets"
+              name: "matrix-synapse-sealed-secret"
+            - mountPath: "/keys/signing.key"
+              name: "matrix-signing-key-sealed-secret"
+              subPath: "signing.key"
+            - mountPath: "/appservice/registration.yaml"
+              name: "rendered"
+              readOnly: true
+              subPath: "registration.yaml"
+            - mountPath: "/media"
+              name: "media"
       enableServiceLinks: false
       initContainers:
-      - command:
-        - sh
-        - -c
-        - envsubst < /templates/registration.yaml > /output/registration.yaml
-        env:
-        - name: AS_TOKEN
-          valueFrom:
-            secretKeyRef:
-              key: AS_TOKEN
-              name: matrix-whatsapp-appservice-sealed-secret
-        - name: HS_TOKEN
-          valueFrom:
-            secretKeyRef:
-              key: HS_TOKEN
-              name: matrix-whatsapp-appservice-sealed-secret
-        image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        name: render-config
-        volumeMounts:
-        - mountPath: /templates/registration.yaml
-          name: matrix-registration-yaml
-          subPath: registration.yaml
-        - mountPath: /output
-          name: rendered
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/registration.yaml > /output/registration.yaml"
+          env:
+            - name: "AS_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "AS_TOKEN"
+                  name: "matrix-whatsapp-appservice-sealed-secret"
+            - name: "HS_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "HS_TOKEN"
+                  name: "matrix-whatsapp-appservice-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          volumeMounts:
+            - mountPath: "/templates/registration.yaml"
+              name: "matrix-registration-yaml"
+              subPath: "registration.yaml"
+            - mountPath: "/output"
+              name: "rendered"
       volumes:
-      - configMap:
-          name: matrix-homeserver-yaml
-        name: matrix-homeserver-yaml
-      - name: matrix-synapse-sealed-secret
-        secret:
-          secretName: matrix-synapse-sealed-secret
-      - name: matrix-signing-key-sealed-secret
-        secret:
-          secretName: matrix-signing-key-sealed-secret
-      - emptyDir: {}
-        name: rendered
-      - hostPath:
-          path: /cold-data/synapse/media
-          type: Directory
-        name: media
-      - configMap:
-          name: matrix-registration-yaml
-        name: matrix-registration-yaml
+        - configMap:
+            name: "matrix-homeserver-yaml"
+          name: "matrix-homeserver-yaml"
+        - name: "matrix-synapse-sealed-secret"
+          secret:
+            secretName: "matrix-synapse-sealed-secret"
+        - name: "matrix-signing-key-sealed-secret"
+          secret:
+            secretName: "matrix-signing-key-sealed-secret"
+        - emptyDir: {}
+          name: "rendered"
+        - hostPath:
+            path: "/cold-data/synapse/media"
+            type: "Directory"
+          name: "media"
+        - configMap:
+            name: "matrix-registration-yaml"
+          name: "matrix-registration-yaml"

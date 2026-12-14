@@ -1,11 +1,11 @@
-apiVersion: v1
-data:
-  ND_BASEURL: https://music.danielramos.me
-  ND_ENABLETRANSCODINGCONFIG: "true"
-  ND_PROMETHEUS_ENABLED: "true"
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: navidrome
-  name: navidrome-config-env
-  namespace: media
+    app: "navidrome"
+  name: "navidrome-config-env"
+  namespace: "media"
+data:
+  ND_BASEURL: "https://music.danielramos.me"
+  ND_ENABLETRANSCODINGCONFIG: "true"
+  ND_PROMETHEUS_ENABLED: "true"

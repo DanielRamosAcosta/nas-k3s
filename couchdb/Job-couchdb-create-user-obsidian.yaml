@@ -1,50 +1,50 @@
-apiVersion: batch/v1
-kind: Job
+apiVersion: "batch/v1"
+kind: "Job"
 metadata:
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true,Force=true
+    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
-    app: couchdb
-  name: couchdb-create-user-obsidian
-  namespace: databases
+    app: "couchdb"
+  name: "couchdb-create-user-obsidian"
+  namespace: "databases"
 spec:
   template:
     spec:
       containers:
-      - command:
-        - /bin/sh
-        - /mnt/scripts/create-user.sh
-        env:
-        - name: USER_NAME
-          value: obsidian
-        - name: DB_NAME
-          value: obsidian-vault
-        - name: COUCHDB_HOST
-          value: http://couchdb:5984
-        - name: USER_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: couchdb-create-user-obsidian-sealed-secret
-        - name: COUCHDB_USER
-          valueFrom:
-            secretKeyRef:
-              key: COUCHDB_USER
-              name: couchdb-sealed-secret
-        - name: COUCHDB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: COUCHDB_PASSWORD
-              name: couchdb-sealed-secret
-        image: docker.io/curlimages/curl:8.23.0
-        name: create-user-obsidian
-        volumeMounts:
-        - mountPath: /mnt/scripts/create-user.sh
-          name: couchdb-create-user-sh
-          subPath: create-user.sh
+        - command:
+            - "/bin/sh"
+            - "/mnt/scripts/create-user.sh"
+          env:
+            - name: "USER_NAME"
+              value: "obsidian"
+            - name: "DB_NAME"
+              value: "obsidian-vault"
+            - name: "COUCHDB_HOST"
+              value: "http://couchdb:5984"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "couchdb-create-user-obsidian-sealed-secret"
+            - name: "COUCHDB_USER"
+              valueFrom:
+                secretKeyRef:
+                  key: "COUCHDB_USER"
+                  name: "couchdb-sealed-secret"
+            - name: "COUCHDB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "COUCHDB_PASSWORD"
+                  name: "couchdb-sealed-secret"
+          image: "docker.io/curlimages/curl:8.23.0"
+          name: "create-user-obsidian"
+          volumeMounts:
+            - mountPath: "/mnt/scripts/create-user.sh"
+              name: "couchdb-create-user-sh"
+              subPath: "create-user.sh"
       enableServiceLinks: false
-      restartPolicy: OnFailure
+      restartPolicy: "OnFailure"
       volumes:
-      - configMap:
-          name: couchdb-create-user-sh
-        name: couchdb-create-user-sh
+        - configMap:
+            name: "couchdb-create-user-sh"
+          name: "couchdb-create-user-sh"

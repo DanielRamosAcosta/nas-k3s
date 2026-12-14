@@ -1,92 +1,92 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: matrix
-  name: matrix-mautrix-whatsapp
-  namespace: communications
+    app: "matrix"
+  name: "matrix-mautrix-whatsapp"
+  namespace: "communications"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: matrix-mautrix-whatsapp
+      name: "matrix-mautrix-whatsapp"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: matrix-mautrix-whatsapp
+        name: "matrix-mautrix-whatsapp"
     spec:
       containers:
-      - command:
-        - /usr/bin/mautrix-whatsapp
-        - -n
-        image: dock.mau.dev/mautrix/whatsapp:v0.2611.0
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 29318
-          timeoutSeconds: 5
-        name: matrix-mautrix-whatsapp
-        ports:
-        - containerPort: 29318
-          name: appservice
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 29318
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /data/config.yaml
-          name: rendered
-          readOnly: true
-          subPath: config.yaml
+        - command:
+            - "/usr/bin/mautrix-whatsapp"
+            - "-n"
+          image: "dock.mau.dev/mautrix/whatsapp:v0.2611.0"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 29318
+            timeoutSeconds: 5
+          name: "matrix-mautrix-whatsapp"
+          ports:
+            - containerPort: 29318
+              name: "appservice"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 29318
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/data/config.yaml"
+              name: "rendered"
+              readOnly: true
+              subPath: "config.yaml"
       enableServiceLinks: false
       initContainers:
-      - command:
-        - sh
-        - -c
-        - envsubst < /templates/config.yaml > /output/config.yaml
-        env:
-        - name: PICKLE_KEY
-          valueFrom:
-            secretKeyRef:
-              key: PICKLE_KEY
-              name: matrix-mautrix-whatsapp-sealed-secret
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: matrix-mautrix-whatsapp-shared-sealed-secret
-        - name: AS_TOKEN
-          valueFrom:
-            secretKeyRef:
-              key: AS_TOKEN
-              name: matrix-whatsapp-appservice-sealed-secret
-        - name: HS_TOKEN
-          valueFrom:
-            secretKeyRef:
-              key: HS_TOKEN
-              name: matrix-whatsapp-appservice-sealed-secret
-        image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        name: render-config
-        volumeMounts:
-        - mountPath: /templates/config.yaml
-          name: matrix-config-yaml
-          subPath: config.yaml
-        - mountPath: /output
-          name: rendered
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/config.yaml > /output/config.yaml"
+          env:
+            - name: "PICKLE_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "PICKLE_KEY"
+                  name: "matrix-mautrix-whatsapp-sealed-secret"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "matrix-mautrix-whatsapp-shared-sealed-secret"
+            - name: "AS_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "AS_TOKEN"
+                  name: "matrix-whatsapp-appservice-sealed-secret"
+            - name: "HS_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "HS_TOKEN"
+                  name: "matrix-whatsapp-appservice-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          volumeMounts:
+            - mountPath: "/templates/config.yaml"
+              name: "matrix-config-yaml"
+              subPath: "config.yaml"
+            - mountPath: "/output"
+              name: "rendered"
       securityContext:
         fsGroup: 1337
         runAsGroup: 1337
         runAsUser: 1337
       volumes:
-      - emptyDir: {}
-        name: rendered
-      - configMap:
-          name: matrix-config-yaml
-        name: matrix-config-yaml
+        - emptyDir: {}
+          name: "rendered"
+        - configMap:
+            name: "matrix-config-yaml"
+          name: "matrix-config-yaml"

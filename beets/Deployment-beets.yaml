@@ -1,82 +1,82 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: beets
-  name: beets
-  namespace: media
+    app: "beets"
+  name: "beets"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: beets
+      name: "beets"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: beets
+        name: "beets"
     spec:
       containers:
-      - env:
-        - name: PGID
-          valueFrom:
-            configMapKeyRef:
-              key: PGID
-              name: beets-config-env
-        - name: PUID
-          valueFrom:
-            configMapKeyRef:
-              key: PUID
-              name: beets-config-env
-        - name: UMASK
-          valueFrom:
-            configMapKeyRef:
-              key: UMASK
-              name: beets-config-env
-        - name: TZ
-          value: Atlantic/Canary
-        image: lscr.io/linuxserver/beets:2.6.1-ls311
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 8337
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: beets
-        ports:
-        - containerPort: 8337
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 8337
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /music
-          name: music
-        - mountPath: /config/config.yaml
-          name: beets-config-yaml
-          subPath: config.yaml
+        - env:
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "beets-config-env"
+            - name: "PUID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PUID"
+                  name: "beets-config-env"
+            - name: "UMASK"
+              valueFrom:
+                configMapKeyRef:
+                  key: "UMASK"
+                  name: "beets-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "lscr.io/linuxserver/beets:2.6.1-ls311"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8337
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "beets"
+          ports:
+            - containerPort: 8337
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8337
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/music"
+              name: "music"
+            - mountPath: "/config/config.yaml"
+              name: "beets-config-yaml"
+              subPath: "config.yaml"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/beets/data
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /cold-data/media/music/library/all
-          type: Directory
-        name: music
-      - configMap:
-          name: beets-config-yaml
-        name: beets-config-yaml
+        - hostPath:
+            path: "/data/beets/data"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/media/music/library/all"
+            type: "Directory"
+          name: "music"
+        - configMap:
+            name: "beets-config-yaml"
+          name: "beets-config-yaml"

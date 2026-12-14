@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "9633"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "9633"
+    prometheus.io/path: "/metrics"
   labels:
-    app: smartctl-exporter
-    name: smartctl-exporter
-  name: smartctl-exporter
-  namespace: monitoring
+    name: "smartctl-exporter"
+    app: "smartctl-exporter"
+  name: "smartctl-exporter"
+  namespace: "monitoring"
 spec:
   ports:
-  - name: metrics
-    port: 9633
-    targetPort: 9633
+    - name: "metrics"
+      port: 9633
+      targetPort: 9633
   selector:
-    name: smartctl-exporter
+    name: "smartctl-exporter"

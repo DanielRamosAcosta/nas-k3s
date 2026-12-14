@@ -1,66 +1,66 @@
-apiVersion: apps/v1
-kind: StatefulSet
+apiVersion: "apps/v1"
+kind: "StatefulSet"
 metadata:
   labels:
-    app: loki
-  name: loki
-  namespace: monitoring
+    app: "loki"
+  name: "loki"
+  namespace: "monitoring"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: loki
+      name: "loki"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: loki
+        name: "loki"
     spec:
       containers:
-      - image: docker.io/grafana/loki:3.7.11
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /ready
-            port: 3100
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: loki
-        ports:
-        - containerPort: 3100
-          name: loki
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /ready
-            port: 3100
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 30
-          httpGet:
-            path: /ready
-            port: 3100
-            scheme: HTTP
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /var/lib/loki
-          name: loki
-        - mountPath: /etc/loki/local-config.yaml
-          name: loki-local-config-yaml
-          subPath: local-config.yaml
+        - image: "docker.io/grafana/loki:3.7.11"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/ready"
+              port: 3100
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "loki"
+          ports:
+            - containerPort: 3100
+              name: "loki"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/ready"
+              port: 3100
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: "/ready"
+              port: 3100
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/var/lib/loki"
+              name: "loki"
+            - mountPath: "/etc/loki/local-config.yaml"
+              name: "loki-local-config-yaml"
+              subPath: "local-config.yaml"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/loki/data
-          type: DirectoryOrCreate
-        name: loki
-      - configMap:
-          name: loki-local-config-yaml
-        name: loki-local-config-yaml
+        - hostPath:
+            path: "/data/loki/data"
+            type: "DirectoryOrCreate"
+          name: "loki"
+        - configMap:
+            name: "loki-local-config-yaml"
+          name: "loki-local-config-yaml"

@@ -1,12 +1,12 @@
-apiVersion: v1
-data:
-  DATABASE_HOST: mariadb.databases.svc.cluster.local
-  DATABASE_NAME: grimmory
-  DATABASE_USERNAME: grimmory
-  LOGGING_CONFIG: /config/logback-spring.xml
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: grimmory
-  name: grimmory-config-env
-  namespace: media
+    app: "grimmory"
+  name: "grimmory-config-env"
+  namespace: "media"
+data:
+  DATABASE_HOST: "mariadb.databases.svc.cluster.local"
+  DATABASE_NAME: "grimmory"
+  DATABASE_USERNAME: "grimmory"
+  LOGGING_CONFIG: "/config/logback-spring.xml"

@@ -1,84 +1,84 @@
-apiVersion: batch/v1
-kind: CronJob
+apiVersion: "batch/v1"
+kind: "CronJob"
 metadata:
   labels:
-    app: minecraft
-  name: minecraft-backup
-  namespace: games
+    app: "minecraft"
+  name: "minecraft-backup"
+  namespace: "games"
 spec:
-  concurrencyPolicy: Forbid
+  concurrencyPolicy: "Forbid"
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       template:
         metadata:
           labels:
-            name: minecraft-backup
+            name: "minecraft-backup"
         spec:
           containers:
-          - args:
-            - now
-            env:
-            - name: BACKUP_METHOD
-              valueFrom:
-                configMapKeyRef:
-                  key: BACKUP_METHOD
-                  name: minecraft-backup-config-env
-            - name: BACKUP_NAME
-              valueFrom:
-                configMapKeyRef:
-                  key: BACKUP_NAME
-                  name: minecraft-backup-config-env
-            - name: PRUNE_RESTIC_RETENTION
-              valueFrom:
-                configMapKeyRef:
-                  key: PRUNE_RESTIC_RETENTION
-                  name: minecraft-backup-config-env
-            - name: RCON_HOST
-              valueFrom:
-                configMapKeyRef:
-                  key: RCON_HOST
-                  name: minecraft-backup-config-env
-            - name: RESTIC_HOST
-              valueFrom:
-                configMapKeyRef:
-                  key: RESTIC_HOST
-                  name: minecraft-backup-config-env
-            - name: RESTIC_REPOSITORY
-              valueFrom:
-                configMapKeyRef:
-                  key: RESTIC_REPOSITORY
-                  name: minecraft-backup-config-env
-            - name: RESTIC_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: RESTIC_PASSWORD
-                  name: minecraft-restic-sealed-secret
-            - name: RCON_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: RCON_PASSWORD
-                  name: minecraft-rcon-sealed-secret
-            image: docker.io/itzg/mc-backup:2026.11.2
-            name: backup
-            volumeMounts:
-            - mountPath: /data
-              name: data
-              readOnly: true
-            - mountPath: /backups
-              name: backups
+            - args:
+                - "now"
+              env:
+                - name: "BACKUP_METHOD"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "BACKUP_METHOD"
+                      name: "minecraft-backup-config-env"
+                - name: "BACKUP_NAME"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "BACKUP_NAME"
+                      name: "minecraft-backup-config-env"
+                - name: "PRUNE_RESTIC_RETENTION"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "PRUNE_RESTIC_RETENTION"
+                      name: "minecraft-backup-config-env"
+                - name: "RCON_HOST"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "RCON_HOST"
+                      name: "minecraft-backup-config-env"
+                - name: "RESTIC_HOST"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "RESTIC_HOST"
+                      name: "minecraft-backup-config-env"
+                - name: "RESTIC_REPOSITORY"
+                  valueFrom:
+                    configMapKeyRef:
+                      key: "RESTIC_REPOSITORY"
+                      name: "minecraft-backup-config-env"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "minecraft-restic-sealed-secret"
+                - name: "RCON_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RCON_PASSWORD"
+                      name: "minecraft-rcon-sealed-secret"
+              image: "docker.io/itzg/mc-backup:2026.11.2"
+              name: "backup"
+              volumeMounts:
+                - mountPath: "/data"
+                  name: "data"
+                  readOnly: true
+                - mountPath: "/backups"
+                  name: "backups"
           enableServiceLinks: false
-          restartPolicy: OnFailure
+          restartPolicy: "OnFailure"
           securityContext:
             runAsGroup: 1000
             runAsUser: 1000
           volumes:
-          - hostPath:
-              path: /data/minecraft
-              type: DirectoryOrCreate
-            name: data
-          - hostPath:
-              path: /cold-data/minecraft
-              type: Directory
-            name: backups
-  schedule: 0 5 * * *
+            - hostPath:
+                path: "/data/minecraft"
+                type: "DirectoryOrCreate"
+              name: "data"
+            - hostPath:
+                path: "/cold-data/minecraft"
+                type: "Directory"
+              name: "backups"
+  schedule: "0 5 * * *"

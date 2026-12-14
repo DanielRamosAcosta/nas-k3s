@@ -1,4 +1,10 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "crowdsec"
+  name: "crowdsec-config-local"
+  namespace: "system"
 data:
   config.yaml.local: |
     api:
@@ -7,29 +13,20 @@ data:
           enabled: true
           token: "${REGISTRATION_TOKEN}"
           allowed_ranges:
-            - "127.0.0.1/32"
-            - "10.0.0.0/8"
-            - "172.16.0.0/12"
-            - "192.168.0.0/16"
+          - "127.0.0.1/32"
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.168.0.0/16"
     db_config:
-      type:     postgresql
-      user:     crowdsec
-      password: ${DB_PASSWORD}
-      db_name:  crowdsec
-      host:     postgres.databases.svc.cluster.local
-      port:     5432
-      sslmode:  disable
-      # Every new agent pod and every new Traefik pod IP registers a new machine/bouncer;
-      # without this the old ones pile up forever.
+      type: "postgresql"
+      user: "crowdsec"
+      password: "${DB_PASSWORD}"
+      db_name: "crowdsec"
+      host: "postgres.databases.svc.cluster.local"
+      port: 5432
+      sslmode: "disable"
       flush:
         agents_autodelete:
-          login_password: 7d
+          login_password: "7d"
         bouncers_autodelete:
-          api_key: 7d
-kind: ConfigMap
-metadata:
-  labels:
-    app: crowdsec
-    app.kubernetes.io/managed-by: Helmraiser
-  name: crowdsec-config-local
-  namespace: system
+          api_key: "7d"

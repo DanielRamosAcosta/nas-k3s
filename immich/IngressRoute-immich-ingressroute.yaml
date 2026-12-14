@@ -1,31 +1,31 @@
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
+apiVersion: "traefik.io/v1alpha1"
+kind: "IngressRoute"
 metadata:
   labels:
-    app: immich
-  name: immich-ingressroute
-  namespace: media
+    app: "immich"
+  name: "immich-ingressroute"
+  namespace: "media"
 spec:
   entryPoints:
-  - websecure
+    - "websecure"
   routes:
-  - kind: Rule
-    match: Host(`photos.danielramos.me`)
-    middlewares:
-    - name: immich-geoblock-es-cu
-    - name: immich-crowdsec-bouncer
-    services:
-    - name: immich
-      port: 2283
-  - kind: Rule
-    match: Host(`photos.danielramos.me`) && PathPrefix(`/api/auth`)
-    middlewares:
-    - name: immich-geoblock-es-cu
-    - name: immich-crowdsec-bouncer
-    - name: immich-auth-ratelimit
-    services:
-    - name: immich
-      port: 2283
+    - match: "Host(`photos.danielramos.me`)"
+      kind: "Rule"
+      services:
+        - name: "immich"
+          port: 2283
+      middlewares:
+        - name: "immich-geoblock-es-cu"
+        - name: "immich-crowdsec-bouncer"
+    - match: "Host(`photos.danielramos.me`) && PathPrefix(`/api/auth`)"
+      kind: "Rule"
+      services:
+        - name: "immich"
+          port: 2283
+      middlewares:
+        - name: "immich-geoblock-es-cu"
+        - name: "immich-crowdsec-bouncer"
+        - name: "immich-auth-ratelimit"
   tls:
     store:
-      name: default
+      name: "default"

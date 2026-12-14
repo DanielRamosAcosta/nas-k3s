@@ -1,4 +1,10 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "wger"
+  name: "wger-wger-sso-adapter-py"
+  namespace: "business"
 data:
   wger_sso_adapter.py: |
     from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
@@ -16,9 +22,3 @@ data:
 
         def is_open_for_signup(self, request, sociallogin):
             return True
-kind: ConfigMap
-metadata:
-  labels:
-    app: wger
-  name: wger-wger-sso-adapter-py
-  namespace: business

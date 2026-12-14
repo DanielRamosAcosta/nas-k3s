@@ -1,68 +1,68 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: norznab
-  name: norznab
-  namespace: arr
+    app: "norznab"
+  name: "norznab"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: norznab
+      name: "norznab"
   strategy:
-    type: Recreate
+    type: "Recreate"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: norznab
+        name: "norznab"
     spec:
       containers:
-      - env:
-        - name: TMDB_API_KEY
-          valueFrom:
-            secretKeyRef:
-              key: TMDB_API_KEY
-              name: norznab-sealed-secret
-        - name: DON_TORRENT_BASE_URL
-          valueFrom:
-            configMapKeyRef:
-              key: DON_TORRENT_BASE_URL
-              name: norznab-config-env
-        - name: FALLBACK_PROXY_URL
-          valueFrom:
-            configMapKeyRef:
-              key: FALLBACK_PROXY_URL
-              name: norznab-config-env
-        - name: REDIS_URL
-          valueFrom:
-            configMapKeyRef:
-              key: REDIS_URL
-              name: norznab-config-env
-        - name: ROUTE_ADVISOR_URL
-          valueFrom:
-            configMapKeyRef:
-              key: ROUTE_ADVISOR_URL
-              name: norznab-config-env
-        image: ghcr.io/danielramosacosta/norznab:main-26acf44
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 3000
-          timeoutSeconds: 5
-        name: norznab
-        ports:
-        - containerPort: 3000
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 3000
-          timeoutSeconds: 5
+        - env:
+            - name: "TMDB_API_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "TMDB_API_KEY"
+                  name: "norznab-sealed-secret"
+            - name: "DON_TORRENT_BASE_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DON_TORRENT_BASE_URL"
+                  name: "norznab-config-env"
+            - name: "FALLBACK_PROXY_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "FALLBACK_PROXY_URL"
+                  name: "norznab-config-env"
+            - name: "REDIS_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_URL"
+                  name: "norznab-config-env"
+            - name: "ROUTE_ADVISOR_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ROUTE_ADVISOR_URL"
+                  name: "norznab-config-env"
+          image: "ghcr.io/danielramosacosta/norznab:main-26acf44"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 5
+          name: "norznab"
+          ports:
+            - containerPort: 3000
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 5
       enableServiceLinks: false

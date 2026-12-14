@@ -1,11 +1,11 @@
-apiVersion: v1
-data:
-  LALIGA_PROXY_HAYAHORA_ISPS: Vodafone
-  LALIGA_PROXY_HAYAHORA_NETWORKS: 188.114.96.0/23
-  LALIGA_PROXY_UPSTREAM: gluetun.system.svc.cluster.local:8888
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: laliga-proxy
-  name: laliga-proxy-config-env
-  namespace: arr
+    app: "laliga-proxy"
+  name: "laliga-proxy-config-env"
+  namespace: "arr"
+data:
+  LALIGA_PROXY_HAYAHORA_ISPS: "Vodafone"
+  LALIGA_PROXY_HAYAHORA_NETWORKS: "188.114.96.0/23"
+  LALIGA_PROXY_UPSTREAM: "gluetun.system.svc.cluster.local:8888"

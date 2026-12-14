@@ -1,10 +1,10 @@
-apiVersion: v1
-data:
-  PGID: "100"
-  PROWLARR__LOG__CONSOLEFORMAT: Clef
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: prowlarr
-  name: prowlarr-config-env
-  namespace: arr
+    app: "prowlarr"
+  name: "prowlarr-config-env"
+  namespace: "arr"
+data:
+  PGID: "100"
+  PROWLARR__LOG__CONSOLEFORMAT: "Clef"

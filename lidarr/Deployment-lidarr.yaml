@@ -1,77 +1,77 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: lidarr
-  name: lidarr
-  namespace: arr
+    app: "lidarr"
+  name: "lidarr"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: lidarr
+      name: "lidarr"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: lidarr
+        name: "lidarr"
     spec:
       containers:
-      - env:
-        - name: LIDARR__LOG__CONSOLEFORMAT
-          valueFrom:
-            configMapKeyRef:
-              key: LIDARR__LOG__CONSOLEFORMAT
-              name: lidarr-config-env
-        - name: PGID
-          valueFrom:
-            configMapKeyRef:
-              key: PGID
-              name: lidarr-config-env
-        - name: TZ
-          value: Atlantic/Canary
-        image: ghcr.io/hotio/lidarr:release-3.1.6.5079
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            httpHeaders:
-            - name: Host
-              value: localhost
-            path: /ping
-            port: 8686
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: lidarr
-        ports:
-        - containerPort: 8686
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            httpHeaders:
-            - name: Host
-              value: localhost
-            path: /ping
-            port: 8686
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /data
-          name: data
+        - env:
+            - name: "LIDARR__LOG__CONSOLEFORMAT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__LOG__CONSOLEFORMAT"
+                  name: "lidarr-config-env"
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "lidarr-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/hotio/lidarr:release-3.1.6.5079"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
+              path: "/ping"
+              port: 8686
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "lidarr"
+          ports:
+            - containerPort: 8686
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
+              path: "/ping"
+              port: 8686
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/data"
+              name: "data"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/arr/lidarr
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /cold-data/media
-          type: Directory
-        name: data
+        - hostPath:
+            path: "/data/arr/lidarr"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/media"
+            type: "Directory"
+          name: "data"

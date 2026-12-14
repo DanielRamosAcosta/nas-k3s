@@ -1,82 +1,82 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: jellyfin
-  name: jellyfin
-  namespace: media
+    app: "jellyfin"
+  name: "jellyfin"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: jellyfin
+      name: "jellyfin"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: jellyfin
+        name: "jellyfin"
     spec:
       containers:
-      - env:
-        - name: JELLYFIN_PublishedServerUrl
-          valueFrom:
-            configMapKeyRef:
-              key: JELLYFIN_PublishedServerUrl
-              name: jellyfin-config-env
-        image: docker.io/jellyfin/jellyfin:10.11.11
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /health
-            port: 8096
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: jellyfin
-        ports:
-        - containerPort: 8096
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /health
-            port: 8096
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        resources:
-          limits:
-            squat.ai/dri: "1"
-        startupProbe:
-          failureThreshold: 30
-          httpGet:
-            path: /health
-            port: 8096
-            scheme: HTTP
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /cache
-          name: cache
-        - mountPath: /media
-          name: media
-          readOnly: true
+        - env:
+            - name: "JELLYFIN_PublishedServerUrl"
+              valueFrom:
+                configMapKeyRef:
+                  key: "JELLYFIN_PublishedServerUrl"
+                  name: "jellyfin-config-env"
+          image: "docker.io/jellyfin/jellyfin:10.11.11"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/health"
+              port: 8096
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "jellyfin"
+          ports:
+            - containerPort: 8096
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/health"
+              port: 8096
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              squat.ai/dri: "1"
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: "/health"
+              port: 8096
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/cache"
+              name: "cache"
+            - mountPath: "/media"
+              name: "media"
+              readOnly: true
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/jellyfin/config
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /data/jellyfin/cache
-          type: DirectoryOrCreate
-        name: cache
-      - hostPath:
-          path: /cold-data/media
-          type: Directory
-        name: media
+        - hostPath:
+            path: "/data/jellyfin/config"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/data/jellyfin/cache"
+            type: "DirectoryOrCreate"
+          name: "cache"
+        - hostPath:
+            path: "/cold-data/media"
+            type: "Directory"
+          name: "media"

@@ -1,25 +1,25 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: "argoproj.io/v1alpha1"
+kind: "Application"
 metadata:
   finalizers:
-  - resources-finalizer.argocd.argoproj.io
+    - "resources-finalizer.argocd.argoproj.io"
   labels:
-    app: argocd
-  name: invidious
-  namespace: argocd
+    app: "argocd"
+  name: "invidious"
+  namespace: "argocd"
 spec:
-  destination:
-    namespace: media
-    server: https://kubernetes.default.svc
-  project: default
+  project: "default"
   source:
-    path: invidious
-    repoURL: https://github.com/DanielRamosAcosta/nas-k3s.git
-    targetRevision: manifests
+    repoURL: "https://github.com/DanielRamosAcosta/nas-k3s.git"
+    targetRevision: "manifests"
+    path: "invidious"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: "media"
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-    - ServerSideApply=true
-    - CreateNamespace=true
+      - "ServerSideApply=true"
+      - "CreateNamespace=true"

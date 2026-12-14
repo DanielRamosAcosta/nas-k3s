@@ -1,71 +1,71 @@
-apiVersion: apps/v1
-kind: DaemonSet
+apiVersion: "apps/v1"
+kind: "DaemonSet"
 metadata:
   labels:
-    app: node-exporter
-  name: node-exporter
-  namespace: monitoring
+    app: "node-exporter"
+  name: "node-exporter"
+  namespace: "monitoring"
 spec:
   selector:
     matchLabels:
-      name: node-exporter
+      name: "node-exporter"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: node-exporter
+        name: "node-exporter"
     spec:
       containers:
-      - args:
-        - --path.rootfs=/host
-        - --path.procfs=/host/proc
-        - --path.sysfs=/host/sys
-        image: quay.io/prometheus/node-exporter:v1.13.1
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 9100
-          timeoutSeconds: 5
-        name: node-exporter
-        ports:
-        - containerPort: 9100
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 9100
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /host
-          name: host
-          readOnly: true
-        - mountPath: /host/proc
-          name: proc
-          readOnly: true
-        - mountPath: /host/sys
-          name: sys
-          readOnly: true
+        - args:
+            - "--path.rootfs=/host"
+            - "--path.procfs=/host/proc"
+            - "--path.sysfs=/host/sys"
+          image: "quay.io/prometheus/node-exporter:v1.13.1"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 9100
+            timeoutSeconds: 5
+          name: "node-exporter"
+          ports:
+            - containerPort: 9100
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 9100
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/host"
+              name: "host"
+              readOnly: true
+            - mountPath: "/host/proc"
+              name: "proc"
+              readOnly: true
+            - mountPath: "/host/sys"
+              name: "sys"
+              readOnly: true
       enableServiceLinks: false
       hostNetwork: true
       hostPID: true
       tolerations:
-      - effect: NoSchedule
-        operator: Exists
+        - effect: "NoSchedule"
+          operator: "Exists"
       volumes:
-      - hostPath:
-          path: /
-          type: Directory
-        name: host
-      - hostPath:
-          path: /proc
-          type: Directory
-        name: proc
-      - hostPath:
-          path: /sys
-          type: Directory
-        name: sys
+        - hostPath:
+            path: "/"
+            type: "Directory"
+          name: "host"
+        - hostPath:
+            path: "/proc"
+            type: "Directory"
+          name: "proc"
+        - hostPath:
+            path: "/sys"
+            type: "Directory"
+          name: "sys"

@@ -1,15 +1,15 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   labels:
-    app: nut-exporter
-    name: nut-exporter
-  name: nut-exporter
-  namespace: monitoring
+    name: "nut-exporter"
+    app: "nut-exporter"
+  name: "nut-exporter"
+  namespace: "monitoring"
 spec:
   ports:
-  - name: metrics
-    port: 9199
-    targetPort: 9199
+    - name: "metrics"
+      port: 9199
+      targetPort: 9199
   selector:
-    name: nut-exporter
+    name: "nut-exporter"

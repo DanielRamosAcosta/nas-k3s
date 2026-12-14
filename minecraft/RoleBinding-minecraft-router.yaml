@@ -1,15 +1,15 @@
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
+apiVersion: "rbac.authorization.k8s.io/v1"
+kind: "RoleBinding"
 metadata:
   labels:
-    app: minecraft
-  name: minecraft-router
-  namespace: games
+    app: "minecraft"
+  name: "minecraft-router"
+  namespace: "games"
 roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: minecraft-router
+  kind: "Role"
+  apiGroup: "rbac.authorization.k8s.io"
+  name: "minecraft-router"
 subjects:
-- kind: ServiceAccount
-  name: minecraft-router
-  namespace: games
+  - kind: "ServiceAccount"
+    name: "minecraft-router"
+    namespace: "games"

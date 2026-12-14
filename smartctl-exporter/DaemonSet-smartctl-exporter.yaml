@@ -1,63 +1,63 @@
-apiVersion: apps/v1
-kind: DaemonSet
+apiVersion: "apps/v1"
+kind: "DaemonSet"
 metadata:
   labels:
-    app: smartctl-exporter
-  name: smartctl-exporter
-  namespace: monitoring
+    app: "smartctl-exporter"
+  name: "smartctl-exporter"
+  namespace: "monitoring"
 spec:
   selector:
     matchLabels:
-      name: smartctl-exporter
+      name: "smartctl-exporter"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: smartctl-exporter
+        name: "smartctl-exporter"
     spec:
       containers:
-      - image: quay.io/prometheuscommunity/smartctl-exporter:v0.15.0
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 9633
-          timeoutSeconds: 5
-        name: smartctl-exporter
-        ports:
-        - containerPort: 9633
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 9633
-          timeoutSeconds: 5
-        securityContext:
-          privileged: true
-          readOnlyRootFilesystem: true
-        volumeMounts:
-        - mountPath: /dev
-          name: dev
-        - mountPath: /run/udev
-          name: udev
-          readOnly: true
+        - image: "quay.io/prometheuscommunity/smartctl-exporter:v0.15.0"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 9633
+            timeoutSeconds: 5
+          name: "smartctl-exporter"
+          ports:
+            - containerPort: 9633
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 9633
+            timeoutSeconds: 5
+          securityContext:
+            privileged: true
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/dev"
+              name: "dev"
+            - mountPath: "/run/udev"
+              name: "udev"
+              readOnly: true
       enableServiceLinks: false
       securityContext:
         runAsGroup: 0
         runAsUser: 0
       tolerations:
-      - effect: NoSchedule
-        operator: Exists
+        - effect: "NoSchedule"
+          operator: "Exists"
       volumes:
-      - hostPath:
-          path: /dev
-          type: Directory
-        name: dev
-      - hostPath:
-          path: /run/udev
-          type: Directory
-        name: udev
+        - hostPath:
+            path: "/dev"
+            type: "Directory"
+          name: "dev"
+        - hostPath:
+            path: "/run/udev"
+            type: "Directory"
+          name: "udev"

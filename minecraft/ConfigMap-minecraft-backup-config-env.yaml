@@ -1,14 +1,14 @@
-apiVersion: v1
-data:
-  BACKUP_METHOD: restic
-  BACKUP_NAME: minecraft
-  PRUNE_RESTIC_RETENTION: --keep-daily 7 --keep-weekly 4 --keep-monthly 6
-  RCON_HOST: minecraft
-  RESTIC_HOST: minecraft
-  RESTIC_REPOSITORY: /backups
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: minecraft
-  name: minecraft-backup-config-env
-  namespace: games
+    app: "minecraft"
+  name: "minecraft-backup-config-env"
+  namespace: "games"
+data:
+  BACKUP_METHOD: "restic"
+  RESTIC_REPOSITORY: "/backups"
+  RESTIC_HOST: "minecraft"
+  PRUNE_RESTIC_RETENTION: "--keep-daily 7 --keep-weekly 4 --keep-monthly 6"
+  RCON_HOST: "minecraft"
+  BACKUP_NAME: "minecraft"

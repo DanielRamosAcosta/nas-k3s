@@ -1,22 +1,22 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "9219"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "9219"
+    prometheus.io/path: "/metrics"
   labels:
-    app: sftpgo
-    name: sftpgo
-  name: sftpgo
-  namespace: media
+    name: "sftpgo"
+    app: "sftpgo"
+  name: "sftpgo"
+  namespace: "media"
 spec:
   ports:
-  - name: http
-    port: 8080
-    targetPort: 8080
-  - name: metrics
-    port: 9219
-    targetPort: 9219
+    - name: "http"
+      port: 8080
+      targetPort: 8080
+    - name: "metrics"
+      port: 9219
+      targetPort: 9219
   selector:
-    name: sftpgo
+    name: "sftpgo"

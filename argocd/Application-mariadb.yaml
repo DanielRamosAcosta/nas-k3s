@@ -1,25 +1,25 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: "argoproj.io/v1alpha1"
+kind: "Application"
 metadata:
   finalizers:
-  - resources-finalizer.argocd.argoproj.io
+    - "resources-finalizer.argocd.argoproj.io"
   labels:
-    app: argocd
-  name: mariadb
-  namespace: argocd
+    app: "argocd"
+  name: "mariadb"
+  namespace: "argocd"
 spec:
-  destination:
-    namespace: databases
-    server: https://kubernetes.default.svc
-  project: default
+  project: "default"
   source:
-    path: mariadb
-    repoURL: https://github.com/DanielRamosAcosta/nas-k3s.git
-    targetRevision: manifests
+    repoURL: "https://github.com/DanielRamosAcosta/nas-k3s.git"
+    targetRevision: "manifests"
+    path: "mariadb"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: "databases"
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-    - ServerSideApply=true
-    - CreateNamespace=true
+      - "ServerSideApply=true"
+      - "CreateNamespace=true"

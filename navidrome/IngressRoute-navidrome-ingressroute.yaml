@@ -1,19 +1,19 @@
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
+apiVersion: "traefik.io/v1alpha1"
+kind: "IngressRoute"
 metadata:
   labels:
-    app: navidrome
-  name: navidrome-ingressroute
-  namespace: media
+    app: "navidrome"
+  name: "navidrome-ingressroute"
+  namespace: "media"
 spec:
   entryPoints:
-  - websecure
+    - "websecure"
   routes:
-  - kind: Rule
-    match: Host(`music.danielramos.me`)
-    services:
-    - name: navidrome
-      port: 4533
+    - match: "Host(`music.danielramos.me`)"
+      kind: "Rule"
+      services:
+        - name: "navidrome"
+          port: 4533
   tls:
     store:
-      name: default
+      name: "default"

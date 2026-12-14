@@ -1,43 +1,43 @@
-apiVersion: batch/v1
-kind: Job
+apiVersion: "batch/v1"
+kind: "Job"
 metadata:
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true,Force=true
+    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
-    app: mariadb
-  name: mariadb-create-user-grimmory
-  namespace: databases
+    app: "mariadb"
+  name: "mariadb-create-user-grimmory"
+  namespace: "databases"
 spec:
   template:
     spec:
       containers:
-      - command:
-        - /bin/bash
-        - /mnt/scripts/create-user.sh
-        env:
-        - name: USER_NAME
-          value: grimmory
-        - name: MYSQL_HOST
-          value: mariadb
-        - name: USER_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: mariadb-create-user-grimmory-sealed-secret
-        - name: MYSQL_ROOT_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: MYSQL_ROOT_PASSWORD
-              name: mariadb-sealed-secret
-        image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
-        name: create-user-grimmory
-        volumeMounts:
-        - mountPath: /mnt/scripts/create-user.sh
-          name: mariadb-create-user-sh
-          subPath: create-user.sh
+        - command:
+            - "/bin/bash"
+            - "/mnt/scripts/create-user.sh"
+          env:
+            - name: "USER_NAME"
+              value: "grimmory"
+            - name: "MYSQL_HOST"
+              value: "mariadb"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "mariadb-create-user-grimmory-sealed-secret"
+            - name: "MYSQL_ROOT_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "MYSQL_ROOT_PASSWORD"
+                  name: "mariadb-sealed-secret"
+          image: "lscr.io/linuxserver/mariadb:11.4.8-r0-ls201"
+          name: "create-user-grimmory"
+          volumeMounts:
+            - mountPath: "/mnt/scripts/create-user.sh"
+              name: "mariadb-create-user-sh"
+              subPath: "create-user.sh"
       enableServiceLinks: false
-      restartPolicy: OnFailure
+      restartPolicy: "OnFailure"
       volumes:
-      - configMap:
-          name: mariadb-create-user-sh
-        name: mariadb-create-user-sh
+        - configMap:
+            name: "mariadb-create-user-sh"
+          name: "mariadb-create-user-sh"

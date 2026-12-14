@@ -1,53 +1,46 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "loki"
+  name: "loki-local-config-yaml"
+  namespace: "monitoring"
 data:
   local-config.yaml: |
     auth_enabled: false
-
     server:
       grpc_listen_port: 9096
-      log_level: warn
+      log_level: "warn"
       grpc_server_max_concurrent_streams: 1000
-
     common:
-      instance_addr: 127.0.0.1
-      path_prefix: /var/lib/loki
+      instance_addr: "127.0.0.1"
+      path_prefix: "/var/lib/loki"
       storage:
         filesystem:
-          chunks_directory: /var/lib/loki/chunks
-          rules_directory: /var/lib/loki/rules
+          chunks_directory: "/var/lib/loki/chunks"
+          rules_directory: "/var/lib/loki/rules"
       replication_factor: 1
       ring:
         kvstore:
-          store: inmemory
-
+          store: "inmemory"
     limits_config:
       metric_aggregation_enabled: true
-      retention_period: 720h
-
+      retention_period: "720h"
     compactor:
       retention_enabled: true
-      delete_request_store: filesystem
-
+      delete_request_store: "filesystem"
     schema_config:
       configs:
-        - from: 2020-08-22
-          store: tsdb
-          object_store: filesystem
-          schema: v13
-          index:
-            prefix: index_
-            period: 24h
-
+      - from: "2020-08-22"
+        store: "tsdb"
+        object_store: "filesystem"
+        schema: "v13"
+        index:
+          prefix: "index_"
+          period: "24h"
     pattern_ingester:
       enabled: true
       metric_aggregation:
-        loki_address: localhost:3100
-
+        loki_address: "localhost:3100"
     frontend:
-      encoding: protobuf
-kind: ConfigMap
-metadata:
-  labels:
-    app: loki
-  name: loki-local-config-yaml
-  namespace: monitoring
+      encoding: "protobuf"

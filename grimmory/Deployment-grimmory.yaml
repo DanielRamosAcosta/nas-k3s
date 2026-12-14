@@ -1,106 +1,106 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: grimmory
-  name: grimmory
-  namespace: media
+    app: "grimmory"
+  name: "grimmory"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: grimmory
+      name: "grimmory"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: grimmory
+        name: "grimmory"
     spec:
       containers:
-      - env:
-        - name: DATABASE_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: DATABASE_HOST
-              name: grimmory-config-env
-        - name: DATABASE_NAME
-          valueFrom:
-            configMapKeyRef:
-              key: DATABASE_NAME
-              name: grimmory-config-env
-        - name: DATABASE_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              key: DATABASE_USERNAME
-              name: grimmory-config-env
-        - name: LOGGING_CONFIG
-          valueFrom:
-            configMapKeyRef:
-              key: LOGGING_CONFIG
-              name: grimmory-config-env
-        - name: DATABASE_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: grimmory-shared-sealed-secret
-        - name: TZ
-          value: Atlantic/Canary
-        image: grimmory/grimmory:v3.5.1
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 6060
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: grimmory
-        ports:
-        - containerPort: 6060
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 6060
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 60
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 6060
-            scheme: HTTP
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /app/data
-          name: data
-        - mountPath: /books
-          name: books
-        - mountPath: /bookdrop
-          name: bookdrop
-        - mountPath: /config/logback-spring.xml
-          name: grimmory-logback-spring-xml
-          subPath: logback-spring.xml
+        - env:
+            - name: "DATABASE_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DATABASE_HOST"
+                  name: "grimmory-config-env"
+            - name: "DATABASE_NAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DATABASE_NAME"
+                  name: "grimmory-config-env"
+            - name: "DATABASE_USERNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DATABASE_USERNAME"
+                  name: "grimmory-config-env"
+            - name: "LOGGING_CONFIG"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LOGGING_CONFIG"
+                  name: "grimmory-config-env"
+            - name: "DATABASE_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "grimmory-shared-sealed-secret"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "grimmory/grimmory:v3.5.1"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/v1/healthcheck"
+              port: 6060
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "grimmory"
+          ports:
+            - containerPort: 6060
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/v1/healthcheck"
+              port: 6060
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: "/api/v1/healthcheck"
+              port: 6060
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/app/data"
+              name: "data"
+            - mountPath: "/books"
+              name: "books"
+            - mountPath: "/bookdrop"
+              name: "bookdrop"
+            - mountPath: "/config/logback-spring.xml"
+              name: "grimmory-logback-spring-xml"
+              subPath: "logback-spring.xml"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /cold-data/grimmory/data
-          type: Directory
-        name: data
-      - hostPath:
-          path: /cold-data/grimmory/books
-          type: Directory
-        name: books
-      - hostPath:
-          path: /cold-data/grimmory/bookdrop
-          type: Directory
-        name: bookdrop
-      - configMap:
-          name: grimmory-logback-spring-xml
-        name: grimmory-logback-spring-xml
+        - hostPath:
+            path: "/cold-data/grimmory/data"
+            type: "Directory"
+          name: "data"
+        - hostPath:
+            path: "/cold-data/grimmory/books"
+            type: "Directory"
+          name: "books"
+        - hostPath:
+            path: "/cold-data/grimmory/bookdrop"
+            type: "Directory"
+          name: "bookdrop"
+        - configMap:
+            name: "grimmory-logback-spring-xml"
+          name: "grimmory-logback-spring-xml"

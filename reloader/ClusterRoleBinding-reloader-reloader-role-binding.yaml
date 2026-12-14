@@ -1,25 +1,25 @@
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+apiVersion: "rbac.authorization.k8s.io/v1"
+kind: "ClusterRoleBinding"
 metadata:
   annotations:
-    meta.helm.sh/release-name: reloader
-    meta.helm.sh/release-namespace: kube-system
+    meta.helm.sh/release-namespace: "kube-system"
+    meta.helm.sh/release-name: "reloader"
   labels:
-    app: reloader
-    app.kubernetes.io/instance: reloader
-    app.kubernetes.io/managed-by: Helmraiser
-    app.kubernetes.io/name: reloader
-    app.kubernetes.io/version: v1.4.14
-    chart: reloader-2.2.9
-    helm.sh/chart: reloader-2.2.9
-    heritage: Helm
-    release: reloader
-  name: reloader-reloader-role-binding
+    app: "reloader"
+    release: "reloader"
+    app.kubernetes.io/name: "reloader"
+    app.kubernetes.io/instance: "reloader"
+    helm.sh/chart: "reloader-2.2.9"
+    chart: "reloader-2.2.9"
+    heritage: "Helm"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "v1.4.14"
+  name: "reloader-reloader-role-binding"
 roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: reloader-reloader-role
+  apiGroup: "rbac.authorization.k8s.io"
+  kind: "ClusterRole"
+  name: "reloader-reloader-role"
 subjects:
-- kind: ServiceAccount
-  name: reloader-reloader
-  namespace: kube-system
+  - kind: "ServiceAccount"
+    name: "reloader-reloader"
+    namespace: "kube-system"

@@ -1,42 +1,35 @@
-apiVersion: v1
-data:
-  sftpgo.json: |-
-    {
-      "data_provider": {
-        "driver": "postgresql",
-        "host": "postgres.databases.svc.cluster.local",
-        "name": "sftpgo",
-        "username": "sftpgo"
-      },
-      "httpd": {
-        "bindings": [
-          {
-            "enabled_login_methods": 3,
-            "oidc": {
-              "client_id": "sftpgo",
-              "config_url": "https://auth.danielramos.me",
-              "redirect_base_url": "https://cloud.danielramos.me",
-              "role_field": "sftpgo_role",
-              "scopes": [
-                "openid",
-                "profile",
-                "email",
-                "sftpgo"
-              ],
-              "username_field": "username"
-            },
-            "render_openapi": false
-          }
-        ]
-      },
-      "telemetry": {
-        "bind_address": "0.0.0.0",
-        "bind_port": 9219
-      }
-    }
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: sftpgo
-  name: sftpgo-sftpgo-json
-  namespace: media
+    app: "sftpgo"
+  name: "sftpgo-sftpgo-json"
+  namespace: "media"
+data:
+  sftpgo.json: |
+    {
+      "data_provider" : {
+        "driver" : "postgresql",
+        "name" : "sftpgo",
+        "host" : "postgres.databases.svc.cluster.local",
+        "username" : "sftpgo"
+      },
+      "httpd" : {
+        "bindings" : [ {
+          "enabled_login_methods" : 3,
+          "render_openapi" : false,
+          "oidc" : {
+            "config_url" : "https://auth.danielramos.me",
+            "client_id" : "sftpgo",
+            "redirect_base_url" : "https://cloud.danielramos.me",
+            "username_field" : "username",
+            "scopes" : [ "openid", "profile", "email", "sftpgo" ],
+            "role_field" : "sftpgo_role"
+          }
+        } ]
+      },
+      "telemetry" : {
+        "bind_port" : 9219,
+        "bind_address" : "0.0.0.0"
+      }
+    }

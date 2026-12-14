@@ -1,50 +1,50 @@
-apiVersion: batch/v1
-kind: CronJob
+apiVersion: "batch/v1"
+kind: "CronJob"
 metadata:
   labels:
-    app: postgres
-  name: postgres-logical-dump
-  namespace: databases
+    app: "postgres"
+  name: "postgres-logical-dump"
+  namespace: "databases"
 spec:
-  concurrencyPolicy: Forbid
+  concurrencyPolicy: "Forbid"
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       template:
         metadata:
           labels:
-            name: postgres-logical-dump
+            name: "postgres-logical-dump"
         spec:
           containers:
-          - command:
-            - /bin/bash
-            - /mnt/scripts/logical-dump.sh
-            env:
-            - name: PGHOST
-              value: postgres
-            - name: LOGICAL_DIR
-              value: /backups/logical
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: POSTGRES_PASSWORD
-                  name: postgres-sealed-secret
-            image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
-            name: logical-dump
-            volumeMounts:
-            - mountPath: /backups
-              name: backups
-            - mountPath: /mnt/scripts/logical-dump.sh
-              name: postgres-logical-dump-sh
-              subPath: logical-dump.sh
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/logical-dump.sh"
+              env:
+                - name: "PGHOST"
+                  value: "postgres"
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+                - name: "PGPASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "POSTGRES_PASSWORD"
+                      name: "postgres-sealed-secret"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+              name: "logical-dump"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/logical-dump.sh"
+                  name: "postgres-logical-dump-sh"
+                  subPath: "logical-dump.sh"
           enableServiceLinks: false
-          restartPolicy: OnFailure
+          restartPolicy: "OnFailure"
           volumes:
-          - hostPath:
-              path: /cold-data/postgres-backups
-              type: Directory
-            name: backups
-          - configMap:
-              name: postgres-logical-dump-sh
-            name: postgres-logical-dump-sh
-  schedule: 0 1 * * *
+            - hostPath:
+                path: "/cold-data/postgres-backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "postgres-logical-dump-sh"
+              name: "postgres-logical-dump-sh"
+  schedule: "0 1 * * *"

@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "3000"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "3000"
+    prometheus.io/path: "/metrics"
   labels:
-    app: immich
-    name: immich-exporter
-  name: immich-exporter
-  namespace: media
+    name: "immich-exporter"
+    app: "immich"
+  name: "immich-exporter"
+  namespace: "media"
 spec:
   ports:
-  - name: metrics
-    port: 3000
-    targetPort: 3000
+    - name: "metrics"
+      port: 3000
+      targetPort: 3000
   selector:
-    name: immich-exporter
+    name: "immich-exporter"

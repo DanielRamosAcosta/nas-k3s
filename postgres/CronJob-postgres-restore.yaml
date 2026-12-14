@@ -1,55 +1,55 @@
-apiVersion: batch/v1
-kind: CronJob
+apiVersion: "batch/v1"
+kind: "CronJob"
 metadata:
   labels:
-    app: postgres
-  name: postgres-restore
-  namespace: databases
+    app: "postgres"
+  name: "postgres-restore"
+  namespace: "databases"
 spec:
-  concurrencyPolicy: Forbid
+  concurrencyPolicy: "Forbid"
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       template:
         metadata:
           labels:
-            name: postgres-restore
+            name: "postgres-restore"
         spec:
           containers:
-          - command:
-            - /bin/bash
-            - /mnt/scripts/restore.sh
-            env:
-            - name: PGHOST
-              value: postgres
-            - name: LOGICAL_DIR
-              value: /backups/logical
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: POSTGRES_PASSWORD
-                  name: postgres-sealed-secret
-            - name: POD_NAME
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.name
-            image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
-            name: restore
-            volumeMounts:
-            - mountPath: /backups
-              name: backups
-            - mountPath: /mnt/scripts/restore.sh
-              name: postgres-restore-sh
-              subPath: restore.sh
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/restore.sh"
+              env:
+                - name: "PGHOST"
+                  value: "postgres"
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+                - name: "PGPASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "POSTGRES_PASSWORD"
+                      name: "postgres-sealed-secret"
+                - name: "POD_NAME"
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: "metadata.name"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+              name: "restore"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/restore.sh"
+                  name: "postgres-restore-sh"
+                  subPath: "restore.sh"
           enableServiceLinks: false
-          restartPolicy: Never
+          restartPolicy: "Never"
           volumes:
-          - hostPath:
-              path: /cold-data/postgres-backups
-              type: Directory
-            name: backups
-          - configMap:
-              name: postgres-restore-sh
-            name: postgres-restore-sh
-  schedule: 0 0 31 2 *
+            - hostPath:
+                path: "/cold-data/postgres-backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "postgres-restore-sh"
+              name: "postgres-restore-sh"
+  schedule: "0 0 31 2 *"
   suspend: true

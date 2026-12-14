@@ -1,25 +1,25 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: "argoproj.io/v1alpha1"
+kind: "Application"
 metadata:
   finalizers:
-  - resources-finalizer.argocd.argoproj.io
+    - "resources-finalizer.argocd.argoproj.io"
   labels:
-    app: argocd
-  name: minecraft
-  namespace: argocd
+    app: "argocd"
+  name: "minecraft"
+  namespace: "argocd"
 spec:
-  destination:
-    namespace: games
-    server: https://kubernetes.default.svc
-  project: default
+  project: "default"
   source:
-    path: minecraft
-    repoURL: https://github.com/DanielRamosAcosta/nas-k3s.git
-    targetRevision: manifests
+    repoURL: "https://github.com/DanielRamosAcosta/nas-k3s.git"
+    targetRevision: "manifests"
+    path: "minecraft"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: "games"
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-    - ServerSideApply=true
-    - CreateNamespace=true
+      - "ServerSideApply=true"
+      - "CreateNamespace=true"

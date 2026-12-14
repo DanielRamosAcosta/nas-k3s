@@ -1,39 +1,39 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: cloudflare
-  name: cloudflare-ddns
-  namespace: system
+    app: "cloudflare"
+  name: "cloudflare-ddns"
+  namespace: "system"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: cloudflare-ddns
+      name: "cloudflare-ddns"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: cloudflare-ddns
+        name: "cloudflare-ddns"
     spec:
       containers:
-      - env:
-        - name: DOMAINS
-          valueFrom:
-            configMapKeyRef:
-              key: DOMAINS
-              name: cloudflare-ddns-config-env
-        - name: PROXIED
-          valueFrom:
-            configMapKeyRef:
-              key: PROXIED
-              name: cloudflare-ddns-config-env
-        - name: CLOUDFLARE_API_TOKEN
-          valueFrom:
-            secretKeyRef:
-              key: CLOUDFLARE_API_TOKEN
-              name: cloudflare-ddns-sealed-secret
-        image: docker.io/favonia/cloudflare-ddns:1.18.0
-        name: cloudflare-ddns
+        - env:
+            - name: "DOMAINS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DOMAINS"
+                  name: "cloudflare-ddns-config-env"
+            - name: "PROXIED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROXIED"
+                  name: "cloudflare-ddns-config-env"
+            - name: "CLOUDFLARE_API_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "CLOUDFLARE_API_TOKEN"
+                  name: "cloudflare-ddns-sealed-secret"
+          image: "docker.io/favonia/cloudflare-ddns:1.18.0"
+          name: "cloudflare-ddns"
       enableServiceLinks: false

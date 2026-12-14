@@ -1,47 +1,47 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: kube-state-metrics
-  name: kube-state-metrics
-  namespace: monitoring
+    app: "kube-state-metrics"
+  name: "kube-state-metrics"
+  namespace: "monitoring"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: kube-state-metrics
+      name: "kube-state-metrics"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: kube-state-metrics
+        name: "kube-state-metrics"
     spec:
       containers:
-      - args:
-        - --auth-filter
-        image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: kube-state-metrics
-        ports:
-        - containerPort: 8080
-          name: metrics
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /healthz
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
+        - args:
+            - "--auth-filter"
+          image: "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "kube-state-metrics"
+          ports:
+            - containerPort: 8080
+              name: "metrics"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
       enableServiceLinks: false
-      serviceAccountName: kube-state-metrics
+      serviceAccountName: "kube-state-metrics"

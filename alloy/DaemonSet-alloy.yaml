@@ -1,81 +1,81 @@
-apiVersion: apps/v1
-kind: DaemonSet
+apiVersion: "apps/v1"
+kind: "DaemonSet"
 metadata:
   labels:
-    app: alloy
-  name: alloy
-  namespace: monitoring
+    app: "alloy"
+  name: "alloy"
+  namespace: "monitoring"
 spec:
   selector:
     matchLabels:
-      name: alloy
+      name: "alloy"
   template:
     metadata:
       annotations:
-        prometheus.io/port: "12345"
-        prometheus.io/scrape: "true"
         reloader.stakater.com/auto: "true"
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "12345"
       labels:
-        name: alloy
+        name: "alloy"
     spec:
       containers:
-      - args:
-        - run
-        - /etc/alloy/config.alloy
-        - --server.http.listen-addr=0.0.0.0:12345
-        - --storage.path=/var/lib/alloy/data
-        image: docker.io/grafana/alloy:v1.22.1
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /-/ready
-            port: 12345
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: alloy
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /-/ready
-            port: 12345
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        securityContext:
-          privileged: true
-          readOnlyRootFilesystem: true
-        volumeMounts:
-        - mountPath: /etc/alloy/config.alloy
-          name: alloy-config-alloy
-          subPath: config.alloy
-        - mountPath: /var/lib/alloy/data
-          name: data
-        - mountPath: /host/var/log
-          name: log
-          readOnly: true
-        - mountPath: /etc/machine-id
-          name: machine-id
-          readOnly: true
+        - args:
+            - "run"
+            - "/etc/alloy/config.alloy"
+            - "--server.http.listen-addr=0.0.0.0:12345"
+            - "--storage.path=/var/lib/alloy/data"
+          image: "docker.io/grafana/alloy:v1.22.1"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/-/ready"
+              port: 12345
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "alloy"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/-/ready"
+              port: 12345
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            privileged: true
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/etc/alloy/config.alloy"
+              name: "alloy-config-alloy"
+              subPath: "config.alloy"
+            - mountPath: "/var/lib/alloy/data"
+              name: "data"
+            - mountPath: "/host/var/log"
+              name: "log"
+              readOnly: true
+            - mountPath: "/etc/machine-id"
+              name: "machine-id"
+              readOnly: true
       enableServiceLinks: false
-      serviceAccountName: alloy
+      serviceAccountName: "alloy"
       tolerations:
-      - effect: NoSchedule
-        operator: Exists
+        - effect: "NoSchedule"
+          operator: "Exists"
       volumes:
-      - configMap:
-          name: alloy-config-alloy
-        name: alloy-config-alloy
-      - hostPath:
-          path: /data/alloy
-          type: DirectoryOrCreate
-        name: data
-      - hostPath:
-          path: /var/log
-        name: log
-      - hostPath:
-          path: /etc/machine-id
-          type: File
-        name: machine-id
+        - configMap:
+            name: "alloy-config-alloy"
+          name: "alloy-config-alloy"
+        - hostPath:
+            path: "/data/alloy"
+            type: "DirectoryOrCreate"
+          name: "data"
+        - hostPath:
+            path: "/var/log"
+          name: "log"
+        - hostPath:
+            path: "/etc/machine-id"
+            type: "File"
+          name: "machine-id"

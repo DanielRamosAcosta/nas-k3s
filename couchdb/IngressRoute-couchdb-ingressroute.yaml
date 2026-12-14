@@ -1,21 +1,21 @@
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
+apiVersion: "traefik.io/v1alpha1"
+kind: "IngressRoute"
 metadata:
   labels:
-    app: couchdb
-  name: couchdb-ingressroute
-  namespace: databases
+    app: "couchdb"
+  name: "couchdb-ingressroute"
+  namespace: "databases"
 spec:
   entryPoints:
-  - websecure
+    - "websecure"
   routes:
-  - kind: Rule
-    match: Host(`couchdb.danielramos.me`)
-    middlewares:
-    - name: couchdb-crowdsec-bouncer
-    services:
-    - name: couchdb
-      port: 5984
+    - match: "Host(`couchdb.danielramos.me`)"
+      kind: "Rule"
+      services:
+        - name: "couchdb"
+          port: 5984
+      middlewares:
+        - name: "couchdb-crowdsec-bouncer"
   tls:
     store:
-      name: default
+      name: "default"

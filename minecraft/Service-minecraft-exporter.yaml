@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "8080"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/metrics"
   labels:
-    app: minecraft
-    name: minecraft-exporter
-  name: minecraft-exporter
-  namespace: games
+    name: "minecraft-exporter"
+    app: "minecraft"
+  name: "minecraft-exporter"
+  namespace: "games"
 spec:
   ports:
-  - name: metrics
-    port: 8080
-    targetPort: 8080
+    - name: "metrics"
+      port: 8080
+      targetPort: 8080
   selector:
-    name: minecraft-exporter
+    name: "minecraft-exporter"

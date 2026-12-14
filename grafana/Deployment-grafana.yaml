@@ -1,194 +1,194 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: grafana
-  name: grafana
-  namespace: monitoring
+    app: "grafana"
+  name: "grafana"
+  namespace: "monitoring"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: grafana
+      name: "grafana"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: grafana
+        name: "grafana"
     spec:
       containers:
-      - env:
-        - name: GF_AUTH_DISABLE_LOGIN_FORM
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_DISABLE_LOGIN_FORM
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_API_URL
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_API_URL
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_AUTH_URL
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_AUTH_URL
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_ENABLED
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_ENABLED
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_NAME
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_NAME
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_SCOPES
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_SCOPES
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_TOKEN_URL
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_TOKEN_URL
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_USE_PKCE
-          valueFrom:
-            configMapKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_USE_PKCE
-              name: grafana-config-env
-        - name: GF_DATABASE_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: GF_DATABASE_HOST
-              name: grafana-config-env
-        - name: GF_DATABASE_TYPE
-          valueFrom:
-            configMapKeyRef:
-              key: GF_DATABASE_TYPE
-              name: grafana-config-env
-        - name: GF_DATABASE_USER
-          valueFrom:
-            configMapKeyRef:
-              key: GF_DATABASE_USER
-              name: grafana-config-env
-        - name: GF_LOG_CONSOLE_FORMAT
-          valueFrom:
-            configMapKeyRef:
-              key: GF_LOG_CONSOLE_FORMAT
-              name: grafana-config-env
-        - name: GF_LOG_MODE
-          valueFrom:
-            configMapKeyRef:
-              key: GF_LOG_MODE
-              name: grafana-config-env
-        - name: GF_PLUGINS_PREINSTALL_SYNC
-          valueFrom:
-            configMapKeyRef:
-              key: GF_PLUGINS_PREINSTALL_SYNC
-              name: grafana-config-env
-        - name: GF_SERVER_ROOT_URL
-          valueFrom:
-            configMapKeyRef:
-              key: GF_SERVER_ROOT_URL
-              name: grafana-config-env
-        - name: GF_SMTP_ENABLED
-          valueFrom:
-            configMapKeyRef:
-              key: GF_SMTP_ENABLED
-              name: grafana-config-env
-        - name: GF_SMTP_FROM_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              key: GF_SMTP_FROM_ADDRESS
-              name: grafana-config-env
-        - name: GF_SMTP_FROM_NAME
-          valueFrom:
-            configMapKeyRef:
-              key: GF_SMTP_FROM_NAME
-              name: grafana-config-env
-        - name: GF_SMTP_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: GF_SMTP_HOST
-              name: grafana-config-env
-        - name: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
-              name: grafana-sealed-secret
-        - name: GF_DATABASE_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: grafana-shared-sealed-secret
-        image: docker.io/grafana/grafana-oss:13.0.2
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/health
-            port: 3000
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: grafana
-        ports:
-        - containerPort: 3000
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/health
-            port: 3000
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /etc/grafana/provisioning/datasources/loki.yaml
-          name: grafana-loki-yaml
-          subPath: loki.yaml
-        - mountPath: /etc/grafana/provisioning/datasources/victoriametrics.yaml
-          name: grafana-victoriametrics-yaml
-          subPath: victoriametrics.yaml
+        - env:
+            - name: "GF_AUTH_DISABLE_LOGIN_FORM"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_DISABLE_LOGIN_FORM"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_API_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_API_URL"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_AUTH_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_AUTH_URL"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_CLIENT_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_CLIENT_ID"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_ENABLED"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_NAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_NAME"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_SCOPES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_SCOPES"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_TOKEN_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_TOKEN_URL"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_USE_PKCE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_USE_PKCE"
+                  name: "grafana-config-env"
+            - name: "GF_DATABASE_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_DATABASE_HOST"
+                  name: "grafana-config-env"
+            - name: "GF_DATABASE_TYPE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_DATABASE_TYPE"
+                  name: "grafana-config-env"
+            - name: "GF_DATABASE_USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_DATABASE_USER"
+                  name: "grafana-config-env"
+            - name: "GF_LOG_CONSOLE_FORMAT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_LOG_CONSOLE_FORMAT"
+                  name: "grafana-config-env"
+            - name: "GF_LOG_MODE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_LOG_MODE"
+                  name: "grafana-config-env"
+            - name: "GF_PLUGINS_PREINSTALL_SYNC"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_PLUGINS_PREINSTALL_SYNC"
+                  name: "grafana-config-env"
+            - name: "GF_SERVER_ROOT_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_SERVER_ROOT_URL"
+                  name: "grafana-config-env"
+            - name: "GF_SMTP_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_SMTP_ENABLED"
+                  name: "grafana-config-env"
+            - name: "GF_SMTP_FROM_ADDRESS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_SMTP_FROM_ADDRESS"
+                  name: "grafana-config-env"
+            - name: "GF_SMTP_FROM_NAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_SMTP_FROM_NAME"
+                  name: "grafana-config-env"
+            - name: "GF_SMTP_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GF_SMTP_HOST"
+                  name: "grafana-config-env"
+            - name: "GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"
+                  name: "grafana-sealed-secret"
+            - name: "GF_DATABASE_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "grafana-shared-sealed-secret"
+          image: "docker.io/grafana/grafana-oss:13.0.2"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 3000
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "grafana"
+          ports:
+            - containerPort: 3000
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 3000
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/etc/grafana/provisioning/datasources/loki.yaml"
+              name: "grafana-loki-yaml"
+              subPath: "loki.yaml"
+            - mountPath: "/etc/grafana/provisioning/datasources/victoriametrics.yaml"
+              name: "grafana-victoriametrics-yaml"
+              subPath: "victoriametrics.yaml"
       enableServiceLinks: false
       volumes:
-      - configMap:
-          name: grafana-loki-yaml
-        name: grafana-loki-yaml
-      - configMap:
-          name: grafana-victoriametrics-yaml
-        name: grafana-victoriametrics-yaml
+        - configMap:
+            name: "grafana-loki-yaml"
+          name: "grafana-loki-yaml"
+        - configMap:
+            name: "grafana-victoriametrics-yaml"
+          name: "grafana-victoriametrics-yaml"

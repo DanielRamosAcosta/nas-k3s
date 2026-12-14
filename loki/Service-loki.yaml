@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "3100"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "3100"
+    prometheus.io/path: "/metrics"
   labels:
-    app: loki
-    name: loki
-  name: loki
-  namespace: monitoring
+    name: "loki"
+    app: "loki"
+  name: "loki"
+  namespace: "monitoring"
 spec:
   ports:
-  - name: loki
-    port: 3100
-    targetPort: 3100
+    - name: "loki"
+      port: 3100
+      targetPort: 3100
   selector:
-    name: loki
+    name: "loki"

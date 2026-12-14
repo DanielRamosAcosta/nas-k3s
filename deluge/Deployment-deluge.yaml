@@ -1,88 +1,88 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: deluge
-  name: deluge
-  namespace: arr
+    app: "deluge"
+  name: "deluge"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: deluge
+      name: "deluge"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: deluge
+        name: "deluge"
     spec:
       containers:
-      - env:
-        - name: DELUGE_LOGLEVEL
-          valueFrom:
-            configMapKeyRef:
-              key: DELUGE_LOGLEVEL
-              name: deluge-config-env
-        - name: PGID
-          valueFrom:
-            configMapKeyRef:
-              key: PGID
-              name: deluge-config-env
-        - name: PUID
-          valueFrom:
-            configMapKeyRef:
-              key: PUID
-              name: deluge-config-env
-        - name: UMASK
-          valueFrom:
-            configMapKeyRef:
-              key: UMASK
-              name: deluge-config-env
-        - name: TZ
-          value: Atlantic/Canary
-        image: docker.io/linuxserver/deluge:2.2.0
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 8112
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: deluge
-        ports:
-        - containerPort: 8112
-          name: http
-        - containerPort: 58846
-          name: daemon
-        - containerPort: 58946
-          name: peer-tcp
-        - containerPort: 58946
-          name: peer-udp
-          protocol: UDP
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 8112
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /data
-          name: data
+        - env:
+            - name: "DELUGE_LOGLEVEL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DELUGE_LOGLEVEL"
+                  name: "deluge-config-env"
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "deluge-config-env"
+            - name: "PUID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PUID"
+                  name: "deluge-config-env"
+            - name: "UMASK"
+              valueFrom:
+                configMapKeyRef:
+                  key: "UMASK"
+                  name: "deluge-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "docker.io/linuxserver/deluge:2.2.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8112
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "deluge"
+          ports:
+            - containerPort: 8112
+              name: "http"
+            - containerPort: 58846
+              name: "daemon"
+            - containerPort: 58946
+              name: "peer-tcp"
+            - containerPort: 58946
+              name: "peer-udp"
+              protocol: "UDP"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8112
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/data"
+              name: "data"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/arr/deluge
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /cold-data/media
-          type: Directory
-        name: data
+        - hostPath:
+            path: "/data/arr/deluge"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/media"
+            type: "Directory"
+          name: "data"

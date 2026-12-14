@@ -1,73 +1,73 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: jdownloader
-  name: jdownloader
-  namespace: arr
+    app: "jdownloader"
+  name: "jdownloader"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: jdownloader
+      name: "jdownloader"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: jdownloader
+        name: "jdownloader"
     spec:
       containers:
-      - env:
-        - name: GROUP_ID
-          valueFrom:
-            configMapKeyRef:
-              key: GROUP_ID
-              name: jdownloader-config-env
-        - name: KEEP_APP_RUNNING
-          valueFrom:
-            configMapKeyRef:
-              key: KEEP_APP_RUNNING
-              name: jdownloader-config-env
-        - name: TZ
-          value: Atlantic/Canary
-        image: docker.io/jlesage/jdownloader-2:v26.11.2
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 5800
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: jdownloader
-        ports:
-        - containerPort: 5800
-          name: http
-        - containerPort: 3129
-          name: myjd
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /
-            port: 5800
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /output
-          name: output
+        - env:
+            - name: "GROUP_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "GROUP_ID"
+                  name: "jdownloader-config-env"
+            - name: "KEEP_APP_RUNNING"
+              valueFrom:
+                configMapKeyRef:
+                  key: "KEEP_APP_RUNNING"
+                  name: "jdownloader-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "docker.io/jlesage/jdownloader-2:v26.11.2"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 5800
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "jdownloader"
+          ports:
+            - containerPort: 5800
+              name: "http"
+            - containerPort: 3129
+              name: "myjd"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 5800
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/output"
+              name: "output"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/jdownloader/config
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /cold-data/downloads
-          type: Directory
-        name: output
+        - hostPath:
+            path: "/data/jdownloader/config"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/downloads"
+            type: "Directory"
+          name: "output"

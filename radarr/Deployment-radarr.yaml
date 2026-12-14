@@ -1,77 +1,77 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: radarr
-  name: radarr
-  namespace: arr
+    app: "radarr"
+  name: "radarr"
+  namespace: "arr"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: radarr
+      name: "radarr"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: radarr
+        name: "radarr"
     spec:
       containers:
-      - env:
-        - name: PGID
-          valueFrom:
-            configMapKeyRef:
-              key: PGID
-              name: radarr-config-env
-        - name: RADARR__LOG__CONSOLEFORMAT
-          valueFrom:
-            configMapKeyRef:
-              key: RADARR__LOG__CONSOLEFORMAT
-              name: radarr-config-env
-        - name: TZ
-          value: Atlantic/Canary
-        image: ghcr.io/hotio/radarr:release-7.0.3.10918
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            httpHeaders:
-            - name: Host
-              value: localhost
-            path: /ping
-            port: 7878
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: radarr
-        ports:
-        - containerPort: 7878
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            httpHeaders:
-            - name: Host
-              value: localhost
-            path: /ping
-            port: 7878
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config
-          name: config
-        - mountPath: /data
-          name: data
+        - env:
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "radarr-config-env"
+            - name: "RADARR__LOG__CONSOLEFORMAT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__LOG__CONSOLEFORMAT"
+                  name: "radarr-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/hotio/radarr:release-7.0.3.10918"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
+              path: "/ping"
+              port: 7878
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "radarr"
+          ports:
+            - containerPort: 7878
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
+              path: "/ping"
+              port: 7878
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/data"
+              name: "data"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/arr/radarr
-          type: DirectoryOrCreate
-        name: config
-      - hostPath:
-          path: /cold-data/media
-          type: Directory
-        name: data
+        - hostPath:
+            path: "/data/arr/radarr"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/media"
+            type: "Directory"
+          name: "data"

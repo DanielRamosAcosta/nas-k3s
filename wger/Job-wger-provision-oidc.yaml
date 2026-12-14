@@ -1,264 +1,264 @@
-apiVersion: batch/v1
-kind: Job
+apiVersion: "batch/v1"
+kind: "Job"
 metadata:
   annotations:
-    argocd.argoproj.io/hook: PostSync
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/hook: "PostSync"
+    argocd.argoproj.io/hook-delete-policy: "BeforeHookCreation"
   labels:
-    app: wger
-  name: wger-provision-oidc
-  namespace: business
+    app: "wger"
+  name: "wger-provision-oidc"
+  namespace: "business"
 spec:
   template:
     spec:
       containers:
-      - command:
-        - python3
-        - manage.py
-        - shell
-        - -c
-        - |
-          import os
-          from allauth.socialaccount.models import SocialApp
-          from django.contrib.sites.models import Site
-          from django.contrib.auth import get_user_model
-          U = get_user_model()
-          app, _ = SocialApp.objects.update_or_create(
-              provider='openid_connect', provider_id='authelia',
-              defaults=dict(name='Authelia',
-                            client_id=os.environ['OIDC_CLIENT_ID'],
-                            secret=os.environ['OIDC_CLIENT_SECRET'],
-                            settings={'server_url': os.environ['OIDC_SERVER_URL']}))
-          app.sites.add(Site.objects.get(id=1))
-          for u in U.objects.all():
-              if u.has_usable_password():
-                  u.set_unusable_password()
-                  u.save(update_fields=['password'])
-          admin_username = os.environ.get('OIDC_ADMIN_USERNAME')
-          if admin_username:
-              admin = U.objects.filter(username=admin_username).first()
-              if admin and not (admin.is_superuser and admin.is_staff):
-                  admin.is_superuser = True
-                  admin.is_staff = True
-                  admin.save(update_fields=['is_superuser', 'is_staff'])
-        env:
-        - name: ALLOW_GUEST_USERS
-          valueFrom:
-            configMapKeyRef:
-              key: ALLOW_GUEST_USERS
-              name: wger-config-env
-        - name: ALLOW_REGISTRATION
-          valueFrom:
-            configMapKeyRef:
-              key: ALLOW_REGISTRATION
-              name: wger-config-env
-        - name: CELERY_BACKEND
-          valueFrom:
-            configMapKeyRef:
-              key: CELERY_BACKEND
-              name: wger-config-env
-        - name: CELERY_BROKER
-          valueFrom:
-            configMapKeyRef:
-              key: CELERY_BROKER
-              name: wger-config-env
-        - name: CELERY_WORKER_CONCURRENCY
-          valueFrom:
-            configMapKeyRef:
-              key: CELERY_WORKER_CONCURRENCY
-              name: wger-config-env
-        - name: CSRF_TRUSTED_ORIGINS
-          valueFrom:
-            configMapKeyRef:
-              key: CSRF_TRUSTED_ORIGINS
-              name: wger-config-env
-        - name: DJANGO_CACHE_BACKEND
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_CACHE_BACKEND
-              name: wger-config-env
-        - name: DJANGO_CACHE_CLIENT_CLASS
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_CACHE_CLIENT_CLASS
-              name: wger-config-env
-        - name: DJANGO_CACHE_LOCATION
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_CACHE_LOCATION
-              name: wger-config-env
-        - name: DJANGO_DB_DATABASE
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DB_DATABASE
-              name: wger-config-env
-        - name: DJANGO_DB_ENGINE
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DB_ENGINE
-              name: wger-config-env
-        - name: DJANGO_DB_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DB_HOST
-              name: wger-config-env
-        - name: DJANGO_DB_USER
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DB_USER
-              name: wger-config-env
-        - name: DJANGO_DEBUG
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_DEBUG
-              name: wger-config-env
-        - name: DJANGO_PERFORM_MIGRATIONS
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_PERFORM_MIGRATIONS
-              name: wger-config-env
-        - name: DJANGO_SETTINGS_MODULE
-          valueFrom:
-            configMapKeyRef:
-              key: DJANGO_SETTINGS_MODULE
-              name: wger-config-env
-        - name: EMAIL_HOST
-          valueFrom:
-            configMapKeyRef:
-              key: EMAIL_HOST
-              name: wger-config-env
-        - name: EMAIL_HOST_PASSWORD
-          valueFrom:
-            configMapKeyRef:
-              key: EMAIL_HOST_PASSWORD
-              name: wger-config-env
-        - name: EMAIL_HOST_USER
-          valueFrom:
-            configMapKeyRef:
-              key: EMAIL_HOST_USER
-              name: wger-config-env
-        - name: EMAIL_PORT
-          valueFrom:
-            configMapKeyRef:
-              key: EMAIL_PORT
-              name: wger-config-env
-        - name: EMAIL_USE_TLS
-          valueFrom:
-            configMapKeyRef:
-              key: EMAIL_USE_TLS
-              name: wger-config-env
-        - name: ENABLE_EMAIL
-          valueFrom:
-            configMapKeyRef:
-              key: ENABLE_EMAIL
-              name: wger-config-env
-        - name: EXPOSE_PROMETHEUS_METRICS
-          valueFrom:
-            configMapKeyRef:
-              key: EXPOSE_PROMETHEUS_METRICS
-              name: wger-config-env
-        - name: FROM_EMAIL
-          valueFrom:
-            configMapKeyRef:
-              key: FROM_EMAIL
-              name: wger-config-env
-        - name: NUMBER_OF_PROXIES
-          valueFrom:
-            configMapKeyRef:
-              key: NUMBER_OF_PROXIES
-              name: wger-config-env
-        - name: OIDC_ADMIN_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              key: OIDC_ADMIN_USERNAME
-              name: wger-config-env
-        - name: OIDC_CLIENT_ID
-          valueFrom:
-            configMapKeyRef:
-              key: OIDC_CLIENT_ID
-              name: wger-config-env
-        - name: OIDC_SERVER_URL
-          valueFrom:
-            configMapKeyRef:
-              key: OIDC_SERVER_URL
-              name: wger-config-env
-        - name: SITE_URL
-          valueFrom:
-            configMapKeyRef:
-              key: SITE_URL
-              name: wger-config-env
-        - name: SYNC_EXERCISES_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: SYNC_EXERCISES_CELERY
-              name: wger-config-env
-        - name: TIME_ZONE
-          valueFrom:
-            configMapKeyRef:
-              key: TIME_ZONE
-              name: wger-config-env
-        - name: USE_CELERY
-          valueFrom:
-            configMapKeyRef:
-              key: USE_CELERY
-              name: wger-config-env
-        - name: WGER_SOCIAL_PROVIDERS
-          valueFrom:
-            configMapKeyRef:
-              key: WGER_SOCIAL_PROVIDERS
-              name: wger-config-env
-        - name: WGER_USE_GUNICORN
-          valueFrom:
-            configMapKeyRef:
-              key: WGER_USE_GUNICORN
-              name: wger-config-env
-        - name: X_FORWARDED_PROTO_HEADER_SET
-          valueFrom:
-            configMapKeyRef:
-              key: X_FORWARDED_PROTO_HEADER_SET
-              name: wger-config-env
-        - name: JWT_PRIVATE_KEY
-          valueFrom:
-            secretKeyRef:
-              key: JWT_PRIVATE_KEY
-              name: wger-sealed-secret
-        - name: JWT_PUBLIC_KEY
-          valueFrom:
-            secretKeyRef:
-              key: JWT_PUBLIC_KEY
-              name: wger-sealed-secret
-        - name: SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              key: SECRET_KEY
-              name: wger-sealed-secret
-        - name: DJANGO_DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: wger-shared-sealed-secret
-        - name: TZ
-          value: Atlantic/Canary
-        - name: OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: OIDC_CLIENT_SECRET
-              name: wger-sealed-secret
-        image: docker.io/wger/server:2.7
-        name: provision-oidc
-        volumeMounts:
-        - mountPath: /home/wger/src/settings/custom.py
-          name: wger-custom-py
-          subPath: custom.py
-        - mountPath: /home/wger/src/wger_sso_adapter.py
-          name: wger-wger-sso-adapter-py
-          subPath: wger_sso_adapter.py
+        - command:
+            - "python3"
+            - "manage.py"
+            - "shell"
+            - "-c"
+            - |
+              import os
+              from allauth.socialaccount.models import SocialApp
+              from django.contrib.sites.models import Site
+              from django.contrib.auth import get_user_model
+              U = get_user_model()
+              app, _ = SocialApp.objects.update_or_create(
+                  provider='openid_connect', provider_id='authelia',
+                  defaults=dict(name='Authelia',
+                                client_id=os.environ['OIDC_CLIENT_ID'],
+                                secret=os.environ['OIDC_CLIENT_SECRET'],
+                                settings={'server_url': os.environ['OIDC_SERVER_URL']}))
+              app.sites.add(Site.objects.get(id=1))
+              for u in U.objects.all():
+                  if u.has_usable_password():
+                      u.set_unusable_password()
+                      u.save(update_fields=['password'])
+              admin_username = os.environ.get('OIDC_ADMIN_USERNAME')
+              if admin_username:
+                  admin = U.objects.filter(username=admin_username).first()
+                  if admin and not (admin.is_superuser and admin.is_staff):
+                      admin.is_superuser = True
+                      admin.is_staff = True
+                      admin.save(update_fields=['is_superuser', 'is_staff'])
+          env:
+            - name: "ALLOW_GUEST_USERS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ALLOW_GUEST_USERS"
+                  name: "wger-config-env"
+            - name: "ALLOW_REGISTRATION"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ALLOW_REGISTRATION"
+                  name: "wger-config-env"
+            - name: "CELERY_BACKEND"
+              valueFrom:
+                configMapKeyRef:
+                  key: "CELERY_BACKEND"
+                  name: "wger-config-env"
+            - name: "CELERY_BROKER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "CELERY_BROKER"
+                  name: "wger-config-env"
+            - name: "CELERY_WORKER_CONCURRENCY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "CELERY_WORKER_CONCURRENCY"
+                  name: "wger-config-env"
+            - name: "CSRF_TRUSTED_ORIGINS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "CSRF_TRUSTED_ORIGINS"
+                  name: "wger-config-env"
+            - name: "DJANGO_CACHE_BACKEND"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_CACHE_BACKEND"
+                  name: "wger-config-env"
+            - name: "DJANGO_CACHE_CLIENT_CLASS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_CACHE_CLIENT_CLASS"
+                  name: "wger-config-env"
+            - name: "DJANGO_CACHE_LOCATION"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_CACHE_LOCATION"
+                  name: "wger-config-env"
+            - name: "DJANGO_DB_DATABASE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_DB_DATABASE"
+                  name: "wger-config-env"
+            - name: "DJANGO_DB_ENGINE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_DB_ENGINE"
+                  name: "wger-config-env"
+            - name: "DJANGO_DB_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_DB_HOST"
+                  name: "wger-config-env"
+            - name: "DJANGO_DB_USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_DB_USER"
+                  name: "wger-config-env"
+            - name: "DJANGO_DEBUG"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_DEBUG"
+                  name: "wger-config-env"
+            - name: "DJANGO_PERFORM_MIGRATIONS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_PERFORM_MIGRATIONS"
+                  name: "wger-config-env"
+            - name: "DJANGO_SETTINGS_MODULE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DJANGO_SETTINGS_MODULE"
+                  name: "wger-config-env"
+            - name: "EMAIL_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EMAIL_HOST"
+                  name: "wger-config-env"
+            - name: "EMAIL_HOST_PASSWORD"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EMAIL_HOST_PASSWORD"
+                  name: "wger-config-env"
+            - name: "EMAIL_HOST_USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EMAIL_HOST_USER"
+                  name: "wger-config-env"
+            - name: "EMAIL_PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EMAIL_PORT"
+                  name: "wger-config-env"
+            - name: "EMAIL_USE_TLS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EMAIL_USE_TLS"
+                  name: "wger-config-env"
+            - name: "ENABLE_EMAIL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ENABLE_EMAIL"
+                  name: "wger-config-env"
+            - name: "EXPOSE_PROMETHEUS_METRICS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "EXPOSE_PROMETHEUS_METRICS"
+                  name: "wger-config-env"
+            - name: "FROM_EMAIL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "FROM_EMAIL"
+                  name: "wger-config-env"
+            - name: "NUMBER_OF_PROXIES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "NUMBER_OF_PROXIES"
+                  name: "wger-config-env"
+            - name: "OIDC_ADMIN_USERNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_ADMIN_USERNAME"
+                  name: "wger-config-env"
+            - name: "OIDC_CLIENT_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_CLIENT_ID"
+                  name: "wger-config-env"
+            - name: "OIDC_SERVER_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_SERVER_URL"
+                  name: "wger-config-env"
+            - name: "SITE_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SITE_URL"
+                  name: "wger-config-env"
+            - name: "SYNC_EXERCISES_CELERY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SYNC_EXERCISES_CELERY"
+                  name: "wger-config-env"
+            - name: "TIME_ZONE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "TIME_ZONE"
+                  name: "wger-config-env"
+            - name: "USE_CELERY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "USE_CELERY"
+                  name: "wger-config-env"
+            - name: "WGER_SOCIAL_PROVIDERS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "WGER_SOCIAL_PROVIDERS"
+                  name: "wger-config-env"
+            - name: "WGER_USE_GUNICORN"
+              valueFrom:
+                configMapKeyRef:
+                  key: "WGER_USE_GUNICORN"
+                  name: "wger-config-env"
+            - name: "X_FORWARDED_PROTO_HEADER_SET"
+              valueFrom:
+                configMapKeyRef:
+                  key: "X_FORWARDED_PROTO_HEADER_SET"
+                  name: "wger-config-env"
+            - name: "JWT_PRIVATE_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "JWT_PRIVATE_KEY"
+                  name: "wger-sealed-secret"
+            - name: "JWT_PUBLIC_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "JWT_PUBLIC_KEY"
+                  name: "wger-sealed-secret"
+            - name: "SECRET_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "SECRET_KEY"
+                  name: "wger-sealed-secret"
+            - name: "DJANGO_DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "wger-shared-sealed-secret"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+            - name: "OIDC_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "OIDC_CLIENT_SECRET"
+                  name: "wger-sealed-secret"
+          image: "docker.io/wger/server:2.7"
+          name: "provision-oidc"
+          volumeMounts:
+            - mountPath: "/home/wger/src/settings/custom.py"
+              name: "wger-custom-py"
+              subPath: "custom.py"
+            - mountPath: "/home/wger/src/wger_sso_adapter.py"
+              name: "wger-wger-sso-adapter-py"
+              subPath: "wger_sso_adapter.py"
       enableServiceLinks: false
-      restartPolicy: OnFailure
+      restartPolicy: "OnFailure"
       volumes:
-      - configMap:
-          name: wger-custom-py
-        name: wger-custom-py
-      - configMap:
-          name: wger-wger-sso-adapter-py
-        name: wger-wger-sso-adapter-py
+        - configMap:
+            name: "wger-custom-py"
+          name: "wger-custom-py"
+        - configMap:
+            name: "wger-wger-sso-adapter-py"
+          name: "wger-wger-sso-adapter-py"

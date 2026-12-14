@@ -1,53 +1,53 @@
-apiVersion: apps/v1
-kind: StatefulSet
+apiVersion: "apps/v1"
+kind: "StatefulSet"
 metadata:
   labels:
-    app: postgres
-  name: postgres
-  namespace: databases
+    app: "postgres"
+  name: "postgres"
+  namespace: "databases"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: postgres
+      name: "postgres"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: postgres
+        name: "postgres"
     spec:
       containers:
-      - env:
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_PASSWORD
-              name: postgres-sealed-secret
-        image: ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0
-        name: postgres
-        ports:
-        - containerPort: 5432
-          name: postgres
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 5432
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 30
-          periodSeconds: 10
-          tcpSocket:
-            port: 5432
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /var/lib/postgresql/data
-          name: data
+        - env:
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "POSTGRES_PASSWORD"
+                  name: "postgres-sealed-secret"
+          image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.0-pgvectors0.3.0"
+          name: "postgres"
+          ports:
+            - containerPort: 5432
+              name: "postgres"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 5432
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            periodSeconds: 10
+            tcpSocket:
+              port: 5432
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/var/lib/postgresql/data"
+              name: "data"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/postgres/data
-          type: DirectoryOrCreate
-        name: data
+        - hostPath:
+            path: "/data/postgres/data"
+            type: "DirectoryOrCreate"
+          name: "data"

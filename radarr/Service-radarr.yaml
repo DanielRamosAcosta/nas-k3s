@@ -1,15 +1,15 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   labels:
-    app: radarr
-    name: radarr
-  name: radarr
-  namespace: arr
+    name: "radarr"
+    app: "radarr"
+  name: "radarr"
+  namespace: "arr"
 spec:
   ports:
-  - name: http
-    port: 7878
-    targetPort: 7878
+    - name: "http"
+      port: 7878
+      targetPort: 7878
   selector:
-    name: radarr
+    name: "radarr"

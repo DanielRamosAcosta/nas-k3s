@@ -1,51 +1,51 @@
-apiVersion: batch/v1
-kind: CronJob
+apiVersion: "batch/v1"
+kind: "CronJob"
 metadata:
   labels:
-    app: facturascripts
-  name: facturascripts-myfiles-backup
-  namespace: business
+    app: "facturascripts"
+  name: "facturascripts-myfiles-backup"
+  namespace: "business"
 spec:
-  concurrencyPolicy: Forbid
+  concurrencyPolicy: "Forbid"
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       template:
         metadata:
           labels:
-            name: facturascripts-myfiles-backup
+            name: "facturascripts-myfiles-backup"
         spec:
           containers:
-          - command:
-            - sh
-            - -c
-            - |
-              rsync -a --delete \
-                --exclude='Cache/' \
-                --exclude='Tmp/' \
-                --exclude='routes.json' \
-                --exclude='.snapshots/' \
-                /mnt/source/ /mnt/dest/
-            image: instrumentisto/rsync-ssh:alpine3.23-r3
-            name: myfiles-backup
-            volumeMounts:
-            - mountPath: /mnt/source
-              name: source
-              readOnly: true
-            - mountPath: /mnt/dest
-              name: dest
+            - command:
+                - "sh"
+                - "-c"
+                - |
+                  rsync -a --delete \
+                    --exclude='Cache/' \
+                    --exclude='Tmp/' \
+                    --exclude='routes.json' \
+                    --exclude='.snapshots/' \
+                    /mnt/source/ /mnt/dest/
+              image: "instrumentisto/rsync-ssh:alpine3.23-r3"
+              name: "myfiles-backup"
+              volumeMounts:
+                - mountPath: "/mnt/source"
+                  name: "source"
+                  readOnly: true
+                - mountPath: "/mnt/dest"
+                  name: "dest"
           enableServiceLinks: false
-          restartPolicy: OnFailure
+          restartPolicy: "OnFailure"
           securityContext:
             runAsGroup: 1000
             runAsUser: 1000
           volumes:
-          - hostPath:
-              path: /data/facturascripts/myfiles
-              type: DirectoryOrCreate
-            name: source
-          - hostPath:
-              path: /cold-data/contabilidad
-              type: Directory
-            name: dest
-  schedule: 0 3 * * *
+            - hostPath:
+                path: "/data/facturascripts/myfiles"
+                type: "DirectoryOrCreate"
+              name: "source"
+            - hostPath:
+                path: "/cold-data/contabilidad"
+                type: "Directory"
+              name: "dest"
+  schedule: "0 3 * * *"

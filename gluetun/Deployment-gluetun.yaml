@@ -1,74 +1,74 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: gluetun
-  name: gluetun
-  namespace: system
+    app: "gluetun"
+  name: "gluetun"
+  namespace: "system"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: gluetun
+      name: "gluetun"
   strategy:
-    type: Recreate
+    type: "Recreate"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: gluetun
+        name: "gluetun"
     spec:
       containers:
-      - env:
-        - name: OPENVPN_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: OPENVPN_PASSWORD
-              name: gluetun-sealed-secret
-        - name: OPENVPN_USER
-          valueFrom:
-            secretKeyRef:
-              key: OPENVPN_USER
-              name: gluetun-sealed-secret
-        - name: FREE_ONLY
-          valueFrom:
-            configMapKeyRef:
-              key: FREE_ONLY
-              name: gluetun-config-env
-        - name: HTTPPROXY
-          valueFrom:
-            configMapKeyRef:
-              key: HTTPPROXY
-              name: gluetun-config-env
-        - name: VPN_SERVICE_PROVIDER
-          valueFrom:
-            configMapKeyRef:
-              key: VPN_SERVICE_PROVIDER
-              name: gluetun-config-env
-        image: ghcr.io/qdm12/gluetun:v3.41.3
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 8888
-          timeoutSeconds: 5
-        name: gluetun
-        ports:
-        - containerPort: 8888
-          name: http-proxy
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 8888
-          timeoutSeconds: 5
-        securityContext:
-          privileged: true
+        - env:
+            - name: "OPENVPN_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "OPENVPN_PASSWORD"
+                  name: "gluetun-sealed-secret"
+            - name: "OPENVPN_USER"
+              valueFrom:
+                secretKeyRef:
+                  key: "OPENVPN_USER"
+                  name: "gluetun-sealed-secret"
+            - name: "FREE_ONLY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "FREE_ONLY"
+                  name: "gluetun-config-env"
+            - name: "HTTPPROXY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "HTTPPROXY"
+                  name: "gluetun-config-env"
+            - name: "VPN_SERVICE_PROVIDER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "VPN_SERVICE_PROVIDER"
+                  name: "gluetun-config-env"
+          image: "ghcr.io/qdm12/gluetun:v3.41.3"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 8888
+            timeoutSeconds: 5
+          name: "gluetun"
+          ports:
+            - containerPort: 8888
+              name: "http-proxy"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 8888
+            timeoutSeconds: 5
+          securityContext:
+            privileged: true
       dnsConfig:
         options:
-        - name: ndots
-          value: "1"
+          - name: "ndots"
+            value: "1"
       enableServiceLinks: false

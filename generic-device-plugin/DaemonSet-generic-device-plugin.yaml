@@ -1,44 +1,44 @@
-apiVersion: apps/v1
-kind: DaemonSet
+apiVersion: "apps/v1"
+kind: "DaemonSet"
 metadata:
   labels:
-    app: generic-device-plugin
-  name: generic-device-plugin
-  namespace: system
+    app: "generic-device-plugin"
+  name: "generic-device-plugin"
+  namespace: "system"
 spec:
   selector:
     matchLabels:
-      name: generic-device-plugin
+      name: "generic-device-plugin"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: generic-device-plugin
+        name: "generic-device-plugin"
     spec:
       containers:
-      - args:
-        - --device
-        - '{"groups":[{"count":10,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}'
-        image: ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792
-        name: generic-device-plugin
-        securityContext:
-          privileged: true
-        volumeMounts:
-        - mountPath: /var/lib/kubelet/device-plugins
-          name: device-plugins
-        - mountPath: /dev
-          name: dev
+        - args:
+            - "--device"
+            - "{\"groups\":[{\"count\":10,\"paths\":[{\"path\":\"/dev/dri/renderD128\"}]}],\"name\":\"dri\"}"
+          image: "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
+          name: "generic-device-plugin"
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - mountPath: "/var/lib/kubelet/device-plugins"
+              name: "device-plugins"
+            - mountPath: "/dev"
+              name: "dev"
       enableServiceLinks: false
       tolerations:
-      - effect: NoSchedule
-        operator: Exists
+        - effect: "NoSchedule"
+          operator: "Exists"
       volumes:
-      - hostPath:
-          path: /var/lib/kubelet/device-plugins
-          type: Directory
-        name: device-plugins
-      - hostPath:
-          path: /dev
-          type: Directory
-        name: dev
+        - hostPath:
+            path: "/var/lib/kubelet/device-plugins"
+            type: "Directory"
+          name: "device-plugins"
+        - hostPath:
+            path: "/dev"
+            type: "Directory"
+          name: "dev"

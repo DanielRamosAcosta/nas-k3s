@@ -1,19 +1,19 @@
-apiVersion: v1
-kind: Service
+apiVersion: "v1"
+kind: "Service"
 metadata:
   annotations:
-    prometheus.io/path: /metrics
-    prometheus.io/port: "7100"
     prometheus.io/scrape: "true"
+    prometheus.io/port: "7100"
+    prometheus.io/path: "/metrics"
   labels:
-    app: scraparr
-    name: scraparr
-  name: scraparr
-  namespace: monitoring
+    name: "scraparr"
+    app: "scraparr"
+  name: "scraparr"
+  namespace: "monitoring"
 spec:
   ports:
-  - name: metrics
-    port: 7100
-    targetPort: 7100
+    - name: "metrics"
+      port: 7100
+      targetPort: 7100
   selector:
-    name: scraparr
+    name: "scraparr"

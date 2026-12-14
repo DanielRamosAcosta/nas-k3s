@@ -1,10 +1,10 @@
-apiVersion: v1
-data:
-  PGID: "100"
-  RADARR__LOG__CONSOLEFORMAT: Clef
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: radarr
-  name: radarr-config-env
-  namespace: arr
+    app: "radarr"
+  name: "radarr-config-env"
+  namespace: "arr"
+data:
+  PGID: "100"
+  RADARR__LOG__CONSOLEFORMAT: "Clef"

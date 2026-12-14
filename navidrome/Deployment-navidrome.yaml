@@ -1,85 +1,85 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: navidrome
-  name: navidrome
-  namespace: media
+    app: "navidrome"
+  name: "navidrome"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: navidrome
+      name: "navidrome"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: navidrome
+        name: "navidrome"
     spec:
       containers:
-      - env:
-        - name: ND_BASEURL
-          valueFrom:
-            configMapKeyRef:
-              key: ND_BASEURL
-              name: navidrome-config-env
-        - name: ND_ENABLETRANSCODINGCONFIG
-          valueFrom:
-            configMapKeyRef:
-              key: ND_ENABLETRANSCODINGCONFIG
-              name: navidrome-config-env
-        - name: ND_PROMETHEUS_ENABLED
-          valueFrom:
-            configMapKeyRef:
-              key: ND_PROMETHEUS_ENABLED
-              name: navidrome-config-env
-        - name: ND_LASTFM_APIKEY
-          valueFrom:
-            secretKeyRef:
-              key: ND_LASTFM_APIKEY
-              name: navidrome-sealed-secret
-        - name: ND_LASTFM_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: ND_LASTFM_SECRET
-              name: navidrome-sealed-secret
-        image: docker.io/deluan/navidrome:0.64.2
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /ping
-            port: 4533
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: navidrome
-        ports:
-        - containerPort: 4533
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /ping
-            port: 4533
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /library
-          name: library
-          readOnly: true
-        - mountPath: /data
-          name: data
+        - env:
+            - name: "ND_BASEURL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ND_BASEURL"
+                  name: "navidrome-config-env"
+            - name: "ND_ENABLETRANSCODINGCONFIG"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ND_ENABLETRANSCODINGCONFIG"
+                  name: "navidrome-config-env"
+            - name: "ND_PROMETHEUS_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ND_PROMETHEUS_ENABLED"
+                  name: "navidrome-config-env"
+            - name: "ND_LASTFM_APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "ND_LASTFM_APIKEY"
+                  name: "navidrome-sealed-secret"
+            - name: "ND_LASTFM_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "ND_LASTFM_SECRET"
+                  name: "navidrome-sealed-secret"
+          image: "docker.io/deluan/navidrome:0.64.2"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/ping"
+              port: 4533
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "navidrome"
+          ports:
+            - containerPort: 4533
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/ping"
+              port: 4533
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/library"
+              name: "library"
+              readOnly: true
+            - mountPath: "/data"
+              name: "data"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /cold-data/media/music/library
-          type: Directory
-        name: library
-      - hostPath:
-          path: /data/navidrome/data
-          type: DirectoryOrCreate
-        name: data
+        - hostPath:
+            path: "/cold-data/media/music/library"
+            type: "Directory"
+          name: "library"
+        - hostPath:
+            path: "/data/navidrome/data"
+            type: "DirectoryOrCreate"
+          name: "data"

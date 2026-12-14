@@ -1,39 +1,39 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: valkey
-  name: valkey
-  namespace: databases
+    app: "valkey"
+  name: "valkey"
+  namespace: "databases"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: valkey
+      name: "valkey"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: valkey
+        name: "valkey"
     spec:
       containers:
-      - image: valkey/valkey:9.2.2-alpine
-        name: valkey
-        ports:
-        - containerPort: 6379
-          name: valkey
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 6379
-          timeoutSeconds: 5
-        startupProbe:
-          failureThreshold: 30
-          periodSeconds: 10
-          tcpSocket:
-            port: 6379
-          timeoutSeconds: 5
+        - image: "valkey/valkey:9.2.2-alpine"
+          name: "valkey"
+          ports:
+            - containerPort: 6379
+              name: "valkey"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 6379
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            periodSeconds: 10
+            tcpSocket:
+              port: 6379
+            timeoutSeconds: 5
       enableServiceLinks: false

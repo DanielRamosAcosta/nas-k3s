@@ -1,182 +1,182 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: authelia
-  name: authelia
-  namespace: auth
+    app: "authelia"
+  name: "authelia"
+  namespace: "auth"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: authelia
+      name: "authelia"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: authelia
+        name: "authelia"
     spec:
       containers:
-      - env:
-        - name: AUTHELIA_SESSION_SECRET
-          valueFrom:
-            secretKeyRef:
-              key: AUTHELIA_SESSION_SECRET
-              name: authelia-sealed-secret
-        - name: AUTHELIA_STORAGE_ENCRYPTION_KEY
-          valueFrom:
-            secretKeyRef:
-              key: AUTHELIA_STORAGE_ENCRYPTION_KEY
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST
-          valueFrom:
-            secretKeyRef:
-              key: IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST
-              name: authelia-sealed-secret
-        - name: AUTHELIA_STORAGE_POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_PASSWORD
-              name: authelia-shared-sealed-secret
-        - name: X_AUTHELIA_CONFIG_FILTERS
-          valueFrom:
-            configMapKeyRef:
-              key: X_AUTHELIA_CONFIG_FILTERS
-              name: authelia-config-env
-        image: ghcr.io/authelia/authelia:4.39.28
-        livenessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/health
-            port: 9091
-            scheme: HTTP
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          timeoutSeconds: 5
-        name: authelia
-        ports:
-        - containerPort: 9091
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          httpGet:
-            path: /api/health
-            port: 9091
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /config/configuration.yml
-          name: authelia-configuration-yml
-          subPath: configuration.yml
-        - mountPath: /config/users_database.yml
-          name: rendered
-          readOnly: true
-          subPath: users_database.yml
-        - mountPath: /config/secrets/oidc/jwks/rsa.2048.key
-          name: authelia-rsa-2048-key-sealed-secret
-          subPath: rsa.2048.key
+        - env:
+            - name: "AUTHELIA_SESSION_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "AUTHELIA_SESSION_SECRET"
+                  name: "authelia-sealed-secret"
+            - name: "AUTHELIA_STORAGE_ENCRYPTION_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "AUTHELIA_STORAGE_ENCRYPTION_KEY"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_GRAFANA_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_IMMICH_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_JELLYFIN_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SEERR_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST"
+              valueFrom:
+                secretKeyRef:
+                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST"
+                  name: "authelia-sealed-secret"
+            - name: "AUTHELIA_STORAGE_POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "authelia-shared-sealed-secret"
+            - name: "X_AUTHELIA_CONFIG_FILTERS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "X_AUTHELIA_CONFIG_FILTERS"
+                  name: "authelia-config-env"
+          image: "ghcr.io/authelia/authelia:4.39.28"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 9091
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "authelia"
+          ports:
+            - containerPort: 9091
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 9091
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config/configuration.yml"
+              name: "authelia-configuration-yml"
+              subPath: "configuration.yml"
+            - mountPath: "/config/users_database.yml"
+              name: "rendered"
+              readOnly: true
+              subPath: "users_database.yml"
+            - mountPath: "/config/secrets/oidc/jwks/rsa.2048.key"
+              name: "authelia-rsa-2048-key-sealed-secret"
+              subPath: "rsa.2048.key"
       enableServiceLinks: false
       initContainers:
-      - command:
-        - sh
-        - -c
-        - envsubst < /templates/users_database.yml > /output/users_database.yml
-        env:
-        - name: USER_ADMIN_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_ADMIN_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_ALEX_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_ALEX_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_ALE_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_ALE_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_ANA_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_ANA_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_CRIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_CRIS_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_DANI_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_DANI_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        - name: USER_GABRIEL_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: USER_GABRIEL_PASSWORD
-              name: authelia-user-passwords-sealed-secret
-        image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        name: render-config
-        volumeMounts:
-        - mountPath: /templates/users_database.yml
-          name: authelia-users-database-yml
-          subPath: users_database.yml
-        - mountPath: /output
-          name: rendered
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/users_database.yml > /output/users_database.yml"
+          env:
+            - name: "USER_ADMIN_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ADMIN_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_ALEX_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ALEX_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_ALE_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ALE_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_ANA_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ANA_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_CRIS_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_CRIS_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_DANI_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_DANI_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_GABRIEL_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_GABRIEL_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          volumeMounts:
+            - mountPath: "/templates/users_database.yml"
+              name: "authelia-users-database-yml"
+              subPath: "users_database.yml"
+            - mountPath: "/output"
+              name: "rendered"
       volumes:
-      - configMap:
-          name: authelia-configuration-yml
-        name: authelia-configuration-yml
-      - emptyDir: {}
-        name: rendered
-      - name: authelia-rsa-2048-key-sealed-secret
-        secret:
-          secretName: authelia-rsa-2048-key-sealed-secret
-      - configMap:
-          name: authelia-users-database-yml
-        name: authelia-users-database-yml
+        - configMap:
+            name: "authelia-configuration-yml"
+          name: "authelia-configuration-yml"
+        - emptyDir: {}
+          name: "rendered"
+        - name: "authelia-rsa-2048-key-sealed-secret"
+          secret:
+            secretName: "authelia-rsa-2048-key-sealed-secret"
+        - configMap:
+            name: "authelia-users-database-yml"
+          name: "authelia-users-database-yml"

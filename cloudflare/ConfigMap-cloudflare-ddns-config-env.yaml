@@ -1,10 +1,10 @@
-apiVersion: v1
-data:
-  DOMAINS: nas.danielramos.me
-  PROXIED: "true"
-kind: ConfigMap
+apiVersion: "v1"
+kind: "ConfigMap"
 metadata:
   labels:
-    app: cloudflare
-  name: cloudflare-ddns-config-env
-  namespace: system
+    app: "cloudflare"
+  name: "cloudflare-ddns-config-env"
+  namespace: "system"
+data:
+  DOMAINS: "nas.danielramos.me"
+  PROXIED: "true"

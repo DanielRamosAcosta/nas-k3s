@@ -1,4 +1,10 @@
-apiVersion: v1
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "postgres"
+  name: "postgres-logical-prune-sh"
+  namespace: "databases"
 data:
   logical-prune.sh: |
     #!/bin/bash
@@ -97,9 +103,3 @@ data:
     done
 
     echo "==> Prune GFS completado"
-kind: ConfigMap
-metadata:
-  labels:
-    app: postgres
-  name: postgres-logical-prune-sh
-  namespace: databases

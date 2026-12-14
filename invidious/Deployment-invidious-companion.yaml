@@ -1,54 +1,54 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: "apps/v1"
+kind: "Deployment"
 metadata:
   labels:
-    app: invidious
-  name: invidious-companion
-  namespace: media
+    app: "invidious"
+  name: "invidious-companion"
+  namespace: "media"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      name: invidious-companion
+      name: "invidious-companion"
   template:
     metadata:
       annotations:
         reloader.stakater.com/auto: "true"
       labels:
-        name: invidious-companion
+        name: "invidious-companion"
     spec:
       containers:
-      - env:
-        - name: SERVER_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              key: INVIDIOUS_COMPANION_KEY
-              name: invidious-sealed-secret
-        image: quay.io/invidious/invidious-companion:2026.11.27-2476628
-        livenessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 15
-          periodSeconds: 30
-          tcpSocket:
-            port: 8282
-          timeoutSeconds: 5
-        name: invidious-companion
-        ports:
-        - containerPort: 8282
-          name: http
-        readinessProbe:
-          failureThreshold: 3
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          tcpSocket:
-            port: 8282
-          timeoutSeconds: 5
-        volumeMounts:
-        - mountPath: /var/tmp/youtubei.js
-          name: youtubei-js
+        - env:
+            - name: "SERVER_SECRET_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "INVIDIOUS_COMPANION_KEY"
+                  name: "invidious-sealed-secret"
+          image: "quay.io/invidious/invidious-companion:2026.11.27-2476628"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 8282
+            timeoutSeconds: 5
+          name: "invidious-companion"
+          ports:
+            - containerPort: 8282
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 8282
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/var/tmp/youtubei.js"
+              name: "youtubei-js"
       enableServiceLinks: false
       volumes:
-      - hostPath:
-          path: /data/invidious/companion-cache
-          type: DirectoryOrCreate
-        name: youtubei-js
+        - hostPath:
+            path: "/data/invidious/companion-cache"
+            type: "DirectoryOrCreate"
+          name: "youtubei-js"
