@@ -1,0 +1,13 @@
+# gitleaks' default rules, minus what only looks like a secret.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "kubeseal ciphertexts: only the sealed-secrets controller in the cluster can decrypt them"
+regexTarget = "match"
+regexes = ['''Ag[A-Za-z0-9+/]{300,}={0,2}''']
+
+[[allowlists]]
+description = "Helm checksum annotations: hashes of ConfigMaps and Secrets, not their values"
+regexTarget = "line"
+regexes = ['''checksum/''']

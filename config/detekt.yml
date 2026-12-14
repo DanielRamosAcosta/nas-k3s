@@ -1,0 +1,21 @@
+# Only the deviations from detekt's defaults (buildUponDefaultConfig). Existing findings that still
+# apply live in detekt-baseline.xml, to be paid down rather than repeated by new code.
+config:
+  validation: true
+
+naming:
+  FunctionNaming:
+    # The DSL's emitters are PascalCase, like Compose's: Deployment { Container(…) { … } }.
+    functionPattern: "[a-zA-Z][a-zA-Z0-9]*"
+  MatchingDeclarationName:
+    # Files are named after their concept (Secrets.kt, Env.kt with EnvScope and its emitters).
+    active: false
+
+style:
+  MaxLineLength:
+    # ktfmt owns the layout; what it leaves longer, like sealed ciphertexts, cannot be wrapped.
+    active: false
+  MagicNumber:
+    # In the apps, numbers are configuration (ports, sizes, timeouts) already named by their key.
+    excludes:
+      - "**/namespaces/**"

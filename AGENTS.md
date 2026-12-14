@@ -86,6 +86,7 @@ echo -n 'value' | ./scripts/encrypt-secret.sh --cluster-wide                    
 # Generar los manifiestos
 ./gradlew synth                                        # Genera dist/<app>/<Kind>-<name>.yaml
 ./gradlew spotlessApply                                # Formatea (ktfmt); el CI exige spotlessCheck
+./gradlew detekt test                                  # Análisis estático y tests de arquitectura (Konsist), como el CI
 
 # Golden master: diff, app a app, de lo generado contra lo desplegado (rama manifests)
 scripts/golden-master.sh                               # Todas las apps
@@ -153,6 +154,10 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
 Para añadir una app: créala, fija su imagen en `Versions.kt` y añádela a `Main.kt`. Los nombres (workloads, Services, SealedSecrets, ConfigMaps), la etiqueta `app` y las políticas comunes los deriva el DSL; no los escribas a mano salvo que algo externo exija un nombre concreto.
 
 Las capacidades transversales son interfaces que la app implementa y que otra app recoge con `cluster.all<T>()`: p. ej. `UsesSso` (Authelia reúne los `oidcClients`) o `WatchedByCrowdsec`.
+
+Las reglas de arquitectura (capas `dsl` → `versions` → `platform` → `namespaces`, toda app en `Main.kt` y en su propio paquete, `Secrets.kt` solo con enums de `SealedKey`) están en tests de Konsist (`src/test/kotlin`). Si uno falla, corrige el código; no relajes el test sin hablarlo.
+
+El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van en `.trivyignore.yaml`, cada una con su motivo), Pluto, gitleaks, zizmor y CodeQL, y comenta en la PR el diff de los manifiestos.
 
 **Tras cualquier cambio, ejecuta `scripts/golden-master.sh`**: un refactor debe dejar todas las apps ✅; un cambio de comportamiento debe mostrar diff solo en las apps esperadas.
 

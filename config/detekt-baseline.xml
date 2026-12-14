@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:AlloyConfig.kt:internal fun alloyConfig</ID>
+    <ID>LongMethod:AutheliaConfig.kt:internal fun autheliaConfig: AutheliaConfig</ID>
+    <ID>LongMethod:Crowdsec.kt:Crowdsec$override fun AppScope.declare</ID>
+    <ID>LongMethod:Grafana.kt:Grafana$override fun AppScope.declare</ID>
+    <ID>LongMethod:Immich.kt:Immich$override fun AppScope.declare</ID>
+    <ID>LongMethod:Matrix.kt:Matrix$override fun AppScope.declare</ID>
+    <ID>LongMethod:Matrix.kt:private fun homeserverConfig</ID>
+    <ID>LongMethod:Minecraft.kt:Minecraft$override fun AppScope.declare</ID>
+    <ID>LongMethod:ScrapeConfig.kt:internal fun scrapeConfig</ID>
+    <ID>LongMethod:Traefik.kt:Traefik$override fun AppScope.declare</ID>
+    <ID>LongMethod:Wger.kt:Wger$override fun AppScope.declare</ID>
+    <ID>MagicNumber:Schedule.kt:Schedule.Companion$23</ID>
+    <ID>MagicNumber:Schedule.kt:Schedule.Companion$59</ID>
+    <ID>MagicNumber:Traefik.kt:1024</ID>
+    <ID>MagicNumber:Traefik.kt:500</ID>
+    <ID>TooManyFunctions:Container.kt:ContainerScope</ID>
+    <ID>TooManyFunctions:Pod.kt:PodScope</ID>
+  </CurrentIssues>
+</SmellBaseline>

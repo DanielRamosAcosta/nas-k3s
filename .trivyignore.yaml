@@ -1,0 +1,70 @@
+# Trivy's misconfiguration checks on dist/ fail the CI on HIGH and CRITICAL findings. These are the
+# accepted ones, each with its reason; anything new must be fixed or added here on purpose.
+misconfigurations:
+  # Hardening still to do across almost every app: a restricted securityContext and a read-only
+  # root filesystem. Ignored as a whole so that the check stays useful for everything else.
+  - id: KSV-0118
+    statement: Default securityContext, pending hardening of every app.
+  - id: KSV-0014
+    statement: Writable root filesystem, pending hardening of every app.
+
+  - id: KSV-0109
+    statement: Not secrets but placeholders, filled from a SealedSecret (${VAR}, {{ env }}, $secret:key) or empty.
+    paths:
+      - argocd/ConfigMap-argocd-cm.yaml
+      - authelia/ConfigMap-authelia-configuration-yml.yaml
+      - authelia/ConfigMap-authelia-users-database-yml.yaml
+      - couchdb/ConfigMap-couchdb-create-user-sh.yaml
+      - crowdsec/ConfigMap-crowdsec-config-local.yaml
+      - grafana/ConfigMap-grafana-config-env.yaml
+      - mariadb/ConfigMap-mariadb-create-monitoring-user-sh.yaml
+      - mariadb/ConfigMap-mariadb-create-user-sh.yaml
+      - matrix/ConfigMap-matrix-config-yaml.yaml
+      - matrix/ConfigMap-matrix-registration-yaml.yaml
+      - postgres/ConfigMap-postgres-create-monitoring-user-sh.yaml
+      - postgres/ConfigMap-postgres-create-user-sh.yaml
+      - wger/ConfigMap-wger-config-env.yaml
+
+  - id: KSV-0017
+    statement: Need the host's devices or network stack (logs, disks, GPU, VPN tunnel).
+    paths:
+      - alloy/DaemonSet-alloy.yaml
+      - generic-device-plugin/DaemonSet-generic-device-plugin.yaml
+      - gluetun/Deployment-gluetun.yaml
+      - smartctl-exporter/DaemonSet-smartctl-exporter.yaml
+  - id: KSV-0121
+    statement: Mount /dev, /proc or /sys to expose the host's devices or metrics.
+    paths:
+      - generic-device-plugin/DaemonSet-generic-device-plugin.yaml
+      - node-exporter/DaemonSet-node-exporter.yaml
+      - smartctl-exporter/DaemonSet-smartctl-exporter.yaml
+  - id: KSV-0009
+    statement: Report the host's network, as their job is.
+    paths:
+      - node-exporter/DaemonSet-node-exporter.yaml
+      - nut-exporter/DaemonSet-nut-exporter.yaml
+  - id: KSV-0010
+    statement: node-exporter reads the host's processes.
+    paths:
+      - node-exporter/DaemonSet-node-exporter.yaml
+
+  - id: KSV-0041
+    statement: Their job is reading or writing Secrets (unsealing, reloading, TLS certificates, metrics).
+    paths:
+      - kube-state-metrics/ClusterRole-kube-state-metrics.yaml
+      - reloader/ClusterRole-reloader-reloader-role.yaml
+      - sealed-secrets/ClusterRole-secrets-unsealer.yaml
+      - traefik/ClusterRole-traefik-system.yaml
+  - id: KSV-0044
+    statement: Argo CD's controller manages every resource of the cluster by design.
+    paths:
+      - argocd/ClusterRole-argocd-application-controller.yaml
+  - id: KSV-0046
+    statement: Argo CD manages every resource of the cluster by design.
+    paths:
+      - argocd/ClusterRole-argocd-application-controller.yaml
+      - argocd/ClusterRole-argocd-server.yaml
+  - id: KSV-0047
+    statement: VictoriaMetrics scrapes the kubelets through nodes/proxy.
+    paths:
+      - victoriametrics/ClusterRole-victoriametrics.yaml
