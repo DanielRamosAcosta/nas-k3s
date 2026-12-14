@@ -1,4 +1,5 @@
-// TODO: temporary Tanka → Kotlin golden-master tooling. Delete this directory (and its include in
+// TODO: temporary Tanka → Kotlin normalization for scripts/golden-master.sh. Delete this directory
+// (and its include in
 // settings.gradle.kts) once the migration is done.
 plugins {
   kotlin("jvm")

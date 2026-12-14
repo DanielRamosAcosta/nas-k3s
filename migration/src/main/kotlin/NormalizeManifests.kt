@@ -1,4 +1,6 @@
 // TODO: temporary Tanka → Kotlin migration tooling, delete with the migration/ directory.
+// Normalizes Tanka's artifacts away for scripts/golden-master.sh while `manifests` comes from
+// Tanka.
 import java.io.File
 import tools.jackson.databind.SerializationFeature
 import tools.jackson.databind.json.JsonMapper
@@ -139,5 +141,4 @@ fun main(args: Array<String>) {
 
   write(readResources(goldenDir).filter { it.app in apps }, outDir.resolve("golden"))
   write(actual.filter { it.app in apps }, outDir.resolve("actual"))
-  outDir.resolve("apps.txt").writeText(apps.sorted().joinToString("\n", postfix = "\n"))
 }
