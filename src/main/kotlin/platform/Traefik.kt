@@ -19,18 +19,17 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
 
 /** Publishes [service] at [at], a host of the NAS domain. */
 context(_: AppScope)
-fun IngressRoute.publishing(
+fun IngressRoute(
     service: ServiceRef,
     at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
-): ServiceRef = publishing(service, at.name, middlewares, extraRoutes = extraRoutes)
+) = IngressRoute(service, at.name, middlewares, extraRoutes = extraRoutes)
 
 /**
  * Only lets through requests from [countries]. Calls an external geo API per new IP, cached in
  * memory. LAN clients reaching Traefik through the local DNS alias are allowed.
  */
-context(_: AppScope)
 fun GeoBlock(vararg countries: String) =
     Plugin(
         "geoblock-${countries.joinToString("-") { it.lowercase() }}",

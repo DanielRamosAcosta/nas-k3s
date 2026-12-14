@@ -9,7 +9,7 @@ class ConfigMapRef internal constructor(val name: String, val fileName: String)
 
 /** ConfigMap holding a single file of the app's resource directory, keyed by its file name. */
 context(scope: AppScope)
-fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName) { Resource(fileName) }
+fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName, Resource(fileName))
 
 /** The content of [fileName] in the app's resource directory. */
 context(scope: AppScope)
@@ -21,15 +21,15 @@ fun Resource(fileName: String): String {
       .readText()
 }
 
-/** ConfigMap holding a single generated file, keyed by its file name. */
+/** ConfigMap `<app>-<file>` holding a single generated file, keyed by its file name. */
 context(scope: AppScope)
-fun ConfigMap(fileName: String, content: () -> String): ConfigMapRef =
+fun ConfigMap(fileName: String, content: String): ConfigMapRef =
     scope.once("configmap:$fileName") {
-      val ref = ConfigMapRef(toDnsLabel(fileName), fileName)
+      val ref = ConfigMapRef("${scope.name}-${toDnsLabel(fileName)}", fileName)
       scope.add(
           ConfigMapBuilder()
               .withMetadata(objectMeta(ref.name))
-              .addToData(mapOf(fileName to content()))
+              .addToData(mapOf(fileName to content))
               .build()
       )
       ref

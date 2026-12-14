@@ -1,10 +1,12 @@
 package namespaces.monitoring.victoriametrics
 
+import dsl.config.SnakeCase
+
 /**
  * VictoriaMetrics' `-promscrape.config`, the Prometheus scrape configuration it reads. Reference:
  * https://docs.victoriametrics.com/victoriametrics/sd_configs/
  */
-internal data class ScrapeConfig(val global: Global, val scrapeConfigs: List<ScrapeJob>)
+internal data class ScrapeConfig(val global: Global, val scrapeConfigs: List<ScrapeJob>) : SnakeCase
 
 internal data class Global(val scrapeInterval: String)
 

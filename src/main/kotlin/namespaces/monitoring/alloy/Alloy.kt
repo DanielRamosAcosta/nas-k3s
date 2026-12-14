@@ -1,49 +1,52 @@
 package namespaces.monitoring.alloy
 
-import dsl.RootScope
-import dsl.networking.ServiceRef
+import dsl.AppScope
+import dsl.config.ConfigMap
 import dsl.pod.ClusterAccess
 import dsl.pod.HostPathType
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.workloads.DaemonSet
-import platform.App
+import namespaces.monitoring.loki.Loki
 import platform.AppData
+import platform.Cluster
 import platform.Namespace
+import platform.NasApp
 import platform.StandardProbes
+import versions.Images
 
-private const val PORT = 12345
+/** Ships the logs of every node to Loki. */
+object Alloy : NasApp("alloy", Namespace.MONITORING) {
+  private const val PORT = 12345
 
-/** Ships the logs of every node to [loki]. */
-context(_: RootScope)
-fun Alloy(image: String, loki: ServiceRef) =
-    App("alloy", Namespace.MONITORING) {
-      DaemonSet {
-        TolerateNoSchedule()
-        Scrape(PORT)
-        ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
-        Container(image) {
-          Args(
-              "run",
-              "/etc/alloy/config.alloy",
-              "--server.http.listen-addr=0.0.0.0:$PORT",
-              "--storage.path=/var/lib/alloy/data",
+  override fun AppScope.declare(cluster: Cluster) {
+    val config = ConfigMap("config.alloy", alloyConfig(Loki.pushUrl))
+    DaemonSet {
+      TolerateNoSchedule()
+      Scrape(PORT)
+      ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
+      Container(Images.ALLOY) {
+        Args(
+            "run",
+            "/etc/alloy/config.alloy",
+            "--server.http.listen-addr=0.0.0.0:$PORT",
+            "--storage.path=/var/lib/alloy/data",
+        )
+        // Reads the host's logs, journal included, whatever their owner.
+        Privileged()
+        ReadOnlyRootFilesystem()
+        Mounts {
+          config at "/etc/alloy"
+          AppData() at "/var/lib/alloy/data"
+          Mount(HostPath("/var/log"), at = "/host/var/log", readOnly = true)
+          Mount(
+              HostPath("/etc/machine-id", type = HostPathType.FILE),
+              at = "/etc/machine-id",
+              readOnly = true,
           )
-          // Reads the host's logs, journal included, whatever their owner.
-          Privileged()
-          ReadOnlyRootFilesystem()
-          Mounts {
-            File("config.alloy", "/etc/alloy", alloyConfig(loki))
-            AppData(at = "/var/lib/alloy/data", type = HostPathType.DIRECTORY_OR_CREATE)
-            HostPath("/var/log", at = "/host/var/log", readOnly = true)
-            HostPath(
-                "/etc/machine-id",
-                at = "/etc/machine-id",
-                readOnly = true,
-                type = HostPathType.FILE,
-            )
-          }
-          StandardProbes(http("/-/ready", port = PORT))
         }
+        StandardProbes(http("/-/ready", port = PORT))
       }
     }
+  }
+}

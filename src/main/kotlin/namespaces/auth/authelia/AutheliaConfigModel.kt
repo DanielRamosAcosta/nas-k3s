@@ -1,5 +1,6 @@
 package namespaces.auth.authelia
 
+import dsl.config.SnakeCase
 import dsl.config.Verbatim
 
 /**
@@ -18,7 +19,7 @@ internal data class AutheliaConfig(
     val notifier: Notifier,
     val definitions: Definitions,
     val identityProviders: IdentityProviders,
-)
+) : SnakeCase
 
 internal data class Telemetry(val metrics: Metrics)
 

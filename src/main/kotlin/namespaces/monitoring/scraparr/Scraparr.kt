@@ -1,35 +1,33 @@
 package namespaces.monitoring.scraparr
 
-import dsl.RootScope
-import dsl.networking.ServiceRef
+import dsl.AppScope
+import dsl.pod.ContainerScope
 import dsl.pod.http
-import dsl.pod.probe
 import dsl.sealedsecrets.SealedSecret
+import namespaces.arr.lidarr.Lidarr
+import namespaces.arr.radarr.Radarr
+import namespaces.arr.sonarr.Sonarr
+import namespaces.media.jellyfin.Jellyfin
 import platform.Exporter
 import platform.Variables
+import versions.Images
 
-private const val INTERVAL_SECONDS = 300
+object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = http("/metrics")) {
+  private const val INTERVAL_SECONDS = 300
 
-context(_: RootScope)
-fun Scraparr(
-    image: String,
-    jellyfin: ServiceRef,
-    radarr: ServiceRef,
-    sonarr: ServiceRef,
-    lidarr: ServiceRef,
-) =
-    Exporter("scraparr", image, port = 7100, probe = http("/metrics")) {
-      Env {
-        Variables(
-            "JELLYFIN_URL" to jellyfin.clusterUrl(),
-            "JELLYFIN_INTERVAL" to INTERVAL_SECONDS,
-            "RADARR_URL" to radarr.clusterUrl(),
-            "RADARR_INTERVAL" to INTERVAL_SECONDS,
-            "SONARR_URL" to sonarr.clusterUrl(),
-            "SONARR_INTERVAL" to INTERVAL_SECONDS,
-            "LIDARR_URL" to lidarr.clusterUrl(),
-            "LIDARR_INTERVAL" to INTERVAL_SECONDS,
-        )
-        SealedSecret(ScraparrSecret.entries)
-      }
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {
+    Env {
+      Variables(
+          "JELLYFIN_URL" to Jellyfin.api.url,
+          "JELLYFIN_INTERVAL" to INTERVAL_SECONDS,
+          "RADARR_URL" to Radarr.api.url,
+          "RADARR_INTERVAL" to INTERVAL_SECONDS,
+          "SONARR_URL" to Sonarr.api.url,
+          "SONARR_INTERVAL" to INTERVAL_SECONDS,
+          "LIDARR_URL" to Lidarr.api.url,
+          "LIDARR_INTERVAL" to INTERVAL_SECONDS,
+      )
+      SealedSecret(ScraparrSecret.entries)
     }
+  }
+}

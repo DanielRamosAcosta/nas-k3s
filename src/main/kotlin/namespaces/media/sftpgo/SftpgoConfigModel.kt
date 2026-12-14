@@ -1,5 +1,7 @@
 package namespaces.media.sftpgo
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of SFTPGo's configuration file (`sftpgo.json`) we set; every other option keeps
  * SFTPGo's default. Reference: https://github.com/drakkan/sftpgo/blob/main/sftpgo.json
@@ -8,7 +10,7 @@ internal data class SftpgoConfig(
     val dataProvider: DataProvider,
     val httpd: Httpd,
     val telemetry: Telemetry,
-)
+) : SnakeCase
 
 /** The password is read from the `SFTPGO_DATA_PROVIDER__PASSWORD` variable, not from the file. */
 internal data class DataProvider(
@@ -32,10 +34,11 @@ internal data class HttpBinding(
     val oidc: Oidc,
 )
 
-/** Client id and secret are read from the `SFTPGO_HTTPD__BINDINGS__0__OIDC__*` variables. */
+/** The client secret is read from the `SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET` variable. */
 internal data class Oidc(
     /** Provider discovery URL; SFTPGo refuses to start if it cannot reach it. */
     val configUrl: String,
+    val clientId: String,
     /** Base URL for the callback: SFTPGo appends `/web/oidc/redirect` to it. */
     val redirectBaseUrl: String,
     /** ID token claim mapped to the SFTPGo username. */

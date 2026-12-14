@@ -1,5 +1,6 @@
 package namespaces.auth.authelia
 
+import dsl.config.SnakeCase
 import platform.templateVar
 
 /** Members of Authelia's `admins` group are admins in the apps that map it (Grafana, Argo CD). */
@@ -109,7 +110,7 @@ internal enum class AutheliaUser(
  * Authelia's file authentication backend. Reference:
  * https://www.authelia.com/reference/guides/passwords/#yaml-format
  */
-internal data class UsersDatabase(val users: Map<String, UserEntry>)
+internal data class UsersDatabase(val users: Map<String, UserEntry>) : SnakeCase
 
 internal data class UserEntry(
     val displayname: String,

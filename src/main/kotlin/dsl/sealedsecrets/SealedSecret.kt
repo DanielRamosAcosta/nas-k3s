@@ -17,11 +17,10 @@ fun SealedSecret(
     purpose: String? = null,
     clusterWide: Boolean = false,
 ): SecretRef =
-    declareSealedSecret(
-        listOfNotNull(scope.name, purpose, "sealed-secret").joinToString("-"),
-        encryptedData,
-        clusterWide,
-    )
+    declareSealedSecret(sealedSecretName(scope.name, purpose), encryptedData, clusterWide)
+
+internal fun sealedSecretName(app: String, purpose: String?) =
+    listOfNotNull(app, purpose, "sealed-secret").joinToString("-")
 
 /** Like the map variant, for the keys of a sealed-secret enum (`XSecret.entries`). */
 context(_: AppScope)
@@ -32,6 +31,46 @@ fun SealedSecret(
 ): SecretRef = SealedSecret(keys.encryptedData(), purpose, clusterWide)
 
 private fun Collection<SealedKey>.encryptedData() = associate { it.key to it.ciphertext }
+
+/**
+ * A single sealed value one app shares with another, e.g. a database password: whoever emits it
+ * gets its own copy, `<app>-<purpose>-sealed-secret`, since a Secret is only readable from its own
+ * namespace.
+ */
+class SharedSealedEntry
+internal constructor(
+    val key: String,
+    internal val ciphertext: String,
+    val purpose: String,
+    val clusterWide: Boolean,
+)
+
+/** Emits [entry] as SealedSecret `<app>-<purpose>-sealed-secret`. */
+context(_: AppScope)
+fun SealedSecret(entry: SharedSealedEntry): SecretRef =
+    SealedSecret(mapOf(entry.key to entry.ciphertext), entry.purpose, entry.clusterWide)
+
+/**
+ * A SealedSecret of app [app] known before it renders, for another app that mounts it by name.
+ * [SealedSecret] emits it.
+ */
+class SealedSecretRef
+internal constructor(
+    internal val app: String,
+    purpose: String?,
+    keys: Collection<SealedKey>,
+    internal val clusterWide: Boolean,
+) {
+  internal val encryptedData = keys.encryptedData()
+  /** The Secret it unseals into. */
+  val secret = SecretRef(sealedSecretName(app, purpose), encryptedData.keys.sorted())
+}
+
+context(scope: AppScope)
+fun SealedSecret(ref: SealedSecretRef): SecretRef {
+  check(ref.app == scope.name) { "SealedSecret '${ref.secret.name}' belongs to app '${ref.app}'" }
+  return declareSealedSecret(ref.secret.name, ref.encryptedData, ref.clusterWide)
+}
 
 /**
  * SealedSecret [name], for a consumer that only reads a Secret of that exact name; [labels] go on

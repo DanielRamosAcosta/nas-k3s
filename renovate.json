@@ -1,0 +1,85 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images, one \"<image>:<tag>\" per line",
+      "managerFilePatterns": [
+        "/src/main/kotlin/versions/Versions\\.kt$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Helm charts, one Chart(repo, name, version) per line",
+      "managerFilePatterns": [
+        "/src/main/kotlin/versions/Versions\\.kt$/"
+      ],
+      "matchStrings": [
+        "Chart\\(\"(?<registryUrl>[^\"]+)\", \"(?<depName>[^\"]+)\", \"(?<currentValue>[^\"]+)\"\\)"
+      ],
+      "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "description": "Traefik plugins, declared as TraefikPlugin(moduleName, version)",
+      "managerFilePatterns": [
+        "/src/main/kotlin/platform/Traefik\\.kt$/"
+      ],
+      "matchStrings": [
+        "\"github\\.com/(?<depName>[^\"]+)\",\\s*\"(?<currentValue>v[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Automerge digest and patch bumps once CI passes",
+      "matchUpdateTypes": [
+        "digest",
+        "patch"
+      ],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "description": "Group immich server and ML images",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
+      "groupName": "immich"
+    },
+    {
+      "description": "Hotio images versioning",
+      "matchPackageNames": [
+        "ghcr.io/hotio/sonarr",
+        "ghcr.io/hotio/radarr",
+        "ghcr.io/hotio/lidarr"
+      ],
+      "versioning": "regex:^release-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "description": "Deluge: ignore legacy 18.x tag (old LinuxServer date-based versioning)",
+      "matchPackageNames": [
+        "docker.io/linuxserver/deluge"
+      ],
+      "allowedVersions": "<10.0.0"
+    },
+    {
+      "description": "Images with commit-hash tags (main-<hash> / master-<hash>)",
+      "matchPackageNames": [
+        "quay.io/invidious/invidious-companion",
+        "ghcr.io/danielramosacosta/norznab"
+      ],
+      "versioning": "loose"
+    }
+  ]
+}

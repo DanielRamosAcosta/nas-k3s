@@ -1,5 +1,7 @@
 package namespaces.monitoring.blackboxexporter
 
+import dsl.config.SnakeCase
+
 /**
  * The probes the exporter offers, by [key]: a scrape job picks one with `?module=`. Reference:
  * https://github.com/prometheus/blackbox_exporter/blob/master/CONFIGURATION.md
@@ -41,7 +43,7 @@ enum class BlackboxModule(val key: String, internal val module: Module) {
   ),
 }
 
-internal data class BlackboxConfig(val modules: Map<String, Module>)
+internal data class BlackboxConfig(val modules: Map<String, Module>) : SnakeCase
 
 internal data class Module(
     val prober: String,

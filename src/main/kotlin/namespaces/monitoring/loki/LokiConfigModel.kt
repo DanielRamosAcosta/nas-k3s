@@ -1,5 +1,7 @@
 package namespaces.monitoring.loki
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of Loki's configuration we set; every other option keeps Loki's default. Reference:
  * https://grafana.com/docs/loki/latest/configure/
@@ -14,7 +16,7 @@ internal data class LokiConfig(
     val schemaConfig: SchemaConfig,
     val patternIngester: PatternIngester,
     val frontend: Frontend,
-)
+) : SnakeCase
 
 internal data class Server(
     val grpcListenPort: Int,

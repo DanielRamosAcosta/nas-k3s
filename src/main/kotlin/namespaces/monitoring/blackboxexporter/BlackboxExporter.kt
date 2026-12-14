@@ -1,22 +1,28 @@
 package namespaces.monitoring.blackboxexporter
 
-import dsl.RootScope
-import dsl.config.Naming
+import dsl.AppScope
+import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.pod.ContainerScope
 import dsl.pod.http
-import dsl.pod.probe
 import platform.Exporter
+import versions.Images
 
-context(_: RootScope)
-fun BlackboxExporter(image: String) =
+object BlackboxExporter :
     Exporter(
         "blackbox-exporter",
-        image,
+        Images.BLACKBOX_EXPORTER,
         port = 9115,
         probe = http("/-/healthy"),
         // A prober: VictoriaMetrics calls /probe?target=… from its blackbox-* jobs.
         scrape = false,
     ) {
-      val config = BlackboxConfig(BlackboxModule.entries.associate { it.key to it.module })
-      Mounts { File("config.yml", "/etc/blackbox_exporter", toYaml(config, Naming.SNAKE_CASE)) }
-    }
+  override fun AppScope.configure(): ContainerScope.() -> Unit {
+    val config =
+        ConfigMap(
+            "config.yml",
+            BlackboxConfig(BlackboxModule.entries.associate { it.key to it.module }).toYaml(),
+        )
+    return { Mounts { config at "/etc/blackbox_exporter" } }
+  }
+}

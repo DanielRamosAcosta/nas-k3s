@@ -1,6 +1,7 @@
 package namespaces.communications.matrix
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import dsl.config.SnakeCase
 
 /**
  * An appservice registration, which tells Synapse where the bridge listens and which users are its
@@ -20,7 +21,7 @@ internal data class Registration(
     /** Delivers to-device messages and device lists to the bridge (MSC3202). */
     @get:JsonProperty("org.matrix.msc3202") val msc3202: Boolean,
     val namespaces: RegistrationNamespaces,
-)
+) : SnakeCase
 
 internal data class RegistrationNamespaces(val users: List<UserNamespace>)
 

@@ -1,5 +1,7 @@
 package namespaces.media.beets
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of beets' `config.yaml` we set; every other option keeps beets' default. Reference:
  * https://beets.readthedocs.io/en/stable/reference/config.html
@@ -19,7 +21,7 @@ internal data class BeetsConfig(
     val lastgenre: Auto,
     val replaygain: ReplayGain,
     val web: Web,
-)
+) : SnakeCase
 
 internal data class Import(
     /** Off: files are moved into the library, not copied. */

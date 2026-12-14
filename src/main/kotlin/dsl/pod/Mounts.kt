@@ -1,7 +1,6 @@
 package dsl.pod
 
 import dsl.K8sDsl
-import dsl.config.ConfigMap
 import dsl.config.ConfigMapRef
 import dsl.config.SecretRef
 
@@ -17,48 +16,26 @@ class MountsScope internal constructor(internal val container: ContainerScope) {
   internal val appName
     get() = container.app.name
 
-  fun HostPath(
-      path: String,
-      at: String,
-      readOnly: Boolean = false,
-      type: HostPathType? = null,
-  ) = Volume(hostPath(path, type = type), at, readOnly)
+  /** The host's [path], to mount. */
+  fun HostPath(path: String, type: HostPathType? = null): Volume = hostPath(path, type = type)
 
-  /** For a volume shared by several containers of the pod. */
-  fun Volume(volume: Volume, at: String, readOnly: Boolean = false) {
-    container.mounts += MountPoint(volume, at, readOnly = readOnly)
+  /** The file `<directory>/<fileName>` of [this] ConfigMap. */
+  infix fun ConfigMapRef.at(directory: String) {
+    container.mounts += MountPoint(asVolume(), "$directory/$fileName", fileName)
   }
 
-  /** A file of the app's resource directory, through its own ConfigMap. */
-  fun File(fileName: String, directory: String) {
-    val configMap = with(container.app) { ConfigMap(fileName) }
-    File(configMap, directory)
-  }
-
-  /** A generated file (e.g. a serialized configuration object), through its own ConfigMap. */
-  fun File(fileName: String, directory: String, content: String) {
-    val configMap = with(container.app) { ConfigMap(fileName) { content } }
-    File(configMap, directory)
-  }
-
-  fun File(configMap: ConfigMapRef, directory: String) {
+  /** A single key as the file `<directory>/<key>`; several keys as files inside [directory]. */
+  infix fun SecretRef.at(directory: String) {
+    val fileName = keys.singleOrNull()
     container.mounts +=
-        MountPoint(configMap.asVolume(), "$directory/${configMap.fileName}", configMap.fileName)
+        if (fileName == null) MountPoint(SecretVolume(this), directory)
+        else MountPoint(SecretVolume(this), "$directory/$fileName", fileName)
   }
 
-  /** Every key of [secret], as a file inside [directory]. */
-  fun Files(secret: SecretRef, directory: String) {
-    container.mounts += MountPoint(SecretVolume(secret), directory)
-  }
+  infix fun Volume.at(path: String) = Mount(this, at = path)
 
-  /** The single key of [secret], as a file inside [directory]. */
-  fun File(secret: SecretRef, directory: String) {
-    val fileName = secret.keys.single()
-    container.mounts += MountPoint(SecretVolume(secret), "$directory/$fileName", fileName)
-  }
-
-  /** Mounts [volume] at [at] showing only its [subPath] entry. */
-  fun SubPath(volume: Volume, subPath: String, at: String, readOnly: Boolean = false) {
+  /** Mounts [volume] at [at], showing only its [subPath] entry if given. */
+  fun Mount(volume: Volume, at: String, readOnly: Boolean = false, subPath: String? = null) {
     container.mounts += MountPoint(volume, at, subPath, readOnly)
   }
 }

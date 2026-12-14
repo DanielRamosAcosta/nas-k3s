@@ -11,13 +11,11 @@ import dsl.pod.PodScope
 import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
 import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
 import io.fabric8.kubernetes.api.model.apps.DaemonSetSpecBuilder
-import io.fabric8.kubernetes.api.model.apps.DaemonSetUpdateStrategyBuilder
 import io.fabric8.kubernetes.api.model.apps.DeploymentBuilder
 import io.fabric8.kubernetes.api.model.apps.DeploymentSpecBuilder
 import io.fabric8.kubernetes.api.model.apps.DeploymentStrategyBuilder
 import io.fabric8.kubernetes.api.model.apps.StatefulSetBuilder
 import io.fabric8.kubernetes.api.model.apps.StatefulSetSpecBuilder
-import io.fabric8.kubernetes.api.model.apps.StatefulSetUpdateStrategyBuilder
 
 /** A long-running workload: what a Service needs to select and expose it. */
 class Workload
@@ -51,8 +49,6 @@ fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Wo
           .withSpec(
               DeploymentSpecBuilder()
                   .withReplicas(deployment.replicas)
-                  .withMinReadySeconds(defaults.minReadySeconds)
-                  .withRevisionHistoryLimit(defaults.revisionHistoryLimit)
                   .withStrategy(
                       deployment.strategy?.let {
                         DeploymentStrategyBuilder().withType(it.value).build()
@@ -92,11 +88,6 @@ fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): 
                   .withReplicas(pod.replicas)
                   .withSelector(selectorOf(workload))
                   .withTemplate(pod.buildTemplate(workload.selector))
-                  .withUpdateStrategy(
-                      if (defaults.explicitRollingUpdate)
-                          StatefulSetUpdateStrategyBuilder().withType("RollingUpdate").build()
-                      else null
-                  )
                   .build()
           )
           .build()
@@ -116,14 +107,8 @@ fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
           .withMetadata(objectMeta(workload.name))
           .withSpec(
               DaemonSetSpecBuilder()
-                  .withMinReadySeconds(defaults.minReadySeconds)
                   .withSelector(selectorOf(workload))
                   .withTemplate(pod.buildTemplate(workload.selector))
-                  .withUpdateStrategy(
-                      if (defaults.explicitRollingUpdate)
-                          DaemonSetUpdateStrategyBuilder().withType("RollingUpdate").build()
-                      else null
-                  )
                   .build()
           )
           .build()

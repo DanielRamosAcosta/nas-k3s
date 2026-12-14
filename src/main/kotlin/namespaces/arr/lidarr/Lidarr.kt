@@ -1,8 +1,6 @@
 package namespaces.arr.lidarr
 
-import dsl.RootScope
-import dsl.networking.ServiceRef
 import namespaces.arr.Servarr
+import versions.Images
 
-context(_: RootScope)
-fun Lidarr(image: String): ServiceRef = Servarr("lidarr", image, port = 8686)
+object Lidarr : Servarr("lidarr", Images.LIDARR, port = 8686)

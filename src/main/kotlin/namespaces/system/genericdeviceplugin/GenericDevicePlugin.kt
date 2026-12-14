@@ -1,12 +1,14 @@
 package namespaces.system.genericdeviceplugin
 
-import dsl.RootScope
+import dsl.AppScope
 import dsl.config.toCompactJson
 import dsl.pod.HostPathType
 import dsl.workloads.DaemonSet
-import platform.App
+import platform.Cluster
 import platform.GPU_DEVICE
 import platform.Namespace
+import platform.NasApp
+import versions.Images
 
 /**
  * A device the plugin advertises to the kubelet. Reference:
@@ -20,30 +22,27 @@ private data class DeviceGroup(val count: Int, val paths: List<DevicePath>)
 private data class DevicePath(val path: String)
 
 /** Lets several pods share the host GPU, as the extended resource `squat.ai/dri`. */
-context(_: RootScope)
-fun GenericDevicePlugin(image: String) =
-    App("generic-device-plugin", Namespace.SYSTEM) {
-      DaemonSet {
-        TolerateNoSchedule()
-        Container(image) {
-          val gpu =
-              Device(
-                  groups =
-                      listOf(
-                          DeviceGroup(count = 10, paths = listOf(DevicePath("/dev/dri/renderD128")))
-                      ),
-                  name = GPU_DEVICE,
-              )
-          Args("--device", toCompactJson(gpu))
-          Mounts {
-            HostPath(
-                "/var/lib/kubelet/device-plugins",
-                at = "/var/lib/kubelet/device-plugins",
-                type = HostPathType.DIRECTORY,
+object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
+  override fun AppScope.declare(cluster: Cluster) {
+    DaemonSet {
+      TolerateNoSchedule()
+      Container(Images.GENERIC_DEVICE_PLUGIN) {
+        val gpu =
+            Device(
+                groups =
+                    listOf(
+                        DeviceGroup(count = 10, paths = listOf(DevicePath("/dev/dri/renderD128")))
+                    ),
+                name = GPU_DEVICE,
             )
-            HostPath("/dev", at = "/dev", type = HostPathType.DIRECTORY)
-          }
-          Privileged()
+        Args("--device", gpu.toCompactJson())
+        Mounts {
+          HostPath("/var/lib/kubelet/device-plugins", type = HostPathType.DIRECTORY) at
+              "/var/lib/kubelet/device-plugins"
+          HostPath("/dev", type = HostPathType.DIRECTORY) at "/dev"
         }
+        Privileged()
       }
     }
+  }
+}

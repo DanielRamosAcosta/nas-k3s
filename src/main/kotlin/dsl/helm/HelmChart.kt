@@ -50,10 +50,12 @@ internal constructor(
     private val scope: AppScope,
     private val rendered: List<GenericKubernetesResource>,
 ) {
-  /** A Service the chart renders, for the apps that talk to it. */
-  fun Service(name: String, port: Int): ServiceRef {
-    find("Service", name)
-    return ServiceRef(name, port, scope.namespace)
+  /** Checks the chart renders the Service [service] declares, which other apps talk to. */
+  fun Renders(service: ServiceRef) {
+    check(service.namespace == scope.namespace) {
+      "Service '${service.name}' is declared in '${service.namespace}', not in '${scope.namespace}'"
+    }
+    find("Service", service.name)
   }
 
   /** Adds [annotations] to a resource the chart renders. */
@@ -73,20 +75,21 @@ internal constructor(
       }
 }
 
+/** Chart [name] at [version] of the Helm repository [repo], like an image with its tag. */
+data class Chart(val repo: String, val name: String, val version: String)
+
 /**
- * The manifests of [chart] at [version] from the Helm repository [repo], rendered with [values] by
- * `helm template` (with its CRDs, without its test pods), released as the app. The chart owns the
- * shape of its workloads; of the render's policies, they only get the pod annotations.
+ * The manifests of [chart], rendered with [values] by `helm template` (with its CRDs, without its
+ * test pods), released as the app. The chart owns the shape of its workloads; of the render's
+ * policies, they only get the pod annotations.
  */
 context(scope: AppScope)
 fun <T> HelmChart(
-    repo: String,
-    chart: String,
-    version: String,
+    chart: Chart,
     values: Map<String, Any> = emptyMap(),
     content: HelmChartScope.() -> T,
 ): T {
-  val rendered = helmTemplate(repo, chart, version, values)
+  val rendered = helmTemplate(chart, values)
   rendered.forEach { obj ->
     obj.addPolicyPodAnnotations()
     scope.add(obj)
@@ -95,22 +98,17 @@ fun <T> HelmChart(
 }
 
 context(scope: AppScope)
-private fun helmTemplate(
-    repo: String,
-    chart: String,
-    version: String,
-    values: Map<String, Any>,
-): List<GenericKubernetesResource> {
+private fun helmTemplate(chart: Chart, values: Map<String, Any>): List<GenericKubernetesResource> {
   val process =
       ProcessBuilder(
               "helm",
               "template",
               scope.name,
-              chart,
+              chart.name,
               "--repo",
-              repo,
+              chart.repo,
               "--version",
-              version,
+              chart.version,
               "--namespace",
               scope.namespace,
               "--values",
@@ -121,9 +119,11 @@ private fun helmTemplate(
           .redirectError(ProcessBuilder.Redirect.INHERIT)
           .start()
   // JSON is YAML too, and leaves no string for Helm's YAML 1.1 parser to read as a boolean.
-  process.outputStream.bufferedWriter().use { it.write(toCompactJson(values)) }
+  process.outputStream.bufferedWriter().use { it.write(values.toCompactJson()) }
   val output = process.inputStream.bufferedReader().readText()
-  check(process.waitFor() == 0) { "helm template of chart '$chart' for '${scope.name}' failed" }
+  check(process.waitFor() == 0) {
+    "helm template of chart '${chart.name}' for '${scope.name}' failed"
+  }
   val yaml =
       Yaml(
           SafeConstructor(helmOutputLimits),

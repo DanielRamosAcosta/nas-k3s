@@ -100,7 +100,7 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                     staticConfigs =
                         listOf(
                             StaticConfig(
-                                targets = listOf("${nut.host}:${nut.port}"),
+                                targets = listOf(nut.endpoint),
                                 labels = mapOf("ups" to "salicru"),
                             )
                         ),
@@ -206,7 +206,7 @@ private fun probedThrough(
                 Relabel(sourceLabels = listOf("__param_target"), targetLabel = "instance"),
                 Relabel(
                     targetLabel = "__address__",
-                    replacement = "${blackbox.host}:${blackbox.port}",
+                    replacement = blackbox.endpoint,
                 ),
             ),
     )

@@ -2,10 +2,12 @@ package namespaces.databases.postgres
 
 import dsl.AppScope
 import dsl.config.SecretRef
+import dsl.config.get
 import dsl.networking.ServiceRef
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
 import dsl.workloads.Schedule
+import platform.NasDirectory
 import platform.ScriptCronJob
 
 private const val BACKUPS_DIR = "/backups"
@@ -45,10 +47,10 @@ private fun BackupScript(
 ) =
     ScriptCronJob(purpose, schedule, image) {
       // TODO [[Reorganizar el almacenamiento de data y cold-data]]: ColdData("backups")
-      Mounts { HostPath("/cold-data/postgres-backups", at = BACKUPS_DIR) }
+      Mounts { NasDirectory("/cold-data/postgres-backups") at BACKUPS_DIR }
       content()
     }
 
 /** libpq reads `PGPASSWORD`; the admin secret stores it as `POSTGRES_PASSWORD`. */
 private fun EnvScope.PgPassword(admin: SecretRef) =
-    Secret("PGPASSWORD", admin, key = "POSTGRES_PASSWORD")
+    "PGPASSWORD" from admin[PostgresAdminSecret.POSTGRES_PASSWORD]

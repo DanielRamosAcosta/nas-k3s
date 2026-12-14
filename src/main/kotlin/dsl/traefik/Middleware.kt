@@ -6,19 +6,21 @@ import kotlin.time.Duration
 
 class MiddlewareRef internal constructor(val name: String)
 
-/** Traefik Middleware `<app>-<purpose>` with a raw [spec]. */
+/** What a Traefik Middleware does, before any app emits it as `<app>-<purpose>`. */
+class MiddlewareSpec(val purpose: String, val spec: Map<String, Any>)
+
+/** Emits [spec] as the Traefik Middleware `<app>-<purpose>`. */
 context(scope: AppScope)
-fun Middleware(purpose: String, spec: Map<String, Any>): MiddlewareRef {
+fun Middleware(spec: MiddlewareSpec, purpose: String = spec.purpose): MiddlewareRef {
   val name = "${scope.name}-$purpose"
-  CustomResource("traefik.io/v1alpha1", "Middleware", name, spec)
+  CustomResource("traefik.io/v1alpha1", "Middleware", name, spec.spec)
   return MiddlewareRef(name)
 }
 
-/** `<app>-<purpose>-ratelimit`: [average] requests per [period], allowing bursts of [burst]. */
-context(_: AppScope)
-fun RateLimit(purpose: String, average: Int, burst: Int, period: Duration) =
-    Middleware(
-        "$purpose-ratelimit",
+/** [average] requests per [period], allowing bursts of [burst]. */
+fun RateLimit(average: Int, burst: Int, period: Duration) =
+    MiddlewareSpec(
+        "ratelimit",
         mapOf(
             "rateLimit" to
                 mapOf(
@@ -30,6 +32,5 @@ fun RateLimit(purpose: String, average: Int, burst: Int, period: Duration) =
     )
 
 /** A middleware provided by the Traefik plugin [plugin], configured with [config]. */
-context(_: AppScope)
 fun Plugin(purpose: String, plugin: String, config: Map<String, Any>) =
-    Middleware(purpose, mapOf("plugin" to mapOf(plugin to config)))
+    MiddlewareSpec(purpose, mapOf("plugin" to mapOf(plugin to config)))

@@ -8,8 +8,8 @@ import dsl.sealedsecrets.SealedSecret
 import platform.ScriptJob
 
 /**
- * One Job per user running `<db>.create-user.sh`: idempotently creates the role and its database in
- * [server], which the script reaches through the variable [hostVariable].
+ * One Job per user running the database's `create-user.sh`: idempotently creates the role and its
+ * database in [server], which the script reaches through the variable [hostVariable].
  */
 context(scope: AppScope)
 internal fun CreateUserJobs(
@@ -22,11 +22,11 @@ internal fun CreateUserJobs(
   users.forEach { user ->
     val password =
         SealedSecret(
-            mapOf("USER_PASSWORD" to user.sealedPassword),
+            mapOf(USER_PASSWORD_KEY to user.sealedPassword),
             purpose = "create-user-${user.role}",
             clusterWide = true,
         )
-    ScriptJob("create-user-${user.role}", image, script = "${scope.name}.create-user.sh") {
+    ScriptJob("create-user-${user.role}", image, script = "create-user.sh") {
       Env {
         Value("USER_NAME", user.role)
         Value(hostVariable, server.name)

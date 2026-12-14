@@ -5,6 +5,8 @@ import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.objectMeta
 import dsl.toDnsLabel
+import io.fabric8.kubernetes.api.model.PodDNSConfig
+import io.fabric8.kubernetes.api.model.PodDNSConfigBuilder
 import io.fabric8.kubernetes.api.model.PodSecurityContext
 import io.fabric8.kubernetes.api.model.PodSecurityContextBuilder
 import io.fabric8.kubernetes.api.model.PodSpec
@@ -34,6 +36,7 @@ internal constructor(
   var hostPID: Boolean? = null
   private var hostNetwork: Boolean? = null
   private var dnsPolicy: String? = null
+  private var dnsConfig: PodDNSConfig? = null
   private var tolerations: List<Toleration>? = null
   internal var serviceAccount: String? = null
   private var terminationGracePeriod: Duration? = null
@@ -49,6 +52,20 @@ internal constructor(
   fun HostNetwork(clusterDns: Boolean = false) {
     hostNetwork = true
     if (clusterDns) dnsPolicy = "ClusterFirstWithHostNet"
+  }
+
+  /**
+   * Resolver options of the pod. Kubernetes defaults to `ndots:5`, so a pod whose resolver cannot
+   * answer the cluster search domains waits out their timeouts before every external lookup.
+   */
+  fun DnsOptions(ndots: Int) {
+    dnsConfig =
+        PodDNSConfigBuilder()
+            .addNewOption()
+            .withName("ndots")
+            .withValue(ndots.toString())
+            .endOption()
+            .build()
   }
 
   /** Also schedules on nodes tainted NoSchedule, e.g. the control plane. */
@@ -99,6 +116,7 @@ internal constructor(
         .withHostNetwork(hostNetwork)
         .withHostPID(hostPID)
         .withDnsPolicy(dnsPolicy)
+        .withDnsConfig(dnsConfig)
         .withTolerations(tolerations)
         .withServiceAccountName(serviceAccount)
         .withTerminationGracePeriodSeconds(terminationGracePeriod?.inWholeSeconds)

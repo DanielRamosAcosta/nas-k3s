@@ -22,34 +22,24 @@ internal constructor(private val host: String, private val service: ServiceRef) 
   }
 }
 
-object IngressRoute {
-  /**
-   * A Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
-   * plus any [extraRoutes] (more specific matches on the same host). Returns [service], so exposing
-   * and publishing a workload is a single expression.
-   */
-  context(scope: AppScope)
-  fun publishing(
-      service: ServiceRef,
-      at: String,
-      middlewares: List<MiddlewareRef> = emptyList(),
-      entryPoint: String = "websecure",
-      tlsStore: String = "default",
-      extraRoutes: IngressRouteScope.() -> Unit = {},
-  ): ServiceRef = publish(service, at, middlewares, entryPoint, tlsStore, extraRoutes)
-}
+/** Traefik's TLS entry point; the plain one only redirects here. */
+private const val TLS_ENTRY_POINT = "websecure"
+/** The TLS store Traefik fills with the wildcard certificate of the public domain. */
+private const val TLS_STORE = "default"
 
+/**
+ * Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
+ * plus any [extraRoutes] (more specific matches on the same host).
+ */
 context(scope: AppScope)
-private fun publish(
+fun IngressRoute(
     service: ServiceRef,
-    host: String,
-    middlewares: List<MiddlewareRef>,
-    entryPoint: String,
-    tlsStore: String,
-    extraRoutes: IngressRouteScope.() -> Unit,
-): ServiceRef {
-  val routes = IngressRouteScope(host, service)
-  val hostRoute = routes.route("Host(`$host`)", middlewares)
+    at: String,
+    middlewares: List<MiddlewareRef> = emptyList(),
+    extraRoutes: IngressRouteScope.() -> Unit = {},
+) {
+  val routes = IngressRouteScope(at, service)
+  val hostRoute = routes.route("Host(`$at`)", middlewares)
   routes.extraRoutes()
 
   CustomResource(
@@ -57,10 +47,9 @@ private fun publish(
       "IngressRoute",
       "${service.name}-ingressroute",
       mapOf(
-          "entryPoints" to listOf(entryPoint),
+          "entryPoints" to listOf(TLS_ENTRY_POINT),
           "routes" to listOf(hostRoute) + routes.routes,
-          "tls" to mapOf("store" to mapOf("name" to tlsStore)),
+          "tls" to mapOf("store" to mapOf("name" to TLS_STORE)),
       ),
   )
-  return service
 }

@@ -1,8 +1,6 @@
 package namespaces.arr.sonarr
 
-import dsl.RootScope
-import dsl.networking.ServiceRef
 import namespaces.arr.Servarr
+import versions.Images
 
-context(_: RootScope)
-fun Sonarr(image: String): ServiceRef = Servarr("sonarr", image, port = 8989)
+object Sonarr : Servarr("sonarr", Images.SONARR, port = 8989)

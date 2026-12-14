@@ -1,0 +1,55 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Synthesize the manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The Helm charts are rendered with `helm template` while synthesizing.
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.1
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Synthesize
+        run: ./gradlew synth
+
+      # The manifests branch is public: every Secret must reach it sealed.
+      - name: Reject plain Secrets
+        run: |
+          if grep -rlxE 'kind: "?Secret"?' dist/; then
+            echo "::error::Plain Secrets would be published to the manifests branch; use a SealedSecret instead"
+            exit 1
+          fi
+
+      - name: Publish to manifests branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: manifests

@@ -24,8 +24,7 @@ internal fun invidiousConfig(
         domain = host.name,
         httpsOnly = true,
         hmacKey = templateVar(InvidiousSecret.HMAC_KEY),
-        invidiousCompanion =
-            listOf(InvidiousCompanion(privateUrl = "${companion.clusterUrl()}/companion")),
+        invidiousCompanion = listOf(InvidiousCompanion(privateUrl = "${companion.url}/companion")),
         invidiousCompanionKey = templateVar(InvidiousSecret.INVIDIOUS_COMPANION_KEY),
         registrationEnabled = false,
         admins = listOf("dani"),

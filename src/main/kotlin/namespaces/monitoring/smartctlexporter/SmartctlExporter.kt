@@ -1,28 +1,32 @@
 package namespaces.monitoring.smartctlexporter
 
-import dsl.RootScope
+import dsl.AppScope
+import dsl.pod.ContainerScope
 import dsl.pod.HostPathType
-import dsl.pod.probe
+import dsl.pod.PodScope
 import dsl.pod.tcp
 import platform.Exporter
+import versions.Images
 
-context(_: RootScope)
-fun SmartctlExporter(image: String) =
+object SmartctlExporter :
     Exporter(
         "smartctl-exporter",
-        image,
+        Images.SMARTCTL_EXPORTER,
         port = 9633,
         probe = tcp(),
         daemonSet = true,
-        pod = {
-          RunAs(user = 0, group = 0)
-          TolerateNoSchedule()
-        },
     ) {
-      Privileged()
-      ReadOnlyRootFilesystem()
-      Mounts {
-        HostPath("/dev", at = "/dev", type = HostPathType.DIRECTORY)
-        HostPath("/run/udev", at = "/run/udev", readOnly = true, type = HostPathType.DIRECTORY)
-      }
+  override fun PodScope.pod() {
+    RunAs(user = 0, group = 0)
+    TolerateNoSchedule()
+  }
+
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {
+    Privileged()
+    ReadOnlyRootFilesystem()
+    Mounts {
+      HostPath("/dev", type = HostPathType.DIRECTORY) at "/dev"
+      Mount(HostPath("/run/udev", type = HostPathType.DIRECTORY), at = "/run/udev", readOnly = true)
     }
+  }
+}

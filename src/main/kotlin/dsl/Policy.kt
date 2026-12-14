@@ -17,10 +17,6 @@ class WorkloadDefaults internal constructor(val kind: WorkloadKind, val name: St
   val podLabels = mutableMapOf<String, String>()
   val podAnnotations = mutableMapOf<String, String>()
   var enableServiceLinks: Boolean? = null
-  var imagePullPolicy: String? = null
-  var minReadySeconds: Int? = null
-  var revisionHistoryLimit: Int? = null
-  var explicitRollingUpdate = false
   var failedJobsHistoryLimit: Int? = null
   var concurrencyPolicy: String? = null
 }

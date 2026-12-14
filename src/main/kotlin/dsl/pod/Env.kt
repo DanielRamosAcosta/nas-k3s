@@ -1,8 +1,10 @@
 package dsl.pod
 
 import dsl.K8sDsl
+import dsl.config.SecretKey
 import dsl.config.SecretRef
 import dsl.config.ValuesConfigMap
+import dsl.config.single
 import io.fabric8.kubernetes.api.model.ConfigMapKeySelectorBuilder
 import io.fabric8.kubernetes.api.model.EnvVarBuilder
 import io.fabric8.kubernetes.api.model.EnvVarSourceBuilder
@@ -47,10 +49,13 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
     vars += keys.sorted().map { key -> secretVar(key, secret, key) }
   }
 
-  fun Secret(name: String, secret: SecretRef, key: String) {
-    require(key in secret.keys) { "Secret '${secret.name}' has no key '$key'" }
-    vars += secretVar(name, secret, key)
+  /** The variable [this] from that Secret key. */
+  infix fun String.from(key: SecretKey) {
+    vars += secretVar(this, key.secret, key.key)
   }
+
+  /** The variable [this] from the single key of [secret]. */
+  infix fun String.from(secret: SecretRef) = this from secret.single
 
   /** [name] with the pod's own namespace (downward API). */
   fun PodNamespace(name: String) {

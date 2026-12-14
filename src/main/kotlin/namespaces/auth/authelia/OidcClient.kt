@@ -6,6 +6,7 @@ package namespaces.auth.authelia
  * https://www.authelia.com/configuration/identity-providers/openid-connect/clients/
  */
 class OidcClient(
+    /** The app's slug. An OAuth client id is public, so it is never sealed. */
     val clientId: String,
     /** Name shown on the consent screen. */
     val clientName: String,

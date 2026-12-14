@@ -1,168 +1,155 @@
 package namespaces.communications.matrix
 
-import dsl.RootScope
-import dsl.config.Naming
+import dsl.AppScope
+import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
-import dsl.traefik.IngressRoute
 import dsl.workloads.Deployment
+import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.OidcProvider
+import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
-import namespaces.databases.DatabasePassword
-import namespaces.databases.DatabaseServer
-import namespaces.databases.PasswordSecret
+import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
-import platform.App
+import platform.Cluster
+import platform.IngressRoute
 import platform.MetricsPort
 import platform.Namespace
+import platform.NasApp
+import platform.NasDirectory
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
+import platform.RenderTemplates
 import platform.StandardProbes
-import platform.Template
-import platform.publishing
+import platform.at
 import platform.templateVar
+import versions.Images
 
 private val host = PublicHost("matrix")
 private const val CLIENT_ID = "synapse"
 private val scopes = listOf("openid", "profile", "email")
 private const val BRIDGE_PORT = 29318
 
-val SynapseOidcClient =
-    OidcClient(
-        clientId = CLIENT_ID,
-        clientName = "Synapse",
-        clientSecret = sealed(OidcClientCredential.SYNAPSE_CLIENT_SECRET_DIGEST),
-        consentMode = "implicit",
-        redirectUris = host.urls("/_synapse/client/oidc/callback"),
-        scopes = scopes,
-    )
-
 /** The Matrix homeserver, with a bridge to WhatsApp. */
-context(_: RootScope)
-fun Matrix(
-    synapseImage: String,
-    bridgeImage: String,
-    database: DatabaseServer<PostgresUser>,
-    sso: OidcProvider,
-) =
-    App("matrix", Namespace.COMMUNICATIONS) {
-      val synapseDb = database.login(PostgresUser.SYNAPSE)
-      val bridgeDb = database.login(PostgresUser.MAUTRIXWHATSAPP)
-      // Owned by Synapse's side, but both sides must present the very same tokens.
-      val tokens = SealedSecret(WhatsappAppserviceToken.entries, purpose = "whatsapp-appservice")
-      // Synapse loads the bridge's registration and the bridge talks back to Synapse.
-      val bridgeService = Service.expectedFor("mautrix-whatsapp", port = BRIDGE_PORT)
-      val synapseService = Service.expectedFor("synapse", port = 8008)
+object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
+  // Synapse loads the bridge's registration and the bridge talks back to Synapse.
+  private val synapse = service(8008, purpose = "synapse")
+  private val bridge = service(BRIDGE_PORT, purpose = "mautrix-whatsapp")
 
-      val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
-      val signingKey = SealedSecret(SynapseSigningKey.entries, purpose = "signing-key")
-      val synapse =
-          Deployment("synapse") {
-            Container(synapseImage) {
-              Port(8008)
-              MetricsPort(9090)
-              Env {
-                Value("SYNAPSE_CONFIG_PATH", "/config/homeserver.yaml")
-                DatabasePassword("PGPASSWORD", synapseDb, purpose = "synapse-shared")
-              }
-              Mounts {
-                File(
-                    "homeserver.yaml",
-                    "/config",
-                    toYaml(
-                        homeserverConfig(synapseDb, sso, secretsDir = "/secrets"),
-                        Naming.SNAKE_CASE,
-                    ),
-                )
-                Files(secretFiles, "/secrets")
-                File(signingKey, "/keys")
-                Template(
-                    "registration.yaml",
-                    at = REGISTRATION_FILE,
-                    content = toYaml(registration(bridgeService.clusterUrl()), Naming.SNAKE_CASE),
-                ) {
-                  Secret(tokens)
-                }
-                HostPath("/cold-data/synapse/media", at = "/media")
-              }
-              ProbesWithStartup(http("/_matrix/client/versions"))
-            }
-          }
-      IngressRoute.publishing(Service.exposing(synapse), at = host)
+  override val oidcClients =
+      listOf(
+          OidcClient(
+              clientId = CLIENT_ID,
+              clientName = "Synapse",
+              clientSecret = sealed(OidcClientCredential.SYNAPSE_CLIENT_SECRET_DIGEST),
+              consentMode = "implicit",
+              redirectUris = host.urls("/_synapse/client/oidc/callback"),
+              scopes = scopes,
+          )
+      )
 
-      val bridgeSecret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
-      val bridgeDbPasswordVariable = "DB_PASSWORD"
-      val bridgeDbPassword =
-          bridgeDb.PasswordSecret(
-              key = bridgeDbPasswordVariable,
-              purpose = "mautrix-whatsapp-shared",
-          )
-      val bridgeConfig =
-          BridgeConfig(
-              homeserver =
-                  BridgeHomeserver(address = synapseService.clusterUrl(), domain = host.name),
-              appservice =
-                  BridgeAppservice(
-                      address = bridgeService.clusterUrl(),
-                      hostname = "0.0.0.0",
-                      asToken = templateVar(WhatsappAppserviceToken.AS_TOKEN),
-                      hsToken = templateVar(WhatsappAppserviceToken.HS_TOKEN),
-                  ),
-              database =
-                  BridgeDatabase(
-                      "postgres://${bridgeDb.username}:${templateVar(bridgeDbPasswordVariable)}@" +
-                          "${bridgeDb.host}/${bridgeDb.name}?sslmode=disable"
-                  ),
-              bridge = BridgeSettings(permissions = mapOf("@dani:${host.name}" to "admin")),
-              backfill =
-                  Backfill(enabled = true, maxInitialMessages = 10000, maxCatchupMessages = 10000),
-              encryption =
-                  Encryption(
-                      allow = true,
-                      default = true,
-                      appservice = true,
-                      pickleKey = templateVar(MautrixWhatsappSecret.PICKLE_KEY),
-                  ),
-              network =
-                  Network(
-                      HistorySync(requestFullSync = true, fullSyncConfig = FullSyncConfig(3650))
-                  ),
-              logging = Logging(listOf(LogWriter(type = "stdout", format = "pretty-colored"))),
-          )
-      val bridge =
-          Deployment("mautrix-whatsapp") {
-            // The entrypoint, which this bypasses, would su-exec to the image's uid 1337.
-            RunAs(user = 1337, group = 1337)
-            FsGroup(1337)
-            Container(bridgeImage) {
-              // The image's entrypoint needs a writable /data/config.yaml and its own registration;
-              // Synapse renders the registration instead. -n keeps the config (and pickle_key) as
-              // is.
-              Command("/usr/bin/mautrix-whatsapp", "-n")
-              Port("appservice", BRIDGE_PORT)
-              Mounts {
-                Template(
-                    "config.yaml",
-                    at = "/data/config.yaml",
-                    content = toYaml(bridgeConfig, Naming.SNAKE_CASE),
-                ) {
-                  Secret(bridgeSecret)
-                  Secret(bridgeDbPassword)
-                  Secret(tokens)
-                }
-              }
-              StandardProbes(tcp())
+  override fun AppScope.declare(cluster: Cluster) {
+    val synapseDb = Postgres.login(PostgresUser.SYNAPSE)
+    val bridgeDb = Postgres.login(PostgresUser.MAUTRIXWHATSAPP)
+    // Owned by Synapse's side, but both sides must present the very same tokens.
+    val tokens = SealedSecret(WhatsappAppserviceToken.entries, purpose = "whatsapp-appservice")
+
+    val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
+    val signingKey = SealedSecret(SynapseSigningKey.entries, purpose = "signing-key")
+    val synapseDbPassword = SealedSecret(synapseDb.password(purpose = "synapse-shared"))
+    val homeserver =
+        ConfigMap(
+            "homeserver.yaml",
+            homeserverConfig(synapseDb, Authelia.provider, secretsDir = "/secrets").toYaml(),
+        )
+    val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
+    val synapseDeployment =
+        Deployment("synapse") {
+          val rendered = RenderTemplates(registration) { Secret(tokens) }
+          Container(Images.SYNAPSE) {
+            Port(8008)
+            MetricsPort(9090)
+            Env {
+              Value("SYNAPSE_CONFIG_PATH", "/config/homeserver.yaml")
+              "PGPASSWORD" from synapseDbPassword
             }
+            Mounts {
+              homeserver at "/config"
+              secretFiles at "/secrets"
+              signingKey at "/keys"
+              rendered[registration] at REGISTRATION_FILE
+              NasDirectory("/cold-data/synapse/media") at "/media"
+            }
+            ProbesWithStartup(http("/_matrix/client/versions"))
           }
-      Service.exposing(bridge)
-    }
+        }
+    Service(synapse, exposing = synapseDeployment)
+    IngressRoute(synapse, at = host)
+
+    val bridgeSecret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
+    val bridgeDbPasswordVariable = "DB_PASSWORD"
+    val bridgeDbPassword = SealedSecret(bridgeDb.password(purpose = "mautrix-whatsapp-shared"))
+    val bridgeConfig =
+        BridgeConfig(
+            homeserver = BridgeHomeserver(address = synapse.url, domain = host.name),
+            appservice =
+                BridgeAppservice(
+                    address = bridge.url,
+                    hostname = "0.0.0.0",
+                    asToken = templateVar(WhatsappAppserviceToken.AS_TOKEN),
+                    hsToken = templateVar(WhatsappAppserviceToken.HS_TOKEN),
+                ),
+            database =
+                BridgeDatabase(
+                    "postgres://${bridgeDb.username}:${templateVar(bridgeDbPasswordVariable)}@" +
+                        "${bridgeDb.host}/${bridgeDb.name}?sslmode=disable"
+                ),
+            bridge = BridgeSettings(permissions = mapOf("@dani:${host.name}" to "admin")),
+            backfill =
+                Backfill(enabled = true, maxInitialMessages = 10000, maxCatchupMessages = 10000),
+            encryption =
+                Encryption(
+                    allow = true,
+                    default = true,
+                    appservice = true,
+                    pickleKey = templateVar(MautrixWhatsappSecret.PICKLE_KEY),
+                ),
+            network =
+                Network(HistorySync(requestFullSync = true, fullSyncConfig = FullSyncConfig(3650))),
+            logging = Logging(listOf(LogWriter(type = "stdout", format = "pretty-colored"))),
+        )
+    val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
+    val bridgeDeployment =
+        Deployment("mautrix-whatsapp") {
+          // The entrypoint, which this bypasses, would su-exec to the image's uid 1337.
+          RunAs(user = 1337, group = 1337)
+          FsGroup(1337)
+          val rendered =
+              RenderTemplates(bridgeConfigTemplate) {
+                Secret(bridgeSecret)
+                bridgeDbPasswordVariable from bridgeDbPassword
+                Secret(tokens)
+              }
+          Container(Images.MAUTRIX_WHATSAPP) {
+            // The image's entrypoint needs a writable /data/config.yaml and its own registration;
+            // Synapse renders the registration instead. -n keeps the config (and pickle_key) as
+            // is.
+            Command("/usr/bin/mautrix-whatsapp", "-n")
+            Port("appservice", BRIDGE_PORT)
+            Mounts { rendered[bridgeConfigTemplate] at "/data/config.yaml" }
+            StandardProbes(tcp())
+          }
+        }
+    Service(bridge, exposing = bridgeDeployment)
+  }
+}
 
 private const val REGISTRATION_FILE = "/appservice/registration.yaml"
 

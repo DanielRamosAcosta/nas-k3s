@@ -1,5 +1,7 @@
 package namespaces.communications.matrix
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of mautrix-whatsapp's `config.yaml` we set; every other option keeps the bridge's
  * default. Reference: https://docs.mau.fi/bridges/go/setup.html
@@ -13,7 +15,7 @@ internal data class BridgeConfig(
     val encryption: Encryption,
     val network: Network,
     val logging: Logging,
-)
+) : SnakeCase
 
 internal data class BridgeHomeserver(val address: String, val domain: String)
 

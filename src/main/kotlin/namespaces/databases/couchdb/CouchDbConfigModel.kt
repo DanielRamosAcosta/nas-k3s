@@ -1,19 +1,20 @@
 package namespaces.databases.couchdb
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import dsl.config.SnakeCase
 
 /**
  * The subset of CouchDB's configuration we set, as an `.ini` in `local.d/`; every other option
  * keeps CouchDB's default. Reference: https://docs.couchdb.org/en/stable/config/index.html
  */
 internal data class CouchDbConfig(
-    val couchdb: CouchDb,
+    val couchdb: CouchDbSettings,
     val chttpd: Chttpd,
     val httpd: Httpd,
     val cors: Cors,
-)
+) : SnakeCase
 
-internal data class CouchDb(
+internal data class CouchDbSettings(
     /** A single node that never joins a cluster, so CouchDB creates its system databases alone. */
     val singleNode: Boolean,
     /** Largest document accepted, in bytes. */

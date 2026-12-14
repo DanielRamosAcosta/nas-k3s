@@ -13,10 +13,6 @@ enum class ValkeyDatabase(val index: Int) {
   NORZNAB(5),
 }
 
-class ValkeyServer internal constructor(private val service: ServiceRef) {
-  fun database(database: ValkeyDatabase) = ValkeyConnection(service, database)
-}
-
 /** What an app needs to use its own Valkey database. */
 class ValkeyConnection internal constructor(service: ServiceRef, database: ValkeyDatabase) {
   val host = service.host

@@ -1,5 +1,7 @@
 package namespaces.media.invidious
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of Invidious' configuration we set; every other option keeps Invidious' default.
  * Reference: https://github.com/iv-org/invidious/blob/master/config/config.example.yml
@@ -18,7 +20,7 @@ internal data class InvidiousConfig(
     val registrationEnabled: Boolean,
     val admins: List<String>,
     val defaultUserPreferences: UserPreferences,
-)
+) : SnakeCase
 
 internal data class Db(
     val host: String,

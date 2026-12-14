@@ -1,13 +1,11 @@
 package namespaces.monitoring.alloy
 
-import dsl.networking.ServiceRef
-
 /**
  * Alloy's pipeline, in its own configuration language: pod logs, the systemd journal and Samba's
- * logs (Samba runs on the host), labelled and pushed to [loki]. Reference:
+ * logs (Samba runs on the host), labelled and pushed to [lokiPushUrl]. Reference:
  * https://grafana.com/docs/alloy/latest/reference/components/
  */
-internal fun alloyConfig(loki: ServiceRef) =
+internal fun alloyConfig(lokiPushUrl: String) =
     """
 discovery.kubernetes "pods" {
 	role = "pod"
@@ -155,7 +153,7 @@ loki.source.file "samba" {
 
 loki.write "default" {
 	endpoint {
-		url                 = "${loki.clusterUrl()}/loki/api/v1/push"
+		url                 = "$lokiPushUrl"
 		batch_wait          = "200ms"
 		batch_size          = "128KiB"
 		min_backoff_period  = "250ms"

@@ -1,8 +1,6 @@
 package namespaces.arr.radarr
 
-import dsl.RootScope
-import dsl.networking.ServiceRef
 import namespaces.arr.Servarr
+import versions.Images
 
-context(_: RootScope)
-fun Radarr(image: String): ServiceRef = Servarr("radarr", image, port = 7878)
+object Radarr : Servarr("radarr", Images.RADARR, port = 7878)

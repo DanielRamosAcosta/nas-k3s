@@ -29,8 +29,6 @@ internal constructor(
     internal val name: String,
     private val image: String,
 ) {
-  var imagePullPolicy: String? = null
-
   internal val ports = mutableListOf<NamedPort>()
   internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
@@ -74,14 +72,14 @@ internal constructor(
     MountsScope(this).content()
   }
 
-  fun Requests(cpu: String? = null, memory: String? = null) {
-    cpu?.let { requests["cpu"] = Quantity(it) }
-    memory?.let { requests["memory"] = Quantity(it) }
+  fun Requests(cpu: Quantity? = null, memory: Quantity? = null) {
+    cpu?.let { requests["cpu"] = it }
+    memory?.let { requests["memory"] = it }
   }
 
-  fun Limits(cpu: String? = null, memory: String? = null) {
-    cpu?.let { limits["cpu"] = Quantity(it) }
-    memory?.let { limits["memory"] = Quantity(it) }
+  fun Limits(cpu: Quantity? = null, memory: Quantity? = null) {
+    cpu?.let { limits["cpu"] = it }
+    memory?.let { limits["memory"] = it }
   }
 
   /** Limit on any resource, extended ones included (devices exposed by a device plugin…). */
@@ -139,7 +137,6 @@ internal constructor(
       ContainerBuilder()
           .withName(name)
           .withImage(image)
-          .withImagePullPolicy(imagePullPolicy ?: pod.defaults.imagePullPolicy)
           .withCommand(command)
           .withArgs(args)
           .withEnv(env.distinct())

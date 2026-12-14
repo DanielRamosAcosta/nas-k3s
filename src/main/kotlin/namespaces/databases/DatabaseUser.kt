@@ -1,10 +1,8 @@
 package namespaces.databases
 
-import dsl.AppScope
-import dsl.config.SecretRef
 import dsl.networking.ServiceRef
-import dsl.pod.EnvScope
 import dsl.sealedsecrets.SealedSecret
+import dsl.sealedsecrets.SharedSealedEntry
 
 /**
  * A database role + database named [role]. Its password is sealed cluster-wide, so the very same
@@ -27,17 +25,17 @@ class DatabaseLogin internal constructor(service: ServiceRef, internal val user:
   val port = service.port
   val name = user.role
   val username = user.role
+
+  /**
+   * The login's password, which [SealedSecret] emits as the app's own copy,
+   * `<app>-<purpose>-sealed-secret`, under the same key as the database's copy.
+   */
+  fun password(purpose: String = "shared") =
+      SharedSealedEntry(USER_PASSWORD_KEY, user.sealedPassword, purpose, clusterWide = true)
 }
 
 /**
- * The login's password as Secret `<app>-<purpose>-sealed-secret`, under [key]: the app's copy of
- * the user's sealed password, since a Secret is only readable from its own namespace.
+ * The key every copy of a user's password is stored under, the database's and the apps' alike: one
+ * ciphertext, one entry name, so apps name only the variable they read it into.
  */
-context(_: AppScope)
-fun DatabaseLogin.PasswordSecret(key: String, purpose: String = "shared"): SecretRef =
-    SealedSecret(mapOf(key to user.sealedPassword), purpose = purpose, clusterWide = true)
-
-/** The login's password as the variable [name], from Secret `<app>-<purpose>-sealed-secret`. */
-fun EnvScope.DatabasePassword(name: String, login: DatabaseLogin, purpose: String = "shared") {
-  Secret(with(app) { login.PasswordSecret(key = name, purpose = purpose) })
-}
+internal const val USER_PASSWORD_KEY = "USER_PASSWORD"

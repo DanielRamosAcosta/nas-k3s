@@ -1,11 +1,13 @@
 package namespaces.system.crowdsec
 
+import dsl.config.SnakeCase
+
 /**
  * The subset of CrowdSec's configuration we override in `config.yaml.local`, merged over the
  * image's `config.yaml`. Reference:
  * https://docs.crowdsec.net/docs/next/configuration/crowdsec_configuration
  */
-internal data class CrowdsecConfig(val api: Api, val dbConfig: DbConfig)
+internal data class CrowdsecConfig(val api: Api, val dbConfig: DbConfig) : SnakeCase
 
 internal data class Api(val server: ApiServer)
 

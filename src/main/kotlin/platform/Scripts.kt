@@ -10,16 +10,16 @@ import dsl.workloads.Schedule
 
 /** Mounts [script] under /mnt/scripts and makes it the container command. */
 fun ContainerScope.RunScript(script: ConfigMapRef, shell: String = "/bin/bash") {
-  Mounts { File(script, "/mnt/scripts") }
+  Mounts { script at "/mnt/scripts" }
   Command(shell, "/mnt/scripts/${script.fileName}")
 }
 
-/** Job `<app>-<purpose>` whose single container runs `<app>.<purpose>.sh` (or [script]). */
+/** Job `<app>-<purpose>` whose single container runs the app's `<purpose>.sh` (or [script]). */
 context(scope: AppScope)
 fun ScriptJob(
     purpose: String,
     image: String,
-    script: String = "${scope.name}.$purpose.sh",
+    script: String = "$purpose.sh",
     shell: String = "/bin/bash",
     content: ContainerScope.() -> Unit = {},
 ) {
@@ -27,13 +27,13 @@ fun ScriptJob(
   Job(purpose) { Container(image) { runningScript(configMap, shell, content) } }
 }
 
-/** CronJob `<app>-<purpose>` whose single container runs `<app>.<purpose>.sh` (or [script]). */
+/** CronJob `<app>-<purpose>` whose single container runs the app's `<purpose>.sh` (or [script]). */
 context(scope: AppScope)
 fun ScriptCronJob(
     purpose: String,
     schedule: Schedule,
     image: String,
-    script: String = "${scope.name}.$purpose.sh",
+    script: String = "$purpose.sh",
     content: ContainerScope.() -> Unit = {},
 ) {
   val configMap = ConfigMap(script)

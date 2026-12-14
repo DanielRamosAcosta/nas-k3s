@@ -1,6 +1,7 @@
 package namespaces.communications.matrix
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import dsl.config.SnakeCase
 
 /**
  * The subset of Synapse's `homeserver.yaml` we set; every other option keeps Synapse's default.
@@ -28,7 +29,7 @@ internal data class HomeserverConfig(
     val rcMessage: RateLimit,
     val passwordConfig: PasswordConfig,
     val oidcProviders: List<OidcProviderConfig>,
-)
+) : SnakeCase
 
 internal data class Listener(
     val port: Int,

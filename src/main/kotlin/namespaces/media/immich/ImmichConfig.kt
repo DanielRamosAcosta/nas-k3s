@@ -9,6 +9,7 @@ internal fun immichConfig(
     host: PublicHost,
     sso: OidcProvider,
     mail: Mailer,
+    clientId: String,
 ) =
     ImmichConfig(
         backup = Backup(database = Toggle(enabled = false)),
@@ -19,7 +20,7 @@ internal fun immichConfig(
                 enabled = true,
                 buttonText = "Iniciar Sesión",
                 issuerUrl = sso.discoveryUrl,
-                clientId = templateVar(ImmichSecret.OAUTH_CLIENT_ID),
+                clientId = clientId,
                 clientSecret = templateVar(ImmichSecret.OAUTH_CLIENT_SECRET),
             ),
         notifications =
