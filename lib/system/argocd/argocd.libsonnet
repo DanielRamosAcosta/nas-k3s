@@ -28,9 +28,9 @@ local helm = tanka.helm.new(std.thisFile);
             'oidc.config': std.manifestYamlDoc({
               name: 'Authelia',
               issuer: 'https://auth.danielramos.me',
-              clientID: '$argocd-oidc-secret:client-id',
+              clientID: 'argocd',
               clientSecret: '$argocd-oidc-secret:client-secret',
-              cliClientID: '$argocd-oidc-secret:cli-client-id',
+              cliClientID: 'argocd-cli',
               requestedScopes: ['openid', 'email', 'groups', 'offline_access'],
             }),
           },

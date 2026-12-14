@@ -13,6 +13,7 @@
         "render_openapi": false,
         "oidc": {
           "config_url": "https://auth.danielramos.me",
+          "client_id": "sftpgo",
           "redirect_base_url": "https://cloud.danielramos.me",
           "username_field": "username",
           "scopes": [

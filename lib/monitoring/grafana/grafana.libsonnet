@@ -42,6 +42,7 @@ local victoriametricsDatasource = importstr './grafana.datasource.victoriametric
 
       GF_AUTH_GENERIC_OAUTH_ENABLED: 'true',
       GF_AUTH_GENERIC_OAUTH_NAME: 'Authelia',
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: 'grafana',
       GF_AUTH_GENERIC_OAUTH_SCOPES: 'openid profile email groups',
       GF_AUTH_GENERIC_OAUTH_AUTH_URL: 'https://auth.danielramos.me/api/oidc/authorization',
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: 'https://auth.danielramos.me/api/oidc/token',
