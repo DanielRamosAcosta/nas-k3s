@@ -65,7 +65,7 @@ Las reglas clave que debes aplicar:
 
 ## Paso 4 — Elegir el Client ID
 
-El `client_id` es el slug del servicio en minúsculas (el mismo nombre que la app en `lib/`). No se genera ni se sella: se escribe en claro en `authelia.config.yml` y en la config del servicio. Comprueba que no lo usa ya otro cliente.
+El `client_id` es el slug del servicio en minúsculas (el mismo `name` que su `NasApp`). No se genera ni se sella: se escribe en claro en el `OidcClient` de la app y en la config del servicio. Comprueba que no lo usa ya otro cliente (`grep -rn 'clientId = ' src/main/kotlin`).
 
 ## Paso 5 — Generar y hashear el Client Secret
 
@@ -93,116 +93,99 @@ echo "hash prefix: $(cut -c1-14 /tmp/oidc_secret_hash.txt)"   # debe ser $pbkdf2
 
 **Nunca hagas `cat` de estos ficheros para mostrar su contenido en el contexto.** Para validar usa `wc -c` (longitud) o `cut -c1-N` (prefijo no sensible), nunca el valor completo.
 
-## Paso 6 — Producir los bloques de configuración finales
+## Paso 6 — Declarar el cliente en la app
 
-Usa `cat` sobre los ficheros temporales para leer los valores e inyectarlos en los bloques de configuración. **No imprimas los valores en el contexto de Claude; escríbelos directamente a los ficheros de destino.**
+### Cliente OIDC (lo recoge Authelia)
 
-### Bloque Authelia
+Cada app declara sus propios clientes: la app implementa `UsesSso` y Authelia recoge los `oidcClients` de todas las apps del render (ordenados por `clientName`). No se edita ningún fichero de Authelia salvo el enum del digest (Paso 7).
 
-En este proyecto, el `client_id` va en claro (el slug) y el hash del `client_secret` **nunca se hardcodea** en `authelia.config.yml`: va en una env var que Authelia lee con `{{ env '...' }}`. El bloque que hay que añadir al fichero de clientes OIDC (`lib/auth/authelia/authelia.config.yml`) sigue este patrón:
+```kotlin
+object NombreApp : NasApp("nombreapp", Namespace.MEDIA), UsesSso {
+  private val host = PublicHost("nombreapp")
 
-```yaml
-- client_id: '<slug>'
-  client_name: '<Nombre Visible>'
-  client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_SECRET_DIGEST` }}'
-  public: false
-  authorization_policy: 'two_factor'
-  consent_mode: 'auto'
-  require_pkce: false           # o true si lo indica la guía
-  pkce_challenge_method: ''     # o 'S256' si lo indica la guía
-  redirect_uris:
-    # COPIAR TODAS las redirect URIs que liste la guía, incluyendo URIs de apps móviles
-    - 'https://<dominio-servicio>/<redirect-path-1>'
-    - 'https://<dominio-servicio>/<redirect-path-2>'   # si hay más
-    - 'app.nombre:///oauth-callback'                   # si hay URI de app móvil
-  scopes:
-    - 'openid'
-    - 'profile'
-    - 'email'
-    # añadir los scopes adicionales que indique la guía
-  response_types:
-    - 'code'
-  grant_types:
-    - 'authorization_code'
-  access_token_signed_response_alg: 'none'
-  userinfo_signed_response_alg: 'none'
-  token_endpoint_auth_method: '<copiar de la guía: client_secret_post | client_secret_basic>'
+  private val oidcClient =
+      OidcClient(
+          clientId = "nombreapp",
+          clientName = "Nombre Visible",
+          clientSecret = sealed(OidcClientCredential.NOMBREAPP_CLIENT_SECRET_DIGEST),
+          consentMode = "implicit",
+          // COPIAR TODAS las redirect URIs que liste la guía, incluyendo las de apps móviles
+          redirectUris = listOf("${host.url}/<redirect-path>"),
+          scopes = listOf("openid", "profile", "email"),
+          tokenEndpointAuthMethod = "client_secret_post", // copiar de la guía
+      )
+
+  override val oidcClients = listOf(oidcClient)
+  // ...
+}
 ```
 
-El valor real del digest se añadirá al SealedSecret de Authelia en el Paso 7.
+- `sealed(...)` escribe `{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_<ENTRADA>` }}` en la config de Authelia: el digest **nunca** va en claro, Authelia lo lee de su SealedSecret.
+- `requirePkce`, `pkceChallengeMethod`, `claimsPolicy`, `customScopes`… solo si la guía los pide. Lo que no se pone toma el valor por defecto de Authelia.
+- Ejemplos reales: `Immich.kt`, `Grafana.kt`, `ArgoCd.kt` (cliente público + `claimsPolicy`).
 
-### Bloque del servicio
+### Config del servicio
 
-Replica el bloque de configuración de la guía. El `client_id` (el slug) va en claro en la config o el ConfigMap de env del servicio. El `client_secret` llega al pod vía SealedSecret como env var. Configura el servicio para leer el secret desde la env var si lo soporta, o inyéctalo vía init container / config-merge si el servicio requiere un fichero de configuración estático.
+Replica el bloque de configuración de la guía. El `client_id` (el slug) va en claro en la config o en las variables del servicio. El `client_secret` llega al pod vía SealedSecret como variable de entorno; si el servicio solo lo lee de un fichero, usa `RenderTemplates` con `templateVar(...)` (ver `Authelia.kt`, `FacturaScripts.kt`).
 
-## Paso 7 — Cifrar credenciales y añadir a los SealedSecrets
+## Paso 7 — Cifrar credenciales y añadirlas a los enums de secretos
 
 Hay que cifrar **dos valores** (el `client_id` va en claro, no se cifra):
 
 | Valor | Destino |
 |---|---|
-| `client_secret` (hash) | SealedSecret de **Authelia** |
-| `client_secret` (texto plano) | SealedSecret del **servicio** |
+| `client_secret` (hash) | `OidcClientCredential` en `src/main/kotlin/namespaces/auth/authelia/Secrets.kt` → SealedSecret `authelia-sealed-secret` (namespace `auth`) |
+| `client_secret` (texto plano) | enum `<App>Secret` en el `Secrets.kt` de la app → normalmente `<app>-sealed-secret` en su namespace |
 
-> **Nombres de los SealedSecret:** el scope strict ata el valor cifrado a `namespace` + nombre del SealedSecret, así que tienen que ser **exactos**. Con el patrón `u.sealedSecret.forEnv(component, ...)` el nombre es `<nombre-del-deployment>-sealed-secret`. Para Authelia es `authelia-sealed-secret` (namespace `auth`). Verifica el nombre real en el `.libsonnet` antes de cifrar.
+> **Nombres de los SealedSecret:** el scope strict ata el valor cifrado a `namespace` + nombre, así que tienen que ser **exactos**. `SealedSecret(XSecret.entries)` en el `declare` o en `Env { }` de un workload `<app>` emite `<app>-sealed-secret`. Comprueba el nombre real con `./gradlew -q synth && ls dist/<app> | grep SealedSecret` antes de cifrar.
 
-> **Quita el newline al cifrar.** `encrypt-secret.sh` cifra exactamente lo que recibe por stdin; si el fichero temporal tuviera un `\n` final acabaría dentro del secreto. Los ficheros del Paso 4/5 ya vienen sin newline, pero por seguridad pásalos con `tr -d '\n'`.
+> **Quita el newline al cifrar.** `encrypt-secret.sh` cifra exactamente lo que recibe por stdin; pasa los ficheros con `tr -d '\n'`.
 
-### 7a — Cifrar para el SealedSecret del servicio
-
-El servicio necesita el `client_secret` en texto plano. Usa scope strict (namespace del servicio):
+### 7a — Cifrar para el servicio (scope strict, namespace del servicio)
 
 ```bash
-tr -d '\n' < /tmp/oidc_secret_plain.txt  | ./scripts/encrypt-secret.sh <namespace-servicio> <nombre-sealed-secret> > /tmp/sealed_svc_client_secret.txt
+tr -d '\n' < /tmp/oidc_secret_plain.txt | ./scripts/encrypt-secret.sh <namespace-servicio> <nombre-sealed-secret> > /tmp/sealed_svc_client_secret.txt
 ```
 
-### 7b — Cifrar para el SealedSecret de Authelia
-
-Authelia necesita el `client_secret` en **hash**. Usa scope strict (namespace `auth`):
+### 7b — Cifrar para Authelia (scope strict, namespace `auth`)
 
 ```bash
-tr -d '\n' < /tmp/oidc_secret_hash.txt  | ./scripts/encrypt-secret.sh auth <nombre-sealed-secret-authelia> > /tmp/sealed_auth_client_hash.txt
+tr -d '\n' < /tmp/oidc_secret_hash.txt | ./scripts/encrypt-secret.sh auth authelia-sealed-secret > /tmp/sealed_auth_client_hash.txt
 ```
 
-### 7c — Inyectar los valores cifrados en los `.secrets.json` con `jq`
+### 7c — Añadir las entradas a los enums
 
-Los valores `AgC...` son largos y no deben editarse a mano (riesgo de romper el JSON). Usa `jq --rawfile` para leer cada fichero cifrado y asignarlo a su clave, escribiendo el resultado de vuelta al fichero. El `rtrimstr("\n")` quita el newline que `--rawfile` añade. Los valores cifrados son seguros de manejar, pero esta técnica además evita pegarlos en el contexto:
+Los valores cifrados (`AgC...`) son seguros de commitear y mostrar. Añade una entrada a cada enum con su contenido:
+
+```kotlin
+// src/main/kotlin/namespaces/<categoria>/<app>/Secrets.kt
+internal enum class NombreAppSecret(override val ciphertext: String) : SealedKey {
+  OIDC_CLIENT_SECRET(      // el nombre de la entrada es la variable de entorno que recibe el pod
+      "<contenido de /tmp/sealed_svc_client_secret.txt>"
+  ),
+}
+
+// src/main/kotlin/namespaces/auth/authelia/Secrets.kt
+enum class OidcClientCredential(override val ciphertext: String) : SealedKey {
+  // ...
+  NOMBREAPP_CLIENT_SECRET_DIGEST(
+      "<contenido de /tmp/sealed_auth_client_hash.txt>"
+  ),
+}
+```
+
+### 7d — Verificar el render
 
 ```bash
-# Secrets del servicio (clave de env var que consume el servicio, p.ej. OIDC_CLIENT_SECRET)
-jq --rawfile csec /tmp/sealed_svc_client_secret.txt \
-  '.<servicio>.OIDC_CLIENT_SECRET = ($csec|rtrimstr("\n"))' \
-  lib/<categoria>/<servicio>/<servicio>.secrets.json > /tmp/svc.new \
-  && mv /tmp/svc.new lib/<categoria>/<servicio>/<servicio>.secrets.json
-
-# Secrets de Authelia (claves de env var IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_*)
-jq --rawfile chash /tmp/sealed_auth_client_hash.txt \
-  '.authelia.IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_SECRET_DIGEST = ($chash|rtrimstr("\n"))' \
-  lib/auth/authelia/authelia.secrets.json > /tmp/auth.new \
-  && mv /tmp/auth.new lib/auth/authelia/authelia.secrets.json
+./gradlew -q spotlessApply
+scripts/golden-master.sh authelia <app>
 ```
 
-### 7d — Verificar el render (sin exponer secretos)
-
-Compila ambos entornos y comprueba con `jq` que las claves cifradas aparecen en los SealedSecret renderizados. Esto valida tanto el Jsonnet como el cableado de las claves:
-
-```bash
-tk eval environments/auth >/dev/null && tk eval environments/<categoria> >/dev/null && echo "eval OK"
-
-# Claves del SealedSecret del servicio:
-tk eval environments/<categoria> | jq -r '.. | objects
-  | select(.kind=="SealedSecret" and .metadata.name=="<nombre-sealed-secret>")
-  | .spec.encryptedData | keys[]'
-
-# Claves del cliente en el SealedSecret de Authelia:
-tk eval environments/auth | jq -r '.. | objects
-  | select(.kind=="SealedSecret" and .metadata.name=="authelia-sealed-secret")
-  | .spec.encryptedData | keys[] | select(test("<NOMBRE>"))'
-```
+Los únicos ❌ esperados: en `authelia`, el cliente nuevo en `ConfigMap-authelia-configuration-yml` y la clave `IDENTITY_PROVIDERS_OIDC_CLIENTS_<ENTRADA>` en su SealedSecret; en la app, su SealedSecret y la config OIDC.
 
 ## Paso 8 — Limpiar ficheros temporales
 
-Una vez que todos los valores estén en sus destinos (`.secrets.json` del servicio y `authelia.secrets.json`), elimina **todos** los ficheros temporales:
+Una vez que todos los valores estén en sus destinos (los `Secrets.kt` del servicio y de Authelia), elimina **todos** los ficheros temporales:
 
 ```bash
 rm -f /tmp/oidc_secret_plain.txt /tmp/oidc_secret_hash.txt \
@@ -213,20 +196,19 @@ rm -f /tmp/oidc_secret_plain.txt /tmp/oidc_secret_hash.txt \
 
 ## Notas importantes
 
-- **Las contraseñas y secrets nunca deben aparecer en el contexto de Claude.** Siempre redirige a fichero y usa `cat`/`jq --rawfile` para inyectar. Para validar usa `wc -c` o `cut -c1-N`, nunca el valor completo.
+- **Las contraseñas y secrets en claro nunca deben aparecer en el contexto de Claude.** Siempre redirige a fichero; solo el valor ya cifrado (`AgC...`) se lee y se pega. Para validar usa `wc -c` o `cut -c1-N`, nunca el valor completo.
 - **Genera los secretos con el pod del clúster (`kubectl exec deploy/authelia`), no con `docker run` local** — misma versión que los consume, sin imagen local.
 - **El `kubectl exec` puede requerir aprobación del usuario** (target compartido). Si se deniega, pide aprobación; no es un fallo del comando.
 - **La salida de `authelia crypto` no es cruda:** trae `Random Value:` / `Digest:` y un warning `Defaulted container ...` en stderr. Extrae el valor (`tail -1 | sed 's/.*: //'` o `grep -i digest | sed ...`) y haz `tr -d '\n'` antes de usarlo o cifrarlo.
 - **`authelia crypto hash generate pbkdf2` no tiene `--stdin`** en la versión desplegada: usa `--no-confirm --password "$(cat fichero)"` (el shell expande el valor, no entra en el contexto).
 - **Quita el `\n` (`tr -d '\n'`) antes de `encrypt-secret.sh`** — cifra exactamente lo que recibe; un newline residual corrompe el secreto.
-- **Inyecta los valores cifrados con `jq --rawfile ... rtrimstr("\n")`**, no a mano, para no romper el JSON ni pegar valores en el contexto.
-- **Verifica con `tk eval | jq`** que las claves cifradas aparecen en los SealedSecret renderizados antes de dar por terminada la integración.
+- **Verifica con `scripts/golden-master.sh authelia <app>`** que solo cambian el cliente y los SealedSecret esperados antes de dar por terminada la integración.
 - **Borra todos los ficheros temporales** al terminar. Si el proceso se interrumpe, asegúrate de limpiarlos antes de salir.
 - En Authelia se almacena el **hash** del secret; en el servicio se usa el **texto plano** (que llega al pod vía SealedSecret como env var).
-- El `client_id` es el slug del servicio, en claro en los dos lados. El `client_secret` **nunca se hardcodea** en `authelia.config.yml`: se referencia con `{{ env '...' }}` y su digest va en el SealedSecret de Authelia.
+- El `client_id` es el slug del servicio, en claro en los dos lados. El `client_secret` **nunca se hardcodea**: el `OidcClient` lo referencia con `sealed(OidcClientCredential.X)` y su digest va en el SealedSecret de Authelia.
 - **`token_endpoint_auth_method`**: copia siempre el valor que indique la guía del servicio (`client_secret_post` o `client_secret_basic`). No asumas ninguno por defecto.
 - **Redirect URIs**: copia **todas** las que liste la guía. Los clientes móviles añaden URIs con esquemas propios (`app.nombre:///...`).
 - **Formato del issuer**: comprueba si el servicio espera la URL base o la URL completa de discovery (`/.well-known/openid-configuration`). La guía lo especifica.
-- **`consent_mode: 'auto'`**: añádelo siempre al bloque de Authelia para evitar que se re-pida consentimiento en cada login.
-- Si la guía menciona `pkce_challenge_method: 'S256'`, actívalo en Authelia y asegúrate de que el servicio también lo soporta.
+- **`consentMode = "implicit"`**: es lo que usan todas las apps; salta la pantalla de consentimiento.
+- Si la guía menciona `pkce_challenge_method: 'S256'`, pon `pkceChallengeMethod = "S256"` en el `OidcClient` y asegúrate de que el servicio también lo soporta.
 - Si la guía menciona `attribute_requirements` (grupos), verifica que el grupo exista en Authelia antes de aplicarlo.

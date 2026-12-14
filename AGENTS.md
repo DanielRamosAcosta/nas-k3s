@@ -4,11 +4,11 @@ Este archivo proporciona orientación a Claude Code (claude.ai/code) al trabajar
 
 ## Visión general del proyecto
 
-Infraestructura-como-código de un homelab K3s usando **Jsonnet + Tanka** para despliegues declarativos de Kubernetes en un NAS personal. Gestiona un stack self-hosted: aplicaciones de medios, bases de datos, monitorización, autenticación y servicios de sistema.
+Infraestructura-como-código de un homelab K3s en un NAS personal. Cada app se declara en **Kotlin** con un DSL tipado sobre los modelos de fabric8; `./gradlew synth` genera los manifiestos y Argo CD los despliega por GitOps. Gestiona un stack self-hosted: aplicaciones de medios, bases de datos, monitorización, autenticación y servicios de sistema.
 
 ## Herramientas disponibles
 
-- **jq** — Disponible para inspeccionar/transformar JSON (p. ej. `tk eval ... | jq '.field'`)
+- **jq** / **yq** — Para inspeccionar JSON/YAML (p. ej. los manifiestos de `dist/`)
 - **skopeo** — Disponible para buscar la versión adecuada de una imagen Docker.
 
 ## Seguridad
@@ -83,14 +83,15 @@ Chuleta de namespaces: `argocd`, `arr`, `business`, `communications`, `databases
 echo -n 'value' | ./scripts/encrypt-secret.sh <namespace> <sealed-secret-name>  # Ámbito estricto
 echo -n 'value' | ./scripts/encrypt-secret.sh --cluster-wide                     # Ámbito cluster-wide
 
-# Dependencias de Jsonnet
-jb install              # Instala las dependencias de jsonnet-bundler en vendor/
+# Generar los manifiestos
+./gradlew synth                                        # Genera dist/<app>/<Kind>-<name>.yaml
+./gradlew spotlessApply                                # Formatea (ktfmt); el CI exige spotlessCheck
 
-# Flujo de Tanka
-tk eval environments/<category>                        # Compila Jsonnet a JSON
-tk export dist/ environments/ --recursive --format '{{index .metadata.labels "app"}}/{{.kind}}-{{.metadata.name}}'  # Exporta todos los manifiestos
+# Golden master: diff, app a app, de lo generado contra lo desplegado (rama manifests)
+scripts/golden-master.sh                               # Todas las apps
+scripts/golden-master.sh <app> ...                     # Solo las indicadas
 
-# Despliegue (GitOps vía ArgoCD — NUNCA uses tk apply directamente)
+# Despliegue (GitOps vía ArgoCD — NUNCA apliques manifiestos con kubectl apply)
 # 1. Commit + push a main
 # 2. CI exporta los manifiestos a la rama 'manifests'
 # 3. ArgoCD detecta los cambios (vía webhook) y SINCRONIZA AUTOMÁTICAMENTE — no hace falta acción manual
@@ -99,7 +100,7 @@ argocd app sync <app-name> --grpc-web                  # Solo para forzar una sy
 
 ### Conexión con el clúster (port-forward SSH)
 
-Si falla la conexión con el clúster (p. ej. `kubectl`/`tk` no llegan al API server en `localhost:6443`), revisa primero si el puerto está redirigido. Si no lo está, abre el túnel SSH:
+Si falla la conexión con el clúster (p. ej. `kubectl` no llega al API server en `localhost:6443`), revisa primero si el puerto está redirigido. Si no lo está, abre el túnel SSH:
 
 ```bash
 ssh -fN -L 6443:localhost:6443 nas
@@ -108,53 +109,63 @@ ssh -fN -L 6443:localhost:6443 nas
 ## Arquitectura
 
 ### Toolchain
-- **Tanka (tk)** - Herramienta de despliegue de Kubernetes construida sobre Jsonnet
-- **Jsonnet** - Lenguaje de plantillas de datos (todos los manifiestos de K8s se generan a partir de archivos .libsonnet)
-- **jsonnet-bundler (jb)** - Gestor de dependencias para librerías de Jsonnet
-- **k8s-libsonnet 1.29** - Bindings tipados de la API de Kubernetes vía `lib/k.libsonnet`
+- **Kotlin + Gradle** (JDK 25) — `./gradlew synth` ejecuta `Main.kt`, que genera todos los manifiestos en `dist/`
+- **fabric8 kubernetes-model** — tipos de la API de Kubernetes; el DSL construye sobre ellos
+- **Helm** — los charts (Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) se renderizan con `helm template` durante el synth; hace falta `helm` en el PATH
+- **ktfmt** vía Spotless — formato obligatorio
 
 ### Estructura de directorios
-- **`lib/`** - Librerías de Jsonnet que definen cada aplicación. Cada app es un módulo `.libsonnet` con una factory `new(version)` que devuelve todos sus recursos de K8s (StatefulSet/Deployment, Service, ConfigMap, Secret, IngressRoute).
-  - `utils.libsonnet` - Helpers compartidos para volúmenes hostPath, secretos, config maps, ingress routes, RBAC, volume mounts y middleware de Traefik
-  - `<appname>.secrets.json` - Valores de secretos cifrados con Kubeseal (en gitignore), uno por app junto a su `.libsonnet`
-  - `versions.json` - Versiones centralizadas de las imágenes de contenedor de todas las apps (las actualiza Renovate)
-  - Subdirectorios: `arr/`, `auth/`, `databases/`, `media/`, `monitoring/`, `system/`
-- **`environments/`** - Definiciones de entornos de Tanka. Cada uno tiene `main.jsonnet` (importa librerías, conecta versiones) + `spec.json` (namespace, API server).
-- **`dist/`** - Manifiestos YAML generados (en gitignore, salida de `tk export`)
-- **`charts/`** - Helm charts vendorizados (Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) gestionados vía `chartfile.yaml`
-- **`vendor/`** - Dependencias de Jsonnet (en gitignore, instaladas vía `jb install`)
+- **`src/main/kotlin/Main.kt`** — La lista de apps del NAS (`Nas(SealedSecrets, Reloader, …)`).
+- **`src/main/kotlin/dsl/`** — DSL genérico de Kubernetes: workloads, pods, config, Services, Helm, Traefik, SealedSecrets, Argo CD, políticas.
+- **`src/main/kotlin/platform/`** — Convenciones del NAS: `NasApp`, `Namespace`, almacenamiento (`AppData`, `ColdData`, `MediaLibrary`), hosts (`PublicHost`), probes, políticas comunes (`NasPolicies`), `RenderTemplates`.
+- **`src/main/kotlin/namespaces/<namespace>/<app>/`** — Una app por paquete: `<App>.kt` (el `NasApp`) y `Secrets.kt` (sus valores sellados).
+- **`src/main/kotlin/versions/Versions.kt`** — Todas las imágenes (`Images`) y charts (`Charts`), una por línea para Renovate.
+- **`src/main/resources/`** — Ficheros que se publican tal cual (scripts, dashboards, configs que no se generan desde Kotlin).
+- **`dist/`** — Manifiestos generados (en gitignore).
+- **`migration/`** — Temporal: normalizador del golden master mientras la rama `manifests` siga viniendo de Tanka. Se borra tras la primera publicación desde Kotlin.
 
-### Patrón de módulo de app
+### Patrón de app
 
-Toda app en `lib/` sigue este patrón:
+Cada app es un `object` que extiende `NasApp(name, Namespace.X)`. Lo que otras apps usan de ella (sus Services, su login de BD, sus clientes OIDC…) son valores fuera de `declare`; los recursos se emiten dentro:
 
-```jsonnet
-local secrets = import 'category/appname.secrets.json';
-{
-  new():: {
-    local this = self,
-    statefulset: /* o deployment */,
-    service: /* Service ClusterIP */,
-    config_map: /* config de la app vía importstr */,
-    sealed_secret: u.sealedSecret.forEnv(self.statefulset, secrets.appname),
-    ingress_route: u.ingressRoute.from(this.service, 'app.domain.com'),
-    // los volúmenes son hostPath, definidos inline en el spec del statefulset/deployment:
-    // volume.fromHostPath('data', '/data/appname'),
+```kotlin
+object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
+  private val host = PublicHost("music")
+  private val api = service(4533)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val navidrome = Deployment {
+      Container(Images.NAVIDROME) {
+        Port(4533)
+        Env {
+          Variables("ND_BASEURL" to host.url)
+          SealedSecret(NavidromeSecret.entries)
+        }
+        Mounts { AppData("data") at "/data" }
+        StandardProbes(http("/ping"))
+      }
+    }
+    Service(api, exposing = navidrome)
+    IngressRoute(api, at = host)
   }
 }
 ```
 
-Los entornos componen estos módulos en `main.jsonnet`, pasando las versiones desde `versions.json`.
+Para añadir una app: créala, fija su imagen en `Versions.kt` y añádela a `Main.kt`. Los nombres (workloads, Services, SealedSecrets, ConfigMaps), la etiqueta `app` y las políticas comunes los deriva el DSL; no los escribas a mano salvo que algo externo exija un nombre concreto.
+
+Las capacidades transversales son interfaces que la app implementa y que otra app recoge con `cluster.all<T>()`: p. ej. `UsesSso` (Authelia reúne los `oidcClients`) o `WatchedByCrowdsec`.
+
+**Tras cualquier cambio, ejecuta `scripts/golden-master.sh`**: un refactor debe dejar todas las apps ✅; un cambio de comportamiento debe mostrar diff solo en las apps esperadas.
 
 ### Red y autenticación
 - **Traefik** como ingress controller con CRDs IngressRoute y TLS de Let's Encrypt
-- **Authelia** proporciona OIDC/forward-auth; el middleware se aplica vía `utils.traefik.middleware`
+- **Authelia** proporciona OIDC/forward-auth; cada app declara sus clientes OIDC implementando `UsesSso`
 - Los servicios se comunican internamente vía DNS de Kubernetes (`svc.cluster.local`)
 
 ### Almacenamiento
 - Todos los volúmenes usan **hostPath** directamente (sin PV/PVC) — más simple para un homelab NAS de un solo nodo
 - Rutas de datos: `/data/*` (SSD, estado de apps) y `/cold-data/*` (HDD, medios/backups)
-- Helper: `u.volume.fromHostPath(name, path)` o `volume.fromHostPath(name, path)` de k8s-libsonnet
+- Helpers: `AppData(sub)` → `/data/<app>/<sub>` (se crea solo), `ColdData(sub)` → `/cold-data/<app>/<sub>` y `MediaLibrary(sub)` → `/cold-data/media/<sub>` (deben existir ya)
 
 ### Secretos (Sealed Secrets)
 
@@ -167,53 +178,41 @@ Todos los servicios usan **Bitnami Sealed Secrets**. El controlador corre en `ku
 | **strict** | Secretos específicos de un servicio (claves de API, secretos de cliente OIDC) | `echo -n 'value' \| ./scripts/encrypt-secret.sh <namespace> <sealed-secret-name>` |
 | **cluster-wide** | Secretos compartidos (contraseñas de BD, SMTP) reutilizados entre namespaces | `echo -n 'value' \| ./scripts/encrypt-secret.sh --cluster-wide` |
 
-**Importante**: No puedes mezclar valores cifrados en ámbito strict y cluster-wide en el mismo recurso SealedSecret. Usa recursos separados (p. ej. `sealed_secret` + `sealed_secret_shared`).
+**Importante**: No puedes mezclar valores cifrados en ámbito strict y cluster-wide en el mismo recurso SealedSecret. Usa recursos separados (p. ej. `<app>-sealed-secret` + `<app>-shared-sealed-secret`).
 
-#### Estructura del archivo de secretos
+#### Dónde viven los valores cifrados
 
-Los datos cifrados viven en archivos `<appname>.secrets.json` junto a cada `.libsonnet`:
-```json
-{
-  "serviceName": {
-    "SECRET_KEY": "kubeseal-encrypted-value"
-  },
-  "shared": {
-    "USER_PASSWORD": "kubeseal-encrypted-value-cluster-wide"
-  }
+En el `Secrets.kt` de cada app, como enums de `SealedKey`. El nombre de cada entrada es la clave del Secret (y, al inyectarlo entero, la variable de entorno):
+
+```kotlin
+internal enum class NavidromeSecret(override val ciphertext: String) : SealedKey {
+  ND_LASTFM_APIKEY("AgA98g35…"),
 }
 ```
 
-#### API de Utils
+#### API del DSL
 
-**Ámbito strict** (específico de un servicio):
-- `u.sealedSecret.forEnv(component, encryptedData)` — SealedSecret con nombre derivado del componente
-- `u.sealedSecret.forEnvNamed(name, encryptedData)` — SealedSecret con nombre explícito
-- `u.sealedSecret.forFile(fileName, encryptedValue)` — SealedSecret para montar como archivo
-
-**Ámbito cluster-wide** (compartido entre namespaces):
-- `u.sealedSecret.wide.forEnv(component, encryptedData)`
-- `u.sealedSecret.wide.forEnvNamed(name, encryptedData)`
-
-**Referenciar secretos**:
-- `u.envVars.fromSealedSecret(sealedSecret)` — genera referencias de variables de entorno
-- `u.envVars.fromSealedSecretKey(envName, sealedSecret, key)` — una variable desde una clave concreta. El `<app>-shared-sealed-secret` (contraseña de BD de la app) usa siempre la clave `USER_PASSWORD`, la misma que el `<db>-create-user-<user>-sealed-secret`, y se inyecta con `fromSealedSecretKey('<VAR>', self.sealedSecretShared, 'USER_PASSWORD')`
-- `u.volumeMount.fromSealedSecretFile(sealedSecret, path)` — monta un archivo desde un SealedSecret
-- `u.volume.fromSealedSecret(sealedSecret)` — volumen que referencia el Secret descifrado
+- `SealedSecret(XSecret.entries)` dentro de `Env { }` — emite `<workload>-sealed-secret` e inyecta todas sus claves como variables
+- `SealedSecret(XSecret.entries, purpose = "…", clusterWide = true)` en el `declare` — emite `<app>[-<purpose>]-sealed-secret` y devuelve un `SecretRef`
+- `"VARIABLE" from secretRef` (o `from secretRef[XSecret.KEY]`) — una variable desde una clave concreta
+- Contraseñas de BD: `Postgres.login(PostgresUser.X)` / `MariaDb.login(MariaDbUser.X)` y `SealedSecret(db.password())`, que emite `<app>-shared-sealed-secret` con la clave `USER_PASSWORD` y **el mismo texto cifrado** que usa el Job que crea el usuario (ver la skill `add-new-ddbb-user`)
+- `NamedSealedSecret(name, keys)` — solo cuando un consumidor externo exige un nombre exacto
 
 #### Patrón: Config con secretos embebidos (plantilla + envsubst)
 
 Para apps que necesitan un archivo de configuración que mezcla config pública + secretos (p. ej. immich, invidious, authelia, facturascripts, mautrix-whatsapp):
 
-1. **ConfigMap** con la plantilla de la config (visible en git), con los secretos como `${VARIABLE}`
-2. **SealedSecret** con los secretos como claves individuales, inyectadas como variables de entorno en el init container (`u.envVars.fromSealedSecretKey(...)`)
-3. **Init container** `render-config` (imagen `versions.envsubst`) que ejecuta `envsubst < /templates/<fichero> > /output/<fichero>` sobre un `emptyDir`
-4. **Contenedor principal** monta el fichero renderizado del `emptyDir`
+1. **ConfigMap** con la plantilla de la config (visible en git), con los secretos como `${VARIABLE}` (`templateVar(XSecret.KEY)` al generarla desde Kotlin)
+2. **`RenderTemplates(plantilla) { … }`** en el pod — añade el init container `render-config` que ejecuta `envsubst` sobre un `emptyDir`, con las variables que le pases en el bloque (`Secret(ref)`, `"VAR" from ref`)
+3. **Contenedor principal** monta el fichero renderizado: `rendered[plantilla] at "/ruta/fichero"`
+
+Ejemplos: `Authelia.kt`, `FacturaScripts.kt`, `Matrix.kt`, `Immich.kt`.
 
 Reloader reinicia el pod cuando cambia la plantilla o el SealedSecret, así que el fichero se vuelve a renderizar solo.
 
 ### ArgoCD
 
-ArgoCD gestiona todos los despliegues vía GitOps. Vive en `environments/argocd/` con namespace `argocd`.
+ArgoCD gestiona todos los despliegues vía GitOps. Es la app `ArgoCd` (`src/main/kotlin/namespaces/system/argocd/`), en el namespace `argocd`.
 
 #### Arquitectura
 - **CI** exporta los manifiestos a la rama `manifests` en cada push a main
@@ -225,12 +224,12 @@ ArgoCD gestiona todos los despliegues vía GitOps. Vive en `environments/argocd/
 
 **Stakater Reloader está instalado a nivel de clúster y se encarga de esto por ti. Nunca reinicies un pod manualmente solo para recoger un cambio de ConfigMap/Secret.**
 
-`u.Environment` (vía `core.labelApp`, en `lib/utils/core.libsonnet`) estampa automáticamente cada Deployment/StatefulSet/DaemonSet con la anotación `reloader.stakater.com/auto: "true"`. Reloader vigila los ConfigMaps/Secrets que cada workload referencia y **reinicia el pod automáticamente (en unos segundos) cada vez que su contenido cambia** — incluyendo plantillas de config renderizadas con envsubst como `synapse-homeserver-tpl`.
+La política `ReloadOnConfigChange` (en `NasPolicies`, `platform/Policies.kt`) estampa automáticamente cada Deployment/StatefulSet/DaemonSet con la anotación `reloader.stakater.com/auto: "true"`. Reloader vigila los ConfigMaps/Secrets que cada workload referencia y **reinicia el pod automáticamente (en unos segundos) cada vez que su contenido cambia** — incluyendo plantillas de config renderizadas con envsubst como `synapse-homeserver-tpl`.
 
 Consecuencia para el flujo de despliegue: un cambio que solo afecta a un ConfigMap/Secret (sin cambio en el spec del Deployment) reinicia el pod por sí solo. Tras `/deploy`, ArgoCD sincroniza el nuevo ConfigMap automáticamente y Reloader reinicia el workload — todo sin intervención manual. Confirma vía los logs de Reloader (`{namespace="kube-system", pod=~"reloader.*"}` en Loki — busca "Changes detected in '<configmap>' ... updated '<workload>'") en lugar de reiniciar a mano.
 
 #### Applications
-Una Application por servicio (no por namespace). Se generan dinámicamente en `argocd/main.jsonnet` importando todos los demás entornos y extrayendo las etiquetas `app` de los recursos. Al añadir un nuevo servicio, basta con añadirlo al `u.Environment({ ... })` del `main.jsonnet` de su entorno y ArgoCD lo recoge automáticamente.
+Una Application por app (no por namespace), que sincroniza el directorio `<app>/` de la rama `manifests`. Las genera `Nas(...)` (`platform/NasApp.kt`) para cada app de `Main.kt`: al añadir una app a esa lista, ArgoCD la recoge automáticamente.
 
 #### OIDC
 ArgoCD usa Authelia para SSO. Los client IDs y el secret se almacenan en el SealedSecret `argocd-oidc-secret` y se referencian desde `argocd-cm` con la sintaxis `$argocd-oidc-secret:key-name`. El `argocd-secret` (con `server.secretkey` y `webhook.github.secret`) también es un SealedSecret — el `createSecret` del Helm chart está deshabilitado.

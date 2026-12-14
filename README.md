@@ -2,221 +2,141 @@
 
 [![Validate](https://github.com/DanielRamosAcosta/nas-k3s/actions/workflows/validate.yml/badge.svg)](https://github.com/DanielRamosAcosta/nas-k3s/actions/workflows/validate.yml)
 
-K3s homelab infrastructure-as-code using **Jsonnet + Tanka** with a fully automated **ArgoCD GitOps** pipeline. Manages 30+ self-hosted services on a personal NAS — media, downloads, databases, monitoring, authentication, and system infrastructure.
+K3s homelab infrastructure-as-code for a personal NAS: 45 self-hosted apps (media, downloads, databases, monitoring, authentication and system infrastructure), declared in **Kotlin** and deployed by **Argo CD** through GitOps.
 
 ## Architecture
 
 ```mermaid
 graph LR
     A[Push to main] --> B[GitHub Actions CI]
-    B --> C{tk eval}
-    C -->|pass| D[tk export]
-    D --> E[manifests branch]
-    E -->|webhook| F[ArgoCD]
-    F -->|auto-sync + prune| G[K3s Cluster]
+    B --> C{./gradlew synth}
+    C -->|pass| D[manifests branch]
+    D -->|webhook| E[Argo CD]
+    E -->|auto-sync + prune| F[K3s cluster]
 ```
 
-All Kubernetes manifests are generated from Jsonnet source files. No YAML is hand-written — everything is compiled, exported, and deployed through a GitOps pipeline.
+No YAML is written by hand. Every app is a Kotlin object that declares its Kubernetes resources through a small typed DSL on top of the [fabric8](https://github.com/fabric8io/kubernetes-client) models; `./gradlew synth` renders them to `dist/<app>/<Kind>-<name>.yaml`.
 
-- **Jsonnet + Tanka** — declarative app definitions with typed K8s API bindings (`k8s-libsonnet 1.29`)
-- **ArgoCD** — continuous delivery with auto-sync, self-heal, and pruning
-- **Traefik** — ingress controller with IngressRoute CRDs and Let's Encrypt TLS
-- **Authelia** — SSO/OIDC provider with forward-auth middleware
-- **Sealed Secrets** — encrypted secrets safe to commit to git
+- **Kotlin DSL** — workloads, Services, ConfigMaps, SealedSecrets, IngressRoutes… with the NAS conventions (names, labels, storage, probes) derived instead of repeated
+- **Helm charts** (Traefik, Argo CD, Sealed Secrets, Reloader, CrowdSec) — rendered with `helm template` during the synth
+- **Argo CD** — one Application per app, with auto-sync, self-heal and pruning
+- **Traefik** — ingress with IngressRoute CRDs and Let's Encrypt TLS
+- **Authelia** — SSO/OIDC provider and forward-auth
+- **Sealed Secrets** — encrypted secrets, safe to commit
 
-## GitOps Flow
+## GitOps flow
 
-Every change follows the same path from code to cluster:
+1. **Push to `main`**
+2. **CI** checks the formatting (`spotlessCheck`), synthesizes every manifest and rejects any plain `Secret`
+3. **CI publishes** `dist/` to the `manifests` branch
+4. **Argo CD** gets a webhook and syncs the changed apps
 
-1. **Push to `main`** — developer commits Jsonnet changes
-2. **CI validates** — GitHub Actions runs `tk eval` on all environments
-3. **CI exports** — on main branch, `tk export` compiles all manifests to YAML
-4. **Manifests branch** — exported YAML is published to the `manifests` branch
-5. **ArgoCD syncs** — a GitHub webhook notifies ArgoCD, which auto-syncs changes to the cluster
+Nothing is applied to the cluster by hand: the `manifests` branch is what runs.
 
-Direct `tk apply` is never used. ArgoCD is the single source of truth for what runs in the cluster.
+## Golden master
 
-## Services
+`scripts/golden-master.sh` synthesizes the manifests and diffs them, app by app, against the `manifests` branch — that is, against what is deployed:
 
-### Media
-| Service | Description |
-|---------|-------------|
-| **Jellyfin** | Media server for movies, TV, and music |
-| **Immich** | Self-hosted photo/video backup (Google Photos alternative) |
-| **Navidrome** | Music streaming server (Subsonic-compatible) |
-| **Invidious** | Privacy-focused YouTube frontend |
-| **Gitea** | Lightweight self-hosted Git service |
-| **Grimmory** | Book library manager |
-| **Beets** | Music library organizer and tagger |
-| **SFTPGo** | SFTP/WebDAV file access |
+```bash
+scripts/golden-master.sh              # every app
+scripts/golden-master.sh immich       # only the given apps
+```
 
-### Arr Stack (Downloads)
-| Service | Description |
-|---------|-------------|
-| **Sonarr** | TV show management and automation |
-| **Radarr** | Movie management and automation |
-| **Lidarr** | Music management and automation |
-| **Deluge** | BitTorrent client (routed through Gluetun VPN) |
-| **slskd** | Soulseek client for music discovery |
-| **JDownloader** | Direct download manager |
-| **Norznab** | Custom Newznab-compatible indexer proxy |
+A refactor must leave every app ✅. An intended change shows up as the diff of exactly the apps it touches.
 
-### Databases
-| Service | Description |
-|---------|-------------|
-| **PostgreSQL** | Primary database (with pgvector for Immich) |
-| **MariaDB** | MySQL-compatible database |
-| **Valkey** | Redis-compatible in-memory store |
+## Apps
 
-### Monitoring
-| Service | Description |
-|---------|-------------|
-| **Prometheus** | Metrics collection and alerting |
-| **Grafana** | Dashboards and visualization |
-| **Loki** + **Alloy** | Log aggregation |
-| **Node Exporter** | Host-level metrics |
-| **Smartctl Exporter** | Disk health monitoring (S.M.A.R.T.) |
-| **NUT Exporter** | UPS monitoring |
+| Namespace | Apps |
+|-----------|------|
+| `media` | Jellyfin, Immich, Navidrome, Invidious, Grimmory, Beets, Seerr, SFTPGo |
+| `arr` | Sonarr, Radarr, Lidarr, Prowlarr, Deluge, slskd, JDownloader, Norznab, laliga-proxy |
+| `databases` | PostgreSQL, MariaDB, Valkey, CouchDB |
+| `monitoring` | VictoriaMetrics, Grafana, Loki, Alloy, node/smartctl/NUT/blackbox exporters, kube-state-metrics, Scraparr |
+| `system` | Traefik, CrowdSec, Gluetun, Cloudflare DDNS, SMTP relay, generic-device-plugin |
+| `kube-system` | Sealed Secrets, Reloader |
+| `auth` | Authelia |
+| `argocd` | Argo CD |
+| `business` | FacturaScripts, wger |
+| `communications` | Matrix (Synapse + bridges) |
+| `games` | Minecraft |
 
-### System
-| Service | Description |
-|---------|-------------|
-| **Traefik** | Ingress controller with Let's Encrypt |
-| **ArgoCD** | GitOps continuous delivery |
-| **Sealed Secrets** | Secret encryption for git |
-| **Cloudflare DDNS** | Dynamic DNS updates |
-| **Gluetun** | VPN client (shared by download services) |
-| **Heartbeat** | Uptime health check |
-
-### Auth
-| Service | Description |
-|---------|-------------|
-| **Authelia** | SSO and OIDC provider |
-
-## Tech Stack
-
-| Tool | Purpose |
-|------|---------|
-| [Tanka](https://tanka.dev) | Kubernetes deployment tool built on Jsonnet |
-| [Jsonnet](https://jsonnet.org) | Data templating language for all K8s manifests |
-| [jsonnet-bundler](https://github.com/jsonnet-bundler/jsonnet-bundler) | Dependency manager for Jsonnet libraries |
-| [k8s-libsonnet](https://github.com/jsonnet-libs/k8s-libsonnet) | Typed Kubernetes API bindings (v1.29) |
-| [ArgoCD](https://argo-cd.readthedocs.io) | GitOps continuous delivery |
-| [Sealed Secrets](https://sealed-secrets.netlify.app) | Encrypt secrets for safe git storage |
-| [Traefik](https://traefik.io) | Ingress controller with automatic TLS |
-| [Authelia](https://www.authelia.com) | Authentication and SSO |
-
-### Vendored Helm Charts
-
-| Chart | Version |
-|-------|---------|
-| Traefik | 36.3.0 |
-| ArgoCD | 9.4.10 |
-| Sealed Secrets | 2.18.4 |
-
-## Directory Layout
+## Layout
 
 ```
 nas-k3s/
-├── lib/                        # Jsonnet libraries (one .libsonnet per app)
-│   ├── utils.libsonnet         #   Shared helpers (volumes, secrets, ingress, probes, etc.)
-│   ├── versions.json           #   Centralized container image versions
-│   ├── arr/                    #   Download/media automation apps
-│   ├── auth/                   #   Authentication (Authelia)
-│   ├── databases/              #   PostgreSQL, MariaDB, Valkey
-│   ├── media/                  #   Media servers and tools
-│   ├── monitoring/             #   Prometheus, Grafana, Loki, exporters
-│   └── system/                 #   Traefik, ArgoCD, Sealed Secrets, Cloudflare
-├── environments/               # Tanka environments (one per namespace)
-│   ├── <category>/main.jsonnet #   Composes app modules for the namespace
-│   └── <category>/spec.json    #   Namespace and API server config
-├── charts/                     # Vendored Helm charts (via chartfile.yaml)
+├── src/main/kotlin/
+│   ├── Main.kt                  # The list of apps that make up the NAS
+│   ├── dsl/                     # Generic DSL: workloads, pods, config, Helm, Traefik, SealedSecrets…
+│   ├── platform/                # NAS conventions: NasApp, namespaces, storage, hosts, policies
+│   ├── namespaces/<ns>/<app>/   # One package per app: <App>.kt + Secrets.kt
+│   └── versions/Versions.kt     # Every image and chart version (updated by Renovate)
+├── src/main/resources/          # Files shipped verbatim: scripts, dashboards, configs
 ├── scripts/
-│   └── encrypt-secret.sh       # Sealed Secrets encryption helper
-├── .github/workflows/
-│   └── validate.yml            # CI: validate + export + publish manifests
-└── vendor/                     # Jsonnet dependencies (gitignored)
+│   ├── golden-master.sh         # Diff the synthesized manifests against the deployed ones
+│   └── encrypt-secret.sh        # Seal a secret with kubeseal
+├── docs/nas-k3s/                # Obsidian vault: tasks, guides and runbooks
+└── .github/workflows/validate.yml
 ```
 
-## Adding a New Service
+## Adding an app
 
-1. **Create the app module** at `lib/<category>/<appname>.libsonnet`:
+1. **Declare it** in `src/main/kotlin/namespaces/<namespace>/<app>/<App>.kt`:
 
-```jsonnet
-local u = import 'utils.libsonnet';
+```kotlin
+object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
+  private val host = PublicHost("music")
+  private val api = service(4533)
 
-{
-  new():: {
-    local this = self,
-    statefulset: /* define StatefulSet or Deployment */,
-    service: /* ClusterIP service */,
-    pv: u.pv.localPathFor(this.statefulset, '10Gi', '/data/appname'),
-    pvc: u.pvc.from(self.pv),
-    ingress_route: u.ingressRoute.from(this.service, 'app.yourdomain.com'),
+  override fun AppScope.declare(cluster: Cluster) {
+    val navidrome = Deployment {
+      Container(Images.NAVIDROME) {
+        Port(4533)
+        Env {
+          Variables("ND_BASEURL" to host.url)
+          SealedSecret(NavidromeSecret.entries)
+        }
+        Mounts {
+          Mount(MediaLibrary("music/library"), at = "/library", readOnly = true)
+          AppData("data") at "/data"
+        }
+        StandardProbes(http("/ping"))
+      }
+    }
+    Service(api, exposing = navidrome)
+    IngressRoute(api, at = host)
   }
 }
 ```
 
-2. **Register it** in `environments/<category>/main.jsonnet`:
+2. **Pin its image** in `versions/Versions.kt`.
+3. **Register it** in `Main.kt`. Argo CD gets an Application for it automatically.
+4. **Check** it with `./gradlew synth` and push.
 
-```jsonnet
-local myapp = import '<category>/myapp.libsonnet';
-u.Environment({
-  myapp: myapp.new(),
-})
+## Secrets
+
+All secrets are [Sealed Secrets](https://sealed-secrets.netlify.app): only the controller in the cluster can decrypt them, so the ciphertext lives in the repo, as enums next to each app:
+
+```kotlin
+// namespaces/media/navidrome/Secrets.kt
+internal enum class NavidromeSecret(override val ciphertext: String) : SealedKey {
+  ND_LASTFM_APIKEY("AgA98g35…"),
+}
 ```
-
-`u.Environment` assigns each resource an `app` label (the key, in kebab-case) that ArgoCD uses to auto-discover services. No ArgoCD configuration changes needed — it dynamically generates an `Application` resource for every labeled app.
-
-3. **Commit and push** — CI exports manifests, ArgoCD picks up the new app automatically.
-
-## Secrets Management
-
-All secrets are managed with [Bitnami Sealed Secrets](https://sealed-secrets.netlify.app). Encrypted values are safe to commit to git — only the in-cluster controller can decrypt them.
-
-### Encrypting a secret
 
 ```bash
-# Strict scope (bound to a specific namespace + secret name)
-echo -n 'my-secret-value' | ./scripts/encrypt-secret.sh <namespace> <sealed-secret-name>
+# Strict scope (bound to a namespace + SealedSecret name)
+echo -n 'value' | ./scripts/encrypt-secret.sh <namespace> <sealed-secret-name>
 
-# Cluster-wide scope (reusable across namespaces)
-echo -n 'my-secret-value' | ./scripts/encrypt-secret.sh --cluster-wide
+# Cluster-wide scope (shared between namespaces, e.g. database passwords)
+echo -n 'value' | ./scripts/encrypt-secret.sh --cluster-wide
 ```
-
-### Secret file structure
-
-Encrypted values live in `<appname>.secrets.json` files alongside each app module:
-
-```json
-{
-  "serviceName": {
-    "SECRET_KEY": "kubeseal-encrypted-value"
-  }
-}
-```
-
-### Using secrets in Jsonnet
-
-```jsonnet
-local secrets = import 'category/appname.secrets.json';
-
-// Create a SealedSecret from encrypted data
-sealed_secret: u.sealedSecret.forEnv(self.statefulset, secrets.appname),
-
-// Reference secrets as env vars
-container+: u.envVars.fromSealedSecret(self.sealed_secret),
-```
-
-> **Note**: Strict and cluster-wide encrypted values cannot be mixed in the same SealedSecret resource. Use separate resources when both scopes are needed.
 
 ## Storage
 
-All persistent data lives on the NAS filesystem and is mounted into pods via local-path PersistentVolumes:
+Volumes are `hostPath` mounts on the single node:
 
-- **`/data/*`** — primary storage (application data, databases, media libraries)
-- **`/cold-data/*`** — archival/cold storage
-- All PVs use `Retain` reclaim policy to prevent accidental data loss
+- **`/data/<app>`** (`AppData`) — app state, on the SSD; created on the first deploy
+- **`/cold-data/<app>`** (`ColdData`) and **`/cold-data/media`** (`MediaLibrary`) — bulky files and the shared media library, on the HDDs; they must already exist
 
 ## License
 

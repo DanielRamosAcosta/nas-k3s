@@ -22,27 +22,7 @@ Esto devuelve un hash tipo `$argon2id$v=19$m=65536,t=3,p=4$...`. Cópialo.
 >   authelia crypto hash generate argon2 --random --random.length 64 --random.charset alphanumeric
 > ```
 
-## Paso 2 — Añadir el usuario al ConfigMap
-
-Editar `lib/auth/authelia/users_database.yml` y añadir una entrada bajo `users:`:
-
-```yaml
-  nombre_usuario:
-    disabled: false
-    displayname: Nombre
-    email: email@example.com
-    family_name: Apellido
-    given_name: Nombre
-    groups: []          # o [admins] si es administrador
-    locale: es-ES
-    password: '$USER_NOMBRE_USUARIO_PASSWORD'
-    picture: https://2.gravatar.com/avatar/<md5-del-email>?size=512&d=initials
-    zoneinfo: Europe/Madrid
-```
-
-La convención para el placeholder es `$USER_<NOMBRE_EN_MAYUSCULAS>_PASSWORD`.
-
-## Paso 3 — Encriptar el hash como SealedSecret
+## Paso 2 — Encriptar el hash como SealedSecret
 
 ```bash
 echo -n '$argon2id$v=19$m=...<hash-completo>' | ./scripts/encrypt-secret.sh auth authelia-user-passwords-sealed-secret
@@ -50,18 +30,38 @@ echo -n '$argon2id$v=19$m=...<hash-completo>' | ./scripts/encrypt-secret.sh auth
 
 Scope **strict** (namespace `auth`, nombre `authelia-user-passwords-sealed-secret`).
 
-## Paso 4 — Añadir al fichero de secrets
+## Paso 3 — Añadir la contraseña sellada
 
-Editar `lib/auth/authelia/authelia.secrets.json` y añadir la entrada en el objeto `userPasswords`:
+En `src/main/kotlin/namespaces/auth/authelia/Secrets.kt`, añadir una entrada a `AutheliaUserPassword` con el valor encriptado del paso 2. La convención es `USER_<NOMBRE_EN_MAYUSCULAS>_PASSWORD`:
 
-```json
-{
-  "userPasswords": {
-    "USER_ADMIN_PASSWORD": "...",
-    "USER_NOMBRE_USUARIO_PASSWORD": "<valor-encriptado-del-paso-3>"
-  }
+```kotlin
+internal enum class AutheliaUserPassword(override val ciphertext: String) : SealedKey {
+  // ...
+  USER_NOMBRE_USUARIO_PASSWORD(
+      "<valor-encriptado-del-paso-2>"
+  ),
 }
 ```
+
+## Paso 4 — Añadir el usuario
+
+En `src/main/kotlin/namespaces/auth/authelia/AutheliaUsers.kt`, añadir una entrada a `AutheliaUser`. El nombre de la entrada, en minúsculas, es el nombre de usuario:
+
+```kotlin
+  NOMBRE_USUARIO(
+      displayname = "Nombre",
+      email = "email@example.com",
+      familyName = "Apellido",
+      givenName = "Nombre",
+      groups = listOf(),          // o listOf(ADMINS_GROUP) si es administrador
+      locale = "es-ES",
+      password = AutheliaUserPassword.USER_NOMBRE_USUARIO_PASSWORD,
+      picture = "https://2.gravatar.com/avatar/<sha256-del-email>?size=512&d=initials",
+      zoneinfo = "Europe/Madrid",
+  ),
+```
+
+Comprobar con `scripts/golden-master.sh authelia`: solo deben cambiar el usuario en el ConfigMap y la clave nueva en `authelia-user-passwords-sealed-secret`.
 
 ## Paso 5 — Commit, push y deploy
 
