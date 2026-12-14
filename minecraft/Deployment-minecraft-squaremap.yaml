@@ -6,9 +6,7 @@ metadata:
   name: minecraft-squaremap
   namespace: games
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: minecraft-squaremap
@@ -21,7 +19,6 @@ spec:
     spec:
       containers:
       - image: docker.io/nginx:1.31.11-alpine
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

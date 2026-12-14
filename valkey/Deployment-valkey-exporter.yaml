@@ -6,9 +6,7 @@ metadata:
   name: valkey-exporter
   namespace: databases
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: valkey-exporter
@@ -27,7 +25,6 @@ spec:
               key: REDIS_ADDR
               name: valkey-exporter-config-env
         image: docker.io/oliver006/redis_exporter:v1.99.0
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

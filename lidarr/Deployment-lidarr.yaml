@@ -6,9 +6,7 @@ metadata:
   name: lidarr
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: lidarr
@@ -34,7 +32,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/hotio/lidarr:release-3.1.6.5079
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

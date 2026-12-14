@@ -6,9 +6,7 @@ metadata:
   name: scraparr
   namespace: monitoring
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: scraparr
@@ -82,7 +80,6 @@ spec:
               key: SONARR_API_KEY
               name: scraparr-sealed-secret
         image: ghcr.io/thecfu/scraparr:3.2.1
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

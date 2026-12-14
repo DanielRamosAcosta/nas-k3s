@@ -6,9 +6,7 @@ metadata:
   name: norznab
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: norznab
@@ -49,7 +47,6 @@ spec:
               key: ROUTE_ADVISOR_URL
               name: norznab-config-env
         image: ghcr.io/danielramosacosta/norznab:main-26acf44
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15

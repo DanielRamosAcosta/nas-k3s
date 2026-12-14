@@ -6,9 +6,7 @@ metadata:
   name: mariadb-exporter
   namespace: databases
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: mariadb-exporter
@@ -23,7 +21,6 @@ spec:
       - args:
         - --config.my-cnf=/etc/mysqld-exporter/my.cnf
         image: quay.io/prometheus/mysqld-exporter:v0.21.0
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

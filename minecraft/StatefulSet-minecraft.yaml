@@ -87,7 +87,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: docker.io/itzg/minecraft-server:java25
-        imagePullPolicy: IfNotPresent
         lifecycle:
           postStart:
             exec:
@@ -150,5 +149,3 @@ spec:
         name: data
       - emptyDir: {}
         name: tmp
-  updateStrategy:
-    type: RollingUpdate

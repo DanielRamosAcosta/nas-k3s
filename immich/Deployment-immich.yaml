@@ -6,9 +6,7 @@ metadata:
   name: immich
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: immich
@@ -62,7 +60,6 @@ spec:
               key: USER_PASSWORD
               name: immich-shared-sealed-secret
         image: ghcr.io/immich-app/immich-server:v3.4.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -115,7 +112,6 @@ spec:
               key: OAUTH_CLIENT_SECRET
               name: immich-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
         - mountPath: /templates/immich.json

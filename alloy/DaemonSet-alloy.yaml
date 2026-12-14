@@ -6,7 +6,6 @@ metadata:
   name: alloy
   namespace: monitoring
 spec:
-  minReadySeconds: 10
   selector:
     matchLabels:
       name: alloy
@@ -26,7 +25,6 @@ spec:
         - --server.http.listen-addr=0.0.0.0:12345
         - --storage.path=/var/lib/alloy/data
         image: docker.io/grafana/alloy:v1.22.1
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -81,5 +79,3 @@ spec:
           path: /etc/machine-id
           type: File
         name: machine-id
-  updateStrategy:
-    type: RollingUpdate

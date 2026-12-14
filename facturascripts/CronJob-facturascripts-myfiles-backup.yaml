@@ -27,7 +27,6 @@ spec:
                 --exclude='.snapshots/' \
                 /mnt/source/ /mnt/dest/
             image: instrumentisto/rsync-ssh:alpine3.23-r3
-            imagePullPolicy: IfNotPresent
             name: myfiles-backup
             volumeMounts:
             - mountPath: /mnt/source

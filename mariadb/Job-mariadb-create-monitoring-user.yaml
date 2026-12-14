@@ -28,7 +28,6 @@ spec:
               key: MYSQL_ROOT_PASSWORD
               name: mariadb-sealed-secret
         image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
-        imagePullPolicy: IfNotPresent
         name: create-monitoring-user
         volumeMounts:
         - mountPath: /mnt/scripts/create-monitoring-user.sh

@@ -6,9 +6,7 @@ metadata:
   name: immich-machine-learning
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: immich-machine-learning
@@ -23,7 +21,6 @@ spec:
     spec:
       containers:
       - image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

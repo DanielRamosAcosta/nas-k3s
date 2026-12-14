@@ -6,9 +6,7 @@ metadata:
   name: invidious-companion
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: invidious-companion
@@ -27,7 +25,6 @@ spec:
               key: INVIDIOUS_COMPANION_KEY
               name: invidious-sealed-secret
         image: quay.io/invidious/invidious-companion:2026.11.27-2476628
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15

@@ -6,9 +6,7 @@ metadata:
   name: cloudflare-ddns
   namespace: system
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: cloudflare-ddns
@@ -37,6 +35,5 @@ spec:
               key: CLOUDFLARE_API_TOKEN
               name: cloudflare-ddns-sealed-secret
         image: docker.io/favonia/cloudflare-ddns:1.18.0
-        imagePullPolicy: IfNotPresent
         name: cloudflare-ddns
       enableServiceLinks: false

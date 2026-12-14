@@ -31,7 +31,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
-        imagePullPolicy: IfNotPresent
         name: mariadb
         ports:
         - containerPort: 3306
@@ -63,5 +62,3 @@ spec:
       - hostPath:
           path: /data/mariadb/data
         name: config
-  updateStrategy:
-    type: RollingUpdate

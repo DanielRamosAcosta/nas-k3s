@@ -6,9 +6,7 @@ metadata:
   name: sonarr
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: sonarr
@@ -34,7 +32,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/hotio/sonarr:release-4.0.20.3014
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

@@ -6,9 +6,7 @@ metadata:
   name: jdownloader
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: jdownloader
@@ -34,7 +32,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: docker.io/jlesage/jdownloader-2:v26.11.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

@@ -6,9 +6,7 @@ metadata:
   name: radarr
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: radarr
@@ -34,7 +32,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/hotio/radarr:release-7.0.3.10918
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

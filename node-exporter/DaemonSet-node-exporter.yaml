@@ -6,7 +6,6 @@ metadata:
   name: node-exporter
   namespace: monitoring
 spec:
-  minReadySeconds: 10
   selector:
     matchLabels:
       name: node-exporter
@@ -23,7 +22,6 @@ spec:
         - --path.procfs=/host/proc
         - --path.sysfs=/host/sys
         image: quay.io/prometheus/node-exporter:v1.13.1
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15
@@ -71,5 +69,3 @@ spec:
           path: /sys
           type: Directory
         name: sys
-  updateStrategy:
-    type: RollingUpdate

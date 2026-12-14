@@ -6,9 +6,7 @@ metadata:
   name: invidious
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: invidious
@@ -21,7 +19,6 @@ spec:
     spec:
       containers:
       - image: quay.io/invidious/invidious:2.20261114.0
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15
@@ -68,7 +65,6 @@ spec:
               key: USER_PASSWORD
               name: invidious-shared-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
         - mountPath: /templates/config.json

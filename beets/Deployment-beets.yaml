@@ -6,9 +6,7 @@ metadata:
   name: beets
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: beets
@@ -39,7 +37,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: lscr.io/linuxserver/beets:2.6.1-ls311
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

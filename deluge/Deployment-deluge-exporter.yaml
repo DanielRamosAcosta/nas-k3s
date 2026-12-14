@@ -6,9 +6,7 @@ metadata:
   name: deluge-exporter
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: deluge-exporter
@@ -32,7 +30,6 @@ spec:
               key: DELUGE_PASSWORD
               name: deluge-exporter-sealed-secret
         image: docker.io/ngosang/deluge-exporter:1.0.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

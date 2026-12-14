@@ -6,9 +6,7 @@ metadata:
   name: grafana
   namespace: monitoring
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: grafana
@@ -157,7 +155,6 @@ spec:
               key: USER_PASSWORD
               name: grafana-shared-sealed-secret
         image: docker.io/grafana/grafana-oss:13.0.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

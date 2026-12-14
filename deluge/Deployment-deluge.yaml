@@ -6,9 +6,7 @@ metadata:
   name: deluge
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: deluge
@@ -44,7 +42,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: docker.io/linuxserver/deluge:2.2.0
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

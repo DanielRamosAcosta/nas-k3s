@@ -30,7 +30,6 @@ spec:
               key: MYSQL_ROOT_PASSWORD
               name: mariadb-sealed-secret
         image: lscr.io/linuxserver/mariadb:11.4.8-r0-ls201
-        imagePullPolicy: IfNotPresent
         name: create-user-grimmory
         volumeMounts:
         - mountPath: /mnt/scripts/create-user.sh

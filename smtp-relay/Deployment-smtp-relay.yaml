@@ -6,9 +6,7 @@ metadata:
   name: smtp-relay
   namespace: system
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: smtp-relay
@@ -64,7 +62,6 @@ spec:
               key: RELAYHOST_USERNAME
               name: smtp-relay-config-env
         image: boky/postfix:v5.2.1
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           exec:
             command:

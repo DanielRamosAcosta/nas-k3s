@@ -6,9 +6,7 @@ metadata:
   name: wger-celery-worker
   namespace: business
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: wger-celery-worker
@@ -221,7 +219,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: docker.io/wger/server:2.7
-        imagePullPolicy: IfNotPresent
         name: wger-celery-worker
         volumeMounts:
         - mountPath: /home/wger/media

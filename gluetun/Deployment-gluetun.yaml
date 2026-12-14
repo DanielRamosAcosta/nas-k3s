@@ -6,9 +6,7 @@ metadata:
   name: gluetun
   namespace: system
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: gluetun
@@ -49,7 +47,6 @@ spec:
               key: VPN_SERVICE_PROVIDER
               name: gluetun-config-env
         image: ghcr.io/qdm12/gluetun:v3.41.3
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15

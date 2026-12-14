@@ -6,9 +6,7 @@ metadata:
   name: jellyfin
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: jellyfin
@@ -27,7 +25,6 @@ spec:
               key: JELLYFIN_PublishedServerUrl
               name: jellyfin-config-env
         image: docker.io/jellyfin/jellyfin:10.11.11
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

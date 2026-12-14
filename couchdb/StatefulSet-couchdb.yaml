@@ -35,7 +35,6 @@ spec:
               key: COUCHDB_USER
               name: couchdb-sealed-secret
         image: docker.io/apache/couchdb:3.5.4
-        imagePullPolicy: IfNotPresent
         name: couchdb
         ports:
         - containerPort: 5984
@@ -71,5 +70,3 @@ spec:
       - configMap:
           name: couchdb-config-ini
         name: couchdb-config-ini
-  updateStrategy:
-    type: RollingUpdate

@@ -6,9 +6,7 @@ metadata:
   name: minecraft-router
   namespace: games
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: minecraft-router
@@ -33,7 +31,6 @@ spec:
             fieldRef:
               fieldPath: metadata.namespace
         image: docker.io/itzg/mc-router:1.57.4
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15

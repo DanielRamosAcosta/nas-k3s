@@ -6,9 +6,7 @@ metadata:
   name: laliga-proxy
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: laliga-proxy
@@ -39,7 +37,6 @@ spec:
               key: LALIGA_PROXY_UPSTREAM
               name: laliga-proxy-config-env
         image: ghcr.io/danielramosacosta/laliga-proxy:main-26782b7
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

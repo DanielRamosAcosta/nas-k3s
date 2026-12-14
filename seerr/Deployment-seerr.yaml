@@ -6,9 +6,7 @@ metadata:
   name: seerr
   namespace: media
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: seerr
@@ -44,7 +42,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/danielramosacosta/seerr:sha-d2a5a2b
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

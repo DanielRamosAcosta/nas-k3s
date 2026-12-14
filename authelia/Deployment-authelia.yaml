@@ -6,9 +6,7 @@ metadata:
   name: authelia
   namespace: auth
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: authelia
@@ -87,7 +85,6 @@ spec:
               key: X_AUTHELIA_CONFIG_FILTERS
               name: authelia-config-env
         image: ghcr.io/authelia/authelia:4.39.28
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -164,7 +161,6 @@ spec:
               key: USER_GABRIEL_PASSWORD
               name: authelia-user-passwords-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
         - mountPath: /templates/users_database.yml

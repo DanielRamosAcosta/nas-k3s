@@ -6,9 +6,7 @@ metadata:
   name: valkey
   namespace: databases
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: valkey
@@ -21,7 +19,6 @@ spec:
     spec:
       containers:
       - image: valkey/valkey:9.2.2-alpine
-        imagePullPolicy: IfNotPresent
         name: valkey
         ports:
         - containerPort: 6379

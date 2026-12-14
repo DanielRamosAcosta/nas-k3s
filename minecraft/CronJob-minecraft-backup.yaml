@@ -60,7 +60,6 @@ spec:
                   key: RCON_PASSWORD
                   name: minecraft-rcon-sealed-secret
             image: docker.io/itzg/mc-backup:2026.11.2
-            imagePullPolicy: IfNotPresent
             name: backup
             volumeMounts:
             - mountPath: /data

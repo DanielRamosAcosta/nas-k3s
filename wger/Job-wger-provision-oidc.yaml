@@ -245,7 +245,6 @@ spec:
               key: OIDC_CLIENT_SECRET
               name: wger-sealed-secret
         image: docker.io/wger/server:2.7
-        imagePullPolicy: IfNotPresent
         name: provision-oidc
         volumeMounts:
         - mountPath: /home/wger/src/settings/custom.py

@@ -6,9 +6,7 @@ metadata:
   name: wger
   namespace: business
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: wger
@@ -21,7 +19,6 @@ spec:
     spec:
       containers:
       - image: docker.io/nginx:1.31.11-alpine
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -253,7 +250,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: docker.io/wger/server:2.7
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

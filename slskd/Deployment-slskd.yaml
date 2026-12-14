@@ -6,9 +6,7 @@ metadata:
   name: slskd
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: slskd
@@ -44,7 +42,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: slskd/slskd:0.26.2
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:

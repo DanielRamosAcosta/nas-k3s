@@ -6,9 +6,7 @@ metadata:
   name: matrix-mautrix-whatsapp
   namespace: communications
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: matrix-mautrix-whatsapp
@@ -24,7 +22,6 @@ spec:
         - /usr/bin/mautrix-whatsapp
         - -n
         image: dock.mau.dev/mautrix/whatsapp:v0.2611.0
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           initialDelaySeconds: 15
@@ -76,7 +73,6 @@ spec:
               key: HS_TOKEN
               name: matrix-whatsapp-appservice-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
-        imagePullPolicy: IfNotPresent
         name: render-config
         volumeMounts:
         - mountPath: /templates/config.yaml

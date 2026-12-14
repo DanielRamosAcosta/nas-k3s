@@ -6,9 +6,7 @@ metadata:
   name: prowlarr
   namespace: arr
 spec:
-  minReadySeconds: 10
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
     matchLabels:
       name: prowlarr
@@ -34,7 +32,6 @@ spec:
         - name: TZ
           value: Atlantic/Canary
         image: ghcr.io/hotio/prowlarr:release-2.7.0.5723
-        imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -73,7 +70,6 @@ spec:
         - -c
         - mkdir -p /config/Definitions/Custom && cp /src/torrentio.yml /config/Definitions/Custom/torrentio.yml
         image: busybox:1.38.0
-        imagePullPolicy: IfNotPresent
         name: install-definitions
         volumeMounts:
         - mountPath: /config
