@@ -59,35 +59,20 @@ gh api "repos/authelia/authelia/contents/docs/content/integration/openid-connect
 
 Las reglas clave que debes aplicar:
 
-1. **Client ID**: aleatorio, ≥ 40 caracteres, solo RFC3986 Unreserved Characters.
+1. **Client ID**: en este proyecto es el slug del servicio en minúsculas (p. ej. `immich`, `argocd-cli`), público y en claro. El `client_id` no es secreto en OAuth2 (viaja en la URL de `/authorize`); Authelia solo exige que sea único y RFC3986.
 2. **Client Secret**: se genera en texto plano, se hashea con PBKDF2-SHA512. Authelia almacena el hash; el servicio usa el texto plano.
 3. El ID y el secret deben ser únicos por cliente.
 
-## Paso 4 — Generar el Client ID
+## Paso 4 — Elegir el Client ID
 
-> **Usa el pod de Authelia en el clúster (`kubectl exec`), NO `docker run authelia/authelia` local.** La doc oficial de Authelia muestra el flujo con Docker, pero aquí reutilizamos el binario del pod ya desplegado: garantiza que la **misma versión** de Authelia genera y consume las credenciales (evita desajustes de formato de hash entre versiones) y no requiere tener la imagen en local.
-
-> **El `kubectl exec` contra el deploy de Authelia puede requerir aprobación del usuario** (el clasificador de permisos lo trata como acción contra un target compartido). Si se deniega, no es un error del comando: pide al usuario que lo apruebe o lo ejecute con el prefijo `!`.
-
-> **Cuidado con la salida de `authelia crypto`:** NO imprime el valor crudo. `crypto rand` lo prefija con `Random Value: ` y `crypto hash generate` con `Digest: `. Además, si el deploy tiene init containers, `kubectl exec` escribe un warning `Defaulted container "authelia" out of: ...` en **stderr**. Por eso hay que **extraer el valor** (`tail -1 | sed 's/.*: //'`) y **quitar el newline final** (`tr -d '\n'`) antes de usarlo — un `> fichero` directo guardaría la etiqueta y/o el `\n`, corrompiendo el secreto al cifrarlo.
-
-Genera el Client ID redirigiendo la salida (ya parseada) a un fichero temporal. **El valor no debe aparecer en el contexto de Claude.**
-
-```bash
-kubectl exec -n auth deploy/authelia -- authelia crypto rand --length 72 --charset rfc3986 \
-  | tail -1 | sed 's/.*: //' | tr -d '\n' > /tmp/oidc_client_id.txt
-# Sanity check sin exponer el valor:
-echo "client_id chars: $(wc -c < /tmp/oidc_client_id.txt)"   # debe ser 72
-```
-
-El fichero `/tmp/oidc_client_id.txt` contiene el `client_id`. Se usará con `cat` en los pasos siguientes y se eliminará al final.
+El `client_id` es el slug del servicio en minúsculas (el mismo nombre que la app en `lib/`). No se genera ni se sella: se escribe en claro en `authelia.config.yml` y en la config del servicio. Comprueba que no lo usa ya otro cliente.
 
 ## Paso 5 — Generar y hashear el Client Secret
 
 Genera el secret (texto plano) y su hash PBKDF2, redirigiendo cada valor a su propio fichero temporal. **Ningún valor debe aparecer en el contexto de Claude.**
 
 ```bash
-# 1. Texto plano del secret (parseado y sin newline, igual que el Client ID)
+# 1. Texto plano del secret, parseado y sin newline (ver la nota sobre la salida de `authelia crypto` en Notas importantes)
 kubectl exec -n auth deploy/authelia -- authelia crypto rand --length 72 --charset rfc3986 \
   | tail -1 | sed 's/.*: //' | tr -d '\n' > /tmp/oidc_secret_plain.txt
 
@@ -114,10 +99,10 @@ Usa `cat` sobre los ficheros temporales para leer los valores e inyectarlos en l
 
 ### Bloque Authelia
 
-En este proyecto, el `client_id` y el hash del `client_secret` **nunca se hardcodean** en `authelia.config.yml`. Se almacenan en env vars que Authelia lee con `{{ env '...' }}`. El bloque que hay que añadir al fichero de clientes OIDC (`lib/auth/authelia/authelia.config.yml`) sigue este patrón:
+En este proyecto, el `client_id` va en claro (el slug) y el hash del `client_secret` **nunca se hardcodea** en `authelia.config.yml`: va en una env var que Authelia lee con `{{ env '...' }}`. El bloque que hay que añadir al fichero de clientes OIDC (`lib/auth/authelia/authelia.config.yml`) sigue este patrón:
 
 ```yaml
-- client_id: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_ID` }}'
+- client_id: '<slug>'
   client_name: '<Nombre Visible>'
   client_secret: '{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_SECRET_DIGEST` }}'
   public: false
@@ -144,19 +129,18 @@ En este proyecto, el `client_id` y el hash del `client_secret` **nunca se hardco
   token_endpoint_auth_method: '<copiar de la guía: client_secret_post | client_secret_basic>'
 ```
 
-Los valores reales de las env vars se añadirán al SealedSecret de Authelia en el Paso 7.
+El valor real del digest se añadirá al SealedSecret de Authelia en el Paso 7.
 
 ### Bloque del servicio
 
-Replica el bloque de configuración de la guía. Las credenciales llegarán al pod vía SealedSecret como env vars — el servicio no las ve hardcodeadas. Configura el servicio para leerlas desde env vars si lo soporta, o inyéctala vía init container / config-merge si el servicio requiere un fichero de configuración estático.
+Replica el bloque de configuración de la guía. El `client_id` (el slug) va en claro en la config o el ConfigMap de env del servicio. El `client_secret` llega al pod vía SealedSecret como env var. Configura el servicio para leer el secret desde la env var si lo soporta, o inyéctalo vía init container / config-merge si el servicio requiere un fichero de configuración estático.
 
 ## Paso 7 — Cifrar credenciales y añadir a los SealedSecrets
 
-Hay que cifrar **cuatro valores** y distribuirlos en los secrets correctos:
+Hay que cifrar **dos valores** (el `client_id` va en claro, no se cifra):
 
 | Valor | Destino |
 |---|---|
-| `client_id` | SealedSecret de **Authelia** + SealedSecret del **servicio** |
 | `client_secret` (hash) | SealedSecret de **Authelia** |
 | `client_secret` (texto plano) | SealedSecret del **servicio** |
 
@@ -166,19 +150,17 @@ Hay que cifrar **cuatro valores** y distribuirlos en los secrets correctos:
 
 ### 7a — Cifrar para el SealedSecret del servicio
 
-El servicio necesita el `client_id` en texto plano y el `client_secret` en texto plano. Usa scope strict (namespace del servicio):
+El servicio necesita el `client_secret` en texto plano. Usa scope strict (namespace del servicio):
 
 ```bash
-tr -d '\n' < /tmp/oidc_client_id.txt     | ./scripts/encrypt-secret.sh <namespace-servicio> <nombre-sealed-secret> > /tmp/sealed_svc_client_id.txt
 tr -d '\n' < /tmp/oidc_secret_plain.txt  | ./scripts/encrypt-secret.sh <namespace-servicio> <nombre-sealed-secret> > /tmp/sealed_svc_client_secret.txt
 ```
 
 ### 7b — Cifrar para el SealedSecret de Authelia
 
-Authelia necesita el `client_id` en texto plano y el `client_secret` en **hash**. Usa scope strict (namespace `auth`):
+Authelia necesita el `client_secret` en **hash**. Usa scope strict (namespace `auth`):
 
 ```bash
-tr -d '\n' < /tmp/oidc_client_id.txt    | ./scripts/encrypt-secret.sh auth <nombre-sealed-secret-authelia> > /tmp/sealed_auth_client_id.txt
 tr -d '\n' < /tmp/oidc_secret_hash.txt  | ./scripts/encrypt-secret.sh auth <nombre-sealed-secret-authelia> > /tmp/sealed_auth_client_hash.txt
 ```
 
@@ -187,16 +169,15 @@ tr -d '\n' < /tmp/oidc_secret_hash.txt  | ./scripts/encrypt-secret.sh auth <nomb
 Los valores `AgC...` son largos y no deben editarse a mano (riesgo de romper el JSON). Usa `jq --rawfile` para leer cada fichero cifrado y asignarlo a su clave, escribiendo el resultado de vuelta al fichero. El `rtrimstr("\n")` quita el newline que `--rawfile` añade. Los valores cifrados son seguros de manejar, pero esta técnica además evita pegarlos en el contexto:
 
 ```bash
-# Secrets del servicio (claves de env var que consume el servicio, p.ej. OIDC_CLIENT_ID/OIDC_CLIENT_SECRET)
-jq --rawfile cid /tmp/sealed_svc_client_id.txt --rawfile csec /tmp/sealed_svc_client_secret.txt \
-  '.<servicio>.OIDC_CLIENT_ID = ($cid|rtrimstr("\n")) | .<servicio>.OIDC_CLIENT_SECRET = ($csec|rtrimstr("\n"))' \
+# Secrets del servicio (clave de env var que consume el servicio, p.ej. OIDC_CLIENT_SECRET)
+jq --rawfile csec /tmp/sealed_svc_client_secret.txt \
+  '.<servicio>.OIDC_CLIENT_SECRET = ($csec|rtrimstr("\n"))' \
   lib/<categoria>/<servicio>/<servicio>.secrets.json > /tmp/svc.new \
   && mv /tmp/svc.new lib/<categoria>/<servicio>/<servicio>.secrets.json
 
 # Secrets de Authelia (claves de env var IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_*)
-jq --rawfile cid /tmp/sealed_auth_client_id.txt --rawfile chash /tmp/sealed_auth_client_hash.txt \
-  '.authelia.IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_ID = ($cid|rtrimstr("\n"))
-   | .authelia.IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_SECRET_DIGEST = ($chash|rtrimstr("\n"))' \
+jq --rawfile chash /tmp/sealed_auth_client_hash.txt \
+  '.authelia.IDENTITY_PROVIDERS_OIDC_CLIENTS_<NOMBRE>_CLIENT_SECRET_DIGEST = ($chash|rtrimstr("\n"))' \
   lib/auth/authelia/authelia.secrets.json > /tmp/auth.new \
   && mv /tmp/auth.new lib/auth/authelia/authelia.secrets.json
 ```
@@ -224,9 +205,8 @@ tk eval environments/auth | jq -r '.. | objects
 Una vez que todos los valores estén en sus destinos (`.secrets.json` del servicio y `authelia.secrets.json`), elimina **todos** los ficheros temporales:
 
 ```bash
-rm -f /tmp/oidc_client_id.txt /tmp/oidc_secret_plain.txt /tmp/oidc_secret_hash.txt \
-      /tmp/sealed_svc_client_id.txt /tmp/sealed_svc_client_secret.txt \
-      /tmp/sealed_auth_client_id.txt /tmp/sealed_auth_client_hash.txt
+rm -f /tmp/oidc_secret_plain.txt /tmp/oidc_secret_hash.txt \
+      /tmp/sealed_svc_client_secret.txt /tmp/sealed_auth_client_hash.txt
 ```
 
 **Este paso es obligatorio.** No des la integración por finalizada sin haberlos borrado.
@@ -243,7 +223,7 @@ rm -f /tmp/oidc_client_id.txt /tmp/oidc_secret_plain.txt /tmp/oidc_secret_hash.t
 - **Verifica con `tk eval | jq`** que las claves cifradas aparecen en los SealedSecret renderizados antes de dar por terminada la integración.
 - **Borra todos los ficheros temporales** al terminar. Si el proceso se interrumpe, asegúrate de limpiarlos antes de salir.
 - En Authelia se almacena el **hash** del secret; en el servicio se usa el **texto plano** (que llega al pod vía SealedSecret como env var).
-- El `client_id` y el `client_secret` **nunca se hardcodean** en `authelia.config.yml` — se referencian con `{{ env '...' }}` y sus valores van en el SealedSecret de Authelia.
+- El `client_id` es el slug del servicio, en claro en los dos lados. El `client_secret` **nunca se hardcodea** en `authelia.config.yml`: se referencia con `{{ env '...' }}` y su digest va en el SealedSecret de Authelia.
 - **`token_endpoint_auth_method`**: copia siempre el valor que indique la guía del servicio (`client_secret_post` o `client_secret_basic`). No asumas ninguno por defecto.
 - **Redirect URIs**: copia **todas** las que liste la guía. Los clientes móviles añaden URIs con esquemas propios (`app.nombre:///...`).
 - **Formato del issuer**: comprueba si el servicio espera la URL base o la URL completa de discovery (`/.well-known/openid-configuration`). La guía lo especifica.
