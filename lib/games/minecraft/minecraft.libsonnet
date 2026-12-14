@@ -28,7 +28,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                    ]) +
                    {
                      resources: {
-                       requests: { memory: '6Gi', cpu: '1' },
+                       requests: { memory: '6Gi', cpu: '1000m' },
                        limits: { memory: '6Gi' },
                      },
                    } +
