@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: scraparr-metrics
+  - name: metrics
     port: 7100
     targetPort: 7100
   selector:

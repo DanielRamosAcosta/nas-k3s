@@ -8,7 +8,7 @@ metadata:
   namespace: system
 spec:
   ports:
-  - name: gluetun-http-proxy
+  - name: http-proxy
     port: 8888
     targetPort: 8888
   selector:

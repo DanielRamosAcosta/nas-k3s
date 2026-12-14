@@ -8,7 +8,7 @@ metadata:
   namespace: business
 spec:
   ports:
-  - name: facturascripts-http
+  - name: http
     port: 80
     targetPort: 80
   selector:

@@ -8,7 +8,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: immich-machine-learning-http
+  - name: http
     port: 3003
     targetPort: 3003
   selector:

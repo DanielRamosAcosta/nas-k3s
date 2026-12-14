@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: victoriametrics-http
+  - name: http
     port: 8428
     targetPort: 8428
   selector:

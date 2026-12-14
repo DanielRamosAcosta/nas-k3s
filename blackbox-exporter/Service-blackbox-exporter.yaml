@@ -8,7 +8,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: blackbox-exporter-metrics
+  - name: metrics
     port: 9115
     targetPort: 9115
   selector:

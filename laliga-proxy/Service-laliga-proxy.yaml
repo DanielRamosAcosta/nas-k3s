@@ -8,10 +8,10 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: laliga-proxy-http-proxy
+  - name: http-proxy
     port: 8888
     targetPort: 8888
-  - name: laliga-proxy-health
+  - name: health
     port: 9090
     targetPort: 9090
   selector:

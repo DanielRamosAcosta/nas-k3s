@@ -12,7 +12,7 @@ metadata:
   namespace: games
 spec:
   ports:
-  - name: minecraft-exporter-metrics
+  - name: metrics
     port: 8080
     targetPort: 8080
   selector:

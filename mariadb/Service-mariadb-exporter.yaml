@@ -12,7 +12,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: mariadb-exporter-metrics
+  - name: metrics
     port: 9104
     targetPort: 9104
   selector:

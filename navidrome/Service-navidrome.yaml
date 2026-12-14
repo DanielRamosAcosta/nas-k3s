@@ -12,7 +12,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: navidrome-http
+  - name: http
     port: 4533
     targetPort: 4533
   selector:

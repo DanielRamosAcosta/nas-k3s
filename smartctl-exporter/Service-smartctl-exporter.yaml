@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: smartctl-exporter-metrics
+  - name: metrics
     port: 9633
     targetPort: 9633
   selector:

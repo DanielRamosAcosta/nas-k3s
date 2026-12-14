@@ -8,13 +8,13 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: slskd-http
+  - name: http
     port: 5030
     targetPort: 5030
-  - name: slskd-https
+  - name: https
     port: 5031
     targetPort: 5031
-  - name: slskd-slsk
+  - name: slsk
     port: 50300
     targetPort: 50300
   selector:

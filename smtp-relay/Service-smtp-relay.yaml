@@ -8,7 +8,7 @@ metadata:
   namespace: system
 spec:
   ports:
-  - name: smtp-relay-smtp
+  - name: smtp
     port: 587
     targetPort: 587
   selector:

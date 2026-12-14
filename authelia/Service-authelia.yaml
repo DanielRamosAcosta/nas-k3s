@@ -12,7 +12,7 @@ metadata:
   namespace: auth
 spec:
   ports:
-  - name: authelia-http
+  - name: http
     port: 9091
     targetPort: 9091
   selector:

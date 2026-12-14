@@ -8,7 +8,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: jellyfin-http
+  - name: http
     port: 8096
     targetPort: 8096
   selector:

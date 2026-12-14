@@ -12,7 +12,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: postgres-exporter-metrics
+  - name: metrics
     port: 9187
     targetPort: 9187
   selector:

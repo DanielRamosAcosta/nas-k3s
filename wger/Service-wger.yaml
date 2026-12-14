@@ -12,10 +12,10 @@ metadata:
   namespace: business
 spec:
   ports:
-  - name: nginx-http
+  - name: http
     port: 80
     targetPort: 80
-  - name: wger-gunicorn
+  - name: gunicorn
     port: 8000
     targetPort: 8000
   selector:

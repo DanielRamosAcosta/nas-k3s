@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   ports:
-  - name: loki-loki
+  - name: loki
     port: 3100
     targetPort: 3100
   selector:

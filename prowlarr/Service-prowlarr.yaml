@@ -8,7 +8,7 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: prowlarr-http
+  - name: http
     port: 9696
     targetPort: 9696
   selector:

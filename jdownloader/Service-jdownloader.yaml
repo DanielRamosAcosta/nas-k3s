@@ -8,10 +8,10 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: jdownloader-http
+  - name: http
     port: 5800
     targetPort: 5800
-  - name: jdownloader-myjd
+  - name: myjd
     port: 3129
     targetPort: 3129
   selector:

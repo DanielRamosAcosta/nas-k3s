@@ -12,7 +12,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: valkey-exporter-metrics
+  - name: metrics
     port: 9121
     targetPort: 9121
   selector:

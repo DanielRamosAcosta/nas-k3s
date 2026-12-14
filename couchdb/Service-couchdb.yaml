@@ -8,7 +8,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: couchdb-couchdb
+  - name: couchdb
     port: 5984
     targetPort: 5984
   selector:

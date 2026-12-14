@@ -12,10 +12,10 @@ metadata:
   namespace: communications
 spec:
   ports:
-  - name: matrix-synapse-http
+  - name: http
     port: 8008
     targetPort: 8008
-  - name: matrix-synapse-metrics
+  - name: metrics
     port: 9090
     targetPort: 9090
   selector:

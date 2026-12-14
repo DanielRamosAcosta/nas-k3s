@@ -8,7 +8,7 @@ metadata:
   namespace: arr
 spec:
   ports:
-  - name: radarr-http
+  - name: http
     port: 7878
     targetPort: 7878
   selector:

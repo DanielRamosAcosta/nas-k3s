@@ -8,7 +8,7 @@ metadata:
   namespace: communications
 spec:
   ports:
-  - name: matrix-mautrix-whatsapp-appservice
+  - name: appservice
     port: 29318
     targetPort: 29318
   selector:

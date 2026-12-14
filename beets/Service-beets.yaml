@@ -8,7 +8,7 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: beets-http
+  - name: http
     port: 8337
     targetPort: 8337
   selector:

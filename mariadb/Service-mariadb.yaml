@@ -8,7 +8,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: mariadb-mariadb
+  - name: mariadb
     port: 3306
     targetPort: 3306
   selector:

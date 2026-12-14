@@ -12,10 +12,10 @@ metadata:
   namespace: media
 spec:
   ports:
-  - name: sftpgo-http
+  - name: http
     port: 8080
     targetPort: 8080
-  - name: sftpgo-metrics
+  - name: metrics
     port: 9219
     targetPort: 9219
   selector:

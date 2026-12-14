@@ -8,7 +8,7 @@ metadata:
   namespace: games
 spec:
   ports:
-  - name: nginx-http
+  - name: http
     port: 80
     targetPort: 80
   selector:

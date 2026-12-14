@@ -8,7 +8,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: postgres-postgres
+  - name: postgres
     port: 5432
     targetPort: 5432
   selector:

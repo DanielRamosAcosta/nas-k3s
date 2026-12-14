@@ -12,7 +12,7 @@ metadata:
   namespace: databases
 spec:
   ports:
-  - name: couchdb-exporter-metrics
+  - name: metrics
     port: 9984
     targetPort: 9984
   selector:
