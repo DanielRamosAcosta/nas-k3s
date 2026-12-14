@@ -21,7 +21,8 @@ local registrationTemplate = importstr './synapse.registration.yaml';
                   container.new('matrix-synapse', u.image(versions.synapse.image, versions.synapse.version)) +
                   container.withEnv([
                     { name: 'SYNAPSE_CONFIG_PATH', value: '/config/homeserver.yaml' },
-                  ] + u.envVars.fromSealedSecret(this.sealedSecretDb)) +
+                    u.envVars.fromSealedSecretKey('PGPASSWORD', this.sealedSecretDb, 'USER_PASSWORD'),
+                  ]) +
                   container.withPorts([
                     containerPort.new('http', 8008),
                     containerPort.new('metrics', 9090),
@@ -62,7 +63,7 @@ local registrationTemplate = importstr './synapse.registration.yaml';
 
     secretFiles: u.sealedSecret.forEnvNamed('matrix-synapse-sealed-secret', secrets.synapseSecrets),
     signingKey: u.sealedSecret.forFile('signing.key', secrets.signingKey) + { metadata+: { name: 'matrix-signing-key-sealed-secret' } },
-    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-synapse-shared-sealed-secret', { PGPASSWORD: postgresSecrets.userSynapse }),
+    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-synapse-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userSynapse }),
     appserviceSecret: u.sealedSecret.forEnvNamed('matrix-whatsapp-appservice-sealed-secret', secrets.whatsappAppservice),
   },
 }

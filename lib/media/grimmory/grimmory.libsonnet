@@ -17,7 +17,7 @@ local logbackConfig = importstr './grimmory.logback-spring.xml';
       container.withPorts([containerPort.new('http', 6060)]) +
       container.withEnv(
         u.envVars.fromConfigMap(self.configEnv) +
-        u.envVars.fromSealedSecret(self.sealedSecret) +
+        [u.envVars.fromSealedSecretKey('DATABASE_PASSWORD', self.sealedSecret, 'USER_PASSWORD')] +
         [u.envVars.tz()],
       ) +
       container.withVolumeMounts([

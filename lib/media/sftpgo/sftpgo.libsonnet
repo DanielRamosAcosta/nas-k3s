@@ -22,7 +22,7 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
                   ]) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedSecret) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared),
+                    [u.envVars.fromSealedSecretKey('SFTPGO_DATA_PROVIDER__PASSWORD', self.sealedSecretShared, 'USER_PASSWORD')],
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('sftpgo', '/srv/sftpgo'),
@@ -49,7 +49,7 @@ local sftpgoConfig = std.objectRemoveKey(import './sftpgo.config.json', '$schema
     configuration: u.configMap.forFile('sftpgo.json', std.manifestJsonEx(sftpgoConfig, '  ')),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.sftpgo),
-    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('sftpgo-shared-sealed-secret', { SFTPGO_DATA_PROVIDER__PASSWORD: postgresSecrets.userSftpgo }),
+    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('sftpgo-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userSftpgo }),
 
     ingressRoute: u.ingressRoute.from(self.service, {
       '8080': 'cloud.danielramos.me',

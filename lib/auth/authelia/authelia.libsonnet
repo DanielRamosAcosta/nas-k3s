@@ -20,7 +20,7 @@ local usersDatabase = importstr './users_database.yml';
                   container.withPorts([containerPort.new('http', 9091)]) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedSecret) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared) +
+                    [u.envVars.fromSealedSecretKey('AUTHELIA_STORAGE_POSTGRES_PASSWORD', self.sealedSecretShared, 'USER_PASSWORD')] +
                     u.envVars.fromConfigMap(self.configEnv)
                   ) +
                   container.withVolumeMounts([
@@ -64,7 +64,7 @@ local usersDatabase = importstr './users_database.yml';
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.authelia),
 
-    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('authelia-shared-sealed-secret', { AUTHELIA_STORAGE_POSTGRES_PASSWORD: postgresSecrets.userAuthelia }),
+    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('authelia-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userAuthelia }),
 
     ingressRoute: u.ingressRoute.from(self.service, 'auth.danielramos.me'),
   },

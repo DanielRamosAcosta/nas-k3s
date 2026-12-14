@@ -40,7 +40,7 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
                   container.withCommand(['sh', '-c', 'envsubst < /templates/config.yaml > /output/config.yaml']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(this.sealedSecret) +
-                    u.envVars.fromSealedSecret(this.sealedSecretDb) +
+                    [u.envVars.fromSealedSecretKey('DB_PASSWORD', this.sealedSecretDb, 'USER_PASSWORD')] +
                     u.envVars.fromSealedSecret(appserviceTokensRef)
                   ) +
                   container.withVolumeMounts([
@@ -62,6 +62,6 @@ local configTemplate = importstr './mautrix-whatsapp.config.yaml';
     configTemplate: u.configMap.forFile('config.yaml', configTemplate),
 
     sealedSecret: u.sealedSecret.forEnvNamed('matrix-mautrix-whatsapp-sealed-secret', secrets.mautrixWhatsapp),
-    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { DB_PASSWORD: postgresSecrets.userMautrixWhatsapp }),
+    sealedSecretDb: u.sealedSecret.wide.forEnvNamed('matrix-mautrix-whatsapp-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userMautrixWhatsapp }),
   },
 }

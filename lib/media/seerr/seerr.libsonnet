@@ -16,7 +16,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
                   container.withPorts([containerPort.new('http', 5055)]) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared) +
+                    [u.envVars.fromSealedSecretKey('DB_PASS', self.sealedSecretShared, 'USER_PASSWORD')] +
                     [u.envVars.tz()],
                   ) +
                   container.withVolumeMounts([volumeMount.new('config', '/app/config')]) +
@@ -37,7 +37,7 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
     }),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('seerr-shared-sealed-secret', {
-      DB_PASS: postgresSecrets.userSeerr,
+      USER_PASSWORD: postgresSecrets.userSeerr,
     }),
 
     ingressRoute: u.ingressRoute.from(self.service, 'seerr.danielramos.me'),

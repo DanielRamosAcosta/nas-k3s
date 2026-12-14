@@ -55,7 +55,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
   local commonEnv(this) =
     u.envVars.fromConfigMap(this.configEnv) +
     std.filter(function(env) env.name != 'OIDC_CLIENT_SECRET', u.envVars.fromSealedSecret(this.sealedSecret)) +
-    u.envVars.fromSealedSecret(this.sealedSecretShared) +
+    [u.envVars.fromSealedSecretKey('DJANGO_DB_PASSWORD', this.sealedSecretShared, 'USER_PASSWORD')] +
     [u.envVars.tz()],
 
   new():: {
@@ -198,7 +198,7 @@ local ssoAdapterContent = importstr './wger_sso_adapter.py';
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.wger),
 
-    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('wger-shared-sealed-secret', { DJANGO_DB_PASSWORD: postgresSecrets.userWger }),
+    sealedSecretShared: u.sealedSecret.wide.forEnvNamed('wger-shared-sealed-secret', { USER_PASSWORD: postgresSecrets.userWger }),
 
     // Login vía OIDC nativo (allauth) — sin forward-auth de Traefik. Ruta plana: ni la raíz ni
     // /api llevan auth de Traefik (wger gestiona su propia sesión; /api sigue usando tokens

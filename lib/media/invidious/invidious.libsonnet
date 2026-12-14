@@ -28,7 +28,7 @@ local invidiousConfig = import './invidious.config.json';
                   container.withCommand(['sh', '-c', 'envsubst < /templates/config.json > /output/config.json']) +
                   container.withEnv(
                     u.envVars.fromSealedSecret(self.sealedSecret) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared),
+                    [u.envVars.fromSealedSecretKey('DB_PASSWORD', self.sealedSecretShared, 'USER_PASSWORD')],
                   ) +
                   container.withVolumeMounts([
                     u.volumeMount.fromFile(self.invidiousConfigPublic, '/templates'),
@@ -47,7 +47,7 @@ local invidiousConfig = import './invidious.config.json';
     sealedSecret: u.sealedSecret.wide.forEnv(self.deployment, secrets.invidious),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('invidious-shared-sealed-secret', {
-      DB_PASSWORD: postgresSecrets.userInvidious,
+      USER_PASSWORD: postgresSecrets.userInvidious,
     }),
 
     ingressRoute: u.ingressRoute.from(self.service, 'invidious.danielramos.me'),

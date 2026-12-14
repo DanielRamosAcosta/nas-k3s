@@ -24,7 +24,7 @@ local immichConfig = importstr './immich.config.json';
                   ) +
                   container.withEnv(
                     u.envVars.fromConfigMap(self.configEnv) +
-                    u.envVars.fromSealedSecret(self.sealedSecretShared),
+                    [u.envVars.fromSealedSecretKey('DB_PASSWORD', self.sealedSecretShared, 'USER_PASSWORD')],
                   ) +
                   container.withVolumeMounts([
                     volumeMount.new('upload', '/usr/src/app/upload'),
@@ -64,7 +64,7 @@ local immichConfig = importstr './immich.config.json';
     }),
 
     sealedSecretShared: u.sealedSecret.wide.forEnvNamed('immich-shared-sealed-secret', {
-      DB_PASSWORD: postgresSecrets.userImmich,
+      USER_PASSWORD: postgresSecrets.userImmich,
     }),
 
     sealedSecret: u.sealedSecret.forEnv(self.deployment, secrets.immich),
