@@ -59,7 +59,7 @@ spec:
         - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: DB_PASSWORD
+              key: USER_PASSWORD
               name: immich-shared-sealed-secret
         image: ghcr.io/immich-app/immich-server:v3.4.2
         imagePullPolicy: IfNotPresent

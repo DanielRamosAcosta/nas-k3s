@@ -65,7 +65,7 @@ spec:
         - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: DB_PASSWORD
+              key: USER_PASSWORD
               name: invidious-shared-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent

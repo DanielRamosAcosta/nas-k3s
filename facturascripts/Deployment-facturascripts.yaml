@@ -103,7 +103,7 @@ spec:
         - name: FS_DB_PASS
           valueFrom:
             secretKeyRef:
-              key: FS_DB_PASS
+              key: USER_PASSWORD
               name: facturascripts-shared-sealed-secret
         image: docker.io/bhgedigital/envsubst:v1.0-alpine3.6
         imagePullPolicy: IfNotPresent

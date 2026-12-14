@@ -39,7 +39,7 @@ spec:
         - name: DB_PASS
           valueFrom:
             secretKeyRef:
-              key: DB_PASS
+              key: USER_PASSWORD
               name: seerr-shared-sealed-secret
         - name: TZ
           value: Atlantic/Canary

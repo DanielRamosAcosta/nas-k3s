@@ -154,7 +154,7 @@ spec:
         - name: GF_DATABASE_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: GF_DATABASE_PASSWORD
+              key: USER_PASSWORD
               name: grafana-shared-sealed-secret
         image: docker.io/grafana/grafana-oss:13.0.2
         imagePullPolicy: IfNotPresent

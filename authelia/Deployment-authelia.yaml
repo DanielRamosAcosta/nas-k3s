@@ -119,7 +119,7 @@ spec:
         - name: AUTHELIA_STORAGE_POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: AUTHELIA_STORAGE_POSTGRES_PASSWORD
+              key: USER_PASSWORD
               name: authelia-shared-sealed-secret
         - name: X_AUTHELIA_CONFIG_FILTERS
           valueFrom:

@@ -235,7 +235,7 @@ spec:
         - name: DJANGO_DB_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: DJANGO_DB_PASSWORD
+              key: USER_PASSWORD
               name: wger-shared-sealed-secret
         - name: TZ
           value: Atlantic/Canary
