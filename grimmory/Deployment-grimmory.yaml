@@ -91,12 +91,15 @@ spec:
       volumes:
       - hostPath:
           path: /cold-data/grimmory/data
+          type: Directory
         name: data
       - hostPath:
           path: /cold-data/grimmory/books
+          type: Directory
         name: books
       - hostPath:
           path: /cold-data/grimmory/bookdrop
+          type: Directory
         name: bookdrop
       - configMap:
           name: grimmory-logback-spring-xml

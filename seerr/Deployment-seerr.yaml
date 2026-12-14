@@ -84,4 +84,5 @@ spec:
       volumes:
       - hostPath:
           path: /data/seerr
+          type: DirectoryOrCreate
         name: config

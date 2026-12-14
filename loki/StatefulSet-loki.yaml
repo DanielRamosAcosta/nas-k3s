@@ -59,6 +59,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/loki/data
+          type: DirectoryOrCreate
         name: loki
       - configMap:
           name: loki-local-config-yaml

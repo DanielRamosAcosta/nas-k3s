@@ -42,8 +42,10 @@ spec:
           volumes:
           - hostPath:
               path: /data/facturascripts/myfiles
+              type: DirectoryOrCreate
             name: source
           - hostPath:
               path: /cold-data/contabilidad
+              type: Directory
             name: dest
   schedule: 0 3 * * *

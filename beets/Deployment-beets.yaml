@@ -71,9 +71,11 @@ spec:
       volumes:
       - hostPath:
           path: /data/beets/data
+          type: DirectoryOrCreate
         name: config
       - hostPath:
           path: /cold-data/media/music/library/all
+          type: Directory
         name: music
       - configMap:
           name: beets-config-yaml

@@ -70,11 +70,13 @@ spec:
       volumes:
       - hostPath:
           path: /data/jellyfin/config
+          type: DirectoryOrCreate
         name: config
       - hostPath:
           path: /data/jellyfin/cache
+          type: DirectoryOrCreate
         name: cache
       - hostPath:
           path: /cold-data/media
-          type: DirectoryOrCreate
+          type: Directory
         name: media

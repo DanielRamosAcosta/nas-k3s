@@ -65,4 +65,5 @@ spec:
       volumes:
       - hostPath:
           path: /data/immich/ml-cache
+          type: DirectoryOrCreate
         name: cache

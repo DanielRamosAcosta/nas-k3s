@@ -69,6 +69,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/victoriametrics/data
+          type: DirectoryOrCreate
         name: victoria-metrics-data
       - configMap:
           name: victoriametrics-victoriametrics-yml

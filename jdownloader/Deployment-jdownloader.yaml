@@ -65,7 +65,9 @@ spec:
       volumes:
       - hostPath:
           path: /data/jdownloader/config
+          type: DirectoryOrCreate
         name: config
       - hostPath:
           path: /cold-data/downloads
+          type: Directory
         name: output

@@ -52,6 +52,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/minecraft/plugins/squaremap/web
+          type: DirectoryOrCreate
         name: html
       - configMap:
           name: minecraft-default-conf

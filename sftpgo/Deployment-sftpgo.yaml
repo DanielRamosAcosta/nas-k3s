@@ -79,6 +79,7 @@ spec:
       volumes:
       - hostPath:
           path: /cold-data/sftpgo/data
+          type: Directory
         name: sftpgo
       - configMap:
           name: sftpgo-sftpgo-json

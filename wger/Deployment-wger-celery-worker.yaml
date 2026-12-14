@@ -233,6 +233,7 @@ spec:
       volumes:
       - hostPath:
           path: /cold-data/wger/media
+          type: Directory
         name: media
       - configMap:
           name: wger-custom-py

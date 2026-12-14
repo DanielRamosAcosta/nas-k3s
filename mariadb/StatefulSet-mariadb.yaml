@@ -61,4 +61,5 @@ spec:
       volumes:
       - hostPath:
           path: /data/mariadb/data
+          type: DirectoryOrCreate
         name: config

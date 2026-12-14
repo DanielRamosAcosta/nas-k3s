@@ -233,6 +233,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/wger/celery-beat
+          type: DirectoryOrCreate
         name: beat
       - configMap:
           name: wger-custom-py

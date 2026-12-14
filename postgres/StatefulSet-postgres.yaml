@@ -49,4 +49,5 @@ spec:
       volumes:
       - hostPath:
           path: /data/postgres/data
+          type: DirectoryOrCreate
         name: data

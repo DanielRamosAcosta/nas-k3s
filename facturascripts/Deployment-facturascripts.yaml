@@ -115,9 +115,11 @@ spec:
         name: rendered
       - hostPath:
           path: /data/facturascripts/plugins
+          type: DirectoryOrCreate
         name: plugins
       - hostPath:
           path: /data/facturascripts/myfiles
+          type: DirectoryOrCreate
         name: myfiles
       - configMap:
           name: facturascripts-config-php

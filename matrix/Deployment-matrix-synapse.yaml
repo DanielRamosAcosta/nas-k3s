@@ -113,6 +113,7 @@ spec:
         name: rendered
       - hostPath:
           path: /cold-data/synapse/media
+          type: Directory
         name: media
       - configMap:
           name: matrix-registration-yaml

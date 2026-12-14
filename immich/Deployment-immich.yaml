@@ -122,6 +122,7 @@ spec:
       volumes:
       - hostPath:
           path: /cold-data/immich/upload
+          type: Directory
         name: upload
       - emptyDir: {}
         name: rendered

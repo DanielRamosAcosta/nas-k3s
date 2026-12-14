@@ -80,6 +80,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/arr/prowlarr
+          type: DirectoryOrCreate
         name: config
       - configMap:
           name: prowlarr-torrentio-yml

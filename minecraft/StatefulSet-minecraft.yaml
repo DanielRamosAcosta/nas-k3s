@@ -146,6 +146,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/minecraft
+          type: DirectoryOrCreate
         name: data
       - emptyDir: {}
         name: tmp

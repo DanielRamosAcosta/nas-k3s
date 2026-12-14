@@ -95,15 +95,19 @@ spec:
       volumes:
       - hostPath:
           path: /data/arr/slskd
+          type: DirectoryOrCreate
         name: app
       - hostPath:
           path: /cold-data/media/music/library/all
+          type: Directory
         name: music
       - hostPath:
           path: /cold-data/media/music/downloads
+          type: Directory
         name: downloads
       - hostPath:
           path: /cold-data/media/music/incomplete
+          type: Directory
         name: incomplete
       - configMap:
           name: slskd-slskd-yml

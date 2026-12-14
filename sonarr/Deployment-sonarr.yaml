@@ -69,7 +69,9 @@ spec:
       volumes:
       - hostPath:
           path: /data/arr/sonarr
+          type: DirectoryOrCreate
         name: config
       - hostPath:
           path: /cold-data/media
+          type: Directory
         name: data

@@ -42,6 +42,7 @@ spec:
           volumes:
           - hostPath:
               path: /cold-data/postgres-backups
+              type: Directory
             name: backups
           - configMap:
               name: postgres-logical-dump-sh

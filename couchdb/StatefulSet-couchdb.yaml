@@ -66,6 +66,7 @@ spec:
       volumes:
       - hostPath:
           path: /data/couchdb
+          type: DirectoryOrCreate
         name: data
       - configMap:
           name: couchdb-config-ini
