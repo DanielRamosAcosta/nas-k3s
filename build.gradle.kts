@@ -2,7 +2,7 @@ plugins {
   kotlin("jvm") version "2.4.21"
   application
   id("com.diffplug.spotless") version "8.12.0"
-  id("dev.detekt") version "2.0.0-alpha.7"
+  id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 repositories {
