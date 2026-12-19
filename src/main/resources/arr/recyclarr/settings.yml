@@ -1,9 +1,0 @@
-resource_providers:
-  - name: idiomas-radarr
-    type: custom-formats
-    path: /config/custom-formats/radarr
-    service: radarr
-  - name: idiomas-sonarr
-    type: custom-formats
-    path: /config/custom-formats/sonarr
-    service: sonarr
