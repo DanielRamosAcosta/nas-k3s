@@ -21,23 +21,10 @@ import versions.Images
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
-    val apps = listOf(radarrSync, sonarrSync)
-    val config =
-        ConfigMap(
-            "recyclarr.yml",
-            RecyclarrConfig(
-                    radarr = mapOf(radarrSync.app.name to radarrSync.instance),
-                    sonarr = mapOf(sonarrSync.app.name to sonarrSync.instance),
-                )
-                .toYaml(),
-        )
-    val settings =
-        ConfigMap(
-            "settings.yml",
-            RecyclarrSettings(apps.map { ResourceProvider(it.app.name, it.formatsDir) }).toYaml(),
-        )
-    val apiKeys = apps.map { it.apiKeyVariable to SealedSecret(it.apiKey) }
-    val formats = apps.flatMap { app ->
+    val config = ConfigMap("recyclarr.yml", recyclarrConfig.toYaml())
+    val settings = ConfigMap("settings.yml", recyclarrSettings.toYaml())
+    val apiKeys = syncedApps.map { it.apiKeyVariable to SealedSecret(it.apiKey) }
+    val formats = syncedApps.flatMap { app ->
       app.languageFormats.values.map { format ->
         ConfigMap("${format.trashId}.json", format.toJson()) to app.formatsDir
       }
