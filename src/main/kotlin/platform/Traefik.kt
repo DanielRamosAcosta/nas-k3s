@@ -12,7 +12,7 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
   /** Synchronous country-based filtering. */
   GEOBLOCK("github.com/PascalMinder/geoblock", "v0.3.9"),
   /** Asks CrowdSec's LAPI and blocks the IPs with an active decision. */
-  BOUNCER("github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin", "v1.8.4");
+  BOUNCER("github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin", "v1.8.5");
 
   val key = name.lowercase()
 }
