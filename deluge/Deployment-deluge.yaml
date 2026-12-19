@@ -74,15 +74,27 @@ spec:
           volumeMounts:
             - mountPath: "/config"
               name: "config"
-            - mountPath: "/data"
-              name: "data"
+            - mountPath: "/data/torrents"
+              name: "torrents"
+            - mountPath: "/data/movies/torrents"
+              name: "movies-torrents"
+            - mountPath: "/data/tv/torrents"
+              name: "tv-torrents"
       enableServiceLinks: false
       volumes:
         - hostPath:
-            path: "/data/arr/deluge"
+            path: "/data/deluge"
             type: "DirectoryOrCreate"
           name: "config"
         - hostPath:
-            path: "/cold-data/media"
+            path: "/cold-data/media/torrents"
             type: "Directory"
-          name: "data"
+          name: "torrents"
+        - hostPath:
+            path: "/cold-data/media/movies/torrents"
+            type: "Directory"
+          name: "movies-torrents"
+        - hostPath:
+            path: "/cold-data/media/tv/torrents"
+            type: "Directory"
+          name: "tv-torrents"

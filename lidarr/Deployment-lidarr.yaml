@@ -63,15 +63,15 @@ spec:
           volumeMounts:
             - mountPath: "/config"
               name: "config"
-            - mountPath: "/data"
-              name: "data"
+            - mountPath: "/data/music"
+              name: "music"
       enableServiceLinks: false
       volumes:
         - hostPath:
-            path: "/data/arr/lidarr"
+            path: "/data/lidarr"
             type: "DirectoryOrCreate"
           name: "config"
         - hostPath:
-            path: "/cold-data/media"
+            path: "/cold-data/media/music"
             type: "Directory"
-          name: "data"
+          name: "music"

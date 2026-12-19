@@ -63,15 +63,15 @@ spec:
           volumeMounts:
             - mountPath: "/config"
               name: "config"
-            - mountPath: "/data"
-              name: "data"
+            - mountPath: "/data/movies"
+              name: "movies"
       enableServiceLinks: false
       volumes:
         - hostPath:
-            path: "/data/arr/radarr"
+            path: "/data/radarr"
             type: "DirectoryOrCreate"
           name: "config"
         - hostPath:
-            path: "/cold-data/media"
+            path: "/cold-data/media/movies"
             type: "Directory"
-          name: "data"
+          name: "movies"

@@ -63,15 +63,15 @@ spec:
           volumeMounts:
             - mountPath: "/config"
               name: "config"
-            - mountPath: "/data"
-              name: "data"
+            - mountPath: "/data/tv"
+              name: "tv"
       enableServiceLinks: false
       volumes:
         - hostPath:
-            path: "/data/arr/sonarr"
+            path: "/data/sonarr"
             type: "DirectoryOrCreate"
           name: "config"
         - hostPath:
-            path: "/cold-data/media"
+            path: "/cold-data/media/tv"
             type: "Directory"
-          name: "data"
+          name: "tv"

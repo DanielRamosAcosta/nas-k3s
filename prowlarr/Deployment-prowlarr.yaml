@@ -79,7 +79,7 @@ spec:
               subPath: "torrentio.yml"
       volumes:
         - hostPath:
-            path: "/data/arr/prowlarr"
+            path: "/data/prowlarr"
             type: "DirectoryOrCreate"
           name: "config"
         - configMap:

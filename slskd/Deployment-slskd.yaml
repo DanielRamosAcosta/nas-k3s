@@ -94,7 +94,7 @@ spec:
         runAsUser: 1000
       volumes:
         - hostPath:
-            path: "/data/arr/slskd"
+            path: "/data/slskd"
             type: "DirectoryOrCreate"
           name: "app"
         - hostPath:
