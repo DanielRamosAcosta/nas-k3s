@@ -24,12 +24,10 @@ spec:
           image: "docker.io/itzg/mc-monitor:1.22.0"
           livenessProbe:
             failureThreshold: 3
-            httpGet:
-              path: "/metrics"
-              port: 8080
-              scheme: "HTTP"
             initialDelaySeconds: 15
             periodSeconds: 30
+            tcpSocket:
+              port: 8080
             timeoutSeconds: 5
           name: "minecraft-exporter"
           ports:
@@ -37,11 +35,9 @@ spec:
               name: "metrics"
           readinessProbe:
             failureThreshold: 3
-            httpGet:
-              path: "/metrics"
-              port: 8080
-              scheme: "HTTP"
             initialDelaySeconds: 5
             periodSeconds: 10
+            tcpSocket:
+              port: 8080
             timeoutSeconds: 5
       enableServiceLinks: false
