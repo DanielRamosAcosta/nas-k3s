@@ -6,8 +6,8 @@ import dsl.config.Verbatim
 import dsl.config.toJson
 import dsl.config.toYaml
 import dsl.pod.emptyDir
-import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
+import dsl.sealedsecrets.SharedSealedEntry
 import dsl.workloads.CronJob
 import dsl.workloads.Schedule
 import namespaces.arr.Servarr
@@ -36,12 +36,10 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
 
   private fun bluray(resolution: String) = Quality("Bluray-$resolution")
 
-  private fun envVar(key: SealedKey) = Verbatim("!env_var ${key.key}")
-
   /** What Recyclarr needs to know of a Servarr app beyond its name and URL. */
   private class Arr(
       val app: Servarr,
-      val apiKey: RecyclarrSecret,
+      val apiKey: SharedSealedEntry,
       /** Radarr and Sonarr number their languages differently. */
       castellanoLanguage: Int,
       latinoLanguage: Int,
@@ -51,6 +49,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
       sd: List<Quality>,
   ) {
     val formatsDir = "$CONFIG_DIR/custom-formats/${app.name}"
+    val apiKeyVariable = "${app.name.uppercase()}_API_KEY"
     val languages =
         listOf(
             language("Castellano", castellanoLanguage) to CASTELLANO_SCORE,
@@ -69,7 +68,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
       get() =
           Instance(
               baseUrl = app.api.url,
-              apiKey = envVar(apiKey),
+              apiKey = Verbatim("!env_var $apiKeyVariable"),
               qualityProfiles = profiles,
               customFormats =
                   languages.map { (format, score) -> scored(listOf(format.trashId), score) } +
@@ -99,7 +98,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   private val radarr =
       Arr(
           Radarr,
-          RecyclarrSecret.RADARR_API_KEY,
+          Radarr.apiKey,
           castellanoLanguage = 3,
           latinoLanguage = 37,
           junkFormats =
@@ -119,7 +118,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   private val sonarr =
       Arr(
           Sonarr,
-          RecyclarrSecret.SONARR_API_KEY,
+          Sonarr.apiKey,
           castellanoLanguage = 3,
           latinoLanguage = 34,
           junkFormats =
@@ -151,6 +150,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
             "settings.yml",
             RecyclarrSettings(apps.map { ResourceProvider(it.app.name, it.formatsDir) }).toYaml(),
         )
+    val apiKeys = apps.map { it.apiKeyVariable to SealedSecret(it.apiKey) }
     val formats = apps.flatMap { arr ->
       arr.languages.map { (format, _) ->
         ConfigMap("${format.trashId}.json", format.toJson()) to arr.formatsDir
@@ -159,7 +159,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
     CronJob("sync", Schedule.daily(hour = 5)) {
       Container(Images.RECYCLARR) {
         Args("recyclarr", "sync")
-        Env { SealedSecret(RecyclarrSecret.entries) }
+        Env { apiKeys.forEach { (variable, key) -> variable from key } }
         Mounts {
           // State and the cloned guides are rebuilt on every run.
           emptyDir() at CONFIG_DIR
