@@ -15,8 +15,8 @@ dependencies {
   implementation("io.fabric8:kubernetes-model-apps")
   implementation("io.fabric8:kubernetes-model-batch")
   implementation("io.fabric8:kubernetes-model-rbac")
-  implementation("tools.jackson.module:jackson-module-kotlin:3.3.0")
-  implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.0")
+  implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
+  implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.1")
   implementation("org.yaml:snakeyaml:2.4")
 
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
