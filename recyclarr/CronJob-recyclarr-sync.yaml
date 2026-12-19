@@ -1,0 +1,79 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "recyclarr"
+  name: "recyclarr-sync"
+  namespace: "arr"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            name: "recyclarr-sync"
+        spec:
+          containers:
+            - args:
+                - "recyclarr"
+                - "sync"
+              env:
+                - name: "RADARR_API_KEY"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "API_KEY"
+                      name: "recyclarr-radarr-api-key-sealed-secret"
+                - name: "SONARR_API_KEY"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "API_KEY"
+                      name: "recyclarr-sonarr-api-key-sealed-secret"
+              image: "ghcr.io/recyclarr/recyclarr:9.2.0"
+              name: "sync"
+              volumeMounts:
+                - mountPath: "/config"
+                  name: "config"
+                - mountPath: "/config/recyclarr.yml"
+                  name: "recyclarr-recyclarr-yml"
+                  subPath: "recyclarr.yml"
+                - mountPath: "/config/settings.yml"
+                  name: "recyclarr-settings-yml"
+                  subPath: "settings.yml"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-spanish.json"
+                  name: "recyclarr-nas-radarr-spanish-json"
+                  subPath: "nas-radarr-spanish.json"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-spanish-latino.json"
+                  name: "recyclarr-nas-radarr-spanish-latino-json"
+                  subPath: "nas-radarr-spanish-latino.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-spanish.json"
+                  name: "recyclarr-nas-sonarr-spanish-json"
+                  subPath: "nas-sonarr-spanish.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-spanish-latino.json"
+                  name: "recyclarr-nas-sonarr-spanish-latino-json"
+                  subPath: "nas-sonarr-spanish-latino.json"
+          enableServiceLinks: false
+          restartPolicy: "OnFailure"
+          volumes:
+            - emptyDir: {}
+              name: "config"
+            - configMap:
+                name: "recyclarr-recyclarr-yml"
+              name: "recyclarr-recyclarr-yml"
+            - configMap:
+                name: "recyclarr-settings-yml"
+              name: "recyclarr-settings-yml"
+            - configMap:
+                name: "recyclarr-nas-radarr-spanish-json"
+              name: "recyclarr-nas-radarr-spanish-json"
+            - configMap:
+                name: "recyclarr-nas-radarr-spanish-latino-json"
+              name: "recyclarr-nas-radarr-spanish-latino-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-spanish-json"
+              name: "recyclarr-nas-sonarr-spanish-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-spanish-latino-json"
+              name: "recyclarr-nas-sonarr-spanish-latino-json"
+  schedule: "0 5 * * *"

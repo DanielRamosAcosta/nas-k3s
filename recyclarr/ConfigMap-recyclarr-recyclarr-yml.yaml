@@ -1,0 +1,168 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "recyclarr"
+  name: "recyclarr-recyclarr-yml"
+  namespace: "arr"
+data:
+  recyclarr.yml: |
+    radarr:
+      radarr:
+        base_url: "http://radarr.arr.svc.cluster.local:7878"
+        api_key: !env_var RADARR_API_KEY
+        quality_profiles:
+        - name: "1080p"
+          upgrade:
+            until_quality: "Bluray-1080p"
+            until_score: 10000
+            allowed: true
+          qualities:
+          - name: "Bluray-1080p"
+          - name: "WEB 1080p"
+            qualities:
+            - "WEBDL-1080p"
+            - "WEBRip-1080p"
+          - name: "HDTV-1080p"
+          - name: "Bluray-720p"
+          - name: "WEB 720p"
+            qualities:
+            - "WEBDL-720p"
+            - "WEBRip-720p"
+          - name: "HDTV-720p"
+          - name: "Bluray-576p"
+          - name: "Bluray-480p"
+          - name: "WEB 480p"
+            qualities:
+            - "WEBDL-480p"
+            - "WEBRip-480p"
+          - name: "DVD"
+          min_format_score: 100
+          reset_unmatched_scores:
+            enabled: true
+        - name: "4K"
+          upgrade:
+            until_quality: "Bluray-2160p"
+            until_score: 10000
+            allowed: true
+          qualities:
+          - name: "Bluray-2160p"
+          - name: "WEB 2160p"
+            qualities:
+            - "WEBDL-2160p"
+            - "WEBRip-2160p"
+          - name: "Bluray-1080p"
+          - name: "WEB 1080p"
+            qualities:
+            - "WEBDL-1080p"
+            - "WEBRip-1080p"
+          min_format_score: 100
+          reset_unmatched_scores:
+            enabled: true
+        custom_formats:
+        - trash_ids:
+          - "nas-radarr-spanish"
+          assign_scores_to:
+          - name: "1080p"
+            score: 200
+          - name: "4K"
+            score: 200
+        - trash_ids:
+          - "nas-radarr-spanish-latino"
+          assign_scores_to:
+          - name: "1080p"
+            score: 100
+          - name: "4K"
+            score: 100
+        - trash_ids:
+          - "ed38b889b31be83fda192888e2286d83"
+          - "90a6f9a284dff5103f6346090e6280c8"
+          - "e204b80c87be9497a8a6eaff48f72905"
+          - "b8cd450cbfa689c0259a01d9e29ba3d6"
+          - "0a3f082873eb454bde444150b70253cc"
+          - "bfd8eb01832d646a0a89c4deb46f8564"
+          assign_scores_to:
+          - name: "1080p"
+            score: -10000
+          - name: "4K"
+            score: -10000
+        delete_old_custom_formats: true
+    sonarr:
+      sonarr:
+        base_url: "http://sonarr.arr.svc.cluster.local:8989"
+        api_key: !env_var SONARR_API_KEY
+        quality_profiles:
+        - name: "1080p"
+          upgrade:
+            until_quality: "WEB 1080p"
+            until_score: 10000
+            allowed: true
+          qualities:
+          - name: "WEB 1080p"
+            qualities:
+            - "WEBDL-1080p"
+            - "WEBRip-1080p"
+          - name: "Bluray-1080p"
+          - name: "HDTV-1080p"
+          - name: "WEB 720p"
+            qualities:
+            - "WEBDL-720p"
+            - "WEBRip-720p"
+          - name: "Bluray-720p"
+          - name: "HDTV-720p"
+          - name: "WEB 480p"
+            qualities:
+            - "WEBDL-480p"
+            - "WEBRip-480p"
+          - name: "Bluray-480p"
+          - name: "DVD"
+          - name: "SDTV"
+          min_format_score: 100
+          reset_unmatched_scores:
+            enabled: true
+        - name: "4K"
+          upgrade:
+            until_quality: "WEB 2160p"
+            until_score: 10000
+            allowed: true
+          qualities:
+          - name: "WEB 2160p"
+            qualities:
+            - "WEBDL-2160p"
+            - "WEBRip-2160p"
+          - name: "Bluray-2160p"
+          - name: "WEB 1080p"
+            qualities:
+            - "WEBDL-1080p"
+            - "WEBRip-1080p"
+          - name: "Bluray-1080p"
+          min_format_score: 100
+          reset_unmatched_scores:
+            enabled: true
+        custom_formats:
+        - trash_ids:
+          - "nas-sonarr-spanish"
+          assign_scores_to:
+          - name: "1080p"
+            score: 200
+          - name: "4K"
+            score: 200
+        - trash_ids:
+          - "nas-sonarr-spanish-latino"
+          assign_scores_to:
+          - name: "1080p"
+            score: 100
+          - name: "4K"
+            score: 100
+        - trash_ids:
+          - "85c61753df5da1fb2aab6f2a47426b09"
+          - "9c11cd3f07101cdba90a2d81cf0e56b4"
+          - "e2315f990da2e2cbfc9fa5b7a6fcfe48"
+          - "fbcb31d8dabd2a319072b84fc0b7249c"
+          - "23297a736ca77c0fc8e70f8edd7ee56c"
+          assign_scores_to:
+          - name: "1080p"
+            score: -10000
+          - name: "4K"
+            score: -10000
+        delete_old_custom_formats: true

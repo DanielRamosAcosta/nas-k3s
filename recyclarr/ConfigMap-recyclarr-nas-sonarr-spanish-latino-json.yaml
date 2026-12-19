@@ -1,0 +1,23 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "recyclarr"
+  name: "recyclarr-nas-sonarr-spanish-latino-json"
+  namespace: "arr"
+data:
+  nas-sonarr-spanish-latino.json: |
+    {
+      "trash_id" : "nas-sonarr-spanish-latino",
+      "name" : "Spanish (Latino)",
+      "specifications" : [ {
+        "name" : "Language",
+        "implementation" : "LanguageSpecification",
+        "fields" : {
+          "value" : 34
+        },
+        "negate" : false,
+        "required" : true
+      } ],
+      "includeCustomFormatWhenRenaming" : false
+    }

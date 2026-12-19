@@ -1,0 +1,27 @@
+apiVersion: "argoproj.io/v1alpha1"
+kind: "Application"
+metadata:
+  annotations:
+    argocd.argoproj.io/compare-options: "ServerSideDiff=false"
+  finalizers:
+    - "resources-finalizer.argocd.argoproj.io"
+  labels:
+    app: "argocd"
+  name: "recyclarr"
+  namespace: "argocd"
+spec:
+  project: "default"
+  source:
+    repoURL: "https://github.com/DanielRamosAcosta/nas-k3s.git"
+    targetRevision: "manifests"
+    path: "recyclarr"
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: "arr"
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - "ServerSideApply=true"
+      - "CreateNamespace=true"
