@@ -71,5 +71,5 @@ object Charts {
   val CROWDSEC = Chart("https://crowdsecurity.github.io/helm-charts", "crowdsec", "0.24.3")
   val RELOADER = Chart("https://stakater.github.io/stakater-charts", "reloader", "2.2.21")
   val SEALED_SECRETS = Chart("https://bitnami.github.io/sealed-secrets", "sealed-secrets", "2.22.0")
-  val TRAEFIK = Chart("https://helm.traefik.io/traefik", "traefik", "43.3.0")
+  val TRAEFIK = Chart("https://helm.traefik.io/traefik", "traefik", "43.3.1")
 }
