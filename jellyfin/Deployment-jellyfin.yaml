@@ -63,8 +63,14 @@ spec:
               name: "config"
             - mountPath: "/cache"
               name: "cache"
-            - mountPath: "/media"
-              name: "media"
+            - mountPath: "/media/movies"
+              name: "movies"
+              readOnly: true
+            - mountPath: "/media/tv"
+              name: "tv"
+              readOnly: true
+            - mountPath: "/media/videos"
+              name: "videos"
               readOnly: true
       enableServiceLinks: false
       volumes:
@@ -77,6 +83,14 @@ spec:
             type: "DirectoryOrCreate"
           name: "cache"
         - hostPath:
-            path: "/cold-data/media"
+            path: "/cold-data/media/movies/library"
             type: "Directory"
-          name: "media"
+          name: "movies"
+        - hostPath:
+            path: "/cold-data/media/tv/library"
+            type: "Directory"
+          name: "tv"
+        - hostPath:
+            path: "/cold-data/media/videos"
+            type: "Directory"
+          name: "videos"
