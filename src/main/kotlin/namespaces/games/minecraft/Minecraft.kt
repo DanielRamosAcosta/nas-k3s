@@ -131,7 +131,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         }
     Service(router, exposing = routerDeployment, type = ServiceType.LOAD_BALANCER)
 
-    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = http("/metrics")) {
+    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp()) {
       Args("export-for-prometheus", "--servers=${minecraft.host}")
     }
 
