@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.networking.Service
 import dsl.pod.PodScope
 import dsl.pod.http
+import dsl.sealedsecrets.SealedKey
+import dsl.sealedsecrets.SharedSealedEntry
 import dsl.workloads.Deployment
 import platform.AppData
 import platform.Cluster
@@ -28,6 +30,10 @@ abstract class Servarr(
     private val library: String? = null,
 ) : NasApp(name, Namespace.ARR) {
   val api = service(port)
+
+  /** Its API key, sealed cluster-wide once: each app that calls the API emits its own copy. */
+  protected fun sharedApiKey(key: SealedKey) =
+      SharedSealedEntry(key.key, key.ciphertext, purpose = "$name-api-key", clusterWide = true)
 
   /** More of the pod; declared in the app, for the objects it mounts. */
   protected open fun AppScope.extra(): PodScope.() -> Unit = {}

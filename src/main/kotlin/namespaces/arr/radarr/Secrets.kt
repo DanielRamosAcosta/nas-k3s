@@ -1,0 +1,12 @@
+package namespaces.arr.radarr
+
+import dsl.sealedsecrets.SealedKey
+
+// Values sealed with kubeseal: ciphertext, safe to commit.
+
+internal enum class RadarrSecret(override val ciphertext: String) : SealedKey {
+  // Sealed cluster-wide: every app that calls the API emits its own copy.
+  API_KEY(
+      "AgBIeFqxP+66Bfk+AE1BztdKY7BxiGFHrXJKt4+JNn7CSKDlgZoYprwIUvKuFFoqKf/H/DGpLyUcV8IIW6Qn4PBG8o8uXi2mTbjaEDZoI5Kfvv8eQx/LxW8vZWc2kbMC6maleCcREtg3827/czROs34GYPrmkYL4G4JtODboAWpaJS3PhCDX6EHLX7E7Za/27ka3TjfHxas//BymC1Li33YqPUzJTBfeYdzFO7GhpXFjggwCLq1K6Xgkc2Ww7QlFOqmprTAXA/Lxqg5RDna1LrEqnX7tOsyH07UWK1oSyV3wAREQCzYgJ1rJYlDOhszYa3KhDQcS/OSWLQQirJCQYrDvVMlboGSvrI0gbW+FnsxNusJ2INr11tRTCqJzisxAIzfhzWz7jVEgICPra09b/FevG63Dve78D/lPaQcfis3cFFiyqarRgHd6XUJ+yfJaoiDxuCsxdfPz48aDmm7xc38lUItJKEj4HE0Ir4teRNVbO4fLS/pdOd9HL2RilARwp9sH6kc2iyYHtAmvZ86VSudpoD8r6qxW4xsFFeoErRHNgrssU0BSI0+RF+Crp0ac5oYylhjgDvhSTsbdUN9iuspJ1J2mvyUcmSQaGohnQVmNUUZF2oWr1S27A6UhpPlH+V2AqiUmzx4AOMxdHjht9Qh4bUXo5CotLCT00aW63cprf46zVKhpNX1GWpgLCiNIDVddxV2sKd0uIXETh/HPw0vrbuvOKaTslP2TNmNNdmUTPw=="
+  ),
+}
