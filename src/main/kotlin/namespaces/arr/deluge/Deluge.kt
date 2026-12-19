@@ -5,13 +5,13 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import platform.AppData
 import platform.Cluster
 import platform.Exporter
 import platform.MediaLibrary
 import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
-import platform.NasDirectory
 import platform.Port
 import platform.StandardProbes
 import platform.Timezone
@@ -35,10 +35,13 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
           Timezone()
         }
         Mounts {
-          // TODO [[Reorganizar el almacenamiento de data y cold-data]]: AppData(at = "/config")
-          NasDirectory("/data/arr/deluge") at "/config"
-          // The *arr apps mount the very same library at the very same path: hardlinked imports.
-          MediaLibrary() at "/data"
+          AppData() at "/config"
+          // Only the downloads, never the library. Each *arr mounts its whole part of the library
+          // at /data/<part>, so its torrents sit at the same path in both: hardlinked imports.
+          MediaLibrary("torrents") at "/data/torrents"
+          for (part in listOf("movies", "tv")) {
+            MediaLibrary("$part/torrents", name = "$part-torrents") at "/data/$part/torrents"
+          }
         }
         StandardProbes(http("/"))
       }

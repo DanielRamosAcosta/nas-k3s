@@ -7,12 +7,12 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
 import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
-import platform.NasDirectory
 import platform.Port
 import platform.ProbesWithStartup
 import platform.Timezone
@@ -50,8 +50,7 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
           Timezone()
         }
         Mounts {
-          // TODO [[Reorganizar el almacenamiento de data y cold-data]]: AppData(at = "/app")
-          NasDirectory("/data/arr/slskd") at "/app"
+          AppData() at "/app"
           MediaLibrary("music/library/all") at SHARED_DIR
           MediaLibrary("music/downloads") at DOWNLOADS_DIR
           MediaLibrary("music/incomplete") at INCOMPLETE_DIR
