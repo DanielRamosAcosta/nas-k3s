@@ -1,6 +1,6 @@
 ---
 title: "Reorganizar el almacenamiento de data y cold-data"
-status: To Do
+status: In Progress
 priority: 3
 labels:
   - kotlin-migration-review
@@ -69,5 +69,56 @@ Código afectado (rama cdk8s): las apps con `HostPath(...)` explícito marcadas 
 - [ ] #6 Sin `HostPath(...)` explícito para datos de apps en el código de cdk8s (solo rutas del sistema), y sin `// TODO` de esta tarea
 
 ## Implementation Plan
+
+Decidido con el usuario el 19-12-2026, con acceso físico al NAS. Prioridad: simplificar el código.
+
+### Fase 1: config de los *arr y biblioteca por tipo (esta tarea)
+
+**Estructura final** (todo dentro del subvolumen `/cold-data/media`, así que los `mv` son instantáneos y los hardlinks se conservan):
+
+```
+/data/{deluge,lidarr,prowlarr,radarr,slskd,sonarr}/   ← mv desde /data/arr/<app>
+/cold-data/media/
+├── movies/{torrents,library}    ← Radarr monta movies/ en /data/movies
+├── tv/{torrents,library}        ← Sonarr monta tv/ en /data/tv
+├── music/{downloads,incomplete,library}   ← sin cambios; Lidarr monta music/ en /data/music
+├── torrents/                    ← solo descargas manuales de Deluge (sin label)
+└── videos/
+```
+
+**Decisiones**
+- Deluge **no** ve la biblioteca: monta solo `torrents/`, `movies/torrents` y `tv/torrents`. Se descarta tener un Deluge por tipo.
+- Las rutas dentro de los contenedores son idénticas en Deluge y en cada *arr (`/data/<tipo>/torrents`), así que no hace falta remote path mapping.
+- Se descarta mantener las rutas antiguas dentro de los contenedores: se reconfiguran las apps.
+- Lidarr no tiene ningún cliente de descarga configurado (solo usa slskd), así que no necesita `music/torrents`.
+- Los torrents antiguos de `torrents/` se quedan donde están y siguen compartiéndose. Los ya importados conservan su hardlink. Solo las descargas nuevas van a `<tipo>/torrents`.
+- Samba, los timers y fstab del host no apuntan a nada de esto (comprobado el 19-12). Solo `~/fix-audio-castellano.sh`, un script de un solo uso, usa `media/tv/…`.
+- Se borran los restos: `/data/arr/mediamanager`, `/data/arr/prowlarr.bak-20261214-2307` y `/data/transmission`.
+
+**Código**
+1. `Servarr`: `library: Boolean` pasa a `library: String?` (`"movies"`, `"tv"`, `"music"`, o `null` en Prowlarr). Monta `MediaLibrary(library) at "/data/$library"`, y la config pasa a `AppData(at = "/config")`.
+2. `Deluge`: `AppData(at = "/config")`, `MediaLibrary("torrents") at "/data/torrents"`, y `MediaLibrary("<tipo>/torrents") at "/data/<tipo>/torrents"` para movies y tv.
+3. `Slskd`: `AppData(at = "/app")`.
+4. Quitar los `TODO` de esta tarea en esos ficheros. `scripts/golden-master.sh` debe mostrar diff solo en deluge, radarr, sonarr, lidarr, prowlarr y slskd.
+
+**Configuración de las apps** (capacidades comprobadas el 19-12: SQLite legible con `nix shell nixpkgs#sqlite`, y API de los *arr accesible desde el host leyendo la `ApiKey` de `config.xml` sin mostrarla. Para escribir, mejor la API que el SQLite)
+- Radarr 7.0 y Sonarr 4.0: el cliente Deluge admite `downloadDirectory` por cliente. Se fija a `/data/movies/torrents` y `/data/tv/torrents`.
+- Radarr: la carpeta raíz pasa de `/data/movies/` a `/data/movies/library/`, con el editor masivo sin mover ficheros (`PUT /api/v3/movie/editor`, `moveFiles=false`).
+- Sonarr: la carpeta raíz pasa de `/data/tv/` a `/data/tv/library/`, por el mismo procedimiento (`series/editor`).
+- Lidarr: la carpeta raíz `/data/music/library/all/` no cambia.
+- Jellyfin: las bibliotecas Películas y Series pasan de `/media/movies` y `/media/tv` a `/media/movies/library` y `/media/tv/library`. Videoclips (`/media/videos`) no cambia.
+- Deluge: `download_location` sigue en `/data/torrents`, para las descargas manuales.
+
+**Orden de ejecución**
+1. Snapshot manual de snapper en `media` y backup de `/data/arr`.
+2. Pausar el auto-sync de ArgoCD y escalar a 0 deluge y los *arr.
+3. En el host, mover la config (`/data/arr/<app>` → `/data/<app>`) y la biblioteca (`movies/*` → `movies/library/`, `tv/*` → `tv/library/`). Crear `movies/torrents` y `tv/torrents` con el owner de media.
+4. Merge de la PR y reactivar el auto-sync.
+5. Reconfigurar las carpetas raíz, `downloadDirectory` y las bibliotecas de Jellyfin. Lanzar un escaneo.
+6. Verificar: una descarga real por tipo se importa como hardlink (mismo inode), y Jellyfin no pierde elementos.
+7. Borrar los restos (mediamanager, prowlarr.bak, transmission).
+
+### Fase 2 (aparte): subvolúmenes propios
+`postgres-backups` → `postgres/backups`, `downloads` (jdownloader + Samba), `contabilidad` (snapper) y `synapse/media` → `matrix/`. Son subvolúmenes btrfs, no carpetas: hay que renombrarlos o recrearlos, y `downloads` está compartido por Samba.
 
 ## Implementation Notes

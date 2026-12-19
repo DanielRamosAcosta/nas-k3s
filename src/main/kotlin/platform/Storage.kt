@@ -17,9 +17,10 @@ private const val MEDIA_LIBRARY = "$COLD_DATA/media"
  * layout. Moving them means moving btrfs subvolumes and their snapper snapshots by hand on the NAS,
  * so they keep their TODOs until someone is physically there.
  */
-fun NasDirectory(path: String): Volume =
+fun NasDirectory(path: String, name: String? = null): Volume =
     hostPath(
         path,
+        name,
         type =
             when {
               path.startsWith("$APP_STATE/") -> HostPathType.DIRECTORY_OR_CREATE
@@ -36,6 +37,9 @@ fun MountsScope.AppData(sub: String? = null) =
 fun MountsScope.ColdData(sub: String? = null) =
     NasDirectory(listOfNotNull(COLD_DATA, appName, sub).joinToString("/"))
 
-/** `/cold-data/media[/<sub>]`: the media library shared by several apps. */
-fun MountsScope.MediaLibrary(sub: String? = null) =
-    NasDirectory(listOfNotNull(MEDIA_LIBRARY, sub).joinToString("/"))
+/**
+ * `/cold-data/media[/<sub>]`: the media library shared by several apps. [name] the volume when two
+ * of them end in the same directory.
+ */
+fun MountsScope.MediaLibrary(sub: String? = null, name: String? = null) =
+    NasDirectory(listOfNotNull(MEDIA_LIBRARY, sub).joinToString("/"), name)
