@@ -1,6 +1,6 @@
 package namespaces.arr.recyclarr
 
-/** The languages a release must come in, as each app numbers them, the preferred one first. */
+/** The languages a release may come in, as each app numbers them, the preferred one first. */
 internal enum class ReleaseLanguage(
     val displayName: String,
     val radarrId: Int,
@@ -9,6 +9,7 @@ internal enum class ReleaseLanguage(
 ) {
   SPANISH("Spanish", radarrId = 3, sonarrId = 3, score = 200),
   SPANISH_LATINO("Spanish (Latino)", radarrId = 37, sonarrId = 34, score = 100),
+  ENGLISH("English", radarrId = 1, sonarrId = 1, score = 50),
 }
 
 /** TRaSH custom formats that never make a good release, by their id in each app's guide. */
