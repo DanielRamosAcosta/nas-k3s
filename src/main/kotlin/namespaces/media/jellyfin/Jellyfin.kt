@@ -48,11 +48,11 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
         Mounts {
           AppData("config") at "/config"
           AppData("cache") at "/cache"
-          Mount(
-              MediaLibrary(),
-              at = "/media",
-              readOnly = true,
-          )
+          // Only the libraries, never the torrents; each at the path its Jellyfin library expects.
+          for (part in listOf("movies", "tv")) {
+            Mount(MediaLibrary("$part/library"), at = "/media/$part", readOnly = true)
+          }
+          Mount(MediaLibrary("videos"), at = "/media/videos", readOnly = true)
         }
         Gpu()
         ProbesWithStartup(http("/health"))
