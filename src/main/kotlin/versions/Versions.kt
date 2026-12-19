@@ -51,6 +51,7 @@ object Images {
   const val PROWLARR = "ghcr.io/hotio/prowlarr:release-3.1.0.5799"
   const val RADARR = "ghcr.io/hotio/radarr:release-7.0.3.10918"
   const val RSYNC = "instrumentisto/rsync-ssh:alpine3.23-r3"
+  const val RECYCLARR = "ghcr.io/recyclarr/recyclarr:9.2.0"
   const val SCRAPARR = "ghcr.io/thecfu/scraparr:3.2.1"
   const val SEERR = "ghcr.io/danielramosacosta/seerr:sha-d2a5a2b"
   const val SFTPGO = "docker.io/drakkan/sftpgo:v2.8.0-alpine"

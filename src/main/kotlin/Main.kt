@@ -5,6 +5,7 @@ import namespaces.arr.lidarr.Lidarr
 import namespaces.arr.norznab.Norznab
 import namespaces.arr.prowlarr.Prowlarr
 import namespaces.arr.radarr.Radarr
+import namespaces.arr.recyclarr.Recyclarr
 import namespaces.arr.slskd.Slskd
 import namespaces.arr.sonarr.Sonarr
 import namespaces.auth.authelia.Authelia
@@ -77,6 +78,7 @@ fun main() =
         Beets,
         // The *arr apps.
         Radarr,
+        Recyclarr,
         Sonarr,
         Lidarr,
         Prowlarr,
