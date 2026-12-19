@@ -1,0 +1,23 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "recyclarr"
+  name: "recyclarr-nas-sonarr-english-json"
+  namespace: "arr"
+data:
+  nas-sonarr-english.json: |
+    {
+      "trash_id" : "nas-sonarr-english",
+      "name" : "English",
+      "specifications" : [ {
+        "name" : "Language",
+        "implementation" : "LanguageSpecification",
+        "fields" : {
+          "value" : 1
+        },
+        "negate" : false,
+        "required" : true
+      } ],
+      "includeCustomFormatWhenRenaming" : false
+    }

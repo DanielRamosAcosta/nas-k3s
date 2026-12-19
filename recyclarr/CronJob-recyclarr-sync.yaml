@@ -47,12 +47,18 @@ spec:
                 - mountPath: "/config/custom-formats/radarr/nas-radarr-spanish-latino.json"
                   name: "recyclarr-nas-radarr-spanish-latino-json"
                   subPath: "nas-radarr-spanish-latino.json"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-english.json"
+                  name: "recyclarr-nas-radarr-english-json"
+                  subPath: "nas-radarr-english.json"
                 - mountPath: "/config/custom-formats/sonarr/nas-sonarr-spanish.json"
                   name: "recyclarr-nas-sonarr-spanish-json"
                   subPath: "nas-sonarr-spanish.json"
                 - mountPath: "/config/custom-formats/sonarr/nas-sonarr-spanish-latino.json"
                   name: "recyclarr-nas-sonarr-spanish-latino-json"
                   subPath: "nas-sonarr-spanish-latino.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-english.json"
+                  name: "recyclarr-nas-sonarr-english-json"
+                  subPath: "nas-sonarr-english.json"
           enableServiceLinks: false
           restartPolicy: "OnFailure"
           volumes:
@@ -71,9 +77,15 @@ spec:
                 name: "recyclarr-nas-radarr-spanish-latino-json"
               name: "recyclarr-nas-radarr-spanish-latino-json"
             - configMap:
+                name: "recyclarr-nas-radarr-english-json"
+              name: "recyclarr-nas-radarr-english-json"
+            - configMap:
                 name: "recyclarr-nas-sonarr-spanish-json"
               name: "recyclarr-nas-sonarr-spanish-json"
             - configMap:
                 name: "recyclarr-nas-sonarr-spanish-latino-json"
               name: "recyclarr-nas-sonarr-spanish-latino-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-english-json"
+              name: "recyclarr-nas-sonarr-english-json"
   schedule: "0 5 * * *"

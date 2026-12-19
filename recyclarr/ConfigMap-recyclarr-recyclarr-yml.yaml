@@ -37,7 +37,7 @@ data:
             - "WEBDL-480p"
             - "WEBRip-480p"
           - name: "DVD"
-          min_format_score: 100
+          min_format_score: 50
           reset_unmatched_scores:
             enabled: true
         - name: "4K"
@@ -56,7 +56,7 @@ data:
             qualities:
             - "WEBDL-1080p"
             - "WEBRip-1080p"
-          min_format_score: 100
+          min_format_score: 50
           reset_unmatched_scores:
             enabled: true
         custom_formats:
@@ -74,6 +74,13 @@ data:
             score: 100
           - name: "4K"
             score: 100
+        - trash_ids:
+          - "nas-radarr-english"
+          assign_scores_to:
+          - name: "1080p"
+            score: 50
+          - name: "4K"
+            score: 50
         - trash_ids:
           - "ed38b889b31be83fda192888e2286d83"
           - "90a6f9a284dff5103f6346090e6280c8"
@@ -117,7 +124,7 @@ data:
           - name: "Bluray-480p"
           - name: "DVD"
           - name: "SDTV"
-          min_format_score: 100
+          min_format_score: 50
           reset_unmatched_scores:
             enabled: true
         - name: "4K"
@@ -136,7 +143,7 @@ data:
             - "WEBDL-1080p"
             - "WEBRip-1080p"
           - name: "Bluray-1080p"
-          min_format_score: 100
+          min_format_score: 50
           reset_unmatched_scores:
             enabled: true
         custom_formats:
@@ -154,6 +161,13 @@ data:
             score: 100
           - name: "4K"
             score: 100
+        - trash_ids:
+          - "nas-sonarr-english"
+          assign_scores_to:
+          - name: "1080p"
+            score: 50
+          - name: "4K"
+            score: 50
         - trash_ids:
           - "85c61753df5da1fb2aab6f2a47426b09"
           - "9c11cd3f07101cdba90a2d81cf0e56b4"
