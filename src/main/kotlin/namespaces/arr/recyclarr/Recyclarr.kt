@@ -16,8 +16,8 @@ import versions.Images
 
 /**
  * Keeps two quality profiles in Radarr and Sonarr: 1080p by default and 4K for hand-picked titles,
- * in Spanish only. TRaSH's own profiles are not used: in Radarr they force language "Original",
- * which rejects Spanish-only releases. Reference: https://recyclarr.dev
+ * in Spanish, else Latino, else English. TRaSH's own profiles are not used: in Radarr they force
+ * language "Original", which rejects Spanish-only releases. Reference: https://recyclarr.dev
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
