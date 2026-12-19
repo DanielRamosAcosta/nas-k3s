@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/name: "traefik"
     app.kubernetes.io/instance: "traefik-system"
     app.kubernetes.io/version: "v3.8.2"
-    helm.sh/chart: "traefik-43.3.0"
+    helm.sh/chart: "traefik-43.3.1"
     app.kubernetes.io/managed-by: "Helm"
     app: "traefik"
   name: "traefik-system"
