@@ -1,6 +1,6 @@
 ---
 title: "Backup lógico de MariaDB con retención GFS"
-status: In Progress
+status: Done
 priority: 1
 labels:
   - backup
@@ -36,11 +36,11 @@ Postgres ya rota en GFS (7 diarios, 4 semanales y 6 mensuales, alineado con snap
 
 ## Acceptance Criteria
 
-- [ ] #1 CronJob diario `mariadb-logical-dump`: vuelca cada BBDD de usuario con `mariadb-dump --single-transaction` a `.sql.gz` en `/cold-data/mariadb/backups/logical/<db>/`, con descubrimiento automático de BBDD (excluyendo las de sistema) y escritura atómica
-- [ ] #2 CronJob `mariadb-logical-prune` con la misma retención GFS que Postgres (7/4/6), usando un único script de prune compartido por las dos BBDD
-- [ ] #3 CronJob manual `mariadb-restore` (`kubectl create job restore-<db>-<latest|YYYYMMDD> --from=cronjob/mariadb-restore`), con dump de seguridad `_pre-restore/` y abortando si hay conexiones activas
-- [ ] #4 Verificado en real: un dump de grimmory aparece en `/cold-data`, el prune lo conserva y se restaura sobre una BBDD temporal
-- [ ] #5 `golden-master.sh` muestra diff solo en `mariadb` (y en `postgres` únicamente si cambia el ConfigMap del pruner compartido)
+- [x] #1 CronJob diario `mariadb-logical-dump`: vuelca cada BBDD de usuario con `mariadb-dump --single-transaction` a `.sql.gz` en `/cold-data/mariadb/backups/logical/<db>/`, con descubrimiento automático de BBDD (excluyendo las de sistema) y escritura atómica
+- [x] #2 CronJob `mariadb-logical-prune` con la misma retención GFS que Postgres (7/4/6), usando un único script de prune compartido por las dos BBDD
+- [x] #3 CronJob manual `mariadb-restore` (`kubectl create job restore-<db>-<latest|YYYYMMDD> --from=cronjob/mariadb-restore`), con dump de seguridad `_pre-restore/` y abortando si hay conexiones activas
+- [x] #4 Verificado en real: un dump de grimmory aparece en `/cold-data`, el prune lo conserva y se restaura sobre una BBDD temporal
+- [x] #5 `golden-master.sh` muestra diff solo en `mariadb` (y en `postgres` únicamente si cambia el ConfigMap del pruner compartido)
 
 ## Implementation Plan
 
@@ -51,3 +51,19 @@ Postgres ya rota en GFS (7 diarios, 4 semanales y 6 mensuales, alineado con snap
 5. Desplegar y verificar en real: `kubectl create job --from=cronjob/mariadb-logical-dump`, después el prune y un restore sobre una BBDD temporal.
 
 ## Implementation Notes
+
+Desplegado en la PR #546 (20-12-2026).
+
+- **Pruner compartido**: `Resource(fileName)` busca primero en `<namespace>/<app>/` y, si no está, en `<namespace>/`; falla si está en los dos. Así `logical-prune.sh` vive en `resources/databases/` y lo usan Postgres y MariaDB sin ninguna API extra. `postgres/Backups.kt` se elimina y Postgres llama a `LogicalBackups` directamente.
+- **El dump se hace sin `--databases`**, así que no lleva `CREATE DATABASE` ni `USE` y el restore puede cargarlo en cualquier BBDD (la crea si no existe). `--add-drop-table` ya viene en `--opt`, que está activo por defecto.
+- **La contraseña va por `MYSQL_PWD`**, sacada de `MYSQL_ROOT_PASSWORD`. Funciona por TCP contra el Service; por socket, `root@localhost` no acepta esa contraseña.
+- **Verificación (20-12)**:
+  - Dump manual: `grimmory-20261220-232147.sql.gz` (147 KB), con gzip válido y el `Dump completed` al final.
+  - Prune: conserva el dump.
+  - Restore sobre `grimmoryshadow`: 73 tablas y 94 libros en las dos BBDD.
+  - Segundo restore sobre la BBDD ya existente: generó `_pre-restore/` y el selector por fecha (`20261220`) encontró el dump.
+  - Guardarraíl: la consulta de conexiones da 1 en `grimmory`, así que abortaría.
+  - Limpieza: BBDD temporal y Jobs de prueba borrados.
+- **Golden master (#5)**: aparte de los 6 recursos nuevos de `mariadb`, en `postgres` cambió el orden de `PGHOST` en las variables de entorno de dos CronJobs, sin efecto. El ConfigMap del pruner salió idéntico.
+- Directorio de prueba `/cold-data/mariadb/backups/logical/grimmoryshadow/` borrado a mano en el host.
+- **Loki no tiene las líneas del dump ni del prune** de la prueba: los pods duraron menos de un segundo y Alloy no llegó a leerlos. Las del restore sí están.
