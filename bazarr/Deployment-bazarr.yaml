@@ -1,0 +1,127 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "bazarr"
+  name: "bazarr"
+  namespace: "arr"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "bazarr"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "bazarr"
+    spec:
+      containers:
+        - env:
+            - name: "DYNACONF_GENERAL__ENABLED_PROVIDERS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__ENABLED_PROVIDERS"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__USE_RADARR"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__USE_RADARR"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__USE_SONARR"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__USE_SONARR"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_RADARR__IP"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_RADARR__IP"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_RADARR__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_RADARR__PORT"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_SONARR__IP"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_SONARR__IP"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_SONARR__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_SONARR__PORT"
+                  name: "bazarr-config-env"
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_RADARR__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "bazarr-radarr-api-key-sealed-secret"
+            - name: "DYNACONF_SONARR__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "bazarr-sonarr-api-key-sealed-secret"
+            - name: "DYNACONF_OPENSUBTITLESCOM__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "DYNACONF_OPENSUBTITLESCOM__PASSWORD"
+                  name: "bazarr-sealed-secret"
+            - name: "DYNACONF_OPENSUBTITLESCOM__USERNAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "DYNACONF_OPENSUBTITLESCOM__USERNAME"
+                  name: "bazarr-sealed-secret"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/hotio/bazarr:release-1.6.3"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/system/ping"
+              port: 6767
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "bazarr"
+          ports:
+            - containerPort: 6767
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/system/ping"
+              port: 6767
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/data/movies/library"
+              name: "movies-library"
+            - mountPath: "/data/tv/library"
+              name: "tv-library"
+      enableServiceLinks: false
+      volumes:
+        - hostPath:
+            path: "/data/bazarr"
+            type: "DirectoryOrCreate"
+          name: "config"
+        - hostPath:
+            path: "/cold-data/media/movies/library"
+            type: "Directory"
+          name: "movies-library"
+        - hostPath:
+            path: "/cold-data/media/tv/library"
+            type: "Directory"
+          name: "tv-library"
