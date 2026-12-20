@@ -1,4 +1,5 @@
 import namespaces.arr.bazarr.Bazarr
+import namespaces.arr.cleanuparr.Cleanuparr
 import namespaces.arr.deluge.Deluge
 import namespaces.arr.jdownloader.JDownloader
 import namespaces.arr.laligaproxy.LaligaProxy
@@ -84,6 +85,7 @@ fun main() =
         Lidarr,
         Prowlarr,
         Bazarr,
+        Cleanuparr,
         Deluge,
         JDownloader,
         Slskd,

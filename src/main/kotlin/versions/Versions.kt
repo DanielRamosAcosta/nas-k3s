@@ -10,6 +10,7 @@ object Images {
   const val BLACKBOX_EXPORTER = "quay.io/prometheus/blackbox-exporter:v0.30.0"
   const val BAZARR = "ghcr.io/hotio/bazarr:release-1.6.3"
   const val BUSYBOX = "busybox:1.38.0"
+  const val CLEANUPARR = "ghcr.io/cleanuparr/cleanuparr:2.11.3"
   const val CLOUDFLARE_DDNS = "docker.io/favonia/cloudflare-ddns:1.18.0"
   const val COUCHDB = "docker.io/apache/couchdb:3.5.4"
   const val COUCHDB_EXPORTER = "docker.io/gesellix/couchdb-prometheus-exporter:v30.17.0"
