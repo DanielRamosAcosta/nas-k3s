@@ -1,6 +1,6 @@
 ---
 title: "Renombrar el contenedor de los Jobs postgres-create-user"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - kotlin-migration-review
@@ -29,8 +29,8 @@ Problema latente: la próxima subida de la imagen de Postgres (Renovate) cambiar
 
 ## Acceptance Criteria
 
-- [ ] #1 Los 11 Jobs tienen el contenedor `create-user-<user>`; no cambian ni el nombre del Job, ni el script, ni las variables de entorno
-- [ ] #2 Los 11 Jobs se recrean y terminan en `Complete`, y la Application `postgres` vuelve a `Synced`/`Healthy`
+- [x] #1 Los 11 Jobs tienen el contenedor `create-user-<user>`; no cambian ni el nombre del Job, ni el script, ni las variables de entorno
+- [x] #2 Los 11 Jobs se recrean y terminan en `Complete`, y la Application `postgres` vuelve a `Synced`/`Healthy`
 
 ## Implementation Plan
 

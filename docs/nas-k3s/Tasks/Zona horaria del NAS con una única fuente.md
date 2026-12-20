@@ -1,6 +1,6 @@
 ---
 title: "Zona horaria del NAS con una única fuente"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - kotlin-migration-review
@@ -31,9 +31,9 @@ Alineación para la migración a cdk8s, y corrección de seerr y wger, que usaba
 
 ## Acceptance Criteria
 
-- [ ] #1 Constante y helper en `utils`; `TZ` es la última variable de `env`, con valor directo, en los 17 contenedores, y ya no está en ningún ConfigMap
-- [ ] #2 seerr y wger (incluido `TIME_ZONE`) usan `Atlantic/Canary`
-- [ ] #3 Los pods arrancan y la hora local dentro de los contenedores es la de Canarias
+- [x] #1 Constante y helper en `utils`; `TZ` es la última variable de `env`, con valor directo, en los 17 contenedores, y ya no está en ningún ConfigMap
+- [x] #2 seerr y wger (incluido `TIME_ZONE`) usan `Atlantic/Canary`
+- [x] #3 Los pods arrancan y la hora local dentro de los contenedores es la de Canarias
 
 ## Implementation Plan
 

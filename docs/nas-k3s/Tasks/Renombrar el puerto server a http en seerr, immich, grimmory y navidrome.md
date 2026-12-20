@@ -1,6 +1,6 @@
 ---
 title: "Renombrar el puerto server a http en seerr, immich, grimmory y navidrome"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - kotlin-migration-review
@@ -26,9 +26,9 @@ Se cambia `containerPort.new('server', …)` → `containerPort.new('http', …)
 
 ## Acceptance Criteria
 
-- [ ] #1 El puerto del contenedor principal de las 4 apps se llama `http`, y el de su Service `<contenedor>-http`
-- [ ] #2 Las 4 apps responden por su dominio después del despliegue
-- [ ] #3 sftpgo: puerto `server` (8080) → `http` (Service `sftpgo-http`/`sftpgo-metrics`) y `volumes` en el mismo orden que sus `volumeMounts` (hostPath `sftpgo` y después ConfigMap `sftpgo-json`); `cloud.` responde y Prometheus sigue recogiendo `:9219`
+- [x] #1 El puerto del contenedor principal de las 4 apps se llama `http`, y el de su Service `<contenedor>-http`
+- [x] #2 Las 4 apps responden por su dominio después del despliegue
+- [x] #3 sftpgo: puerto `server` (8080) → `http` (Service `sftpgo-http`/`sftpgo-metrics`) y `volumes` en el mismo orden que sus `volumeMounts` (hostPath `sftpgo` y después ConfigMap `sftpgo-json`); `cloud.` responde y Prometheus sigue recogiendo `:9219`
 
 ## Implementation Plan
 

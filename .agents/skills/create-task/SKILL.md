@@ -14,10 +14,11 @@ Primero, decide qué Acceptance Criteria debe tener la tarea en base a la conver
 ## 2. Crear la nota desde la plantilla
 
 ```bash
-obsidian create name="<título>" path="Tasks/<título>.md" template="Task" vault="nas-k3s"
+obsidian vault=nas-k3s create name="<título>" path="Tasks/<título>.md" template="Task"
 ```
 
 - El CLI resuelve `{{title}}` y `{{date}}` y aplica la plantilla `Task`.
+- `vault=` va **antes** del comando: detrás lo ignora y usa el vault activo (p. ej. otro abierto), con el error «No template folder configured». El vault `nas-k3s` debe estar abierto en la app (`open -g "obsidian://open?vault=nas-k3s"`).
 - Usa un `<título>` sin puntuación problemática en el nombre de fichero (`:` `/` `\` `?` `*` `"` `<` `>` `|`); el título real queda igualmente en la propiedad `title`.
 
 ## 3. Rellenar la nota creada

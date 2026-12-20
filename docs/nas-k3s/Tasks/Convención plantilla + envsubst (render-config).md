@@ -1,6 +1,6 @@
 ---
 title: "Convención plantilla + envsubst (render-config)"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - kotlin-migration-review
@@ -35,9 +35,9 @@ Alineación para la migración a cdk8s: el DSL de Kotlin deriva este patrón por
 
 ## Acceptance Criteria
 
-- [ ] #1 Las 5 apps siguen la convención: un init `render-config`, plantillas en ConfigMaps con nombre por defecto en `/templates`, emptyDir `rendered` en `/output` y montajes de solo lectura con subPath en la ruta final; el `env` de los init no cambia
-- [ ] #2 Las 5 apps arrancan y funcionan: login de Authelia, Immich con OAuth, Invidious, FacturaScripts y el puente de WhatsApp conectado a Synapse
-- [ ] #3 Sin restos: desaparecen los ConfigMaps `mautrix-whatsapp-config-tpl`, `mautrix-whatsapp-registration-tpl` e `invidious-config-json`
+- [x] #1 Las 5 apps siguen la convención: un init `render-config`, plantillas en ConfigMaps con nombre por defecto en `/templates`, emptyDir `rendered` en `/output` y montajes de solo lectura con subPath en la ruta final; el `env` de los init no cambia
+- [x] #2 Las 5 apps arrancan y funcionan: login de Authelia, Immich con OAuth, Invidious, FacturaScripts y el puente de WhatsApp conectado a Synapse
+- [x] #3 Sin restos: desaparecen los ConfigMaps `mautrix-whatsapp-config-tpl`, `mautrix-whatsapp-registration-tpl` e `invidious-config-json`
 
 ## Implementation Plan
 

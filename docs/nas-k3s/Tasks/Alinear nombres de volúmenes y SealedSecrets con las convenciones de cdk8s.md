@@ -1,6 +1,6 @@
 ---
 title: "Alinear nombres de volúmenes y SealedSecrets con las convenciones de cdk8s"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - kotlin-migration-review
