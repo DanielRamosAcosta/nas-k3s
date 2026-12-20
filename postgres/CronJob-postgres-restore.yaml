@@ -45,7 +45,7 @@ spec:
           restartPolicy: "Never"
           volumes:
             - hostPath:
-                path: "/cold-data/postgres-backups"
+                path: "/cold-data/postgres/backups"
                 type: "Directory"
               name: "backups"
             - configMap:

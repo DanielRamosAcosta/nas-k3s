@@ -112,7 +112,7 @@ spec:
         - emptyDir: {}
           name: "rendered"
         - hostPath:
-            path: "/cold-data/synapse/media"
+            path: "/cold-data/matrix/media"
             type: "Directory"
           name: "media"
         - configMap:

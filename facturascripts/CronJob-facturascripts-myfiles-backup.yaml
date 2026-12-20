@@ -45,7 +45,7 @@ spec:
                 type: "DirectoryOrCreate"
               name: "source"
             - hostPath:
-                path: "/cold-data/contabilidad"
+                path: "/cold-data/facturascripts/contabilidad"
                 type: "Directory"
               name: "dest"
   schedule: "0 3 * * *"

@@ -68,6 +68,6 @@ spec:
             type: "DirectoryOrCreate"
           name: "config"
         - hostPath:
-            path: "/cold-data/downloads"
+            path: "/cold-data/downloads/jdownloader"
             type: "Directory"
           name: "output"
