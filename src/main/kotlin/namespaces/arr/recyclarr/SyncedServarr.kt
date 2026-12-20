@@ -1,16 +1,14 @@
 package namespaces.arr.recyclarr
 
 import dsl.config.Verbatim
-import dsl.sealedsecrets.SharedSealedEntry
-import namespaces.arr.Servarr
+import namespaces.arr.MediaServarr
 
 /**
  * A Servarr app as Recyclarr keeps it: a 1080p and a 4K profile, each upgrading until its best
  * quality and reachable only by releases in a [ReleaseLanguage].
  */
 internal class SyncedServarr(
-    val app: Servarr,
-    val apiKey: SharedSealedEntry,
+    val app: MediaServarr,
     languageId: (ReleaseLanguage) -> Int,
     junkId: (JunkFormat) -> String?,
     /** The sources of one resolution, best first. */

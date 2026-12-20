@@ -4,8 +4,6 @@ import dsl.AppScope
 import dsl.networking.Service
 import dsl.pod.PodScope
 import dsl.pod.http
-import dsl.sealedsecrets.SealedKey
-import dsl.sealedsecrets.SharedSealedEntry
 import dsl.workloads.Deployment
 import platform.AppData
 import platform.Cluster
@@ -31,10 +29,6 @@ abstract class Servarr(
 ) : NasApp(name, Namespace.ARR) {
   val api = service(port)
 
-  /** Its API key, sealed cluster-wide once: each app that calls the API emits its own copy. */
-  protected fun sharedApiKey(key: SealedKey) =
-      SharedSealedEntry(key.key, key.ciphertext, purpose = "$name-api-key", clusterWide = true)
-
   /** More of the pod; declared in the app, for the objects it mounts. */
   protected open fun AppScope.extra(): PodScope.() -> Unit = {}
 
@@ -46,8 +40,7 @@ abstract class Servarr(
       Container(image) {
         Port(port)
         Env {
-          // hotio images already run as uid 1000 with umask 002; only the group differs.
-          Variables("PGID" to MediaOwner.GID, logFormatVariable to "Clef")
+          Variables(*MediaOwner.hotioEnv, logFormatVariable to "Clef")
           Timezone()
         }
         Mounts {

@@ -1,0 +1,70 @@
+package namespaces.arr.bazarr
+
+import dsl.AppScope
+import dsl.networking.Service
+import dsl.pod.http
+import dsl.sealedsecrets.SealedSecret
+import dsl.workloads.Deployment
+import namespaces.arr.MediaServarr
+import namespaces.arr.radarr.Radarr
+import namespaces.arr.sonarr.Sonarr
+import platform.AppData
+import platform.Cluster
+import platform.MediaLibrary
+import platform.MediaOwner
+import platform.Namespace
+import platform.NasApp
+import platform.Port
+import platform.StandardProbes
+import platform.Timezone
+import platform.Variables
+import versions.Images
+
+/**
+ * Downloads the subtitles missing in what Radarr and Sonarr manage. Its settings live in
+ * `config.yaml`, which it rewrites itself; Dynaconf lays `DYNACONF_<SECTION>__<KEY>` variables over
+ * it on every start, so these are declared here. Languages profiles live in its database and are
+ * set through its API. Reference: https://wiki.bazarr.media
+ */
+object Bazarr : NasApp("bazarr", Namespace.ARR) {
+  private val api = service(6767)
+  private val servarrs = listOf(Radarr, Sonarr)
+
+  override fun AppScope.declare(cluster: Cluster) {
+    val apiKeys = servarrs.associateWith { SealedSecret(it.apiKey) }
+    val bazarr = Deployment {
+      Container(Images.BAZARR) {
+        Port(6767)
+        Env {
+          Variables(
+              *MediaOwner.hotioEnv,
+              "DYNACONF_GENERAL__ENABLED_PROVIDERS" to "['opensubtitlescom']",
+              *servarrs.flatMap(::connection).toTypedArray(),
+          )
+          apiKeys.forEach { (app, key) -> "${section(app)}__APIKEY" from key }
+          SealedSecret(BazarrSecret.entries)
+          Timezone()
+        }
+        Mounts {
+          AppData() at "/config"
+          // At the very paths Radarr and Sonarr report, to write the subtitles next to the video.
+          servarrs.forEach { app ->
+            val library = "${app.library}/library"
+            MediaLibrary(library, name = "${app.library}-library") at "/data/$library"
+          }
+        }
+        StandardProbes(http("/api/system/ping"))
+      }
+    }
+    Service(api, exposing = bazarr)
+  }
+
+  private fun section(app: MediaServarr) = "DYNACONF_${app.name.uppercase()}"
+
+  private fun connection(app: MediaServarr) =
+      listOf(
+          "DYNACONF_GENERAL__USE_${app.name.uppercase()}" to true,
+          "${section(app)}__IP" to app.api.host,
+          "${section(app)}__PORT" to app.api.port,
+      )
+}

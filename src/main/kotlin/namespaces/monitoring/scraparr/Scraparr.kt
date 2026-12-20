@@ -17,12 +17,9 @@ object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = htt
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {
     val apiKeys =
-        listOf(
-                Radarr.name to Radarr.apiKey,
-                Sonarr.name to Sonarr.apiKey,
-                Lidarr.name to Lidarr.apiKey,
-            )
-            .map { (app, key) -> "${app.uppercase()}_API_KEY" to SealedSecret(key) }
+        listOf(Radarr, Sonarr, Lidarr).map {
+          "${it.name.uppercase()}_API_KEY" to SealedSecret(it.apiKey)
+        }
     return {
       Env {
         Variables(
