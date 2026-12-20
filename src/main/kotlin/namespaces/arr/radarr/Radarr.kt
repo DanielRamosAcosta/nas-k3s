@@ -1,8 +1,7 @@
 package namespaces.arr.radarr
 
-import namespaces.arr.Servarr
+import namespaces.arr.MediaServarr
 import versions.Images
 
-object Radarr : Servarr("radarr", Images.RADARR, port = 7878, library = "movies") {
-  val apiKey = sharedApiKey(RadarrSecret.API_KEY)
-}
+object Radarr :
+    MediaServarr("radarr", Images.RADARR, port = 7878, library = "movies", RadarrSecret.API_KEY)

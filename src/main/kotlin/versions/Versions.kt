@@ -8,6 +8,7 @@ object Images {
   const val AUTHELIA = "ghcr.io/authelia/authelia:4.39.28"
   const val BEETS = "lscr.io/linuxserver/beets:2.15.0-ls365"
   const val BLACKBOX_EXPORTER = "quay.io/prometheus/blackbox-exporter:v0.30.0"
+  const val BAZARR = "ghcr.io/hotio/bazarr:release-1.6.3"
   const val BUSYBOX = "busybox:1.38.0"
   const val CLOUDFLARE_DDNS = "docker.io/favonia/cloudflare-ddns:1.18.0"
   const val COUCHDB = "docker.io/apache/couchdb:3.5.4"

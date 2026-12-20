@@ -17,4 +17,7 @@ object MediaOwner {
 
   /** How linuxserver.io-style images (and the Servarr apps) take their owner. */
   val linuxServerEnv = arrayOf("PUID" to UID, "PGID" to GID, "UMASK" to "002")
+
+  /** hotio images already run as uid 1000 with umask 002; only the group differs. */
+  val hotioEnv = arrayOf("PGID" to GID)
 }

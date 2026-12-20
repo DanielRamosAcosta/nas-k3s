@@ -7,7 +7,6 @@ import namespaces.arr.sonarr.Sonarr
 internal val sonarrSync =
     SyncedServarr(
         Sonarr,
-        Sonarr.apiKey,
         languageId = ReleaseLanguage::sonarrId,
         junkId = JunkFormat::sonarrId,
         best = { listOf(web(it), bluray(it)) },
