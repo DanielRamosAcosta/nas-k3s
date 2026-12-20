@@ -11,13 +11,19 @@ class ConfigMapRef internal constructor(val name: String, val fileName: String)
 context(scope: AppScope)
 fun ConfigMap(fileName: String): ConfigMapRef = ConfigMap(fileName, Resource(fileName))
 
-/** The content of [fileName] in the app's resource directory. */
+/**
+ * The content of [fileName] in the app's resource directory (`<namespace>/<app>/`) or, for files
+ * the namespace's apps share, in the namespace's (`<namespace>/`); never in both.
+ */
 context(scope: AppScope)
 fun Resource(fileName: String): String {
-  val resource = "${scope.resourceDir}/$fileName"
-  return checkNotNull(Thread.currentThread().contextClassLoader.getResource(resource)) {
-        "Resource not found: $resource"
-      }
+  val loader = Thread.currentThread().contextClassLoader
+  val found =
+      listOf(scope.resourceDir, scope.namespace).mapNotNull { loader.getResource("$it/$fileName") }
+  check(found.size <= 1) {
+    "Resource $fileName is in both ${scope.resourceDir} and ${scope.namespace}"
+  }
+  return checkNotNull(found.singleOrNull()) { "Resource not found: ${scope.resourceDir}/$fileName" }
       .readText()
 }
 
