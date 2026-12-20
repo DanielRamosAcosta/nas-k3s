@@ -24,7 +24,7 @@ data:
             "redirect_base_url" : "https://cloud.danielramos.me",
             "username_field" : "username",
             "scopes" : [ "openid", "profile", "email", "sftpgo" ],
-            "role_field" : "sftpgo_role"
+            "implicit_roles" : true
           }
         } ]
       },

@@ -39,10 +39,6 @@ data:
         disable_require_tls: true
         tls:
           skip_verify: true
-    definitions:
-      user_attributes:
-        sftpgo_role:
-          expression: "username == \"admin\" ? \"admin\" : \"user\""
     identity_providers:
       oidc:
         cors:
@@ -78,17 +74,13 @@ data:
           sftpgo:
             id_token:
             - "username"
-            - "sftpgo_role"
             custom_claims:
               username:
                 attribute: "username"
-              sftpgo_role:
-                attribute: "sftpgo_role"
         scopes:
           sftpgo:
             claims:
             - "username"
-            - "sftpgo_role"
         clients:
         - client_id: "argocd"
           client_name: "ArgoCD"
