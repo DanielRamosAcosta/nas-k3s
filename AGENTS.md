@@ -169,7 +169,7 @@ El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van
 ### Almacenamiento
 - Todos los volúmenes usan **hostPath** directamente (sin PV/PVC) — más simple para un homelab NAS de un solo nodo
 - Rutas de datos: `/data/*` (SSD, estado de apps) y `/cold-data/*` (HDD, medios/backups)
-- Helpers: `AppData(sub)` → `/data/<app>/<sub>` (se crea solo), `ColdData(sub)` → `/cold-data/<app>/<sub>` y `MediaLibrary(sub)` → `/cold-data/media/<sub>` (deben existir ya)
+- Helpers: `AppData(sub)` → `/data/<app>/<sub>` (se crea solo), `ColdData(sub)` → `/cold-data/<app>/<sub>` `MediaLibrary(sub)` → `/cold-data/media/<sub>` y `SharedFolder(folder, sub)` → `/cold-data/<folder>/<sub>` (deben existir ya)
 
 ### Secretos (Sealed Secrets)
 

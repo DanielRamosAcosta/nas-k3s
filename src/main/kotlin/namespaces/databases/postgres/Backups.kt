@@ -7,7 +7,7 @@ import dsl.networking.ServiceRef
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
 import dsl.workloads.Schedule
-import platform.NasDirectory
+import platform.ColdData
 import platform.ScriptCronJob
 
 private const val BACKUPS_DIR = "/backups"
@@ -46,8 +46,7 @@ private fun BackupScript(
     content: ContainerScope.() -> Unit = {},
 ) =
     ScriptCronJob(purpose, schedule, image) {
-      // TODO [[Reorganizar el almacenamiento de data y cold-data]]: ColdData("backups")
-      Mounts { NasDirectory("/cold-data/postgres-backups") at BACKUPS_DIR }
+      Mounts { ColdData("backups") at BACKUPS_DIR }
       content()
     }
 

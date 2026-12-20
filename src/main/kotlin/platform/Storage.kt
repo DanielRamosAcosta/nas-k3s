@@ -12,12 +12,8 @@ private const val MEDIA_LIBRARY = "$COLD_DATA/media"
 /**
  * A directory of the NAS disks. Under `/data` it is state the app owns, created on the first
  * deploy; under `/cold-data` it must already exist, so that a typo never creates an empty library.
- *
- * Apps mount [AppData], [ColdData] and [MediaLibrary]; the callers left here sit outside that
- * layout. Moving them means moving btrfs subvolumes and their snapper snapshots by hand on the NAS,
- * so they keep their TODOs until someone is physically there.
  */
-fun NasDirectory(path: String, name: String? = null): Volume =
+private fun NasDirectory(path: String, name: String? = null): Volume =
     hostPath(
         path,
         name,
@@ -43,3 +39,10 @@ fun MountsScope.ColdData(sub: String? = null) =
  */
 fun MountsScope.MediaLibrary(sub: String? = null, name: String? = null) =
     NasDirectory(listOfNotNull(MEDIA_LIBRARY, sub).joinToString("/"), name)
+
+/**
+ * `/cold-data/<folder>[/<sub>]`: a folder of the user's own, like `downloads`, that apps also write
+ * to. It is named after what it holds, not after any app.
+ */
+fun MountsScope.SharedFolder(folder: String, sub: String? = null) =
+    NasDirectory(listOfNotNull(COLD_DATA, folder, sub).joinToString("/"))

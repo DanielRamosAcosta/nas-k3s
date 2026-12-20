@@ -18,11 +18,11 @@ import namespaces.databases.DatabaseLogin
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.Cluster
+import platform.ColdData
 import platform.IngressRoute
 import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
-import platform.NasDirectory
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
@@ -85,7 +85,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               secretFiles at "/secrets"
               signingKey at "/keys"
               rendered[registration] at REGISTRATION_FILE
-              NasDirectory("/cold-data/synapse/media") at "/media"
+              ColdData("media") at "/media"
             }
             ProbesWithStartup(http("/_matrix/client/versions"))
           }
