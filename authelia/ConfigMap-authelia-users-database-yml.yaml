@@ -8,17 +8,6 @@ metadata:
 data:
   users_database.yml: |
     users:
-      admin:
-        displayname: "Dani"
-        email: "danielramosacosta1+admin@gmail.com"
-        family_name: "Ramos Acosta"
-        given_name: "Daniel"
-        groups:
-        - "admins"
-        locale: "es-ES"
-        password: "${USER_ADMIN_PASSWORD}"
-        picture: "https://2.gravatar.com/avatar/bd9cf3cfa5c4875128bdd435d7f304403c6c883442670a1cd201abf85d3858d1?size=512&d=initials"
-        zoneinfo: "Europe/Madrid"
       alex:
         displayname: "Alex"
         email: "alexsaxramos@gmail.com"

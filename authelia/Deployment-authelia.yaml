@@ -125,11 +125,6 @@ spec:
             - "-c"
             - "envsubst < /templates/users_database.yml > /output/users_database.yml"
           env:
-            - name: "USER_ADMIN_PASSWORD"
-              valueFrom:
-                secretKeyRef:
-                  key: "USER_ADMIN_PASSWORD"
-                  name: "authelia-user-passwords-sealed-secret"
             - name: "USER_ALEX_PASSWORD"
               valueFrom:
                 secretKeyRef:
