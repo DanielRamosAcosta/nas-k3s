@@ -19,10 +19,35 @@ spec:
     spec:
       containers:
         - env:
+            - name: "DYNACONF_GENERAL__ALLOWED_HOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__ALLOWED_HOSTS"
+                  name: "bazarr-config-env"
             - name: "DYNACONF_GENERAL__ENABLED_PROVIDERS"
               valueFrom:
                 configMapKeyRef:
                   key: "DYNACONF_GENERAL__ENABLED_PROVIDERS"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__MOVIE_DEFAULT_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__MOVIE_DEFAULT_ENABLED"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__MOVIE_DEFAULT_PROFILE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__MOVIE_DEFAULT_PROFILE"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__SERIE_DEFAULT_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__SERIE_DEFAULT_ENABLED"
+                  name: "bazarr-config-env"
+            - name: "DYNACONF_GENERAL__SERIE_DEFAULT_PROFILE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DYNACONF_GENERAL__SERIE_DEFAULT_PROFILE"
                   name: "bazarr-config-env"
             - name: "DYNACONF_GENERAL__USE_RADARR"
               valueFrom:
@@ -85,6 +110,9 @@ spec:
           livenessProbe:
             failureThreshold: 3
             httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
               path: "/api/system/ping"
               port: 6767
               scheme: "HTTP"
@@ -98,6 +126,9 @@ spec:
           readinessProbe:
             failureThreshold: 3
             httpGet:
+              httpHeaders:
+                - name: "Host"
+                  value: "localhost"
               path: "/api/system/ping"
               port: 6767
               scheme: "HTTP"
