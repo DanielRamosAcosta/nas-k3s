@@ -18,18 +18,6 @@ internal enum class AutheliaUser(
     val picture: String,
     val zoneinfo: String,
 ) {
-  ADMIN(
-      displayname = "Dani",
-      email = "danielramosacosta1+admin@gmail.com",
-      familyName = "Ramos Acosta",
-      givenName = "Daniel",
-      groups = listOf(ADMINS_GROUP),
-      locale = "es-ES",
-      password = AutheliaUserPassword.USER_ADMIN_PASSWORD,
-      picture =
-          "https://2.gravatar.com/avatar/bd9cf3cfa5c4875128bdd435d7f304403c6c883442670a1cd201abf85d3858d1?size=512&d=initials",
-      zoneinfo = "Europe/Madrid",
-  ),
   ALEX(
       displayname = "Alex",
       email = "alexsaxramos@gmail.com",
