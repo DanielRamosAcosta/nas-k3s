@@ -30,6 +30,9 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
   private val api = service(6767)
   private val servarrs = listOf(Radarr, Sonarr)
 
+  /** «Español», Spanish and English, created through the API: it lives in Bazarr's database. */
+  private const val LANGUAGES_PROFILE_ID = 1
+
   override fun AppScope.declare(cluster: Cluster) {
     val apiKeys = servarrs.associateWith { SealedSecret(it.apiKey) }
     val bazarr = Deployment {
@@ -38,7 +41,10 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
         Env {
           Variables(
               *MediaOwner.hotioEnv,
-              "DYNACONF_GENERAL__ENABLED_PROVIDERS" to "['opensubtitlescom']",
+              "DYNACONF_GENERAL__ENABLED_PROVIDERS" to list("opensubtitlescom"),
+              "DYNACONF_GENERAL__ALLOWED_HOSTS" to list("localhost", api.host),
+              *defaultProfile("SERIE"),
+              *defaultProfile("MOVIE"),
               *servarrs.flatMap(::connection).toTypedArray(),
           )
           apiKeys.forEach { (app, key) -> "${section(app)}__APIKEY" from key }
@@ -53,11 +59,22 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
             MediaLibrary(library, name = "${app.library}-library") at "/data/$library"
           }
         }
-        StandardProbes(http("/api/system/ping"))
+        // Allowed hosts rejects the kubelet's probes, which arrive with the pod IP as Host.
+        StandardProbes(http("/api/system/ping", host = "localhost"))
       }
     }
     Service(api, exposing = bazarr)
   }
+
+  private fun list(vararg items: String) =
+      items.joinToString(prefix = "[", postfix = "]") { "'$it'" }
+
+  /** The languages profile given to what Radarr or Sonarr adds later. */
+  private fun defaultProfile(kind: String) =
+      arrayOf(
+          "DYNACONF_GENERAL__${kind}_DEFAULT_ENABLED" to true,
+          "DYNACONF_GENERAL__${kind}_DEFAULT_PROFILE" to LANGUAGES_PROFILE_ID,
+      )
 
   private fun section(app: MediaServarr) = "DYNACONF_${app.name.uppercase()}"
 
