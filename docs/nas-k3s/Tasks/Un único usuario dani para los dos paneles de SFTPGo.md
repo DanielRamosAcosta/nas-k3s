@@ -1,6 +1,6 @@
 ---
 title: "Un único usuario dani para los dos paneles de SFTPGo"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - sftpgo
