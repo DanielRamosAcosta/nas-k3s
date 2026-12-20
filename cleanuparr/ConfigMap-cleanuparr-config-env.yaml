@@ -1,0 +1,11 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "cleanuparr"
+  name: "cleanuparr-config-env"
+  namespace: "arr"
+data:
+  PUID: "1000"
+  PGID: "100"
+  UMASK: "002"

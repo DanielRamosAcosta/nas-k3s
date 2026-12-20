@@ -1,0 +1,15 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    name: "cleanuparr"
+    app: "cleanuparr"
+  name: "cleanuparr"
+  namespace: "arr"
+spec:
+  ports:
+    - name: "http"
+      port: 11011
+      targetPort: 11011
+  selector:
+    name: "cleanuparr"

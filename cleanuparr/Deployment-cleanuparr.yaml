@@ -1,0 +1,70 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "cleanuparr"
+  name: "cleanuparr"
+  namespace: "arr"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "cleanuparr"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "cleanuparr"
+    spec:
+      containers:
+        - env:
+            - name: "PGID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PGID"
+                  name: "cleanuparr-config-env"
+            - name: "PUID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PUID"
+                  name: "cleanuparr-config-env"
+            - name: "UMASK"
+              valueFrom:
+                configMapKeyRef:
+                  key: "UMASK"
+                  name: "cleanuparr-config-env"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/cleanuparr/cleanuparr:2.11.3"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/health"
+              port: 11011
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "cleanuparr"
+          ports:
+            - containerPort: 11011
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/health"
+              port: 11011
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+      enableServiceLinks: false
+      volumes:
+        - hostPath:
+            path: "/data/cleanuparr"
+            type: "DirectoryOrCreate"
+          name: "config"
