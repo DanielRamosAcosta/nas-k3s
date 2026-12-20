@@ -10,7 +10,7 @@ tags:
 
 Forzar un backup lógico inmediato de **todas** las BBDD del clúster Postgres, p. ej. como red de seguridad justo antes de subir una versión mayor de un servicio (immich, synapse, etc.).
 
-No hace falta código nuevo: se dispara a mano el CronJob de dump existente (`postgres-logical-dump`), que descubre las BBDD dinámicamente y escribe un `pg_dump --clean --if-exists | gzip` por cada una en `/cold-data/postgres-backups/logical/<db>/<db>-YYYYMMDD-HHMMSS.sql.gz`.
+No hace falta código nuevo: se dispara a mano el CronJob de dump existente (`postgres-logical-dump`), que descubre las BBDD dinámicamente y escribe un `pg_dump --clean --if-exists | gzip` por cada una en `/cold-data/postgres/backups/logical/<db>/<db>-YYYYMMDD-HHMMSS.sql.gz`.
 
 ## Cuándo usarlo
 
@@ -38,7 +38,7 @@ Para restaurar, ver la guía **«Postgres — restaurar desde un backup»**.
 3. Verificar que el nuevo `.sql.gz` existe (opcional):
 
    ```bash
-   ssh nas ls -lh /cold-data/postgres-backups/logical/<db>/
+   ssh nas ls -lh /cold-data/postgres/backups/logical/<db>/
    ```
 
 ## Notas

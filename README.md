@@ -150,7 +150,7 @@ echo -n 'value' | ./scripts/encrypt-secret.sh --cluster-wide
 Volumes are `hostPath` mounts on the single node:
 
 - **`/data/<app>`** (`AppData`) — app state, on the SSD; created on the first deploy
-- **`/cold-data/<app>`** (`ColdData`) and **`/cold-data/media`** (`MediaLibrary`) — bulky files and the shared media library, on the HDDs; they must already exist
+- **`/cold-data/<app>`** (`ColdData`), **`/cold-data/media`** (`MediaLibrary`) and **`/cold-data/<folder>`** (`SharedFolder`) — bulky files, the shared media library and the user's own folders that apps also write to, on the HDDs; they must already exist
 
 ## License
 

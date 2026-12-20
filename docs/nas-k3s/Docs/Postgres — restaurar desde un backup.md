@@ -19,8 +19,8 @@ El Job **solo restaura la BBDD**. Parar y arrancar la app son 2 comandos aparte,
 ## 0. Listar qué hay
 
 ```bash
-ssh nas ls /cold-data/postgres-backups/logical/            # BBDD con dumps
-ssh nas ls /cold-data/postgres-backups/logical/<db>/       # dumps de una BBDD
+ssh nas ls /cold-data/postgres/backups/logical/            # BBDD con dumps
+ssh nas ls /cold-data/postgres/backups/logical/<db>/       # dumps de una BBDD
 ```
 
 ## 1. Parar el workload de la app
@@ -52,7 +52,7 @@ kubectl -n databases create job restore-<db>-20260716 --from=cronjob/postgres-re
 kubectl -n databases logs -f job/restore-<db>-latest
 ```
 
-El Job crea antes un **dump de seguridad pre-restore** en `/cold-data/postgres-backups/logical/<db>/_pre-restore/` (tu deshacer).
+El Job crea antes un **dump de seguridad pre-restore** en `/cold-data/postgres/backups/logical/<db>/_pre-restore/` (tu deshacer).
 
 ## 3. Re-arrancar la app
 

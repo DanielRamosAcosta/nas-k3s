@@ -17,10 +17,10 @@ import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
+import platform.ColdData
 import platform.IngressRoute
 import platform.Namespace
 import platform.NasApp
-import platform.NasDirectory
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
@@ -87,7 +87,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
         Command("sh", "-c", backupScript)
         Mounts {
           Mount(AppData("myfiles"), at = "/mnt/source", readOnly = true)
-          NasDirectory("/cold-data/contabilidad") at "/mnt/dest"
+          ColdData("contabilidad") at "/mnt/dest"
         }
       }
     }

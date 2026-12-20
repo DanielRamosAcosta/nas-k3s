@@ -9,8 +9,8 @@ import platform.Cluster
 import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
-import platform.NasDirectory
 import platform.Port
+import platform.SharedFolder
 import platform.StandardProbes
 import platform.Timezone
 import platform.Variables
@@ -31,8 +31,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
         }
         Mounts {
           AppData("config") at "/config"
-          // TODO [[Reorganizar el almacenamiento de data y cold-data]]: ColdData("downloads")
-          NasDirectory("/cold-data/downloads") at "/output"
+          SharedFolder("downloads", "jdownloader") at "/output"
         }
         StandardProbes(http("/"))
       }
