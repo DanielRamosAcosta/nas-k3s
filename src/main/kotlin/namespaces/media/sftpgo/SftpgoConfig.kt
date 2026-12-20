@@ -32,7 +32,7 @@ internal fun sftpgoConfig(
                                 redirectBaseUrl = host.url,
                                 usernameField = usernameClaim.name,
                                 scopes = client.grantedScopes,
-                                roleField = roleClaim.name,
+                                implicitRoles = true,
                             ),
                     )
                 )
