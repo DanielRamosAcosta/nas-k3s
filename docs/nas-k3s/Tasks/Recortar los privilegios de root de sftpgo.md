@@ -46,4 +46,4 @@ Cada usuario de SFTPGo tiene su propio uid en el host (dani 1000, alex 1001, cri
 - Prueba en `/srv/sftpgo/alex` (`0700`, uid 1001): crear fichero, `chown 1001:100`, `chmod 600`, cambiar fechas y borrar → todo OK; el fichero de prueba se borró.
 - `/healthz` ok; `/web/client/login` y `/web/admin/login` en `cloud.danielramos.me` dan 200; sin errores en Loki.
 - SFTPGo avisa al arrancar de que corre con uid efectivo 0 y recomienda una cuenta sin privilegios. El aviso ya existía y seguirá: depende solo del uid. Es el precio de usar `uid`/`gid` por usuario; con las capacidades recortadas, ese root solo puede gestionar dueños y permisos de ficheros.
-- Carpeta `/cold-data/sftpgo/data/ale` (dani, `0777`) sin share de Samba: parece un resto; no se ha tocado.
+- Carpeta `/cold-data/sftpgo/data/ale` (dani, `0777`) sin share de Samba: parece un resto; no se ha tocado. Se borra en [[Dar de baja a ale del NAS]].

@@ -78,18 +78,6 @@ internal enum class AutheliaUser(
           "https://2.gravatar.com/avatar/bd9cf3cfa5c4875128bdd435d7f304403c6c883442670a1cd201abf85d3858d1?size=512&d=initials",
       zoneinfo = "Europe/Madrid",
   ),
-  ALE(
-      displayname = "Ale",
-      email = "alejandrahdez105@gmail.com",
-      familyName = "Hernández Hernández",
-      givenName = "Alejandra",
-      groups = listOf(),
-      locale = "es-ES",
-      password = AutheliaUserPassword.USER_ALE_PASSWORD,
-      picture =
-          "https://2.gravatar.com/avatar/77152eb68e52775a78fe63b08ce0b728ebc5bf7ea019fc01e0e08254bc7615f6?size=512&d=initials",
-      zoneinfo = "Atlantic/Canary",
-  ),
   GABRIEL(
       displayname = "Gabriel",
       email = "gabrielramosacosta1@gmail.com",
