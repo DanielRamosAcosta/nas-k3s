@@ -1,6 +1,6 @@
 ---
 title: "Alinear CronJobs de backup lógico de Postgres y quitar postgres-backup-sealed-secret"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - kotlin-migration-review
@@ -29,11 +29,11 @@ En la migración a cdk8s (Kotlin) los CronJobs de backup de Postgres se derivan 
 
 ## Acceptance Criteria
 
-- [ ] #1 Scripts, ConfigMaps y contenedores de dump y prune siguen la convención, sin referencias a los nombres viejos fuera de tareas cerradas
-- [ ] #2 `PGPASSWORD` se lee de `postgres-sealed-secret`/`POSTGRES_PASSWORD` mediante un helper de `utils`; `postgres-backup-sealed-secret` desaparece del código y del clúster
-- [ ] #3 ArgoCD hace prune de `ConfigMap/postgres-dump-sh`, `ConfigMap/postgres-dump-prune-sh`, `SealedSecret/postgres-backup-sealed-secret` y de su `Secret`
-- [ ] #4 Un dump y un prune lanzados a mano terminan OK, sin errores de autenticación y con `backup_log` actualizado; los Jobs de prueba se borran después
-- [ ] #5 El CronJob `postgres-restore` en `manifests` referencia `postgres-sealed-secret`/`POSTGRES_PASSWORD`, con `PGPASSWORD` antes de `POD_NAME`
+- [x] #1 Scripts, ConfigMaps y contenedores de dump y prune siguen la convención, sin referencias a los nombres viejos fuera de tareas cerradas
+- [x] #2 `PGPASSWORD` se lee de `postgres-sealed-secret`/`POSTGRES_PASSWORD` mediante un helper de `utils`; `postgres-backup-sealed-secret` desaparece del código y del clúster
+- [x] #3 ArgoCD hace prune de `ConfigMap/postgres-dump-sh`, `ConfigMap/postgres-dump-prune-sh`, `SealedSecret/postgres-backup-sealed-secret` y de su `Secret`
+- [x] #4 Un dump y un prune lanzados a mano terminan OK, sin errores de autenticación y con `backup_log` actualizado; los Jobs de prueba se borran después
+- [x] #5 El CronJob `postgres-restore` en `manifests` referencia `postgres-sealed-secret`/`POSTGRES_PASSWORD`, con `PGPASSWORD` antes de `POD_NAME`
 
 ## Implementation Plan
 

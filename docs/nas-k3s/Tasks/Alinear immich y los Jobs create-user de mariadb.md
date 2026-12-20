@@ -1,6 +1,6 @@
 ---
 title: "Alinear immich y los Jobs create-user de mariadb"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - kotlin-migration-review
@@ -33,9 +33,9 @@ El DSL de Kotlin deriva estos nombres por convención. Alinear `main` evita nomb
 
 ## Acceptance Criteria
 
-- [ ] #1 Los Jobs `mariadb-create-user-<user>` tienen el contenedor `create-user-<user>`, se recrean y terminan en `Complete`
-- [ ] #2 immich declara el puerto `metrics` 8081, el emptyDir se llama `config` y `volumes` sigue el orden de sus montajes
-- [ ] #3 Immich arranca (el init container genera `immich.json`) y `photos.` responde
+- [x] #1 Los Jobs `mariadb-create-user-<user>` tienen el contenedor `create-user-<user>`, se recrean y terminan en `Complete`
+- [x] #2 immich declara el puerto `metrics` 8081, el emptyDir se llama `config` y `volumes` sigue el orden de sus montajes
+- [x] #3 Immich arranca (el init container genera `immich.json`) y `photos.` responde
 
 ## Implementation Plan
 

@@ -1,6 +1,6 @@
 ---
 title: "Unificar el cifrado de la contraseña de grimmory en MariaDB"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - kotlin-migration-review
@@ -30,10 +30,10 @@ Los dos son cluster-wide, así que el mismo texto cifrado vale con cualquier nom
 
 ## Acceptance Criteria
 
-- [ ] #1 Comprobado por hash, sin exponer el valor, que los dos Secrets descifran a la misma contraseña
-- [ ] #2 `grimmory-shared-sealed-secret` usa el mismo texto cifrado que `mariadb-create-user-grimmory-sealed-secret`
-- [ ] #3 Tras el despliegue los hashes siguen coincidiendo y grimmory conecta a MariaDB sin errores de autenticación
-- [ ] #4 La skill `add-new-ddbb-user` documenta que la contraseña se sella una sola vez (cluster-wide) y que el mismo texto cifrado se usa en los dos secretos
+- [x] #1 Comprobado por hash, sin exponer el valor, que los dos Secrets descifran a la misma contraseña
+- [x] #2 `grimmory-shared-sealed-secret` usa el mismo texto cifrado que `mariadb-create-user-grimmory-sealed-secret`
+- [x] #3 Tras el despliegue los hashes siguen coincidiendo y grimmory conecta a MariaDB sin errores de autenticación
+- [x] #4 La skill `add-new-ddbb-user` documenta que la contraseña se sella una sola vez (cluster-wide) y que el mismo texto cifrado se usa en los dos secretos
 
 ## Implementation Plan
 
