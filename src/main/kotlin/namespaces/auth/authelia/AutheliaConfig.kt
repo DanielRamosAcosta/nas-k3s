@@ -52,7 +52,7 @@ internal fun autheliaConfig(
                     tls = Tls(skipVerify = true),
                 )
             ),
-        definitions = Definitions(userAttributes(clients)),
+        definitions = userAttributes(clients).takeIf { it.isNotEmpty() }?.let(::Definitions),
         identityProviders =
             IdentityProviders(
                 Oidc(

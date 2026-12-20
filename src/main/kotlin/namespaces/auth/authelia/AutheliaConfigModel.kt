@@ -17,7 +17,7 @@ internal data class AutheliaConfig(
     val webauthn: Webauthn,
     val session: Session,
     val notifier: Notifier,
-    val definitions: Definitions,
+    val definitions: Definitions?,
     val identityProviders: IdentityProviders,
 ) : SnakeCase
 

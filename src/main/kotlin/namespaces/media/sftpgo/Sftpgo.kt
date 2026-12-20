@@ -31,13 +31,6 @@ import versions.Images
 
 internal val usernameClaim = CustomClaim("username", UserAttribute("username"))
 
-/** `admin` makes the user an SFTPGo admin. */
-internal val roleClaim =
-    CustomClaim(
-        "sftpgo_role",
-        UserAttribute("sftpgo_role", expression = """username == "admin" ? "admin" : "user""""),
-    )
-
 object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
   private val host = PublicHost("cloud")
   private val api = service(8080)
@@ -50,13 +43,13 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
           claimsPolicy =
               ClaimsPolicy(
                   "sftpgo",
-                  idToken = listOf(usernameClaim.name, roleClaim.name),
-                  customClaims = listOf(usernameClaim, roleClaim),
+                  idToken = listOf(usernameClaim.name),
+                  customClaims = listOf(usernameClaim),
               ),
           consentMode = "implicit",
           redirectUris = host.urls("/web/oidc/redirect"),
           scopes = listOf("openid", "profile", "email"),
-          customScopes = listOf(CustomScope("sftpgo", claims = listOf(usernameClaim, roleClaim))),
+          customScopes = listOf(CustomScope("sftpgo", claims = listOf(usernameClaim))),
       )
 
   override val oidcClients = listOf(oidcClient)

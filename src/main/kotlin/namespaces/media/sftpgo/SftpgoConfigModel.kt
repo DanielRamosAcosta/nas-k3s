@@ -45,8 +45,12 @@ internal data class Oidc(
     val usernameField: String,
     /** `openid` is required. */
     val scopes: List<String>,
-    /** ID token claim mapped to an SFTPGo role; the value `admin` makes the user an admin. */
-    val roleField: String,
+    /**
+     * Takes the role from the login link used (WebAdmin or WebClient) instead of a token claim, so
+     * one identity reaches both UIs; the WebAdmin still requires an SFTPGo admin with that
+     * username.
+     */
+    val implicitRoles: Boolean,
 )
 
 internal data class Telemetry(val bindPort: Int, val bindAddress: String)
