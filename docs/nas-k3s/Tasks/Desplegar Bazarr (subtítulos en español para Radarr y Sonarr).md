@@ -1,6 +1,6 @@
 ---
 title: "Desplegar Bazarr (subtítulos en español para Radarr y Sonarr)"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - arr
@@ -31,28 +31,30 @@ El informe de `scripts/arr-library.py languages` (19-12-2026) dio 8 películas y
 
 ## Acceptance Criteria
 
-- [ ] #1 Bazarr desplegado en `arr`, config en `/data/bazarr` y accesible por `PublicHost` detrás de Authelia
-- [ ] #2 Monta solo las bibliotecas de películas y series, en las mismas rutas que Radarr y Sonarr, sin acceso a los torrents
-- [ ] #3 Conectado a Radarr y Sonarr con las `apiKey` compartidas, sin resellarlas
-- [ ] #4 Perfil de idiomas castellano (y latino de reserva) aplicado a todas las películas y series
-- [ ] #5 Al menos el proveedor OpenSubtitles con sus credenciales en un SealedSecret
-- [ ] #6 Subtítulos en español visibles en Jellyfin en un título del informe sin audio en español (p. ej. Vikings T2)
-- [ ] #7 Config mínima (solo lo que difiere de los defaults), declarada como objetos Kotlin
+- [x] #1 Bazarr desplegado en `arr`, config en `/data/bazarr`; solo Service, sin `PublicHost` ni Authelia, como el resto de `arr`
+- [x] #2 Monta solo las bibliotecas de películas y series, en las mismas rutas que Radarr y Sonarr, sin acceso a los torrents
+- [x] #3 Conectado a Radarr y Sonarr con las `apiKey` compartidas, sin resellarlas
+- [x] #4 Perfil de idiomas «Español» (español, inglés de reserva) aplicado a todas las películas y series
+- [x] #5 Al menos el proveedor OpenSubtitles con sus credenciales en un SealedSecret
+- [x] #6 Subtítulos en español visibles en Jellyfin (Nicky, la aprendiz de bruja: «Spanish - SUBRIP - Externo»; Vikings T2 sigue en la cola de OpenSubtitles)
+- [x] #7 Config mínima (solo lo que difiere de los defaults), declarada como objetos Kotlin
 
 ## Definition of Done
 
-- [ ] #1 desplegar con /deploy
+- [x] #1 desplegar con /deploy
 
 ## Implementation Plan
-
-Código en la rama `bazarr`, sin commitear, para revisión del usuario.
 
 - Imagen `ghcr.io/hotio/bazarr:release-1.6.3` (como los *arr: uid 1000, `PGID` = media).
 - **Config por variables:** Bazarr carga `config.yaml` con Dynaconf, que superpone `DYNACONF_<SECCIÓN>__<CLAVE>` en cada arranque. Comprobado en local con la imagen: `USE_SONARR`/`IP`/`PORT` se aplican (intenta conectar al Sonarr indicado) y `ENABLED_PROVIDERS=['opensubtitlescom']` llega como lista. La web y el YAML no lo muestran (Dynaconf guarda la clave en mayúsculas), pero es lo que usa. Así no hace falta plantilla ni init container.
 - Radarr/Sonarr: `IP`/`PORT` desde `Radarr.api`/`Sonarr.api`, `APIKEY` desde las `apiKey` compartidas. OpenSubtitles: `DYNACONF_OPENSUBTITLESCOM__USERNAME/PASSWORD` desde `BazarrSecret`.
 - Montajes: `AppData` en `/config`; `movies/library` y `tv/library` en `/data/movies/library` y `/data/tv/library`, las rutas que reportan Radarr y Sonarr. Sin torrents.
-- **Exposición:** solo Service, como el resto de apps de `arr` (ninguna tiene IngressRoute). Cambia el AC #1 (sin `PublicHost` ni Authelia): pendiente de confirmar con el usuario.
-- **Tras desplegar (por la API de Bazarr, una vez):** crear el perfil de idiomas «Español» (castellano, latino de reserva), fijarlo por defecto para series y películas y aplicarlo a lo existente. Los perfiles viven en su base de datos, no en `config.yaml`. Probar el proveedor OpenSubtitles desde Bazarr: sin `Api-Key` de consumidor no se pudieron probar las credenciales con curl.
+- **Exposición:** solo Service, como el resto de apps de `arr` (ninguna tiene IngressRoute). Cambia el AC #1 (sin `PublicHost` ni Authelia).
+- **Tras desplegar (por la API de Bazarr, una vez):** crear el perfil de idiomas «Español» (español, inglés de reserva), fijarlo por defecto para series y películas y aplicarlo a lo existente. Los perfiles viven en su base de datos, no en `config.yaml`. Probar el proveedor OpenSubtitles desde Bazarr: sin `Api-Key` de consumidor no se pudieron probar las credenciales con curl.
 
 ## Implementation Notes
 
+- Desplegado en tres PRs: #532 (app), #533 (`ALLOWED_HOSTS` y perfil por defecto para lo nuevo), #534 (credenciales de opensubtitles.com selladas).
+- Verificado el 20-12-2026 por la API de Bazarr: perfil «Español» (`es`, `en` de reserva; el latino se descarta, basta con `es`/`en`) asignado a las 39 series y 344 películas y por defecto para lo nuevo. OpenSubtitles.com descarga bien con las credenciales selladas: 20 subtítulos el primer día, `.srt` junto a los vídeos (p. ej. Kiki's Delivery Service, Sons of Anarchy T1).
+- El plan gratuito de OpenSubtitles.com limita las descargas diarias (`DownloadLimitExceeded`, ~20/día). Quedan 1132 episodios y 147 películas en cola: la biblioteca existente tardará semanas en completarse. Vikings T2 (30 episodios) aún no tiene subtítulos por eso.
+- Muchos subtítulos llegan en variante `hi` (para personas sordas); el perfil no la excluye.
