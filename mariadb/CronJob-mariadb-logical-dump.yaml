@@ -1,0 +1,50 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "mariadb"
+  name: "mariadb-logical-dump"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            name: "mariadb-logical-dump"
+        spec:
+          containers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/logical-dump.sh"
+              env:
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+                - name: "MYSQL_HOST"
+                  value: "mariadb"
+                - name: "MYSQL_PWD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "MYSQL_ROOT_PASSWORD"
+                      name: "mariadb-sealed-secret"
+              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              name: "logical-dump"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/logical-dump.sh"
+                  name: "mariadb-logical-dump-sh"
+                  subPath: "logical-dump.sh"
+          enableServiceLinks: false
+          restartPolicy: "OnFailure"
+          volumes:
+            - hostPath:
+                path: "/cold-data/mariadb/backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "mariadb-logical-dump-sh"
+              name: "mariadb-logical-dump-sh"
+  schedule: "0 1 * * *"

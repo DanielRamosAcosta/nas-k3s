@@ -1,0 +1,55 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "mariadb"
+  name: "mariadb-restore"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            name: "mariadb-restore"
+        spec:
+          containers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/restore.sh"
+              env:
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+                - name: "MYSQL_HOST"
+                  value: "mariadb"
+                - name: "MYSQL_PWD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "MYSQL_ROOT_PASSWORD"
+                      name: "mariadb-sealed-secret"
+                - name: "POD_NAME"
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: "metadata.name"
+              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              name: "restore"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/restore.sh"
+                  name: "mariadb-restore-sh"
+                  subPath: "restore.sh"
+          enableServiceLinks: false
+          restartPolicy: "Never"
+          volumes:
+            - hostPath:
+                path: "/cold-data/mariadb/backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "mariadb-restore-sh"
+              name: "mariadb-restore-sh"
+  schedule: "0 0 31 2 *"
+  suspend: true

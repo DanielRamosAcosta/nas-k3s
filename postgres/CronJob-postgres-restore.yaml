@@ -20,10 +20,10 @@ spec:
                 - "/bin/bash"
                 - "/mnt/scripts/restore.sh"
               env:
-                - name: "PGHOST"
-                  value: "postgres"
                 - name: "LOGICAL_DIR"
                   value: "/backups/logical"
+                - name: "PGHOST"
+                  value: "postgres"
                 - name: "PGPASSWORD"
                   valueFrom:
                     secretKeyRef:

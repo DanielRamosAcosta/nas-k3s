@@ -1,0 +1,43 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "mariadb"
+  name: "mariadb-logical-prune"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            name: "mariadb-logical-prune"
+        spec:
+          containers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/logical-prune.sh"
+              env:
+                - name: "LOGICAL_DIR"
+                  value: "/backups/logical"
+              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              name: "logical-prune"
+              volumeMounts:
+                - mountPath: "/backups"
+                  name: "backups"
+                - mountPath: "/mnt/scripts/logical-prune.sh"
+                  name: "mariadb-logical-prune-sh"
+                  subPath: "logical-prune.sh"
+          enableServiceLinks: false
+          restartPolicy: "OnFailure"
+          volumes:
+            - hostPath:
+                path: "/cold-data/mariadb/backups"
+                type: "Directory"
+              name: "backups"
+            - configMap:
+                name: "mariadb-logical-prune-sh"
+              name: "mariadb-logical-prune-sh"
+  schedule: "0 4 * * *"
