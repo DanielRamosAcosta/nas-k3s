@@ -1,6 +1,7 @@
 package namespaces.databases.mariadb
 
 import dsl.AppScope
+import dsl.config.get
 import dsl.networking.Service
 import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
@@ -8,6 +9,7 @@ import dsl.workloads.StatefulSet
 import namespaces.databases.CreateMonitoringUserJob
 import namespaces.databases.CreateUserJobs
 import namespaces.databases.DatabaseServer
+import namespaces.databases.LogicalBackups
 import platform.AppData
 import platform.Cluster
 import platform.Exporter
@@ -54,6 +56,11 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
         "MYSQL_HOST",
         api,
     )
+
+    LogicalBackups(Images.MARIADB) {
+      Value("MYSQL_HOST", api.name)
+      "MYSQL_PWD" from admin[MariaDbAdminSecret.MYSQL_ROOT_PASSWORD]
+    }
 
     val myCnf = SealedSecret(MariaDbExporterMyCnf.entries, purpose = "exporter-my-cnf")
     Exporter(Images.MARIADB_EXPORTER, port = 9104) {
