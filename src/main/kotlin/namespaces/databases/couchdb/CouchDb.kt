@@ -12,9 +12,12 @@ import dsl.traefik.Middleware
 import dsl.workloads.StatefulSet
 import namespaces.databases.USER_PASSWORD_KEY
 import namespaces.system.crowdsec.Crowdsec
+import namespaces.system.crowdsec.HttpStatus
 import namespaces.system.crowdsec.LeakyScenario
+import namespaces.system.crowdsec.Meta
 import namespaces.system.crowdsec.ScenarioLabels
 import namespaces.system.crowdsec.WatchedByCrowdsec
+import namespaces.system.crowdsec.allOf
 import platform.AppData
 import platform.Cluster
 import platform.Exporter
@@ -22,24 +25,9 @@ import platform.IngressRoute
 import platform.Namespace
 import platform.NasApp
 import platform.PublicHost
-import platform.ScriptJob
 import platform.StatefulProbes
 import platform.Variables
 import versions.Images
-
-/** A CouchDB user and the only database it may use. */
-enum class CouchDbUser(
-    val role: String,
-    val database: String,
-    internal val sealedPassword: String,
-) {
-  /** Obsidian LiveSync; its password is typed by hand into the plugin. */
-  OBSIDIAN(
-      "obsidian",
-      "obsidian-vault",
-      "AgBVqY+4S+OOZJ+LTI0TuivzpyNS2il8vuls5v7GTtnfpvqyeI6b9lbi3bBe+N7TYMn2pThFXFyyHX5Vfm7dIb4Og0qhwG0SPq+tPNypNnMsDElSCNLE7vZsHzdbB4BbE/Ic4PXpageLJdnDy8SGHjzgtETldeCV5v5b4QwkedTh9lz3SEVqP7yLCRhLHCFnsWg7jwkOJc5bBcIWthj4JlJGRcFcNBmNciRTpgZAc8KfjXBuCFKuFrb+UWd+LNSe6irEX5eySPHZ23pOz8fBTyJgpe+yzLruSJ1zjWZ4NeBEjrOsorqXbznX+OLlbiSSL/M8Xu/VeZyDqYt+Pm56iLFf9Fu5GwMyxgTkEwLBocKO1WKrw9L4UKfKBjKOr6+zcv7PLWFQvhwm0wcZ5421hFcvpdmw9xH6/TnkkDky8Xqck5xSMXepDEGo2u+9r5MaXa6oqJ1WmiufgSwEJBxQJkGwiBRiSEt+BhwE6GwQRjUKmDCuvtbRRvpT2BECISnTn6Es4Pb2yQNeQOBlTKylNh2PIXhA+F3nAo7XpZ/FrmympTM6/ylqj1S5Pcpf9QrYw+CPdUg5LtNVqoScmce7PZfB+rQP4qT4Ke93pH9+DwRho3BWTb9CFQYCe/3IwfbQAk0EIVjYhaMgOwcDIHxQ8ogxJL7zmguczMJoVFMizj2/UQgnNONwUzhnpR+yXYx85JQkOkrxEbY51TxyYa2RGczHKWcQ5M2F4OTbkEg+c1MokQ==",
-  ),
-}
 
 /**
  * The document database of Obsidian LiveSync. Published without Authelia, which would break the
@@ -56,9 +44,12 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
           description =
               "CouchDB basic-auth brute-force: repeated 401 (any verb) from the real client IP",
           filter =
-              "evt.Meta.log_type == 'http_access-log' && evt.Meta.http_status == '401' && " +
-                  "evt.Meta.target_fqdn == '${host.name}'",
-          groupby = "evt.Meta.source_ip",
+              allOf(
+                  Meta.logType eq "http_access-log",
+                  Meta.httpStatus eq HttpStatus.UNAUTHORIZED,
+                  Meta.targetFqdn eq host.name,
+              ),
+          groupby = Meta.sourceIp,
           capacity = 10,
           leakspeed = "5s",
           blackhole = "5m",
@@ -94,20 +85,15 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
     IngressRoute(api, at = host, middlewares = listOf(Middleware(Crowdsec.lapi.bouncer)))
 
     CouchDbUser.entries.forEach { user ->
-      ScriptJob(
-          "create-user-${user.role}",
-          Images.CURL,
-          script = "create-user.sh",
-          shell = "/bin/sh",
-      ) {
-        Env {
-          Value("USER_NAME", user.role)
-          Value("DB_NAME", user.database)
-          Value("COUCHDB_HOST", api.localUrl)
-          SealedSecret(mapOf(USER_PASSWORD_KEY to user.sealedPassword))
-          "COUCHDB_USER" from admin[CouchDbAdminSecret.COUCHDB_USER]
-          "COUCHDB_PASSWORD" from admin[CouchDbAdminSecret.COUCHDB_PASSWORD]
-        }
+      ProvisionJob("create-user-${user.role}", admin, api) {
+        Value("USER_NAME", user.role)
+        SealedSecret(mapOf(USER_PASSWORD_KEY to user.sealedPassword))
+      }
+    }
+    CouchDbVault.entries.forEach { vault ->
+      ProvisionJob("create-${vault.database}", admin, api) {
+        Value("DB_NAME", vault.database)
+        Value("MEMBERS", vault.members.joinToString(",", "[", "]") { "\"${it.role}\"" })
       }
     }
 

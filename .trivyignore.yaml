@@ -14,7 +14,7 @@ misconfigurations:
       - argocd/ConfigMap-argocd-cm.yaml
       - authelia/ConfigMap-authelia-configuration-yml.yaml
       - authelia/ConfigMap-authelia-users-database-yml.yaml
-      - couchdb/ConfigMap-couchdb-create-user-sh.yaml
+      - couchdb/ConfigMap-couchdb-provision-sh.yaml
       - crowdsec/ConfigMap-crowdsec-config-local.yaml
       - grafana/ConfigMap-grafana-config-env.yaml
       - mariadb/ConfigMap-mariadb-create-monitoring-user-sh.yaml

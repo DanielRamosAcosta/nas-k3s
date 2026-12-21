@@ -11,9 +11,12 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
+import namespaces.system.crowdsec.HttpStatus
+import namespaces.system.crowdsec.Meta
 import namespaces.system.crowdsec.WatchedByCrowdsec
 import namespaces.system.crowdsec.Whitelist
 import namespaces.system.crowdsec.WhitelistRule
+import namespaces.system.crowdsec.allOf
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
@@ -51,7 +54,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
               name = "nas-k3s/seerr-api-whitelist",
               description =
                   "Seerr's UI fires dozens of parallel API calls per page, which trips http-crawl-non_statics",
-              filter = "evt.Meta.service == 'http' && evt.Meta.log_type == 'http_access-log'",
+              filter = allOf(Meta.service eq "http", Meta.logType eq "http_access-log"),
               whitelist =
                   WhitelistRule(
                       reason = "authenticated Seerr API traffic",
@@ -59,8 +62,11 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
                       // traffic is skipped.
                       expression =
                           listOf(
-                              "evt.Meta.target_fqdn == '${host.name}' && " +
-                                  "evt.Meta.http_path startsWith '/api/v1/' && evt.Meta.http_status == '200'"
+                              allOf(
+                                  Meta.targetFqdn eq host.name,
+                                  Meta.httpPath startsWith "/api/v1/",
+                                  Meta.httpStatus eq HttpStatus.OK,
+                              )
                           ),
                   ),
           )
