@@ -1,6 +1,6 @@
 ---
 title: "Migrar sonarr, radarr, lidarr, prowlarr, bazarr y cleanuparr de SQLite a Postgres"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - databases
@@ -38,10 +38,10 @@ Han quedado fuera, porque solo soportan SQLite: jellyfin, navidrome, beets y sls
 
 ## Acceptance Criteria
 
-- [ ] #1 Las 6 apps se conectan al Postgres compartido mediante variables de entorno, con un usuario y una contraseña sellada por app (resuelto lo de las dos BBDD `main` y `log` de los arr)
-- [ ] #2 Datos actuales migrados sin pérdida: `pgloader` en los arr y Bazarr, y `migrate-to-postgres` en Cleanuparr (series, películas, artistas, historial, indexers, perfiles)
-- [ ] #3 Las BBDD nuevas aparecen en el `postgres-logical-dump` diario y se restaura al menos una con `postgres-restore`
-- [ ] #4 Los `.db` antiguos se conservan como vuelta atrás hasta comprobar que todo funciona, y luego se borran
+- [x] #1 Las 6 apps se conectan al Postgres compartido mediante variables de entorno, con un usuario y una contraseña sellada por app (resuelto lo de las dos BBDD `main` y `log` de los arr)
+- [x] #2 Datos actuales migrados sin pérdida: `pgloader` en los arr y Bazarr, y `migrate-to-postgres` en Cleanuparr (series, películas, artistas, historial, indexers, perfiles)
+- [x] #3 Las BBDD nuevas aparecen en el `postgres-logical-dump` diario y se restaura al menos una con `postgres-restore`
+- [x] #4 Los `.db` antiguos se conservan como vuelta atrás hasta comprobar que todo funciona, y luego se borran
 
 ## Implementation Plan
 
@@ -61,3 +61,19 @@ Argo CD tiene `selfHeal` y los Deployments fijan `replicas: 1`, así que un `kub
 4. Se comprueba el dump y el restore de las BBDD nuevas, y después se borran los `.db` antiguos.
 
 ## Implementation Notes
+
+Hecho el 21-12-2026 con las PRs #548 (BBDD y apps paradas) y #549 (arranque).
+
+- **Copia previa**: con las apps ya paradas, los `.db` se copiaron a `/cold-data/arr-sqlite-premigration-20261221`. No había `-wal` ni `-shm`, así que el cierre fue limpio.
+- **Esquema**: lo creó la propia app en un pod puntual con `/config` en un `emptyDir`. Antes de cargar se comprobó que la versión de esquema coincidía con la del SQLite (VersionInfo: Sonarr 217, Radarr 243, Lidarr 81, Prowlarr 44; alembic de Bazarr: `3b8e5d1a7f20`).
+- **Datos semilla**: en vez de los `DELETE` de cada guía se hizo `TRUNCATE` de todas las tablas, porque todo viene del SQLite. Así no hay choques en tablas que la guía no menciona, como `Config` o `ScheduledTasks` en Prowlarr.
+- **pgloader**: no puede abrir un `.db` en modo WAL montado en solo lectura (`CANTOPEN`), porque SQLite necesita crear el `-shm` incluso para leer. Se resolvió con un init container que copia el `.db` a un `emptyDir`.
+- **Resultados de pgloader**: Prowlarr, 17.184 filas; Sonarr, 30.979; Radarr, 50.653; Lidarr, 614.310 (437 MB en 16 s); Bazarr, 11.664 (con los `--cast` de los `timestamp`). Ningún error, y después las secuencias se pusieron a `MAX + 1` de forma genérica.
+- **Recuentos**: idénticos tabla a tabla entre SQLite y Postgres en las 5 apps.
+- **Cleanuparr**: `./Cleanuparr migrate-to-postgres` con su `/config` montado. Copió los esquemas `public`, `events` y `users`; los recuentos coinciden (strikes 517, events 1.189, users 1).
+- **Tras arrancar**: las APIs responden con `databaseType: postgreSQL 17.6`, y hay 39 series, 418 películas, 173 artistas y 3 indexers.
+  - Los avisos de salud de Radarr (indexer «Milnueve» caído desde hace más de 6 h) y de Lidarr (0 indexers y 0 clientes de descarga) ya existían en el SQLite original.
+  - El aviso `libgssapi_krb5.so.2` es Npgsql buscando Kerberos; no afecta.
+  - Cleanuparr dio un timeout contra Sonarr durante el arranque y a las 09:27 ya lo marcaba Healthy.
+- **Backup (#3)**: el `postgres-logical-dump` recoge las 10 BBDD nuevas (lidarr: 147 MB). El restore de `prowlarr` sobre una BBDD temporal dio los mismos recuentos en las 20 tablas, y después se borró esa BBDD.
+- **Limpieza (#4)**: el 21-12, después de que el usuario confirmara que las apps van bien, se borraron los `.db` antiguos (con sus `-shm`/`-wal` y los `logs.db`) de las 6 apps, la copia `/cold-data/arr-sqlite-premigration-20261221` y los restos del restore de prueba (`prowlarrshadow`). En `/data/cleanuparr` se conservan las claves (`DataProtection-Keys`, `jwt-key.bin`). Antes de borrar se comprobó que ningún `.db` se había modificado desde que las apps arrancaron sobre Postgres.
