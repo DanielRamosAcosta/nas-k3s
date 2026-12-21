@@ -5,7 +5,7 @@ metadata:
     argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-obsidian"
+  name: "couchdb-create-vault-dani"
   namespace: "databases"
 spec:
   template:
@@ -13,19 +13,10 @@ spec:
       containers:
         - command:
             - "/bin/sh"
-            - "/mnt/scripts/create-user.sh"
+            - "/mnt/scripts/provision.sh"
           env:
-            - name: "USER_NAME"
-              value: "obsidian"
-            - name: "DB_NAME"
-              value: "obsidian-vault"
             - name: "COUCHDB_HOST"
               value: "http://couchdb:5984"
-            - name: "USER_PASSWORD"
-              valueFrom:
-                secretKeyRef:
-                  key: "USER_PASSWORD"
-                  name: "couchdb-create-user-obsidian-sealed-secret"
             - name: "COUCHDB_USER"
               valueFrom:
                 secretKeyRef:
@@ -36,15 +27,19 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
+            - name: "DB_NAME"
+              value: "vault-dani"
+            - name: "MEMBERS"
+              value: "[\"dani\"]"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-user-obsidian"
+          name: "create-vault-dani"
           volumeMounts:
-            - mountPath: "/mnt/scripts/create-user.sh"
-              name: "couchdb-create-user-sh"
-              subPath: "create-user.sh"
+            - mountPath: "/mnt/scripts/provision.sh"
+              name: "couchdb-provision-sh"
+              subPath: "provision.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
       volumes:
         - configMap:
-            name: "couchdb-create-user-sh"
-          name: "couchdb-create-user-sh"
+            name: "couchdb-provision-sh"
+          name: "couchdb-provision-sh"

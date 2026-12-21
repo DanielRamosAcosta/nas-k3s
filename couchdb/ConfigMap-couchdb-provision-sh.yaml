@@ -3,21 +3,18 @@ kind: "ConfigMap"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-sh"
+  name: "couchdb-provision-sh"
   namespace: "databases"
 data:
-  create-user.sh: |
+  provision.sh: |
     #!/bin/sh
     set -eu
 
-    echo "🏗️  Aprovisionando database y usuario en CouchDB..."
+    echo "🏗️  Aprovisionando CouchDB..."
 
     # Validar variables requeridas
     : "${COUCHDB_USER:?Variable COUCHDB_USER es requerida}"
     : "${COUCHDB_PASSWORD:?Variable COUCHDB_PASSWORD es requerida}"
-    : "${USER_NAME:?Variable USER_NAME es requerida}"
-    : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
-    : "${DB_NAME:?Variable DB_NAME es requerida}"
     : "${COUCHDB_HOST:?Variable COUCHDB_HOST es requerida}"
 
     AUTH="$COUCHDB_USER:$COUCHDB_PASSWORD"
@@ -71,23 +68,32 @@ data:
       exit 1
     fi
 
-    # Crear la database (412 = ya existe)
-    echo "📦 Creando database '$DB_NAME'..."
-    code=$(req PUT "/$DB_NAME")
-    check "$code" "Crear database '$DB_NAME'" 412
+    # Un Job por usuario (USER_NAME + USER_PASSWORD) y otro por vault (DB_NAME + MEMBERS, un array JSON).
+    if [ -n "${USER_NAME:-}" ]; then
+      : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
+      # Crear el usuario no-admin en _users (409 = ya existe)
+      echo "🔐 Creando usuario '$USER_NAME' en _users..."
+      user_body=$(printf '{"name":"%s","password":"%s","roles":[],"type":"user"}' "$USER_NAME" "$USER_PASSWORD")
+      code=$(req PUT "/_users/org.couchdb.user:$USER_NAME" "$user_body")
+      check "$code" "Crear usuario '$USER_NAME'" 409
 
-    # Crear el usuario no-admin en _users (409 = ya existe)
-    echo "🔐 Creando usuario '$USER_NAME' en _users..."
-    user_body=$(printf '{"name":"%s","password":"%s","roles":[],"type":"user"}' "$USER_NAME" "$USER_PASSWORD")
-    code=$(req PUT "/_users/org.couchdb.user:$USER_NAME" "$user_body")
-    check "$code" "Crear usuario '$USER_NAME'" 409
+      echo "✅ Usuario '$USER_NAME' aprovisionado correctamente."
+    fi
 
-    # Restringir el acceso a la DB solo a ese usuario (idempotente, sobrescribe).
-    # Member: lee/escribe docs normales. Admin local de SU base: necesario para que
-    # LiveSync cree design docs / índices ("Check database configuration").
-    echo "🔒 Configurando _security de '$DB_NAME' para '$USER_NAME'..."
-    sec_body=$(printf '{"admins":{"names":["%s"],"roles":[]},"members":{"names":["%s"],"roles":[]}}' "$USER_NAME" "$USER_NAME")
-    code=$(req PUT "/$DB_NAME/_security" "$sec_body")
-    check "$code" "Configurar _security de '$DB_NAME'"
+    if [ -n "${DB_NAME:-}" ]; then
+      : "${MEMBERS:?Variable MEMBERS es requerida}"
+      # Crear la database (412 = ya existe)
+      echo "📦 Creando database '$DB_NAME'..."
+      code=$(req PUT "/$DB_NAME")
+      check "$code" "Crear database '$DB_NAME'" 412
 
-    echo "✅ Database '$DB_NAME' y usuario '$USER_NAME' aprovisionados correctamente."
+      # Restringir el acceso a la DB solo a sus miembros (idempotente, sobrescribe).
+      # Member: lee/escribe docs normales. Admin local de SU base: necesario para que
+      # LiveSync cree design docs / índices ("Check database configuration").
+      echo "🔒 Configurando _security de '$DB_NAME' para: $MEMBERS..."
+      sec_body=$(printf '{"admins":{"names":%s,"roles":[]},"members":{"names":%s,"roles":[]}}' "$MEMBERS" "$MEMBERS")
+      code=$(req PUT "/$DB_NAME/_security" "$sec_body")
+      check "$code" "Configurar _security de '$DB_NAME'"
+
+      echo "✅ Database '$DB_NAME' aprovisionada para: $MEMBERS."
+    fi

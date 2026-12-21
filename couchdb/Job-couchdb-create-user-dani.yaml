@@ -1,0 +1,48 @@
+apiVersion: "batch/v1"
+kind: "Job"
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
+  labels:
+    app: "couchdb"
+  name: "couchdb-create-user-dani"
+  namespace: "databases"
+spec:
+  template:
+    spec:
+      containers:
+        - command:
+            - "/bin/sh"
+            - "/mnt/scripts/provision.sh"
+          env:
+            - name: "COUCHDB_HOST"
+              value: "http://couchdb:5984"
+            - name: "COUCHDB_USER"
+              valueFrom:
+                secretKeyRef:
+                  key: "COUCHDB_USER"
+                  name: "couchdb-sealed-secret"
+            - name: "COUCHDB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "COUCHDB_PASSWORD"
+                  name: "couchdb-sealed-secret"
+            - name: "USER_NAME"
+              value: "dani"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "couchdb-create-user-dani-sealed-secret"
+          image: "docker.io/curlimages/curl:8.24.0"
+          name: "create-user-dani"
+          volumeMounts:
+            - mountPath: "/mnt/scripts/provision.sh"
+              name: "couchdb-provision-sh"
+              subPath: "provision.sh"
+      enableServiceLinks: false
+      restartPolicy: "OnFailure"
+      volumes:
+        - configMap:
+            name: "couchdb-provision-sh"
+          name: "couchdb-provision-sh"
