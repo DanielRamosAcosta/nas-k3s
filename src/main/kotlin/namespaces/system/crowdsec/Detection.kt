@@ -11,7 +11,7 @@ data class Whitelist(
     val name: String,
     val description: String,
     /** Events the whitelist looks at. */
-    val filter: String,
+    val filter: Expr,
     val whitelist: WhitelistRule,
 ) {
   @get:JsonIgnore val fileName = "${name.substringAfter('/')}.yaml"
@@ -20,7 +20,7 @@ data class Whitelist(
 data class WhitelistRule(
     val reason: String,
     /** Expressions over the event; any one that holds discards it. */
-    val expression: List<String>,
+    val expression: List<Expr>,
 )
 
 /**
@@ -33,8 +33,8 @@ data class LeakyScenario(
     val name: String,
     val description: String,
     /** Events the bucket counts. */
-    val filter: String,
-    val groupby: String,
+    val filter: Expr,
+    val groupby: Field,
     val capacity: Int,
     val leakspeed: String,
     /** How long an overflowed bucket stays silent, so one attack raises one alert. */
