@@ -9,7 +9,7 @@ import platform.ScriptJob
 
 /**
  * One Job per user running the database's `create-user.sh`: idempotently creates the role and its
- * database in [server], which the script reaches through the variable [hostVariable].
+ * databases in [server], which the script reaches through the variable [hostVariable].
  */
 context(scope: AppScope)
 internal fun CreateUserJobs(
@@ -29,6 +29,9 @@ internal fun CreateUserJobs(
     ScriptJob("create-user-${user.role}", image, script = "create-user.sh") {
       Env {
         Value("USER_NAME", user.role)
+        if (user.databases != listOf(user.role)) {
+          Value("DATABASES", user.databases.joinToString(" "))
+        }
         Value(hostVariable, server.name)
         Secret(password)
         Secret(admin)

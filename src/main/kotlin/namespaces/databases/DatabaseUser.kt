@@ -5,13 +5,17 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.sealedsecrets.SharedSealedEntry
 
 /**
- * A database role + database named [role]. Its password is sealed cluster-wide, so the very same
- * ciphertext unseals both in the database (to create the user) and in the app (to connect): a
- * single place to rotate it.
+ * A database role + the [databases] it owns, the first named [role]. Its password is sealed
+ * cluster-wide, so the very same ciphertext unseals both in the database (to create the user) and
+ * in the app (to connect): a single place to rotate it.
  */
 interface DatabaseUser {
   val role: String
   val sealedPassword: String
+
+  /** Its own database first, then any other its app splits its data into. */
+  val databases: List<String>
+    get() = listOf(role)
 }
 
 /** A database server whose users are [U]: a Postgres server only logs in Postgres users. */
@@ -24,6 +28,7 @@ class DatabaseLogin internal constructor(service: ServiceRef, internal val user:
   val host = service.host
   val port = service.port
   val name = user.role
+  val databases = user.databases
   val username = user.role
 
   /**

@@ -8,6 +8,8 @@ import dsl.workloads.Deployment
 import namespaces.arr.MediaServarr
 import namespaces.arr.radarr.Radarr
 import namespaces.arr.sonarr.Sonarr
+import namespaces.databases.postgres.Postgres
+import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
@@ -35,7 +37,11 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val apiKeys = servarrs.associateWith { SealedSecret(it.apiKey) }
+    val db = Postgres.login(PostgresUser.BAZARR)
+    val dbPassword = SealedSecret(db.password())
     val bazarr = Deployment {
+      // Stopped while its SQLite data moves to Postgres.
+      replicas = 0
       Container(Images.BAZARR) {
         Port(6767)
         Env {
@@ -46,7 +52,13 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
               *defaultProfile("SERIE"),
               *defaultProfile("MOVIE"),
               *servarrs.flatMap(::connection).toTypedArray(),
+              "POSTGRES_ENABLED" to true,
+              "POSTGRES_HOST" to db.host,
+              "POSTGRES_PORT" to db.port,
+              "POSTGRES_DATABASE" to db.name,
+              "POSTGRES_USERNAME" to db.username,
           )
+          "POSTGRES_PASSWORD" from dbPassword
           apiKeys.forEach { (app, key) -> "${section(app)}__APIKEY" from key }
           SealedSecret(BazarrSecret.entries)
           Timezone()
