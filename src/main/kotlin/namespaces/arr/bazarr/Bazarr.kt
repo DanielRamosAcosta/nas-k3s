@@ -40,8 +40,6 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
     val db = Postgres.login(PostgresUser.BAZARR)
     val dbPassword = SealedSecret(db.password())
     val bazarr = Deployment {
-      // Stopped while its SQLite data moves to Postgres.
-      replicas = 0
       Container(Images.BAZARR) {
         Port(6767)
         Env {
