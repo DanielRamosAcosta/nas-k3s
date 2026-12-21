@@ -6,7 +6,7 @@ metadata:
   name: "prowlarr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "prowlarr"
@@ -29,6 +29,36 @@ spec:
                 configMapKeyRef:
                   key: "PROWLARR__LOG__CONSOLEFORMAT"
                   name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__POSTGRES__HOST"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__LOGDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__POSTGRES__LOGDB"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__MAINDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__POSTGRES__MAINDB"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__POSTGRES__PORT"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__POSTGRES__USER"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__POSTGRES__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "prowlarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/hotio/prowlarr:release-3.1.0.5799"

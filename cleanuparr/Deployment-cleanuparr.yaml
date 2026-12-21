@@ -6,7 +6,7 @@ metadata:
   name: "cleanuparr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "cleanuparr"
@@ -19,10 +19,35 @@ spec:
     spec:
       containers:
         - env:
+            - name: "DATABASE_PROVIDER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DATABASE_PROVIDER"
+                  name: "cleanuparr-config-env"
             - name: "PGID"
               valueFrom:
                 configMapKeyRef:
                   key: "PGID"
+                  name: "cleanuparr-config-env"
+            - name: "POSTGRES_DB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_DB"
+                  name: "cleanuparr-config-env"
+            - name: "POSTGRES_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_HOST"
+                  name: "cleanuparr-config-env"
+            - name: "POSTGRES_PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_PORT"
+                  name: "cleanuparr-config-env"
+            - name: "POSTGRES_USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_USER"
                   name: "cleanuparr-config-env"
             - name: "PUID"
               valueFrom:
@@ -34,6 +59,11 @@ spec:
                 configMapKeyRef:
                   key: "UMASK"
                   name: "cleanuparr-config-env"
+            - name: "POSTGRES_PASS"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "cleanuparr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/cleanuparr/cleanuparr:2.11.3"

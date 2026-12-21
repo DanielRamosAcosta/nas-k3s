@@ -6,7 +6,7 @@ metadata:
   name: "lidarr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "lidarr"
@@ -24,11 +24,41 @@ spec:
                 configMapKeyRef:
                   key: "LIDARR__LOG__CONSOLEFORMAT"
                   name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__POSTGRES__HOST"
+                  name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__LOGDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__POSTGRES__LOGDB"
+                  name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__MAINDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__POSTGRES__MAINDB"
+                  name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__POSTGRES__PORT"
+                  name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__POSTGRES__USER"
+                  name: "lidarr-config-env"
             - name: "PGID"
               valueFrom:
                 configMapKeyRef:
                   key: "PGID"
                   name: "lidarr-config-env"
+            - name: "LIDARR__POSTGRES__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "lidarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/hotio/lidarr:release-3.1.6.5079"

@@ -9,3 +9,8 @@ data:
   PUID: "1000"
   PGID: "100"
   UMASK: "002"
+  DATABASE_PROVIDER: "postgres"
+  POSTGRES_HOST: "postgres.databases.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: "cleanuparr"
+  POSTGRES_DB: "cleanuparr"

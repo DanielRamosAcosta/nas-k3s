@@ -19,3 +19,8 @@ data:
   DYNACONF_GENERAL__USE_SONARR: "true"
   DYNACONF_SONARR__IP: "sonarr.arr.svc.cluster.local"
   DYNACONF_SONARR__PORT: "8989"
+  POSTGRES_ENABLED: "true"
+  POSTGRES_HOST: "postgres.databases.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DATABASE: "bazarr"
+  POSTGRES_USERNAME: "bazarr"

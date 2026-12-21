@@ -6,7 +6,7 @@ metadata:
   name: "bazarr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "bazarr"
@@ -84,6 +84,36 @@ spec:
                 configMapKeyRef:
                   key: "PGID"
                   name: "bazarr-config-env"
+            - name: "POSTGRES_DATABASE"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_DATABASE"
+                  name: "bazarr-config-env"
+            - name: "POSTGRES_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_ENABLED"
+                  name: "bazarr-config-env"
+            - name: "POSTGRES_HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_HOST"
+                  name: "bazarr-config-env"
+            - name: "POSTGRES_PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_PORT"
+                  name: "bazarr-config-env"
+            - name: "POSTGRES_USERNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "POSTGRES_USERNAME"
+                  name: "bazarr-config-env"
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "bazarr-shared-sealed-secret"
             - name: "DYNACONF_RADARR__APIKEY"
               valueFrom:
                 secretKeyRef:

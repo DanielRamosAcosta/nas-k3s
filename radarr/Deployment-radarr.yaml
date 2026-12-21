@@ -6,7 +6,7 @@ metadata:
   name: "radarr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "radarr"
@@ -29,6 +29,36 @@ spec:
                 configMapKeyRef:
                   key: "RADARR__LOG__CONSOLEFORMAT"
                   name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__POSTGRES__HOST"
+                  name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__LOGDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__POSTGRES__LOGDB"
+                  name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__MAINDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__POSTGRES__MAINDB"
+                  name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__POSTGRES__PORT"
+                  name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__POSTGRES__USER"
+                  name: "radarr-config-env"
+            - name: "RADARR__POSTGRES__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "radarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/hotio/radarr:release-7.0.3.10918"

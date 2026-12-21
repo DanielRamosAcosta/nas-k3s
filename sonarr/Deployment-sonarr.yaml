@@ -6,7 +6,7 @@ metadata:
   name: "sonarr"
   namespace: "arr"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "sonarr"
@@ -29,6 +29,36 @@ spec:
                 configMapKeyRef:
                   key: "SONARR__LOG__CONSOLEFORMAT"
                   name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__HOST"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__POSTGRES__HOST"
+                  name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__LOGDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__POSTGRES__LOGDB"
+                  name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__MAINDB"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__POSTGRES__MAINDB"
+                  name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__PORT"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__POSTGRES__PORT"
+                  name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__POSTGRES__USER"
+                  name: "sonarr-config-env"
+            - name: "SONARR__POSTGRES__PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "sonarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/hotio/sonarr:release-4.0.20.3014"
