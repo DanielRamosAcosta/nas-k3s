@@ -12,6 +12,7 @@ import dsl.traefik.Middleware
 import dsl.workloads.StatefulSet
 import namespaces.databases.USER_PASSWORD_KEY
 import namespaces.system.crowdsec.Crowdsec
+import namespaces.system.crowdsec.HttpStatus
 import namespaces.system.crowdsec.LeakyScenario
 import namespaces.system.crowdsec.Meta
 import namespaces.system.crowdsec.ScenarioLabels
@@ -45,7 +46,7 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
           filter =
               allOf(
                   Meta.logType eq "http_access-log",
-                  Meta.httpStatus eq "401",
+                  Meta.httpStatus eq HttpStatus.UNAUTHORIZED,
                   Meta.targetFqdn eq host.name,
               ),
           groupby = Meta.sourceIp,

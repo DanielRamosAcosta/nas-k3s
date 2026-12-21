@@ -19,6 +19,18 @@ class Field internal constructor(private val path: String) {
   @JsonValue override fun toString() = path
 }
 
+/** The HTTP status of an access-log line, which `evt.Meta` keeps as a string. */
+class StatusField internal constructor(private val path: String) {
+  infix fun eq(status: HttpStatus) = Expr("$path == '${status.code}'")
+
+  @JsonValue override fun toString() = path
+}
+
+enum class HttpStatus(val code: Int) {
+  OK(200),
+  UNAUTHORIZED(401),
+}
+
 /** Holds when every one of [conditions] holds. */
 fun allOf(vararg conditions: Expr) = Expr(conditions.joinToString(" && "))
 
@@ -29,5 +41,5 @@ object Meta {
   val sourceIp = Field("evt.Meta.source_ip")
   val targetFqdn = Field("evt.Meta.target_fqdn")
   val httpPath = Field("evt.Meta.http_path")
-  val httpStatus = Field("evt.Meta.http_status")
+  val httpStatus = StatusField("evt.Meta.http_status")
 }

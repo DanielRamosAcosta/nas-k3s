@@ -11,6 +11,7 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
+import namespaces.system.crowdsec.HttpStatus
 import namespaces.system.crowdsec.Meta
 import namespaces.system.crowdsec.WatchedByCrowdsec
 import namespaces.system.crowdsec.Whitelist
@@ -64,7 +65,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
                               allOf(
                                   Meta.targetFqdn eq host.name,
                                   Meta.httpPath startsWith "/api/v1/",
-                                  Meta.httpStatus eq "200",
+                                  Meta.httpStatus eq HttpStatus.OK,
                               )
                           ),
                   ),
