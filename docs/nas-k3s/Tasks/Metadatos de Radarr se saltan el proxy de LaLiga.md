@@ -1,6 +1,6 @@
 ---
 title: "Metadatos de Radarr se saltan el proxy de LaLiga"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - laliga

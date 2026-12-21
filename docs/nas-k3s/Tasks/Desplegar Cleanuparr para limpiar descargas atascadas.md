@@ -1,6 +1,6 @@
 ---
 title: "Desplegar Cleanuparr para limpiar descargas atascadas"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - arr
@@ -34,14 +34,14 @@ El 20-12-2026 Wildwood quedó en `Queued` en Deluge (puesto 239 de 331): `max_ac
 
 ## Acceptance Criteria
 
-- [ ] #1 Cleanuparr desplegado en `arr`, conectado a Radarr, Sonarr, Lidarr y Deluge
-- [ ] #2 Queue Cleaner activo: elimina los atascados y lentos de verdad, los bloquea y busca otra versión, tras revisar antes el dry-run
-- [ ] #3 La cola actual de Deluge queda sin torrents muertos
-- [ ] #4 Documentado en la app (KDoc) y en la tarea qué configuración vive en su BD y no en git
+- [x] #1 Cleanuparr desplegado en `arr`, conectado a Radarr, Sonarr, Lidarr y Deluge
+- [x] #2 Queue Cleaner activo: elimina los atascados y lentos de verdad, los bloquea y busca otra versión, tras revisar antes el dry-run
+- [x] #3 La cola actual de Deluge queda sin torrents muertos
+- [x] #4 Documentado en la app (KDoc) y en la tarea qué configuración vive en su BD y no en git
 
 ## Definition of Done
 
-- [ ] #1 desplegar con /deploy
+- [x] #1 desplegar con /deploy
 
 ## Implementation Plan
 
@@ -52,3 +52,15 @@ El 20-12-2026 Wildwood quedó en `Queued` en Deluge (puesto 239 de 331): `max_ac
 5. Revisar en Loki lo que borraría, ajustar y activar.
 
 ## Implementation Notes
+
+- Desplegado en la PR #544. Configuración hecha por la API desde dentro del pod (`X-Api-Key` leída de `/config/users.db`, nunca impresa). Toda vive en la SQLite de `/data/cleanuparr`, fuera de git:
+  - Usuario `dani` con 2FA.
+  - Instancias: Radarr (`radarr.arr.svc.cluster.local:7878`, v6), Sonarr (`:8989`, v4), Lidarr (`:8686`, v3).
+  - Cliente Deluge `http://deluge.arr.svc.cluster.local:8112` (contraseña copiada de la BD de Radarr sin pasar por el contexto).
+  - Queue Cleaner cada 5 min. Regla de atascados «Atascados»: 6 strikes, públicos, 0–100 %, reset al progresar. Regla de lentos «Lentos»: 12 strikes, <10 KB/s. Failed import: 3 strikes, `patternMode: Exclude`. Errored: 3 strikes.
+  - Seeker: búsqueda de reemplazo activa, búsqueda proactiva desactivada. Download Cleaner y Malware Blocker desactivados.
+- Fuera de Cleanuparr y de git: Deluge `max_active_limit: -1` (`core.conf`).
+- Dry-run del 20-12 (20:35–22:30): 67 descargas marcadas (60 atascadas, 1 lenta, 6 importaciones fallidas). Las importaciones fallidas eran samples, baja calidad, episodio ausente, dos episodios que Sonarr no podía importar solo y The Odyssey (2026) en 4K, que Radarr rechaza como no-mejora frente al WEB-DL 1080p (perfil de calidad, aparte). Ninguna por rutas.
+- Dry-run desactivado a las 22:33. Los strikes del dry-run no cuentan: empiezan de cero. A las 23:00 borró 67 (61 atascadas, 6 importaciones fallidas); ninguno de esos hashes sigue en Deluge. Deluge queda con 318 torrents: 17 descargando (todos con progreso), 149 en cola completos y 152 sembrando.
+- Pendiente opcional: Malware Blocker cuando Queue Cleaner lleve unos días estable.
+
