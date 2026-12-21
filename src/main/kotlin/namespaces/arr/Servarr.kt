@@ -45,8 +45,6 @@ abstract class Servarr(
     val dbPassword = SealedSecret(db.password())
     val postgres = "${name.uppercase()}__POSTGRES"
     val servarr = Deployment {
-      // Stopped while its SQLite data moves to Postgres.
-      replicas = 0
       extra()
       Container(image) {
         Port(port)
