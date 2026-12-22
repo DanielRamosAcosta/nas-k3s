@@ -1,6 +1,6 @@
 ---
 title: "Pods que quedan rotos tras cada reinicio del NAS (jellyfin y crowdsec-agent)"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - reliability
@@ -55,10 +55,10 @@ El agente también estuvo caído unas 16 h y media tras el reinicio del 21-12.
 
 ## Acceptance Criteria
 
-- [ ] #1 Tras un reinicio del NAS, el agente de CrowdSec vuelve a estar Running sin intervención manual
-- [ ] #2 Hay una alerta si el agente de CrowdSec lleva varios minutos sin pods listos
-- [ ] #3 Decidido qué hacer con los pods `UnexpectedAdmissionError` de jellyfin (aceptarlos o limpiarlos automáticamente) y aplicado
-- [ ] #4 Verificado con un reinicio real del NAS que no queda ningún pod roto
+- [x] #1 Tras un reinicio del NAS, el agente de CrowdSec vuelve a estar Running sin intervención manual
+- [x] #2 Hay una alerta si el agente de CrowdSec lleva varios minutos sin pods listos
+- [x] #3 Decidido qué hacer con los pods `UnexpectedAdmissionError` de jellyfin (aceptarlos o limpiarlos automáticamente) y aplicado
+- [x] #4 Verificado con un reinicio real del NAS que no queda ningún pod roto
 
 ## Implementation Plan
 
@@ -77,10 +77,16 @@ El agente también estuvo caído unas 16 h y media tras el reinicio del 21-12.
 
 ### Fase 2: alerta si el agente no tiene pods listos
 
-### Fase 3: limpieza de los pods `UnexpectedAdmissionError` de jellyfin
+### Fase 3: pods `UnexpectedAdmissionError` de jellyfin
 
-Bajar `terminated-pod-gc-threshold` en la configuración de k3s (repo `system`).
+Se aceptan como ruido (ver notas).
 
 ### Fase 4: reinicio real del NAS y comprobar que no queda ningún pod roto
 
 ## Implementation Notes
+
+- **CrowdSec**: migrado al chart 2.0.0-rc.1 (PR #558). Hubo que reiniciar Traefik: el bouncer seguía llamando a `crowdsec-service`.
+- **Reinicio real del NAS (22-12-2026, 09:11 UTC)**: el agente volvió solo con el mismo pod (`is still registered… reusing its credentials`). Se reinició una vez más porque Loki aún no estaba listo, y se recuperó sin intervención.
+- **Alerta**: `CrowdSec Agent Down`, creada en Grafana (carpeta NAS Alerts, grupo Infrastructure). Salta tras 5 minutos sin pods listos o sin métrica. La alerta `Pod Not Ready` no cubría este caso porque no mira los init containers.
+- **Jellyfin**: el servicio vuelve solo con un pod nuevo. Los pods `UnexpectedAdmissionError` que quedan en el listado se aceptan como ruido. Si molestan, se limpian solos bajando `terminated-pod-gc-threshold` en la configuración de k3s (repo `system`).
+- **Máquinas antiguas**: el chart da de baja las que llevan más de 2 h sin conectar. Sus alertas siguen en Postgres, pero `cscli alerts list` deja de mostrarlas.
