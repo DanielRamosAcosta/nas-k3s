@@ -12,6 +12,7 @@ import namespaces.arr.slskd.Slskd
 import namespaces.arr.sonarr.Sonarr
 import namespaces.auth.authelia.Authelia
 import namespaces.business.facturascripts.FacturaScripts
+import namespaces.business.securo.Securo
 import namespaces.business.wger.Wger
 import namespaces.communications.matrix.Matrix
 import namespaces.databases.couchdb.CouchDb
@@ -96,6 +97,7 @@ fun main() =
         // Business, communications and games.
         FacturaScripts,
         Wger,
+        Securo,
         Matrix,
         Minecraft,
         // Monitoring.

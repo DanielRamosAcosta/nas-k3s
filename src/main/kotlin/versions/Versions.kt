@@ -56,6 +56,8 @@ object Images {
   const val RSYNC = "instrumentisto/rsync-ssh:alpine3.23-r3"
   const val RECYCLARR = "ghcr.io/recyclarr/recyclarr:9.2.0"
   const val SCRAPARR = "ghcr.io/thecfu/scraparr:3.2.1"
+  const val SECURO_BACKEND = "ghcr.io/securo-finance/securo-backend:0.28.0"
+  const val SECURO_FRONTEND = "ghcr.io/securo-finance/securo-frontend:0.28.0"
   const val SEERR = "ghcr.io/danielramosacosta/seerr:sha-7f5fa8d"
   const val SFTPGO = "docker.io/drakkan/sftpgo:v2.8.0-alpine"
   const val SLSKD = "slskd/slskd:0.26.2"
