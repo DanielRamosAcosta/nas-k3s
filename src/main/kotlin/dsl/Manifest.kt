@@ -50,6 +50,12 @@ internal fun customResource(
 
 /** [kind] object [name] of a CRD's API [apiVersion], with its [spec] as plain maps. */
 context(scope: AppScope)
-fun CustomResource(apiVersion: String, kind: String, name: String, spec: Map<String, Any>) {
-  scope.add(customResource(apiVersion, kind, objectMeta(name), spec))
+fun CustomResource(
+    apiVersion: String,
+    kind: String,
+    name: String,
+    spec: Map<String, Any>,
+    annotations: Map<String, String> = emptyMap(),
+) {
+  scope.add(customResource(apiVersion, kind, objectMeta(name, annotations = annotations), spec))
 }
