@@ -15,7 +15,7 @@ misconfigurations:
       - authelia/ConfigMap-authelia-configuration-yml.yaml
       - authelia/ConfigMap-authelia-users-database-yml.yaml
       - couchdb/ConfigMap-couchdb-provision-sh.yaml
-      - crowdsec/ConfigMap-crowdsec-config-local.yaml
+      - crowdsec/ConfigMap-crowdsec-lapi.yaml
       - grafana/ConfigMap-grafana-config-env.yaml
       - mariadb/ConfigMap-mariadb-create-monitoring-user-sh.yaml
       - mariadb/ConfigMap-mariadb-create-user-sh.yaml

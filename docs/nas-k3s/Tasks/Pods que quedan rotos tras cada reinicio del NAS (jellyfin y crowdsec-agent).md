@@ -1,6 +1,6 @@
 ---
 title: "Pods que quedan rotos tras cada reinicio del NAS (jellyfin y crowdsec-agent)"
-status: To Do
+status: In Progress
 priority: 2
 labels:
   - reliability
@@ -47,6 +47,12 @@ Se ha reproducido en los dos últimos reinicios (2026-12-16 y dos el 2026-12-19,
 - Merece la pena una alerta si el DaemonSet `crowdsec-agent` tiene 0 pods listos durante más de unos minutos (con kube-state-metrics: `kube_daemonset_status_number_ready`), para no volver a pasar días sin agente.
 - Prueba: reiniciar el NAS (o `systemctl restart k3s` no basta: hay que reiniciar el nodo para que el pod se re-ejecute con el mismo nombre) y comprobar que ambos pods vuelven solos.
 
+### Decisión (22-12-2026): migrar al chart 2.0.0-rc.1
+
+Es un bug conocido del chart ([helm-charts#252](https://github.com/crowdsecurity/helm-charts/issues/252)), arreglado en la 2.0.0: el agente guarda sus credenciales en un `emptyDir` y las reutiliza. Se descartan el parche del init (opción 1), porque la reescritura del chart lo haría inútil, y la opción 2, porque `agents_autodelete` no borra máquinas con alertas.
+
+El agente también estuvo caído unas 16 h y media tras el reinicio del 21-12.
+
 ## Acceptance Criteria
 
 - [ ] #1 Tras un reinicio del NAS, el agente de CrowdSec vuelve a estar Running sin intervención manual
@@ -55,5 +61,26 @@ Se ha reproducido en los dos últimos reinicios (2026-12-16 y dos el 2026-12-19,
 - [ ] #4 Verificado con un reinicio real del NAS que no queda ningún pod roto
 
 ## Implementation Plan
+
+### Fase 1: CrowdSec al chart 2.0.0-rc.1
+
+1. Traducir los valores a la v2 y pasar los controles del CI y `scripts/golden-master.sh`: solo deben cambiar `crowdsec`, `couchdb` e `immich`.
+2. Backup de Postgres con la skill `postgres-create-backup`.
+3. **Desplegar**: fusionar la PR y esperar a que la rama `manifests` se actualice.
+4. Los selectores son inmutables y los nombres no cambian, así que ArgoCD no podrá actualizar los workloads. Borrarlos para que los recree:
+   ```bash
+   kubectl -n system delete daemonset/crowdsec-agent deployment/crowdsec-lapi
+   ```
+   Hasta que la LAPI vuelva, el bouncer responde 403 en Immich y CouchDB (aceptado: ventana de mantenimiento).
+5. Checkpoint: LAPI y agente `Running`, `cscli console status` sigue `enrolled`, el escenario de CouchDB y la whitelist de Seerr están cargados, el bouncer consulta `crowdsec-lapi` e Immich y CouchDB responden. Si el bouncer sigue llamando a `crowdsec-service`, reiniciar Traefik.
+6. Borrar con `cscli machines delete` las máquinas antiguas que `agents_autodelete` no elimine.
+
+### Fase 2: alerta si el agente no tiene pods listos
+
+### Fase 3: limpieza de los pods `UnexpectedAdmissionError` de jellyfin
+
+Bajar `terminated-pod-gc-threshold` en la configuración de k3s (repo `system`).
+
+### Fase 4: reinicio real del NAS y comprobar que no queda ningún pod roto
 
 ## Implementation Notes
