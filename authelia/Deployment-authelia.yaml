@@ -98,6 +98,8 @@ spec:
           ports:
             - containerPort: 9091
               name: "http"
+            - containerPort: 9959
+              name: "metrics"
           readinessProbe:
             failureThreshold: 3
             httpGet:

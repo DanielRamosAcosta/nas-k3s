@@ -15,5 +15,8 @@ spec:
     - name: "http"
       port: 9091
       targetPort: 9091
+    - name: "metrics"
+      port: 9959
+      targetPort: 9959
   selector:
     name: "authelia"

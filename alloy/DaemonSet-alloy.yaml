@@ -35,6 +35,9 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
           name: "alloy"
+          ports:
+            - containerPort: 12345
+              name: "http"
           readinessProbe:
             failureThreshold: 3
             httpGet:
