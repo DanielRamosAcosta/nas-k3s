@@ -1,6 +1,6 @@
 ---
 title: "Actualizar Immich a v4"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - upgrades
@@ -40,12 +40,12 @@ La v4 no trae migraciones destructivas para nuestra instancia, pero sí defaults
 
 ## Acceptance Criteria
 
-- [ ] #1 Servidor y machine-learning corren la v4.0.1
-- [ ] #2 Hay un backup de la BD de Immich hecho justo antes de desplegar
-- [ ] #3 La conversión de embeddings termina sin errores ni reinicios del pod
-- [ ] #4 El login sigue siendo solo por Authelia (passkeys desactivadas) y funciona en web y móvil
-- [ ] #5 Miniaturas, búsqueda inteligente, caras y subida funcionan, sin fallos nuevos en las colas
-- [ ] #6 Las métricas de Immich se siguen recogiendo sin `IMMICH_HOST`
+- [x] #1 Servidor y machine-learning corren la v4.0.1
+- [x] #2 Hay un backup de la BD de Immich hecho justo antes de desplegar
+- [x] #3 La conversión de embeddings termina sin errores ni reinicios del pod
+- [x] #4 El login sigue siendo solo por Authelia (passkeys desactivadas) y funciona en web y móvil
+- [x] #5 Miniaturas, búsqueda inteligente, caras y subida funcionan, sin fallos nuevos en las colas
+- [x] #6 Las métricas de Immich se siguen recogiendo sin `IMMICH_HOST`
 
 ## Implementation Plan
 
@@ -56,3 +56,13 @@ La v4 no trae migraciones destructivas para nuestra instancia, pero sí defaults
 5. Verificar login, miniaturas, búsqueda, caras, subida, colas y métricas.
 
 ## Implementation Notes
+
+Desplegado el 22-12-2026 con la PR #566.
+
+- **Backup**: dump solo de Immich, `immich-20261222-184323.sql.gz` (769 MB), con el gzip verificado.
+- **Migración**: 13 migraciones y conversión a `halfvec` sin errores ni reinicios; pod listo en unos 95 s. Mismos conteos de fotos, búsqueda y caras.
+- **Bloqueo del sync**: Argo usa Server-Side Apply y no pudo pasar a `Recreate` (`rollingUpdate: Forbidden`), porque el Deployment vivo conservaba los valores por defecto. Se resolvió con un `kubectl patch` puntual de la estrategia. `kubectl diff` solo lo detecta con `--server-side`.
+- **Exporter**: `immich-exporter` se reinició mientras Immich estaba parado y se recuperó solo.
+- **Métricas**: se recogen sin `IMMICH_HOST`.
+- **Pruebas de uso**: confirmadas por el usuario. Sin errores nuevos en los logs en los primeros minutos.
+- **Aparte, anterior a la v4**: unos 80 errores diarios, sobre todo miniaturas; en varios falta el original en disco. Pendiente de investigar.
