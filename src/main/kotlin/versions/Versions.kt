@@ -18,6 +18,7 @@ object Images {
   const val DELUGE = "docker.io/linuxserver/deluge:2.2.0"
   const val DELUGE_EXPORTER = "docker.io/ngosang/deluge-exporter:1.0.2"
   const val ENVSUBST = "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+  const val EXTERNAL_DNS = "registry.k8s.io/external-dns/external-dns:v0.24.0"
   const val FACTURASCRIPTS = "docker.io/facturascripts/facturascripts:2026.85"
   const val GENERIC_DEVICE_PLUGIN =
       "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"

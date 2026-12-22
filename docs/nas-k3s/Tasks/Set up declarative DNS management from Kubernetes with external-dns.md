@@ -1,6 +1,6 @@
 ---
 title: Set up declarative DNS management from Kubernetes with external-dns
-status: To Do
+status: In Progress
 created_date: '2026-03-09 16:50'
 labels:
   - infra
@@ -9,54 +9,118 @@ labels:
 dependencies: []
 references:
   - 'https://github.com/kubernetes-sigs/external-dns'
-  - tanka/lib/system/cloudflare.libsonnet
-  - hosts/shared/services/dnsmasq.nix
-  - hosts/shared/services/cloudflared.nix
-  - tanka/environments/versions.json
+  - 'https://kubernetes-sigs.github.io/external-dns/latest/docs/sources/traefik-proxy/'
+  - src/main/kotlin/namespaces/system/cloudflare/Cloudflare.kt
+  - src/main/kotlin/dsl/traefik/IngressRoute.kt
+  - src/main/kotlin/platform/Traefik.kt
 priority: 2
 ordinal: 55000
 ---
 
 ## Description
 
-Montar gestión declarativa de DNS desde Kubernetes usando external-dns (o similar) para que los registros DNS se creen/actualicen automáticamente a partir de los recursos del clúster (IngressRoutes, Services, etc.), en lugar de gestionarlos manualmente.
+## 📌 TLDR
 
-## Estado actual
+Que declarar `IngressRoute(api, at = PublicHost("pepe"))` cree `pepe.danielramos.me` en Cloudflare, y que quitarlo lo borre. Se hace con external-dns.
 
-- **Dominio:** `danielramos.me` gestionado en Cloudflare
-- **DDNS:** Un CronJob de Cloudflare en el namespace `system` que mantiene `nas.danielramos.me` apuntando a la IP externa
-- **dnsmasq local:** Resuelve `photos.danielramos.me` → `192.168.1.200` (IP del NAS) para tráfico interno
-- **Cloudflared tunnel:** Túnel SSH a `ssh.danielramos.me`
-- **Subdominios actuales:** photos, music, media, cloud, invidious, auth, grafana — todos configurados manualmente en Cloudflare
+## 🎯 Contexto funcional
 
-## Problema
+Hoy cada subdominio se da de alta a mano en Cloudflare y nadie lo borra cuando deja de usarse. Hay 15 publicados con `IngressRoute`: argocd, auth, books, cloud, couchdb, facturas, grafana, gym, invidious, matrix, mcmap, media, music, photos y seerr.
 
-Cada vez que se añade un servicio nuevo hay que crear el registro DNS a mano en Cloudflare y/o en dnsmasq. Con external-dns esto sería automático y declarativo.
+## ⚙️ Contexto técnico
 
-## Opciones
+- **external-dns v0.24.0**, app propia en `system`, con la fuente `traefik-proxy`. Traefik no publica su IP en el estado del `IngressRoute`, así que cada uno necesita la anotación `external-dns.kubernetes.io/target`. La pone el helper de `platform/Traefik.kt`.
+- **Destino:** CNAME a `nas.danielramos.me`, cuya IP sigue manteniendo `cloudflare-ddns`.
+- **Proxy de Cloudflare:** activado por defecto (`--cloudflare-proxied`). `photos` va sin proxy y debe seguir así: hoy ya es un CNAME a `nas` y resuelve a la IP pública directa (comprobado el 2026-12-22), así que conserva el mismo destino.
+- **Propiedad:** external-dns solo modifica o borra registros con un TXT suyo (`cname-<sub>` para un CNAME, `a-<sub>` para un A). Los 15 actuales no lo tienen: los ignora hasta que se adopten.
+- **Permisos:** `list`/`watch` de `ingressroutes`, `ingressroutetcps` e `ingressrouteudps` (`traefik.io`).
+- **Token:** `Zone Read` + `DNS Edit`. El cifrado strict incluye el nombre del Secret, así que el texto cifrado de `cloudflare-ddns` no se puede copiar: hay que volver a sellar el valor.
+- **Fuera de alcance:** el dnsmasq local y los registros sin `IngressRoute` que sí se usan: `nas`, `ssh`, `mc` (Minecraft) y `vpn` (acceso SSH). No se adoptan ni se borran.
 
-### Opción A: external-dns de kubernetes-sigs (recomendada)
-https://github.com/kubernetes-sigs/external-dns — Proyecto oficial de Kubernetes SIG. Observa recursos de Ingress/Service y sincroniza registros DNS con el proveedor (Cloudflare soportado nativamente).
+## Acceptance Criteria
 
-- **Pros:** Proyecto maduro y estándar, soporte nativo de Cloudflare, compatible con Traefik IngressRoutes (vía CRD source), amplia comunidad
-- **Cons:** Necesita un API token de Cloudflare con permisos de escritura en la zona DNS
+- [ ] #1 Un `IngressRoute` nuevo con `PublicHost` crea su registro sin tocar Cloudflare a mano
+- [ ] #2 Al quitarlo, se borran el registro y su TXT
+- [ ] #3 Los 15 subdominios actuales quedan adoptados, sin corte y con el mismo proxy que tenían
+- [ ] #4 `nas`, `ssh`, `mc` y `vpn` siguen intactos
 
-### Opción B: Cloudflare Operator
-https://github.com/adyanth/cloudflare-operator — Operator de Kubernetes específico para Cloudflare. Gestiona registros DNS y túneles Cloudflare como CRDs.
+## Implementation Plan
 
-- **Pros:** Integración más profunda con Cloudflare (túneles + DNS), CRDs nativos
-- **Cons:** Proyecto más pequeño, menos mantenido, acoplado a Cloudflare
+Una fase cada vez: implementar, desplegar, verificar y solo entonces pasar a la siguiente.
 
-### Opción C: external-dns + dnsmasq local
-Usar external-dns para Cloudflare (registros públicos) y además generar la config de dnsmasq desde los mismos recursos para resolución interna (split DNS).
+### Fase 0 — Token e inventario (sin despliegue, solo lectura)
 
-- **Pros:** Resuelve tanto DNS externo como interno de forma declarativa
-- **Cons:** Más complejidad, habría que montar un mecanismo para sincronizar dnsmasq
+1. Leer la zona con el token de `cloudflare-ddns`, sin imprimirlo, y guardar el inventario fuera del repo. Todo en una sola ejecución, para que el `trap` borre siempre el fichero del token. Guardar como script y lanzarlo con `bash`:
+   ```bash
+   set -euo pipefail; umask 077
+   H=$(mktemp); trap 'rm -f "$H"' EXIT
+   { printf 'Authorization: Bearer '; kubectl -n system get secret cloudflare-ddns-sealed-secret -o jsonpath='{.data.CLOUDFLARE_API_TOKEN}' | base64 -d; } > "$H"
+   API=https://api.cloudflare.com/client/v4
+   ZONE=$(curl -s -m 15 -H @"$H" "$API/zones?name=danielramos.me" | jq -r '.result[0].id // empty')
+   [ -n "$ZONE" ] || { echo "El token no ve la zona"; exit 1; }
+   curl -s -m 15 -H @"$H" "$API/zones/$ZONE/dns_records?per_page=500" > ~/dns-danielramos-backup.json
+   jq -r '.result[] | [.type,.name,.content,.proxied] | @tsv' ~/dns-danielramos-backup.json
+   ```
+2. Confirmar en la salida que `photos` es un CNAME a `nas` sin proxy.
+3. **Checkpoint:** se listan los 15 y se sabe el tipo (A, AAAA o CNAME), el destino y el proxy de cada uno. Si la API da error o no ve la zona, crear un token nuevo en Cloudflare con `Zone Read` + `DNS Edit`, solo para esta zona.
 
-## Consideraciones
+### Fase 1 — external-dns con un dominio de prueba
 
-- El CronJob actual de Cloudflare DDNS podría reemplazarse o complementarse con external-dns
-- Hay que decidir si se quiere `txt` registry (external-dns marca los registros que gestiona para no borrar los manuales)
-- El token de Cloudflare ya existe en los secrets cifrados (`secrets.json.age`) — habría que verificar si tiene permisos de escritura DNS
-- Desplegar via Tanka en el namespace `system`
-- Añadir la versión a `versions.json`
+1. `Versions.kt`: `EXTERNAL_DNS = "registry.k8s.io/external-dns/external-dns:v0.24.0"`.
+2. Sellar el token para el nuevo Secret, sin imprimirlo:
+   ```bash
+   kubectl -n system get secret cloudflare-ddns-sealed-secret -o jsonpath='{.data.CLOUDFLARE_API_TOKEN}' | base64 -d | ./scripts/encrypt-secret.sh system external-dns-sealed-secret
+   ```
+   Guardar la salida en `namespaces/system/externaldns/Secrets.kt`, como `CF_API_TOKEN` de `ExternalDnsSecret`.
+3. `dsl/Manifest.kt`: parámetro opcional `annotations` en `CustomResource`, que pasa a `objectMeta`.
+4. `namespaces/system/externaldns/ExternalDns.kt` (`NasApp("external-dns", Namespace.SYSTEM)`), añadida a `Main.kt` junto a `Cloudflare`:
+   - `ClusterAccess { ListWatch("traefik.io", "ingressroutes", "ingressroutetcps", "ingressrouteudps") }`
+   - Args: `--source=traefik-proxy`, `--provider=cloudflare`, `--domain-filter=$DOMAIN`, `--policy=sync`, `--txt-owner-id=nas`, `--cloudflare-proxied`, `--events`
+   - Puerto 7979 y probes a `/healthz`
+   - `RunAs(65532, 65532)`, `NonRoot()`, `Unprivileged()`, `ReadOnlyRootFilesystem()` y estrategia `RECREATE` (la imagen corre como root por defecto; el chart oficial usa estos valores)
+5. En esa misma app, un `CustomResource` temporal: `IngressRoute` `dns-canary`, entrypoint `websecure`, regla ``Host(`dns-canary.danielramos.me`)``, servicio `noop@internal` (`kind: TraefikService`) y la anotación `target` a `nas.danielramos.me`.
+6. `./gradlew spotlessApply`, `./gradlew detekt test` y `scripts/golden-master.sh`: deben salir solo `external-dns` (nueva, aún no existe en `manifests`) y `argocd` (gana su `Application`). El script termina con código 1, es lo esperado.
+7. **Desplegar** con `/deploy`.
+8. **Checkpoint:** los logs en Loki muestran la creación de `dns-canary` y su TXT, y ningún otro cambio (si no aparece `Changing record.`, sospechar de los permisos del token); `https://dns.google/resolve?name=dns-canary.danielramos.me&type=A` devuelve IPs de Cloudflare.
+
+### Fase 2 — Comprobar el borrado
+
+1. Quitar el `CustomResource` `dns-canary`.
+2. **Desplegar** con `/deploy`.
+3. **Checkpoint:** los logs muestran el borrado del CNAME y del TXT, y no se borra nada más.
+
+### Fase 3 — Anotar todos los IngressRoute
+
+1. `platform/Site.kt`: `PublicHost(subdomain, val proxied: Boolean = true)` y una constante compartida para el host `nas`, que también usa `Cloudflare.kt`.
+2. `dsl/traefik/IngressRoute.kt`: parámetro opcional `annotations`.
+3. `platform/Traefik.kt`: el helper añade `external-dns.kubernetes.io/target`, y `external-dns.kubernetes.io/cloudflare-proxied: "false"` si `!at.proxied`.
+4. `Immich.kt`: `PublicHost("photos", proxied = false)`. Contrastar el proxy de los demás con el inventario de la fase 0.
+5. `spotlessApply`, `detekt test` y golden master: solo cambian anotaciones, en los 15 `IngressRoute`.
+6. **Desplegar** con `/deploy`.
+7. **Checkpoint:** external-dns no crea, cambia ni borra nada, porque los 15 registros aún no son suyos. Las webs siguen respondiendo.
+
+### Fase 4 — Adoptar los registros existentes (escribe en Cloudflare, sin despliegue)
+
+1. Reutilizar el script de la fase 0 hasta la comprobación de `ZONE` y añadirle lo siguiente. Cada tanda es una ejecución completa, que crea y borra su propio fichero de token. Empezar solo por `mcmap`, con el tipo del inventario en minúsculas como prefijo:
+   ```bash
+   adopt() { # tipo subdominio
+     jq -n --arg n "$1-$2.danielramos.me" '{type:"TXT",ttl:1,name:$n,content:"\"heritage=external-dns,external-dns/owner=nas\""}' |
+       curl -s -m 15 -H @"$H" -H 'Content-Type: application/json' -d @- "$API/zones/$ZONE/dns_records" | jq '.success,.errors'
+   }
+   adopt cname mcmap
+   ```
+2. **Checkpoint:** a los 2 minutos, `mcmap` responde igual y los logs no muestran errores. Un registro A pasará a CNAME (borrado y alta en un mismo lote): comprobarlo con uno de ese tipo antes de seguir.
+3. Adoptar los otros 14, con `photos` y `auth` al final. No adoptar `nas`, `ssh`, `mc` ni `vpn`. Si un nombre tiene A y AAAA, adoptar los dos seguidos en la misma tanda: con uno solo, external-dns lo borraría sin crear el CNAME.
+4. **Checkpoint:** repetir el inventario guardándolo en `~/dns-danielramos-after.json` (sin sobrescribir la copia) y compararlos: mismos nombres y proxy, más los TXT; `nas`, `ssh`, `mc` y `vpn` idénticos. Los comentarios que tuvieran los registros adoptados se pierden; quedan en la copia.
+
+**Marcha atrás:** `replicas = 0` en `external-dns` por git detiene los cambios; los registros se restauran desde la copia.
+
+### Fase 5 — Cierre
+
+1. Revisar los registros que queden sin `IngressRoute`, salvo `nas`, `ssh`, `mc` y `vpn`, y decidir con el usuario si se borran.
+2. Rellenar las notas y pedir el OK para pasar a `Done`.
+
+## Implementation Notes
+
+- **Fase 0 (2026-12-22):** el token de `cloudflare-ddns` lee la zona. Los 15 subdominios son CNAME a `nas`, con proxy salvo `photos`: no hay ninguna conversión de A a CNAME y todos se adoptan con `adopt cname <sub>`.
+- **Candidatos a borrar en la fase 5:** `git` y `webdav` apuntan a `nas` pero no tienen `IngressRoute`. Los demás registros sin `IngressRoute` (raíz, `www`, `agenthorse` y los de correo) no apuntan al NAS y no se tocan.

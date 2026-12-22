@@ -40,6 +40,7 @@ import namespaces.monitoring.victoriametrics.VictoriaMetrics
 import namespaces.system.argocd.ArgoCd
 import namespaces.system.cloudflare.Cloudflare
 import namespaces.system.crowdsec.Crowdsec
+import namespaces.system.externaldns.ExternalDns
 import namespaces.system.genericdeviceplugin.GenericDevicePlugin
 import namespaces.system.gluetun.Gluetun
 import namespaces.system.reloader.Reloader
@@ -54,6 +55,7 @@ fun main() =
         SealedSecrets,
         Reloader,
         Cloudflare,
+        ExternalDns,
         GenericDevicePlugin,
         // Databases.
         Postgres,
