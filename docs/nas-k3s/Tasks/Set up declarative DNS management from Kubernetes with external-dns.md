@@ -1,6 +1,6 @@
 ---
 title: Set up declarative DNS management from Kubernetes with external-dns
-status: In Progress
+status: Done
 created_date: '2026-03-09 16:50'
 labels:
   - infra
@@ -39,10 +39,10 @@ Hoy cada subdominio se da de alta a mano en Cloudflare y nadie lo borra cuando d
 
 ## Acceptance Criteria
 
-- [ ] #1 Un `IngressRoute` nuevo con `PublicHost` crea su registro sin tocar Cloudflare a mano
-- [ ] #2 Al quitarlo, se borran el registro y su TXT
-- [ ] #3 Los 15 subdominios actuales quedan adoptados, sin corte y con el mismo proxy que tenían
-- [ ] #4 `nas`, `ssh`, `mc` y `vpn` siguen intactos
+- [x] #1 Un `IngressRoute` nuevo con `PublicHost` crea su registro sin tocar Cloudflare a mano
+- [x] #2 Al quitarlo, se borran el registro y su TXT
+- [x] #3 Los 15 subdominios actuales quedan adoptados, sin corte y con el mismo proxy que tenían
+- [x] #4 `nas`, `ssh`, `mc` y `vpn` siguen intactos
 
 ## Implementation Plan
 
@@ -124,3 +124,8 @@ Una fase cada vez: implementar, desplegar, verificar y solo entonces pasar a la 
 
 - **Fase 0 (2026-12-22):** el token de `cloudflare-ddns` lee la zona. Los 15 subdominios son CNAME a `nas`, con proxy salvo `photos`: no hay ninguna conversión de A a CNAME y todos se adoptan con `adopt cname <sub>`.
 - **Candidatos a borrar en la fase 5:** `git` y `webdav` apuntan a `nas` pero no tienen `IngressRoute`. Los demás registros sin `IngressRoute` (raíz, `www`, `agenthorse` y los de correo) no apuntan al NAS y no se tocan.
+- **Fases 1 y 2 (#559, #560):** `dns-canary` se creó al desplegar y se borró al quitar su `IngressRoute`, con su TXT. El resto de la zona no cambió.
+- **Fase 3 (#561):** el helper `IngressRoute` anota los 15 subdominios. Sin cambios en Cloudflare.
+- **Fase 4 (2026-12-22):** adoptados los 15 con un TXT `cname-<sub>` cada uno. Son la única diferencia con la copia de la zona, y las webs responden igual.
+- **Token:** se mantiene el de `cloudflare-ddns` («NAS DDNS», token de cuenta), limitado a esta zona con `Zone Read`, `DNS Write` y `Zone Settings Read`.
+- **Fase 5 (2026-12-22):** borrados `git` y `webdav`, que apuntaban a `nas` sin `IngressRoute` y daban 404.
