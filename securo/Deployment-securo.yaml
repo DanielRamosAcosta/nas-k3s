@@ -1,0 +1,50 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "securo"
+  name: "securo"
+  namespace: "business"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "securo"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "securo"
+    spec:
+      containers:
+        - env:
+            - name: "BACKEND_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "BACKEND_URL"
+                  name: "securo-config-env"
+          image: "ghcr.io/securo-finance/securo-frontend:0.28.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "securo"
+          ports:
+            - containerPort: 8080
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+      enableServiceLinks: false

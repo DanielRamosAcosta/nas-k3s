@@ -1,0 +1,243 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "securo"
+  name: "securo-backend"
+  namespace: "business"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "securo-backend"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "securo-backend"
+    spec:
+      containers:
+        - env:
+            - name: "DEFAULT_CURRENCY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DEFAULT_CURRENCY"
+                  name: "securo-backend-config-env"
+            - name: "FRONTEND_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "FRONTEND_URL"
+                  name: "securo-backend-config-env"
+            - name: "LOCAL_AUTH_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LOCAL_AUTH_ENABLED"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_ADMIN_ROLES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_ADMIN_ROLES"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_CLIENT_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_CLIENT_ID"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_DISCOVERY_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_DISCOVERY_URL"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_ENABLED"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_PROVIDER_NAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_PROVIDER_NAME"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_SCOPES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_SCOPES"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_SYNC_ROLES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_SYNC_ROLES"
+                  name: "securo-backend-config-env"
+            - name: "REDIS_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_URL"
+                  name: "securo-backend-config-env"
+            - name: "TRUSTED_PROXY_HOPS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "TRUSTED_PROXY_HOPS"
+                  name: "securo-backend-config-env"
+            - name: "TRUSTED_PROXY_NETWORKS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "TRUSTED_PROXY_NETWORKS"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "OIDC_CLIENT_SECRET"
+                  name: "securo-sealed-secret"
+            - name: "SECRET_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "SECRET_KEY"
+                  name: "securo-sealed-secret"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "securo-shared-sealed-secret"
+            - name: "DATABASE_URL"
+              value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/securo-finance/securo-backend:0.28.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 8000
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "securo-backend"
+          ports:
+            - containerPort: 8000
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/api/health"
+              port: 8000
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: "/api/health"
+              port: 8000
+              scheme: "HTTP"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/app/data/attachments"
+              name: "attachments"
+            - mountPath: "/app/data/backups"
+              name: "backups"
+      enableServiceLinks: false
+      initContainers:
+        - command:
+            - "alembic"
+            - "upgrade"
+            - "head"
+          env:
+            - name: "DEFAULT_CURRENCY"
+              valueFrom:
+                configMapKeyRef:
+                  key: "DEFAULT_CURRENCY"
+                  name: "securo-backend-config-env"
+            - name: "FRONTEND_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "FRONTEND_URL"
+                  name: "securo-backend-config-env"
+            - name: "LOCAL_AUTH_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LOCAL_AUTH_ENABLED"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_ADMIN_ROLES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_ADMIN_ROLES"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_CLIENT_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_CLIENT_ID"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_DISCOVERY_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_DISCOVERY_URL"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_ENABLED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_ENABLED"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_PROVIDER_NAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_PROVIDER_NAME"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_SCOPES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_SCOPES"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_SYNC_ROLES"
+              valueFrom:
+                configMapKeyRef:
+                  key: "OIDC_SYNC_ROLES"
+                  name: "securo-backend-config-env"
+            - name: "REDIS_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_URL"
+                  name: "securo-backend-config-env"
+            - name: "TRUSTED_PROXY_HOPS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "TRUSTED_PROXY_HOPS"
+                  name: "securo-backend-config-env"
+            - name: "TRUSTED_PROXY_NETWORKS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "TRUSTED_PROXY_NETWORKS"
+                  name: "securo-backend-config-env"
+            - name: "OIDC_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "OIDC_CLIENT_SECRET"
+                  name: "securo-sealed-secret"
+            - name: "SECRET_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "SECRET_KEY"
+                  name: "securo-sealed-secret"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "securo-shared-sealed-secret"
+            - name: "DATABASE_URL"
+              value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "ghcr.io/securo-finance/securo-backend:0.28.0"
+          name: "migrate"
+      volumes:
+        - hostPath:
+            path: "/data/securo/attachments"
+            type: "DirectoryOrCreate"
+          name: "attachments"
+        - hostPath:
+            path: "/data/securo/backups"
+            type: "DirectoryOrCreate"
+          name: "backups"

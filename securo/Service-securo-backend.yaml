@@ -1,0 +1,15 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    name: "securo-backend"
+    app: "securo"
+  name: "securo-backend"
+  namespace: "business"
+spec:
+  ports:
+    - name: "http"
+      port: 8000
+      targetPort: 8000
+  selector:
+    name: "securo-backend"
