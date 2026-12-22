@@ -27,7 +27,7 @@ object Images {
   const val GRIMMORY = "grimmory/grimmory:v3.6.0"
   const val IMMICH_EXPORTER = "eithan1231/immich-exporter:2025-05-12-commit-241dce4"
   const val IMMICH_MACHINE_LEARNING = "ghcr.io/immich-app/immich-machine-learning:v3.4.3"
-  const val IMMICH_SERVER = "ghcr.io/immich-app/immich-server:v3.4.3"
+  const val IMMICH_SERVER = "ghcr.io/immich-app/immich-server:v4.0.1"
   const val INVIDIOUS = "quay.io/invidious/invidious:2.20261114.0"
   const val INVIDIOUS_COMPANION = "quay.io/invidious/invidious-companion:2026.11.27-2476628"
   const val JDOWNLOADER = "docker.io/jlesage/jdownloader-2:v26.12.1"
