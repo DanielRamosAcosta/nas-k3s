@@ -44,7 +44,7 @@ import versions.Images
 object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
   private const val CONFIG_FILE = "/app/config/immich.json"
 
-  private val host = PublicHost("photos")
+  private val host = PublicHost("photos", proxied = false)
   val api = service(2283)
   // Immich's default machine-learning URL relies on this Service's name and port, so keep both.
   private val machineLearning = service(3003, purpose = "machine-learning")

@@ -4,9 +4,9 @@ import dsl.AppScope
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import platform.Cluster
+import platform.NAS_HOST
 import platform.Namespace
 import platform.NasApp
-import platform.PublicHost
 import platform.Variables
 import versions.Images
 
@@ -16,7 +16,7 @@ object Cloudflare : NasApp("cloudflare", Namespace.SYSTEM) {
     Deployment("ddns") {
       Container(Images.CLOUDFLARE_DDNS) {
         Env {
-          Variables("DOMAINS" to PublicHost("nas").name, "PROXIED" to true)
+          Variables("DOMAINS" to NAS_HOST.name, "PROXIED" to true)
           SealedSecret(CloudflareDdnsSecret.entries)
         }
       }

@@ -36,6 +36,7 @@ fun IngressRoute(
     service: ServiceRef,
     at: String,
     middlewares: List<MiddlewareRef> = emptyList(),
+    annotations: Map<String, String> = emptyMap(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val routes = IngressRouteScope(at, service)
@@ -51,5 +52,6 @@ fun IngressRoute(
           "routes" to listOf(hostRoute) + routes.routes,
           "tls" to mapOf("store" to mapOf("name" to TLS_STORE)),
       ),
+      annotations,
   )
 }

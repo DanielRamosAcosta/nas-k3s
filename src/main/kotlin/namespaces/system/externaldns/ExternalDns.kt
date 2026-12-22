@@ -15,8 +15,8 @@ import platform.StandardProbes
 import versions.Images
 
 /**
- * Creates in Cloudflare the DNS record of every annotated IngressRoute, and deletes it with the
- * IngressRoute. It only touches the records it owns, marked by a TXT record next to them.
+ * Creates in Cloudflare the DNS record of every IngressRoute, and deletes it with the IngressRoute.
+ * It only touches the records it owns, marked by a TXT record next to them.
  */
 object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {

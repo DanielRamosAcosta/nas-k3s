@@ -17,14 +17,22 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
   val key = name.lowercase()
 }
 
-/** Publishes [service] at [at], a host of the NAS domain. */
+/** Publishes [service] at [at], a host of the NAS domain, whose DNS record external-dns creates. */
 context(_: AppScope)
 fun IngressRoute(
     service: ServiceRef,
     at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
-) = IngressRoute(service, at.name, middlewares, extraRoutes = extraRoutes)
+) = IngressRoute(service, at.name, middlewares, at.dnsAnnotations(), extraRoutes)
+
+/**
+ * What external-dns reads: where the record points, and whether to override its proxied default.
+ */
+private fun PublicHost.dnsAnnotations() = buildMap {
+  put("external-dns.kubernetes.io/target", NAS_HOST.name)
+  if (!proxied) put("external-dns.kubernetes.io/cloudflare-proxied", "false")
+}
 
 /**
  * Only lets through requests from [countries]. Calls an external geo API per new IP, cached in
