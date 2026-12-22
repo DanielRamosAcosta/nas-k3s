@@ -1,0 +1,29 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    helm.sh/chart: "crowdsec-2.0.0-rc.1"
+    app.kubernetes.io/name: "crowdsec"
+    app.kubernetes.io/instance: "crowdsec"
+    app.kubernetes.io/component: "lapi"
+    app.kubernetes.io/version: "v1.8.3"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/part-of: "crowdsec"
+    app: "crowdsec"
+  name: "crowdsec-lapi"
+  namespace: "system"
+spec:
+  type: "ClusterIP"
+  selector:
+    app.kubernetes.io/name: "crowdsec"
+    app.kubernetes.io/instance: "crowdsec"
+    app.kubernetes.io/component: "lapi"
+  ports:
+    - name: "lapi"
+      port: 8080
+      targetPort: "lapi"
+      protocol: "TCP"
+    - name: "metrics"
+      port: 6060
+      targetPort: "metrics"
+      protocol: "TCP"

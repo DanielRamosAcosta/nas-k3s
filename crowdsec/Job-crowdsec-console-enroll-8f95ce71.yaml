@@ -1,0 +1,106 @@
+apiVersion: "batch/v1"
+kind: "Job"
+metadata:
+  labels:
+    helm.sh/chart: "crowdsec-2.0.0-rc.1"
+    app.kubernetes.io/name: "crowdsec"
+    app.kubernetes.io/instance: "crowdsec"
+    app.kubernetes.io/component: "console-enroll"
+    app.kubernetes.io/version: "v1.8.3"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/part-of: "crowdsec"
+    app: "crowdsec"
+  name: "crowdsec-console-enroll-8f95ce71"
+  namespace: "system"
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: "crowdsec"
+        app.kubernetes.io/instance: "crowdsec"
+        app.kubernetes.io/component: "console-enroll"
+    spec:
+      restartPolicy: "Never"
+      automountServiceAccountToken: false
+      containers:
+        - name: "enroll"
+          image: "crowdsecurity/crowdsec:v1.8.3"
+          imagePullPolicy: "IfNotPresent"
+          command:
+            - "/bin/bash"
+            - "-c"
+            - |
+              set -euo pipefail
+              if [ -z "${ENROLL_KEY:-}" ]; then
+                echo "No enrollKey in Secret crowdsec-lapi-sealed-secret, nothing to enroll."
+                exit 0
+              fi
+              # Work on a copy of the image config: the root filesystem is read-only.
+              cp /staging/etc/crowdsec/config.yaml /work/config.yaml
+              yq -i '
+                .api.server.online_client.credentials_path = "/etc/crowdsec-capi/online_api_credentials.yaml" |
+                .api.server.profiles_path = "/staging/etc/crowdsec/profiles.yaml" |
+                .api.server.console_path = "/work/console.yaml" |
+                .config_paths.hub_dir = "/staging/etc/crowdsec/hub/" |
+                .config_paths.index_path = "/staging/etc/crowdsec/hub/.index.json"' /work/config.yaml
+              args=()
+              if [ -n "${ENROLL_INSTANCE_NAME:-}" ]; then
+                args+=(--name "${ENROLL_INSTANCE_NAME}")
+              fi
+              while IFS= read -r tag; do
+                if [ -n "${tag}" ]; then
+                  args+=(--tags "${tag}")
+                fi
+              done <<< "${ENROLL_TAGS:-}"
+              cscli -c /work/config.yaml console enroll "${args[@]}" "${ENROLL_KEY}"
+          env:
+            - name: "HOME"
+              value: "/work"
+            - name: "ENROLL_KEY"
+              valueFrom:
+                secretKeyRef:
+                  name: "crowdsec-lapi-sealed-secret"
+                  key: "enrollKey"
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+            runAsGroup: 0
+            runAsNonRoot: false
+            runAsUser: 0
+            seccompProfile:
+              type: "RuntimeDefault"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              cpu: "10m"
+              memory: "64Mi"
+          volumeMounts:
+            - name: "work"
+              mountPath: "/work"
+            - name: "tmp"
+              mountPath: "/tmp"
+            - name: "data"
+              mountPath: "/var/lib/crowdsec/data"
+            - name: "capi-credentials"
+              mountPath: "/etc/crowdsec-capi"
+              readOnly: true
+      volumes:
+        - name: "work"
+          emptyDir: {}
+        - name: "tmp"
+          emptyDir: {}
+        - name: "data"
+          emptyDir: {}
+        - name: "capi-credentials"
+          secret:
+            secretName: "crowdsec-capi-credentials"
+            items:
+              - key: "online_api_credentials.yaml"
+                path: "online_api_credentials.yaml"

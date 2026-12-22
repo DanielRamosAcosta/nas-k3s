@@ -1,0 +1,48 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    helm.sh/chart: "crowdsec-2.0.0-rc.1"
+    app.kubernetes.io/name: "crowdsec"
+    app.kubernetes.io/instance: "crowdsec"
+    app.kubernetes.io/component: "agent"
+    app.kubernetes.io/version: "v1.8.3"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/part-of: "crowdsec"
+    app: "crowdsec"
+  name: "crowdsec-agent"
+  namespace: "system"
+data:
+  config.yaml.local: |
+    api:
+      client:
+        credentials_path: /run/crowdsec/local_api_credentials.yaml
+        unregister_on_exit: true
+  acquis.yaml: |
+    ---
+    labels:
+      type: traefik
+    query: '{namespace="system",pod=~"traefik-.*"}'
+    source: loki
+    url: http://loki.monitoring.svc.cluster.local:3100/
+  file.parsers__s02-enrich__seerr-api-whitelist.yaml: |
+    name: "nas-k3s/seerr-api-whitelist"
+    description: "Seerr's UI fires dozens of parallel API calls per page, which trips http-crawl-non_statics"
+    filter: "evt.Meta.service == 'http' && evt.Meta.log_type == 'http_access-log'"
+    whitelist:
+      reason: "authenticated Seerr API traffic"
+      expression:
+      - "evt.Meta.target_fqdn == 'seerr.danielramos.me' && evt.Meta.http_path startsWith '/api/v1/' && evt.Meta.http_status == '200'"
+  file.scenarios__couchdb-http-auth-bf.yaml: |
+    name: "nas-k3s/couchdb-http-auth-bf"
+    description: "CouchDB basic-auth brute-force: repeated 401 (any verb) from the real client IP"
+    filter: "evt.Meta.log_type == 'http_access-log' && evt.Meta.http_status == '401' && evt.Meta.target_fqdn == 'couchdb.danielramos.me'"
+    groupby: "evt.Meta.source_ip"
+    capacity: 10
+    leakspeed: "5s"
+    blackhole: "5m"
+    labels:
+      service: "couchdb"
+      type: "bruteforce"
+      remediation: true
+    type: "leaky"

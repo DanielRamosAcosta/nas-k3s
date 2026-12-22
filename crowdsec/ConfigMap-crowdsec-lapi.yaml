@@ -1,0 +1,46 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    helm.sh/chart: "crowdsec-2.0.0-rc.1"
+    app.kubernetes.io/name: "crowdsec"
+    app.kubernetes.io/instance: "crowdsec"
+    app.kubernetes.io/component: "lapi"
+    app.kubernetes.io/version: "v1.8.3"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/part-of: "crowdsec"
+    app: "crowdsec"
+  name: "crowdsec-lapi"
+  namespace: "system"
+data:
+  config.yaml.local: |
+    api:
+      client:
+        credentials_path: /run/crowdsec/local_api_credentials.yaml
+      server:
+        auto_registration:
+          allowed_ranges:
+          - 127.0.0.1/32
+          - ::1/128
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+          - fc00::/7
+          enabled: true
+          token: ${REGISTRATION_TOKEN}
+        online_client:
+          credentials_path: /etc/crowdsec-capi/online_api_credentials.yaml
+    db_config:
+      db_name: crowdsec
+      flush:
+        agents_autodelete:
+          cert: 2h
+          login_password: 2h
+        bouncers_autodelete:
+          api_key: 7d
+      host: postgres.databases.svc.cluster.local
+      password: ${DB_PASSWORD}
+      port: 5432
+      sslmode: disable
+      type: postgresql
+      user: crowdsec

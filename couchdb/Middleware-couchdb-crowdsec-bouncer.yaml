@@ -13,7 +13,7 @@ spec:
       crowdsecMode: "stream"
       updateIntervalSeconds: 60
       crowdsecLapiScheme: "http"
-      crowdsecLapiHost: "crowdsec-service.system.svc.cluster.local:8080"
+      crowdsecLapiHost: "crowdsec-lapi.system.svc.cluster.local:8080"
       crowdsecLapiKeyFile: "/etc/crowdsec-bouncer/BOUNCER_KEY"
       forwardedHeadersTrustedIPs:
         - "173.245.48.0/20"
