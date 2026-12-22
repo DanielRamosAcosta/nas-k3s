@@ -1,0 +1,71 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "external-dns"
+  name: "external-dns"
+  namespace: "system"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "external-dns"
+  strategy:
+    type: "Recreate"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "external-dns"
+    spec:
+      containers:
+        - args:
+            - "--source=traefik-proxy"
+            - "--provider=cloudflare"
+            - "--domain-filter=danielramos.me"
+            - "--policy=sync"
+            - "--txt-owner-id=nas"
+            - "--cloudflare-proxied"
+            - "--events"
+          env:
+            - name: "CF_API_TOKEN"
+              valueFrom:
+                secretKeyRef:
+                  key: "CF_API_TOKEN"
+                  name: "external-dns-sealed-secret"
+          image: "registry.k8s.io/external-dns/external-dns:v0.24.0"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 7979
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "external-dns"
+          ports:
+            - containerPort: 7979
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/healthz"
+              port: 7979
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+      enableServiceLinks: false
+      securityContext:
+        runAsGroup: 65532
+        runAsUser: 65532
+      serviceAccountName: "external-dns"
