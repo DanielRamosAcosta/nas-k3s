@@ -82,7 +82,7 @@ data:
         - "__meta_kubernetes_service_name"
         - "__meta_kubernetes_endpoint_port_name"
         action: "keep"
-        regex: "kube-state-metrics;kube-state-metrics-metrics"
+        regex: "kube-state-metrics;metrics"
       - action: "labelmap"
         regex: "__meta_kubernetes_service_label_(.+)"
       - source_labels:
