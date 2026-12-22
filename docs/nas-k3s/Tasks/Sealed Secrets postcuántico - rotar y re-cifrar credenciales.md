@@ -40,7 +40,10 @@ Auditoría del 15-12-2026 (comprobado con handshakes reales):
 | Traefik v3.6 (HTTPS público) | grupo TLS 1.3 `X25519MLKEM768` | ✅ híbrido |
 | API de k3s v1.34 (`:6443`) | grupo TLS 1.3 `X25519MLKEM768` | ✅ híbrido |
 | Certificados (Let's Encrypt, CA de k3s), host key SSH | ECDSA P-256 / Ed25519 | ❌ sin alternativa usable aún; no aplica HNDL |
+| Clave de Securo para la API de Enable Banking (añadida el 22-12-2026) | firma JWT con RSA-4096 | ❌ sin alternativa: Enable Banking pide RSA; solo firma, no aplica HNDL |
 | **Sealed Secrets** | **RSA-4096 OAEP** + AES-256-GCM | ❌ **punto débil** |
+
+**Deuda anotada:** la clave RSA de Enable Banking la introduce Securo en su BD, fuera de git y de Sealed Secrets, así que re-cifrar los `SealedKey` no la cubre. Hay que cambiarla en Enable Banking cuando admita firmas postcuánticas.
 
 Estado upstream (bitnami/sealed-secrets):
 - `docs/developer/crypto.md` reconoce que RSA-OAEP *"is not quantum resistant"* y que sustituirlo es *"the highest priority"*. AES-256-GCM se considera seguro.
@@ -60,6 +63,7 @@ Dónde se toca en el repo:
 - [ ] #3 Todas las credenciales de los `Secrets.kt` rotadas en origen (Postgres/MariaDB, OIDC de Authelia, SMTP, API keys…), no solo re-cifradas
 - [ ] #4 Todos los `SealedKey` re-cifrados con la clave híbrida y desplegados, con los servicios funcionando
 - [ ] #5 La sección de Sealed Secrets de `AGENTS.md` (y `scripts/encrypt-secret.sh` si hace falta) refleja el cifrado híbrido
+- [ ] #6 Comprobado si Enable Banking admite firmas postcuánticas; si las admite, la clave RSA de Securo sustituida
 
 ## Implementation Plan
 

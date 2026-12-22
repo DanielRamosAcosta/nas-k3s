@@ -68,9 +68,9 @@ Pasos:
 ## Acceptance Criteria
 
 - [ ] #1 Existen los usuarios `dani` y `cris`, con contraseñas selladas en git y en claro solo en el gestor de contraseñas.
-- [ ] #2 Cada vault es una entrada de `CouchDbVault` con su lista de miembros y genera la BBDD `vault-<miembros>` (`vault-dani`, `vault-cris`, `vault-dani-cris`), cuyo `_security` fija un Job idempotente.
-- [ ] #3 Añadir un usuario o un vault solo exige una entrada en el enum correspondiente.
-- [ ] #4 Un usuario no puede acceder a un vault del que no es miembro (comprobado con curl: 403).
+- [x] #2 Cada vault es una entrada de `CouchDbVault` con su lista de miembros y genera la BBDD `vault-<miembros>` (`vault-dani`, `vault-cris`, `vault-dani-cris`), cuyo `_security` fija un Job idempotente.
+- [x] #3 Añadir un usuario o un vault solo exige una entrada en el enum correspondiente.
+- [x] #4 Un usuario no puede acceder a un vault del que no es miembro (comprobado con curl: 403).
 - [ ] #5 El vault personal de Dani está migrado a `vault-dani` vía «Rebuild remote» y sincroniza en escritorio y móvil.
 - [ ] #6 Cris tiene configurados su vault personal y el compartido, y sincronizan.
 - [ ] #7 El vault compartido sincroniza entre ambos (con passphrase E2E común si se usa).
