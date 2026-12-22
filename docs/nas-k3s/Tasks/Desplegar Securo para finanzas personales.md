@@ -68,3 +68,6 @@ Revisado sobre la v0.28.0 (2026-12-21). `Wger` sirve de molde: misma combinació
 - Renovate agrupa las dos imágenes y no las fusiona solo.
 - Probado en local con las imágenes 0.28.0 y el Postgres del NAS: migraciones, web, API, worker y beat arrancan; `create-admin` y `register` responden 403.
 
+- Banco: Enable Banking (aplicación Production restringida a las cuentas propias) sincroniza Revolut. Solo trae dos años y no expone los fondos monetarios flexibles; el permiso caduca el 19-06-2027.
+- Historial anterior importado por la API (`POST /api/transactions/import`) desde los CSV de Revolut, cortando por la fecha de inicio para no duplicar lo sincronizado; los saldos cuadran.
+- Los fondos flexibles son una cuenta manual: cada movimiento se enlaza con `POST /api/transactions/{id}/create-counterpart`. Los nuevos no se enlazan solos; pendiente automatizarlo.
