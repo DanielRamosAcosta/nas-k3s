@@ -12,6 +12,7 @@ import dsl.traefik.Middleware
 import dsl.traefik.RateLimit
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
@@ -87,6 +88,8 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     Service(machineLearning, exposing = ml)
 
     val immich = Deployment {
+      // An old server must not keep writing while the new one migrates the database.
+      strategy = DeploymentStrategy.RECREATE
       // Fills the secrets of immich.json in an init container, so they never land in the ConfigMap.
       val rendered = RenderTemplates(config) { Secret(secrets) }
       Container(Images.IMMICH_SERVER) {
@@ -97,10 +100,6 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
               "DB_HOSTNAME" to db.host,
               "DB_USERNAME" to db.username,
               "IMMICH_CONFIG_FILE" to CONFIG_FILE,
-              // Immich 3.x passes its default host '::' to the metrics exporter, which builds the
-              // invalid URL http://:::8081/ and answers 400 to every scrape. Fixed in 4.0: drop
-              // this then.
-              "IMMICH_HOST" to "0.0.0.0",
               "IMMICH_LOG_FORMAT" to "json",
               "IMMICH_TELEMETRY_INCLUDE" to "all",
               "REDIS_HOSTNAME" to Valkey[ValkeyDatabase.IMMICH].host,
@@ -109,9 +108,11 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
         }
         Mounts {
           ColdData("upload") at "/usr/src/app/upload"
+          AppData("cache") at "/cache"
           rendered[config] at CONFIG_FILE
         }
-        ProbesWithStartup(http("/api/server/ping"))
+        // A major version can rewrite and reindex every embedding before it starts to listen.
+        ProbesWithStartup(http("/api/server/ping"), startupTimeout = 30.minutes)
       }
     }
     Service(api, exposing = immich)
