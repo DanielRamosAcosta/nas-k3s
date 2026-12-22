@@ -24,7 +24,13 @@ import versions.Charts
 object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private const val METRICS_PORT = 6060
 
-  private val lapiService = ServiceRef("crowdsec-service", 8080, namespace.value)
+  /**
+   * Created in the cluster when the instance registered with the Central API, not from git. Losing
+   * it means enrolling a new instance in the CrowdSec Console.
+   */
+  private const val CENTRAL_API_CREDENTIALS = "crowdsec-capi-credentials"
+
+  private val lapiService = ServiceRef("crowdsec-lapi", 8080, namespace.value)
   private val bouncerKey = sealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
   val lapi = CrowdsecLapi(lapiService, bouncerKey)
 
@@ -36,34 +42,30 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
     // Without it the chart renders the LAPI secrets with random values on every synth (its lookup
     // of the live Secret cannot reach the cluster), publishing them and restarting the LAPI.
     val lapiSecret = SealedSecret(CrowdsecLapiSecret.entries, purpose = "lapi")
-    val console = SealedSecret(CrowdsecConsoleSecret.entries, purpose = "console")
     val bouncerKey = SealedSecret(bouncerKey)
-    val dbPassword = secretEnv("DB_PASSWORD", SealedSecret(db.password()).single)
+    val dbPassword = SealedSecret(db.password()).single
 
     val values =
         CrowdsecValues(
-            secrets = ChartSecrets(ExternalSecret(lapiSecret.name)),
-            config =
-                ChartConfig(
-                    configYamlLocal =
-                        crowdsecConfig(db, passwordVariable = dbPassword.name).toYaml(),
-                    parsers = Parsers(s02Enrich = whitelists.byFileName { it.fileName }),
-                    scenarios = scenarios.byFileName { it.fileName },
-                ),
+            auth = Auth(existingSecret = lapiSecret.name),
             lapi =
                 Lapi(
-                    podAnnotations = podScrapeAnnotations(METRICS_PORT),
-                    persistentVolume =
-                        LapiPersistentVolumes(data = Toggle(false), config = Toggle(false)),
-                    storeCAPICredentialsInSecret = true,
-                    storeLAPICscliCredentialsInSecret = true,
-                    env =
-                        listOf(
-                            dbPassword,
-                            ChartEnvVar("ENROLL_INSTANCE_NAME", value = "nas-k3s"),
-                            secretEnv("ENROLL_KEY", console.single),
-                            secretEnv("BOUNCER_KEY_traefik", bouncerKey.single),
+                    database =
+                        LapiDatabase(
+                            host = db.host,
+                            port = db.port,
+                            name = db.name,
+                            user = db.username,
+                            sslMode = "disable",
+                            existingSecret = dbPassword.secret.name,
+                            passwordKey = dbPassword.key,
                         ),
+                    onlineAPI = OnlineApi(existingSecret = CENTRAL_API_CREDENTIALS),
+                    // Every new Traefik pod IP registers a new bouncer; without this the old ones
+                    // pile up forever.
+                    config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
+                    env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
+                    podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(
                             requests = Quantities(cpu = "100m", memory = "200Mi"),
@@ -72,8 +74,8 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                 ),
             agent =
                 Agent(
-                    podAnnotations = podScrapeAnnotations(METRICS_PORT),
-                    additionalAcquisition =
+                    hub = Hub(listOf("crowdsecurity/traefik", "crowdsecurity/http-cve")),
+                    acquisition =
                         listOf(
                             Acquisition(
                                 source = "loki",
@@ -82,13 +84,10 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                                 labels = mapOf("type" to "traefik"),
                             )
                         ),
-                    env =
-                        listOf(
-                            ChartEnvVar(
-                                "COLLECTIONS",
-                                value = "crowdsecurity/traefik crowdsecurity/http-cve",
-                            )
-                        ),
+                    files =
+                        whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
+                            scenarios.filesIn("scenarios") { it.fileName },
+                    podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(
                             requests = Quantities(cpu = "100m", memory = "150Mi"),
@@ -99,7 +98,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
 
     HelmChart(Charts.CROWDSEC, values = values.toValues()) {
       // Only the chart's test pods talk to it; the agents' metrics are scraped from their pods.
-      Without("Service", "crowdsec-agent-service")
+      Without("Service", "crowdsec-agent")
       Renders(lapiService)
     }
   }
@@ -109,7 +108,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
 private fun secretEnv(name: String, key: SecretKey) =
     ChartEnvVar(name, valueFrom = ValueFrom(SecretKeyRef(key.secret.name, key.key)))
 
-/** Each definition as its own YAML file, as CrowdSec loads them. */
-private fun <T : Any> List<T>.byFileName(fileName: (T) -> String) = associate {
-  fileName(it) to it.toYaml()
+/** Each definition as its own YAML file in [directory], as CrowdSec loads them. */
+private fun <T : Any> List<T>.filesIn(directory: String, fileName: (T) -> String) = associate {
+  "$directory/${fileName(it)}" to it.toYaml()
 }

@@ -6,62 +6,64 @@ import com.fasterxml.jackson.annotation.JsonProperty
  * The subset of the `crowdsec` chart's values we set; every other one keeps the chart's default.
  * Reference: https://github.com/crowdsecurity/helm-charts/blob/main/charts/crowdsec/values.yaml
  */
-internal data class CrowdsecValues(
-    val secrets: ChartSecrets,
-    val config: ChartConfig,
-    val lapi: Lapi,
-    val agent: Agent,
-)
+internal data class CrowdsecValues(val auth: Auth, val lapi: Lapi, val agent: Agent)
 
-internal data class ChartSecrets(val externalSecret: ExternalSecret)
-
-/** Overrides `lapi.secrets.csLapiSecret` and `lapi.secrets.registrationToken`. */
-internal data class ExternalSecret(val name: String)
-
-internal data class ChartConfig(
-    /** Merged over the main configuration file. */
-    @get:JsonProperty("config.yaml.local") val configYamlLocal: String,
-    val parsers: Parsers,
-    /** Custom scenarios, by file name. */
-    val scenarios: Map<String, String>,
-)
-
-internal data class Parsers(
-    /** Third-stage custom parsers, by file name: they enrich the events (whitelists, GeoIP…). */
-    @get:JsonProperty("s02-enrich") val s02Enrich: Map<String, String>
-)
+/** The Secret with `csLapiSecret` and `registrationToken`. */
+internal data class Auth(val existingSecret: String)
 
 /** The Local API: stores the decisions and serves them to the bouncers. */
 internal data class Lapi(
-    val podAnnotations: Map<String, String>,
-    val persistentVolume: LapiPersistentVolumes,
-    /** Central API credentials in a Secret, so they survive the pod. */
-    val storeCAPICredentialsInSecret: Boolean,
-    /** LAPI cscli credentials in a Secret, so they survive the pod. */
-    val storeLAPICscliCredentialsInSecret: Boolean,
+    val database: LapiDatabase,
+    val onlineAPI: OnlineApi,
+    /** Merged over the `config.yaml.local` the chart generates. */
+    val config: LapiConfig,
     /** Extra environment variables of the crowdsec container. */
     val env: List<ChartEnvVar>,
+    val podAnnotations: Map<String, String>,
     val resources: Resources,
 )
 
-internal data class LapiPersistentVolumes(
-    /** The data folder: bouncer API keys. */
-    val data: Toggle,
-    /** The config folder: API credentials. */
-    val config: Toggle,
+internal data class LapiDatabase(
+    val host: String,
+    val port: Int,
+    val name: String,
+    val user: String,
+    val sslMode: String,
+    val existingSecret: String,
+    val passwordKey: String,
 )
 
-internal data class Toggle(val enabled: Boolean)
+/** The Secret with the Central API credentials, which are the instance's Console identity. */
+internal data class OnlineApi(val existingSecret: String)
+
+/** Reference: https://docs.crowdsec.net/docs/next/configuration/crowdsec_configuration */
+internal data class LapiConfig(@get:JsonProperty("db_config") val dbConfig: DbConfig)
+
+internal data class DbConfig(val flush: Flush)
+
+/** Periodic cleanup of the database. */
+internal data class Flush(
+    @get:JsonProperty("bouncers_autodelete") val bouncersAutodelete: BouncersAutodelete
+)
+
+/** Deletes the bouncers that have not pulled decisions for the given duration. */
+internal data class BouncersAutodelete(@get:JsonProperty("api_key") val apiKey: String)
 
 /** The agents: read the logs and detect attacks, one pod per node. */
 internal data class Agent(
+    val hub: Hub,
+    /**
+     * Log sources. Reference: https://docs.crowdsec.net/docs/next/log_processor/data_sources/intro
+     */
+    val acquisition: List<Acquisition>,
+    /** Extra files, by their path under `/etc/crowdsec`. */
+    val files: Map<String, String>,
     val podAnnotations: Map<String, String>,
-    /** Extra log sources. Reference: https://docs.crowdsec.net/docs/next/data_sources/intro */
-    val additionalAcquisition: List<Acquisition>,
-    /** Extra environment variables of the crowdsec container. */
-    val env: List<ChartEnvVar>,
     val resources: Resources,
 )
+
+/** What the agents install from https://app.crowdsec.net/hub when they start. */
+internal data class Hub(val collections: List<String>)
 
 internal data class Acquisition(
     val source: String,
@@ -70,11 +72,7 @@ internal data class Acquisition(
     val labels: Map<String, String>,
 )
 
-internal data class ChartEnvVar(
-    val name: String,
-    val value: String? = null,
-    val valueFrom: ValueFrom? = null,
-)
+internal data class ChartEnvVar(val name: String, val valueFrom: ValueFrom)
 
 internal data class ValueFrom(val secretKeyRef: SecretKeyRef)
 

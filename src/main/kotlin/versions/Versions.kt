@@ -71,7 +71,7 @@ object Images {
 /** Every Helm chart the NAS renders, one per line for Renovate. */
 object Charts {
   val ARGO_CD = Chart("https://argoproj.github.io/argo-helm", "argo-cd", "10.20.12")
-  val CROWDSEC = Chart("https://crowdsecurity.github.io/helm-charts", "crowdsec", "0.24.3")
+  val CROWDSEC = Chart("https://crowdsecurity.github.io/helm-charts", "crowdsec", "2.0.0-rc.1")
   val RELOADER = Chart("https://stakater.github.io/stakater-charts", "reloader", "2.2.21")
   val SEALED_SECRETS = Chart("https://bitnami.github.io/sealed-secrets", "sealed-secrets", "2.22.0")
   val TRAEFIK = Chart("https://helm.traefik.io/traefik", "traefik", "43.3.1")
