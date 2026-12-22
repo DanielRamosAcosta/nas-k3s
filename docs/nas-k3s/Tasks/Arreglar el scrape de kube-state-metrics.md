@@ -1,6 +1,6 @@
 ---
 title: "Arreglar el scrape de kube-state-metrics"
-status: In Progress
+status: Done
 priority: 1
 labels:
   - monitoring
@@ -29,8 +29,8 @@ Sin estas métricas fallan los 8 paneles de estado de Kubernetes del dashboard M
 
 ## Acceptance Criteria
 
-- [ ] #1 `up{job="kube-state-metrics"} == 1` en VictoriaMetrics
-- [ ] #2 Los paneles de Kubernetes de Main y «Pods activos» de NAS Vanity muestran datos reales
+- [x] #1 `up{job="kube-state-metrics"} == 1` en VictoriaMetrics
+- [x] #2 Los paneles de Kubernetes de Main y «Pods activos» de NAS Vanity muestran datos reales
 - [x] #3 El diff de manifiestos solo afecta a `victoriametrics`
 
 ## Implementation Plan
@@ -41,3 +41,7 @@ Sin estas métricas fallan los 8 paneles de estado de Kubernetes del dashboard M
 
 ## Implementation Notes
 
+- PR #555 (`1a31559`): el regex del job pasa a `kube-state-metrics;metrics`. Solo cambió el ConfigMap de `victoriametrics`; Reloader reinició el pod.
+- Verificado el 22-12-2026: `up == 1`, 69 pods en ejecución, 0 no listos y 0 de 55 deployments incompletos. Los paneles se comprobaron por sus métricas y consultas, no visualmente.
+- Sin datos `kube_*` entre el 14-12-2026 21:17 UTC y el 22-12-2026 00:27 UTC.
+- Pendiente, fuera de alcance: la alerta «Pod Not Ready» no mira los init containers y trata la falta de datos como OK.
