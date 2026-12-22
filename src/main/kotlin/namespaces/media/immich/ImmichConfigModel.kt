@@ -10,6 +10,8 @@ internal data class ImmichConfig(
     val storageTemplate: Toggle,
     /** Username and password login; off so that login goes through OAuth only. */
     val passwordLogin: Toggle,
+    /** Passkey login, on by default; off because it would bypass Authelia. */
+    val passkey: Toggle,
     val oauth: OAuth,
     val notifications: Notifications,
     val server: Server,

@@ -15,6 +15,7 @@ internal fun immichConfig(
         backup = Backup(database = Toggle(enabled = false)),
         storageTemplate = Toggle(enabled = true),
         passwordLogin = Toggle(enabled = false),
+        passkey = Toggle(enabled = false),
         oauth =
             OAuth(
                 enabled = true,
