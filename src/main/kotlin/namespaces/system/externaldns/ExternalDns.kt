@@ -1,7 +1,6 @@
 package namespaces.system.externaldns
 
 import dsl.AppScope
-import dsl.CustomResource
 import dsl.pod.ClusterAccess
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -12,7 +11,6 @@ import platform.DOMAIN
 import platform.Namespace
 import platform.NasApp
 import platform.Port
-import platform.PublicHost
 import platform.StandardProbes
 import versions.Images
 
@@ -46,26 +44,5 @@ object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
         StandardProbes(http("/healthz"))
       }
     }
-
-    // Temporary: proves that a record is created, and deleted once this is gone.
-    CustomResource(
-        "traefik.io/v1alpha1",
-        "IngressRoute",
-        "dns-canary",
-        mapOf(
-            "entryPoints" to listOf("websecure"),
-            "routes" to
-                listOf(
-                    mapOf(
-                        "match" to "Host(`${PublicHost("dns-canary").name}`)",
-                        "kind" to "Rule",
-                        "services" to
-                            listOf(mapOf("name" to "noop@internal", "kind" to "TraefikService")),
-                    )
-                ),
-            "tls" to mapOf("store" to mapOf("name" to "default")),
-        ),
-        annotations = mapOf("external-dns.kubernetes.io/target" to PublicHost("nas").name),
-    )
   }
 }
