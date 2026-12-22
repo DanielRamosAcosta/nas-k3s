@@ -6,7 +6,7 @@ import dsl.pod.PodScope
 
 /**
  * Asks Prometheus (through the prometheus.io annotations of the Service) to scrape [port] of this
- * container.
+ * container, which must also declare it.
  */
 fun ContainerScope.Scrape(port: Int, path: String = "/metrics") {
   check("prometheus.io/port" !in serviceAnnotations) { "Container '$name' scrapes several ports" }
@@ -28,7 +28,10 @@ private fun serviceScrapeAnnotations(port: Int, path: String) =
 fun podScrapeAnnotations(port: Int) =
     mapOf("prometheus.io/scrape" to "true", "prometheus.io/port" to "$port")
 
-/** Asks Prometheus to scrape [port] of each pod directly, for workloads without a Service. */
+/**
+ * Asks Prometheus to scrape [port] of each pod directly, for workloads without a Service. One of
+ * its containers must declare it.
+ */
 fun PodScope.Scrape(port: Int) {
   defaults.podAnnotations += podScrapeAnnotations(port)
 }

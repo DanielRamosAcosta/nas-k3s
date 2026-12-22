@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
 import dsl.pod.http
-import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import namespaces.databases.postgres.Postgres
@@ -13,6 +12,7 @@ import namespaces.databases.postgres.PostgresUser
 import namespaces.system.smtprelay.SmtpRelay
 import platform.Cluster
 import platform.IngressRoute
+import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -58,7 +58,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
       val rendered = RenderTemplates(users) { Secret(userPasswords) }
       Container(Images.AUTHELIA) {
         Port(9091)
-        Scrape(9959)
+        MetricsPort(9959)
         Env {
           SealedSecret(AutheliaSecret.entries + OidcClientCredential.entries)
           "AUTHELIA_STORAGE_POSTGRES_PASSWORD" from dbPassword

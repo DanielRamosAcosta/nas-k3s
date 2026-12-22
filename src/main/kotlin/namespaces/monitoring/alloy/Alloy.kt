@@ -12,6 +12,7 @@ import platform.AppData
 import platform.Cluster
 import platform.Namespace
 import platform.NasApp
+import platform.Port
 import platform.StandardProbes
 import versions.Images
 
@@ -26,6 +27,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
       Scrape(PORT)
       ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
       Container(Images.ALLOY) {
+        Port(PORT)
         Args(
             "run",
             "/etc/alloy/config.alloy",
