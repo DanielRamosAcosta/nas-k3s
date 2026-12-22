@@ -17,6 +17,8 @@ internal data class InvidiousConfig(
     val invidiousCompanion: List<InvidiousCompanion>,
     /** Shared with the companion; must not be the same as [hmacKey]. */
     val invidiousCompanionKey: String,
+    /** Pause between two passes over every subscribed channel, e.g. `1h30m`. */
+    val channelRefreshInterval: String,
     val registrationEnabled: Boolean,
     val admins: List<String>,
     val defaultUserPreferences: UserPreferences,

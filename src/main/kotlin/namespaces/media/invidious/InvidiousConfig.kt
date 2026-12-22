@@ -26,6 +26,9 @@ internal fun invidiousConfig(
         hmacKey = templateVar(InvidiousSecret.HMAC_KEY),
         invidiousCompanion = listOf(InvidiousCompanion(privateUrl = "${companion.url}/companion")),
         invidiousCompanionKey = templateVar(InvidiousSecret.INVIDIOUS_COMPANION_KEY),
+        // Every pass requests the RSS feed of all ~1,300 channels: at the default 30m YouTube stops
+        // serving them for hours every day, apparently because of a daily quota.
+        channelRefreshInterval = "2h",
         registrationEnabled = false,
         admins = listOf("dani"),
         defaultUserPreferences =
