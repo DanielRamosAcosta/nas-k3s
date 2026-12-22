@@ -162,14 +162,18 @@ private fun keepAnnotated(kind: String) =
         regex = "true",
     )
 
-/** Scrapes the port of the [kind]'s `prometheus.io/port` annotation. */
+/**
+ * Keeps, of the targets discovered for each port a pod declares, the one the [kind]'s
+ * `prometheus.io/port` annotation names. An undeclared port is never scraped.
+ */
 private fun annotatedPort(kind: String) =
     Relabel(
         sourceLabels =
-            listOf("__address__", "__meta_kubernetes_${kind}_annotation_prometheus_io_port"),
-        regex = """([^:]+)(?::\d+)?;(\d+)""",
-        replacement = "$1:$2",
-        targetLabel = "__address__",
+            listOf(
+                "__meta_kubernetes_${kind}_annotation_prometheus_io_port",
+                "__meta_kubernetes_pod_container_port_number",
+            ),
+        action = "keep_if_equal",
     )
 
 private fun serviceLabels() =
