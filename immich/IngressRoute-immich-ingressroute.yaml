@@ -1,6 +1,9 @@
 apiVersion: "traefik.io/v1alpha1"
 kind: "IngressRoute"
 metadata:
+  annotations:
+    external-dns.kubernetes.io/target: "nas.danielramos.me"
+    external-dns.kubernetes.io/cloudflare-proxied: "false"
   labels:
     app: "immich"
   name: "immich-ingressroute"
