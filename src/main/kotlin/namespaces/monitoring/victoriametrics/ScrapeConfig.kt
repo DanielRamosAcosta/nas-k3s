@@ -63,7 +63,7 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                                         "__meta_kubernetes_endpoint_port_name",
                                     ),
                                 action = "keep",
-                                regex = "${kubeStateMetrics.name};${kubeStateMetrics.name}-metrics",
+                                regex = "${kubeStateMetrics.name};metrics",
                             ),
                             *serviceLabels(),
                         ),
