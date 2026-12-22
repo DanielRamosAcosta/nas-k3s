@@ -24,7 +24,7 @@ object Images {
       "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
   const val GLUETUN = "ghcr.io/qdm12/gluetun:v3.41.3"
   const val GRAFANA = "docker.io/grafana/grafana-oss:13.0.2"
-  const val GRIMMORY = "grimmory/grimmory:v3.6.0"
+  const val GRIMMORY = "grimmory/grimmory:v3.7.0"
   const val IMMICH_EXPORTER = "eithan1231/immich-exporter:2025-05-12-commit-241dce4"
   const val IMMICH_MACHINE_LEARNING = "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
   const val IMMICH_SERVER = "ghcr.io/immich-app/immich-server:v4.0.1"
