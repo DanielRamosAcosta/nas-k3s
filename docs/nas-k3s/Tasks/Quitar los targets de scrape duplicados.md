@@ -1,6 +1,6 @@
 ---
 title: "Quitar los targets de scrape duplicados"
-status: In Progress
+status: Done
 priority: 3
 labels:
   - monitoring
@@ -30,8 +30,8 @@ No se pierden ni se duplican métricas, pero son unos 32.000 errores al día en 
 
 ## Acceptance Criteria
 
-- [ ] #1 No aparecen más errores «skipping duplicate scrape target» en Loki
-- [ ] #2 Se scrapean los mismos targets que antes, incluidos Authelia y Alloy
+- [x] #1 No aparecen más errores «skipping duplicate scrape target» en Loki
+- [x] #2 Se scrapean los mismos targets que antes, incluidos Authelia y Alloy
 - [x] #3 El diff de manifiestos solo afecta a `victoriametrics`, `authelia` y `alloy`
 
 ## Implementation Plan
@@ -42,3 +42,6 @@ No se pierden ni se duplican métricas, pero son unos 32.000 errores al día en 
 
 ## Implementation Notes
 
+- **Cambio (PR #557)**: `annotatedPort` descarta con `keep_if_equal` los puertos que no coinciden con la anotación `prometheus.io/port`, en lugar de reescribir `__address__`. Por eso el puerto de métricas tiene que estar declarado en el contenedor: se declararon el 9959 de Authelia y el 12345 de Alloy.
+- **Errores**: de 22 por minuto a ninguno en las 8 horas de logs revisadas el 22-12-2026, con un reinicio del NAS incluido.
+- **Targets**: los mismos que antes, 4 en `kubernetes-pods` y 21 en `kubernetes-service-endpoints`, con Authelia y Alloy en `up`. Solo está caído `minecraft-exporter`, que ya lo estaba.
