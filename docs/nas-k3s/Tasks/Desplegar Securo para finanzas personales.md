@@ -1,6 +1,6 @@
 ---
 title: "Desplegar Securo para finanzas personales"
-status: To Do
+status: In Progress
 priority: 2
 labels:
   - feature
@@ -56,5 +56,15 @@ Revisado sobre la v0.28.0 (2026-12-21). `Wger` sirve de molde: misma combinació
 
 ## Implementation Plan
 
+1. App `Securo` con su `PostgresUser`, índice 6 de Valkey y cliente OIDC. Desplegar con `/deploy`.
+2. Primer login con Authelia y comprobar que el usuario es administrador.
+3. Confirmar si la app Android admite OIDC. Solo si no, poner una contraseña y activar `LOCAL_AUTH_ENABLED`.
+4. Cerrar el registro, probar una importación y revisar la cobertura de Enable Banking.
+5. Decidir la copia de `/data/securo`.
+
 ## Implementation Notes
+
+- Se arranca con `LOCAL_AUTH_ENABLED=false`, al contrario de lo previsto: con el login local activo y sin usuarios, `/api/setup/create-admin` es público y hace administrador al primero que lo llame. No activarlo antes del primer login con Authelia.
+- Renovate agrupa las dos imágenes y no las fusiona solo.
+- Probado en local con las imágenes 0.28.0 y el Postgres del NAS: migraciones, web, API, worker y beat arrancan; `create-admin` y `register` responden 403.
 

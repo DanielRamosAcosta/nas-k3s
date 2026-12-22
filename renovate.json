@@ -68,6 +68,15 @@
       "groupName": "immich"
     },
     {
+      "description": "Securo: both images at once, by hand after a database backup (young project)",
+      "matchPackageNames": [
+        "ghcr.io/securo-finance/securo-backend",
+        "ghcr.io/securo-finance/securo-frontend"
+      ],
+      "groupName": "securo",
+      "automerge": false
+    },
+    {
       "description": "Hotio images versioning",
       "matchPackageNames": [
         "ghcr.io/hotio/sonarr",

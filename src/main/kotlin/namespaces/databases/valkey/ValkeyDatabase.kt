@@ -11,6 +11,7 @@ enum class ValkeyDatabase(val index: Int) {
   WGER_CELERY_BROKER(3),
   WGER_CELERY_BACKEND(4),
   NORZNAB(5),
+  SECURO(6),
 }
 
 /** What an app needs to use its own Valkey database. */
