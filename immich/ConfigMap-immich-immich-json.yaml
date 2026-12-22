@@ -19,6 +19,9 @@ data:
       "passwordLogin" : {
         "enabled" : false
       },
+      "passkey" : {
+        "enabled" : false
+      },
       "oauth" : {
         "enabled" : true,
         "buttonText" : "Iniciar Sesión",

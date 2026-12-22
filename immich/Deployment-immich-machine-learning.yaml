@@ -20,7 +20,7 @@ spec:
         name: "immich-machine-learning"
     spec:
       containers:
-        - image: "ghcr.io/immich-app/immich-machine-learning:v3.4.3"
+        - image: "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
           livenessProbe:
             failureThreshold: 3
             httpGet:
