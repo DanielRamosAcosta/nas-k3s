@@ -38,7 +38,7 @@ object Images {
   const val LOKI = "docker.io/grafana/loki:3.7.11"
   const val MARIADB = "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
   const val MARIADB_EXPORTER = "quay.io/prometheus/mysqld-exporter:v0.21.0"
-  const val MAUTRIX_WHATSAPP = "dock.mau.dev/mautrix/whatsapp:v0.2611.0"
+  const val MAUTRIX_WHATSAPP = "dock.mau.dev/mautrix/whatsapp:v0.2612.0"
   const val MINECRAFT = "docker.io/itzg/minecraft-server:java25"
   const val MINECRAFT_BACKUP = "docker.io/itzg/mc-backup:2026.12.3"
   const val MINECRAFT_EXPORTER = "docker.io/itzg/mc-monitor:1.22.0"
