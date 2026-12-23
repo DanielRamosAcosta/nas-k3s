@@ -31,7 +31,7 @@ spec:
                   name: "jdownloader-config-env"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "docker.io/jlesage/jdownloader-2:v26.12.1"
+          image: "docker.io/jlesage/jdownloader-2:v26.12.2"
           livenessProbe:
             failureThreshold: 3
             httpGet:
