@@ -1,6 +1,6 @@
 ---
 title: "Deluge - usar libtorrent v1 por el bug de los torrents híbridos"
-status: In Progress
+status: Done
 priority: 1
 labels:
   - arr
@@ -29,14 +29,21 @@ Reproducido con libtorrent 2.0.11 en sesiones aparte: el hash cambia con un torr
 
 Imagen: `linuxserver/deluge:2.2.0` → `2.2.0-libtorrentv1`. Se puede volver a la normal cuando se cierre el issue de Deluge.
 
-Copia previa de `/config`: `/data/deluge/pre-libtorrentv1-20261222.tgz`.
+Antes del cambio se hizo una copia de `/config`, ya borrada (ver Implementation Notes).
 
 ## Acceptance Criteria
 
-- [ ] #1 Deluge corre con libtorrent 1.2
-- [ ] #2 Los 355 torrents que ya estaban siguen cargados y sin errores
-- [ ] #3 Un magnet híbrido termina y queda marcado como completado
+- [x] #1 Deluge corre con libtorrent 1.2
+- [x] #2 Los 355 torrents que ya estaban siguen cargados y sin errores
+- [x] #3 Un magnet híbrido termina y queda marcado como completado
 
 ## Implementation Plan
 
 ## Implementation Notes
+
+- Desplegado el 22-12-2026 en la PR #573. Solo cambia la imagen de Deluge, que pasa a libtorrent 1.2.20.
+- Los torrents que ya estaban cargaron sin recomprobación masiva. Al día siguiente Deluge llevaba 12 h sin reinicios ni errores, con 358 torrents y ninguno con tamaño 0.
+- El magnet híbrido que se había atascado recibió los metadatos, se verificó y quedó completado al reanudarlo. Sus datos ya estaban en disco: no se ha probado una descarga híbrida desde cero.
+- La película se importó a mano en Radarr. Desde entonces Radarr y Sonarr han importado solos otras descargas.
+- La copia previa de `/config` se borró el 23-12-2026, tras comprobar que todo seguía bien.
+- Durante el despliegue coincidieron unos instantes el pod viejo y el nuevo sobre el mismo `/config`, sin daños visibles. Pasar el Deployment a `Recreate` lo evitaría; queda fuera de esta tarea.
