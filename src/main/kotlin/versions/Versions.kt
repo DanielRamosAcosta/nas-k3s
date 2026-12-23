@@ -43,7 +43,7 @@ object Images {
   const val MINECRAFT_BACKUP = "docker.io/itzg/mc-backup:2026.12.3"
   const val MINECRAFT_EXPORTER = "docker.io/itzg/mc-monitor:1.22.0"
   const val MINECRAFT_ROUTER = "docker.io/itzg/mc-router:1.57.4"
-  const val NAVIDROME = "docker.io/deluan/navidrome:0.65.0"
+  const val NAVIDROME = "docker.io/deluan/navidrome:0.66.0"
   const val NGINX = "docker.io/nginx:1.31.11-alpine"
   const val NODE_EXPORTER = "quay.io/prometheus/node-exporter:v1.13.1"
   const val NORZNAB = "ghcr.io/danielramosacosta/norznab:main-26acf44"
