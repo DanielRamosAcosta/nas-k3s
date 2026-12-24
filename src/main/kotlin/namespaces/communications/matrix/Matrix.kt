@@ -8,6 +8,7 @@ import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
@@ -72,6 +73,8 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
     val synapseDeployment =
         Deployment("synapse") {
+          // Two main processes must not share a database.
+          strategy = DeploymentStrategy.RECREATE
           val rendered = RenderTemplates(registration) { Secret(tokens) }
           Container(Images.SYNAPSE) {
             Port(8008)
@@ -128,6 +131,8 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
     val bridgeDeployment =
         Deployment("mautrix-whatsapp") {
+          // Two bridges would share the same WhatsApp session.
+          strategy = DeploymentStrategy.RECREATE
           // The entrypoint, which this bypasses, would su-exec to the image's uid 1337.
           RunAs(user = 1337, group = 1337)
           FsGroup(1337)

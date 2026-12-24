@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.UsesSso
@@ -42,6 +43,8 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jellyfin = Deployment {
+      // An old server must not keep writing while the new one migrates the SQLite database.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.JELLYFIN) {
         Port(8096)
         Env { Variables("JELLYFIN_PublishedServerUrl" to host.url) }

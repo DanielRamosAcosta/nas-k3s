@@ -7,6 +7,7 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
@@ -39,6 +40,8 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {
+      // Two instances would share the SQLite databases and the Soulseek login.
+      strategy = DeploymentStrategy.RECREATE
       RunAs(user = MediaOwner.UID, group = MediaOwner.GID)
       Container(Images.SLSKD) {
         Port(5030)

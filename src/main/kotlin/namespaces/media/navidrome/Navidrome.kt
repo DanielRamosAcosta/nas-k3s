@@ -6,6 +6,7 @@ import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
@@ -24,6 +25,8 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val navidrome = Deployment {
+      // An old server must not keep writing while the new one migrates the SQLite database.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.NAVIDROME) {
         Port(4533)
         Scrape(4533)
