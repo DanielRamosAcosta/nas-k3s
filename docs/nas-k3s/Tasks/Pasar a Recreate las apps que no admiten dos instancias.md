@@ -1,6 +1,6 @@
 ---
 title: "Pasar a Recreate las apps que no admiten dos instancias"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - infra
@@ -37,10 +37,14 @@ Se quedan en `RollingUpdate`: Traefik, Authelia, Grafana y los exporters (intere
 
 ## Acceptance Criteria
 
-- [ ] #1 Los nueve Deployments usan `Recreate` en el clúster
-- [ ] #2 Las ocho apps están `Synced` y `Healthy` en Argo CD
+- [x] #1 Los nueve Deployments usan `Recreate` en el clúster
+- [x] #2 Las ocho apps están `Synced` y `Healthy` en Argo CD
 
 ## Implementation Plan
 
 ## Implementation Notes
 
+- Desplegado el 24-12-2026 en la PR #577. En los manifiestos solo cambia la estrategia.
+- Argo CD rechazó los nueve cambios y se aplicó a cada Deployment el patch puntual: `kubectl patch deployment <nombre> -n <namespace> --type=merge -p '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'`. Después sincronizó solo.
+- Ningún pod se reinició con el cambio: el relevo sin solape se verá en la próxima actualización de cada app.
+- Se descartó un valor por defecto para todas las apps: hoy tendría demasiadas excepciones.
