@@ -6,6 +6,7 @@ import dsl.config.toYaml
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
@@ -27,6 +28,8 @@ object Beets : NasApp("beets", Namespace.MEDIA) {
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
     val beets = Deployment {
+      // Two instances would share the same SQLite library.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.BEETS) {
         Port(8337)
         Env {

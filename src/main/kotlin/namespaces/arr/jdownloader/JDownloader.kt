@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.MediaOwner
@@ -21,6 +22,8 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jdownloader = Deployment {
+      // Two instances would overwrite each other's config files.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.JDOWNLOADER) {
         Port(5800)
         Port("myjd", 3129)

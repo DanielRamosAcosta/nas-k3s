@@ -13,6 +13,7 @@ import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import dsl.workloads.Job
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
@@ -170,6 +171,8 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
+      // Two schedulers would launch every task twice.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.WGER) {
         Command("/start-beat")
         Env(djangoEnv)

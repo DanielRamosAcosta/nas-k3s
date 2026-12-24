@@ -9,6 +9,7 @@ import dsl.pod.PodScope
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.ADMINS_GROUP
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
@@ -107,6 +108,8 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
+      // Two schedulers would launch every task twice.
+      strategy = DeploymentStrategy.RECREATE
       WaitForSchema()
       Container(Images.SECURO_BACKEND) {
         Command("celery", "-A", "app.worker", "beat", "--loglevel=info")
