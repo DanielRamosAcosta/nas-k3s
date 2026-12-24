@@ -10,6 +10,8 @@ spec:
   selector:
     matchLabels:
       name: "securo-celery-beat"
+  strategy:
+    type: "Recreate"
   template:
     metadata:
       annotations:
