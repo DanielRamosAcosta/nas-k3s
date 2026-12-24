@@ -5,6 +5,7 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.Exporter
@@ -25,6 +26,8 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val deluge = Deployment {
+      // Two daemons sharing /config can overwrite each other's torrent list.
+      strategy = DeploymentStrategy.RECREATE
       Container(Images.DELUGE) {
         Port(8112)
         Port("daemon", 58846)
