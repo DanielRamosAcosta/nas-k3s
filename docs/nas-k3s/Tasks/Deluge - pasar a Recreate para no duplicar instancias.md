@@ -1,6 +1,6 @@
 ---
 title: "Deluge - pasar a Recreate para no duplicar instancias"
-status: In Progress
+status: Done
 priority: 2
 labels:
   - arr
@@ -29,11 +29,14 @@ Argo CD puede rechazar el cambio (`spec.strategy.rollingUpdate: Forbidden`); ent
 
 ## Acceptance Criteria
 
-- [ ] #1 El Deployment `deluge` usa `Recreate` en el clúster y Argo CD está sincronizado
-- [ ] #2 Al cambiar de pod, el viejo termina antes de que arranque el nuevo
-- [ ] #3 Los torrents siguen cargados y sin errores
+- [x] #1 El Deployment `deluge` usa `Recreate` en el clúster y Argo CD está sincronizado
+- [x] #2 Al cambiar de pod, el viejo termina antes de que arranque el nuevo
+- [x] #3 Los torrents siguen cargados y sin errores
 
 ## Implementation Plan
 
 ## Implementation Notes
 
+- Desplegado el 24-12-2026 en la PR #576. Argo CD rechazó el cambio y se aplicó el patch puntual al Deployment; después sincronizó solo.
+- El pod no se reinició con el cambio, así que el relevo sin solape (#2) no se ha visto en la práctica. Se da por bueno por decisión de Daniel, porque es el comportamiento documentado de `Recreate`.
+- Las demás apps con el mismo problema se cambiaron en [[Pasar a Recreate las apps que no admiten dos instancias]].
