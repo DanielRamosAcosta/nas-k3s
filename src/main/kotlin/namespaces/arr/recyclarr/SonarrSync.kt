@@ -9,7 +9,7 @@ internal val sonarrSync =
         Sonarr,
         languageId = ReleaseLanguage::sonarrId,
         junkId = JunkFormat::sonarrId,
-        best = { listOf(web(it), bluray(it)) },
+        sources = { web(it) + bluray(it) },
         // Old shows often exist in Spanish only in SD.
-        standardDefinition = listOf(web("480p"), bluray("480p"), Quality("DVD"), Quality("SDTV")),
+        standardDefinition = web("480p") + bluray("480p") + "DVD" + "SDTV",
     )

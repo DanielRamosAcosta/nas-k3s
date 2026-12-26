@@ -16,8 +16,9 @@ import versions.Images
 
 /**
  * Keeps two quality profiles in Radarr and Sonarr: 1080p by default and 4K for hand-picked titles,
- * in Spanish, else Latino, else English. TRaSH's own profiles are not used: in Radarr they force
- * language "Original", which rejects Spanish-only releases. Reference: https://recyclarr.dev
+ * in Spanish, else Latino, else English, whatever the quality: all qualities rank as one, so that
+ * the custom format scores decide. TRaSH's own profiles are not used: in Radarr they force language
+ * "Original", which rejects Spanish-only releases. Reference: https://recyclarr.dev
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
@@ -25,7 +26,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
     val settings = ConfigMap("settings.yml", recyclarrSettings.toYaml())
     val apiKeys = syncedApps.map { it.apiKeyVariable to SealedSecret(it.app.apiKey) }
     val formats = syncedApps.flatMap { app ->
-      app.languageFormats.values.map { format ->
+      app.formats.map { format ->
         ConfigMap("${format.trashId}.json", format.toJson()) to app.formatsDir
       }
     }

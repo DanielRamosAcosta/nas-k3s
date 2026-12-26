@@ -1,15 +1,25 @@
 package namespaces.arr.recyclarr
 
-/** The languages a release may come in, as each app numbers them, the preferred one first. */
+/**
+ * The languages a release may come in, as each app numbers them, the preferred one first. A release
+ * counts only as its best one, and no [ReleaseResolution] makes up for a worse language.
+ */
 internal enum class ReleaseLanguage(
     val displayName: String,
     val radarrId: Int,
     val sonarrId: Int,
     val score: Int,
 ) {
-  SPANISH("Spanish", radarrId = 3, sonarrId = 3, score = 200),
-  SPANISH_LATINO("Spanish (Latino)", radarrId = 37, sonarrId = 34, score = 100),
-  ENGLISH("English", radarrId = 1, sonarrId = 1, score = 50),
+  SPANISH("Spanish", radarrId = 3, sonarrId = 3, score = 2000),
+  SPANISH_LATINO("Spanish (Latino)", radarrId = 37, sonarrId = 34, score = 1000),
+  ENGLISH("English", radarrId = 1, sonarrId = 1, score = 500),
+}
+
+/** What decides between releases in the same language; anything below 720p scores nothing. */
+internal enum class ReleaseResolution(val lines: Int, val score: Int) {
+  UHD(2160, score = 300),
+  FULL_HD(1080, score = 200),
+  HD(720, score = 100),
 }
 
 /** TRaSH custom formats that never make a good release, by their id in each app's guide. */
