@@ -11,7 +11,23 @@ data:
       "trash_id" : "nas-radarr-english",
       "name" : "English",
       "specifications" : [ {
-        "name" : "Language",
+        "name" : "Spanish",
+        "implementation" : "LanguageSpecification",
+        "fields" : {
+          "value" : 3
+        },
+        "negate" : true,
+        "required" : true
+      }, {
+        "name" : "Spanish (Latino)",
+        "implementation" : "LanguageSpecification",
+        "fields" : {
+          "value" : 37
+        },
+        "negate" : true,
+        "required" : true
+      }, {
+        "name" : "English",
         "implementation" : "LanguageSpecification",
         "fields" : {
           "value" : 1

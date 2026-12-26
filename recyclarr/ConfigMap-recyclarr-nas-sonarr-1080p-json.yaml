@@ -1,0 +1,23 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "recyclarr"
+  name: "recyclarr-nas-sonarr-1080p-json"
+  namespace: "arr"
+data:
+  nas-sonarr-1080p.json: |
+    {
+      "trash_id" : "nas-sonarr-1080p",
+      "name" : "1080p",
+      "specifications" : [ {
+        "name" : "1080p",
+        "implementation" : "ResolutionSpecification",
+        "fields" : {
+          "value" : 1080
+        },
+        "negate" : false,
+        "required" : true
+      } ],
+      "includeCustomFormatWhenRenaming" : false
+    }

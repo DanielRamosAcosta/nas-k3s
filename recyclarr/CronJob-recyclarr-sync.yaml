@@ -50,6 +50,15 @@ spec:
                 - mountPath: "/config/custom-formats/radarr/nas-radarr-english.json"
                   name: "recyclarr-nas-radarr-english-json"
                   subPath: "nas-radarr-english.json"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-2160p.json"
+                  name: "recyclarr-nas-radarr-2160p-json"
+                  subPath: "nas-radarr-2160p.json"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-1080p.json"
+                  name: "recyclarr-nas-radarr-1080p-json"
+                  subPath: "nas-radarr-1080p.json"
+                - mountPath: "/config/custom-formats/radarr/nas-radarr-720p.json"
+                  name: "recyclarr-nas-radarr-720p-json"
+                  subPath: "nas-radarr-720p.json"
                 - mountPath: "/config/custom-formats/sonarr/nas-sonarr-spanish.json"
                   name: "recyclarr-nas-sonarr-spanish-json"
                   subPath: "nas-sonarr-spanish.json"
@@ -59,6 +68,15 @@ spec:
                 - mountPath: "/config/custom-formats/sonarr/nas-sonarr-english.json"
                   name: "recyclarr-nas-sonarr-english-json"
                   subPath: "nas-sonarr-english.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-2160p.json"
+                  name: "recyclarr-nas-sonarr-2160p-json"
+                  subPath: "nas-sonarr-2160p.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-1080p.json"
+                  name: "recyclarr-nas-sonarr-1080p-json"
+                  subPath: "nas-sonarr-1080p.json"
+                - mountPath: "/config/custom-formats/sonarr/nas-sonarr-720p.json"
+                  name: "recyclarr-nas-sonarr-720p-json"
+                  subPath: "nas-sonarr-720p.json"
           enableServiceLinks: false
           restartPolicy: "OnFailure"
           volumes:
@@ -80,6 +98,15 @@ spec:
                 name: "recyclarr-nas-radarr-english-json"
               name: "recyclarr-nas-radarr-english-json"
             - configMap:
+                name: "recyclarr-nas-radarr-2160p-json"
+              name: "recyclarr-nas-radarr-2160p-json"
+            - configMap:
+                name: "recyclarr-nas-radarr-1080p-json"
+              name: "recyclarr-nas-radarr-1080p-json"
+            - configMap:
+                name: "recyclarr-nas-radarr-720p-json"
+              name: "recyclarr-nas-radarr-720p-json"
+            - configMap:
                 name: "recyclarr-nas-sonarr-spanish-json"
               name: "recyclarr-nas-sonarr-spanish-json"
             - configMap:
@@ -88,4 +115,13 @@ spec:
             - configMap:
                 name: "recyclarr-nas-sonarr-english-json"
               name: "recyclarr-nas-sonarr-english-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-2160p-json"
+              name: "recyclarr-nas-sonarr-2160p-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-1080p-json"
+              name: "recyclarr-nas-sonarr-1080p-json"
+            - configMap:
+                name: "recyclarr-nas-sonarr-720p-json"
+              name: "recyclarr-nas-sonarr-720p-json"
   schedule: "0 5 * * *"

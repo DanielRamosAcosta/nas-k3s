@@ -11,7 +11,15 @@ data:
       "trash_id" : "nas-radarr-spanish-latino",
       "name" : "Spanish (Latino)",
       "specifications" : [ {
-        "name" : "Language",
+        "name" : "Spanish",
+        "implementation" : "LanguageSpecification",
+        "fields" : {
+          "value" : 3
+        },
+        "negate" : true,
+        "required" : true
+      }, {
+        "name" : "Spanish (Latino)",
         "implementation" : "LanguageSpecification",
         "fields" : {
           "value" : 37

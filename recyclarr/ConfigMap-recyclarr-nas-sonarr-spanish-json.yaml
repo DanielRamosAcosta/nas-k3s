@@ -11,7 +11,7 @@ data:
       "trash_id" : "nas-sonarr-spanish",
       "name" : "Spanish",
       "specifications" : [ {
-        "name" : "Language",
+        "name" : "Spanish",
         "implementation" : "LanguageSpecification",
         "fields" : {
           "value" : 3
