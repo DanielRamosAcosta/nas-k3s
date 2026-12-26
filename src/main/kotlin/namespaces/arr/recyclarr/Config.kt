@@ -20,6 +20,12 @@ internal data class Instance(
     val customFormats: List<CustomFormatScores>,
 ) {
   val deleteOldCustomFormats = true
+  val mediaManagement = MediaManagement()
+}
+
+/** A proper outranks any custom format score, so an English one would replace a Spanish release. */
+internal class MediaManagement {
+  val propersAndRepacks = "do_not_prefer"
 }
 
 internal data class QualityProfile(
@@ -29,6 +35,9 @@ internal data class QualityProfile(
     val minFormatScore: Int,
 ) {
   val resetUnmatchedScores = Toggle(enabled = true)
+
+  /** Unlisted qualities, such as remuxes, rank above the listed ones, which never replace them. */
+  val qualitySort = "bottom"
 }
 
 internal data class Upgrade(
@@ -71,7 +80,7 @@ internal data class Specification(
     val name: String,
     val implementation: String,
     val fields: Map<String, Any>,
+    val negate: Boolean = false,
 ) {
-  val negate = false
   val required = true
 }

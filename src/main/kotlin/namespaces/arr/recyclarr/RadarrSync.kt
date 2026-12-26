@@ -9,7 +9,7 @@ internal val radarrSync =
         Radarr,
         languageId = ReleaseLanguage::radarrId,
         junkId = JunkFormat::radarrId,
-        best = { listOf(bluray(it), web(it)) },
+        sources = { bluray(it) + web(it) },
         // Old films often exist in Spanish only on DVD.
-        standardDefinition = listOf(bluray("576p"), bluray("480p"), web("480p"), Quality("DVD")),
+        standardDefinition = bluray("576p") + bluray("480p") + web("480p") + "DVD" + "SDTV",
     )

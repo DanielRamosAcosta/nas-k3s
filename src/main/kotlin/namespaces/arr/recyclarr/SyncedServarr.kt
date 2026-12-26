@@ -4,43 +4,63 @@ import dsl.config.Verbatim
 import namespaces.arr.MediaServarr
 
 /**
- * A Servarr app as Recyclarr keeps it: a 1080p and a 4K profile, each upgrading until its best
- * quality and reachable only by releases in a [ReleaseLanguage].
+ * A Servarr app as Recyclarr keeps it: a 1080p and a 4K profile, reachable only by releases in a
+ * [ReleaseLanguage] and upgrading first to a better language and then to a better resolution.
  */
 internal class SyncedServarr(
     val app: MediaServarr,
     languageId: (ReleaseLanguage) -> Int,
     junkId: (JunkFormat) -> String?,
-    /** The sources of one resolution, best first. */
-    best: (String) -> List<Quality>,
-    standardDefinition: List<Quality>,
+    /** The qualities a resolution comes in, besides HDTV. */
+    sources: (String) -> List<String>,
+    standardDefinition: List<String>,
 ) {
   val formatsDir = "$CUSTOM_FORMATS_DIR/${app.name}"
   val apiKeyVariable = "${app.name.uppercase()}_API_KEY"
 
-  val languageFormats =
+  private val languageFormats =
       ReleaseLanguage.entries.associateWith { language ->
         CustomFormat(
             "nas-${app.name}-${language.name.lowercase().replace('_', '-')}",
             language.displayName,
+            ReleaseLanguage.entries
+                .filter { it <= language }
+                .map {
+                  Specification(
+                      it.displayName,
+                      "LanguageSpecification",
+                      mapOf("value" to languageId(it)),
+                      negate = it != language,
+                  )
+                },
+        )
+      }
+
+  private val resolutionFormats =
+      ReleaseResolution.entries.associateWith { resolution ->
+        val name = "${resolution.lines}p"
+        CustomFormat(
+            "nas-${app.name}-$name",
+            name,
             listOf(
                 Specification(
-                    "Language",
-                    "LanguageSpecification",
-                    mapOf("value" to languageId(language)),
+                    name,
+                    "ResolutionSpecification",
+                    mapOf("value" to resolution.lines),
                 )
             ),
         )
       }
 
+  val formats = languageFormats.values + resolutionFormats.values
+
+  private val upTo1080p =
+      listOf("1080p", "720p").flatMap { sources(it) + "HDTV-$it" } + standardDefinition
+
   private val profiles =
       listOf(
-          profile(
-              "1080p",
-              listOf("1080p", "720p").flatMap { best(it) + Quality("HDTV-$it") } +
-                  standardDefinition,
-          ),
-          profile("4K", best("2160p") + best("1080p")),
+          profile("1080p", upTo1080p),
+          profile("4K", sources("2160p") + upTo1080p),
       )
 
   private val junkFormats = JunkFormat.entries.mapNotNull(junkId)
@@ -54,29 +74,33 @@ internal class SyncedServarr(
             customFormats =
                 languageFormats.map { (language, format) ->
                   scored(listOf(format.trashId), language.score)
-                } + scored(junkFormats, JUNK_SCORE),
+                } +
+                    resolutionFormats.map { (resolution, format) ->
+                      scored(listOf(format.trashId), resolution.score)
+                    } +
+                    scored(junkFormats, JUNK_SCORE),
         )
 
   private fun scored(trashIds: List<String>, score: Int) =
       CustomFormatScores(trashIds, profiles.map { ProfileScore(it.name, score) })
 
-  private fun profile(name: String, qualities: List<Quality>) =
+  private fun profile(name: String, qualities: List<String>) =
       QualityProfile(
           name,
-          Upgrade(qualities.first().name, UNTIL_SCORE),
-          qualities,
+          Upgrade(ANY_QUALITY, UNTIL_SCORE),
+          listOf(Quality(ANY_QUALITY, qualities)),
           minFormatScore = ReleaseLanguage.entries.minOf { it.score },
       )
 
   companion object {
     const val CONFIG_DIR = "/config"
     private const val CUSTOM_FORMATS_DIR = "$CONFIG_DIR/custom-formats"
+    private const val ANY_QUALITY = "Any"
     private const val JUNK_SCORE = -10000
     private const val UNTIL_SCORE = 10000
 
-    fun web(resolution: String) =
-        Quality("WEB $resolution", listOf("WEBDL-$resolution", "WEBRip-$resolution"))
+    fun web(resolution: String) = listOf("WEBDL-$resolution", "WEBRip-$resolution")
 
-    fun bluray(resolution: String) = Quality("Bluray-$resolution")
+    fun bluray(resolution: String) = listOf("Bluray-$resolution")
   }
 }
