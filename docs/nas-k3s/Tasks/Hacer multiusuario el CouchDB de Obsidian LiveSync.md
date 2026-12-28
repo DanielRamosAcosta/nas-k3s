@@ -12,7 +12,7 @@ created_date: 2026-12-21 12:33
 
 ## 📌 TLDR
 
-Pasar del único usuario `obsidian` con la BBDD `obsidian-vault` a un modelo de usuarios (`dani`, `cris`) y vaults con su lista de miembros: `vault-dani`, `vault-cris` y el compartido `vault-dani-cris`.
+Pasar del único usuario `obsidian` con la BBDD `obsidian-vault` a un modelo de usuarios (`dani`, `cris`) y vaults con su lista de miembros: `vault-dani`, `vault-cris` y el compartido `vault-cris-dani`.
 
 ## 🎯 Contexto funcional
 
@@ -28,7 +28,7 @@ enum class CouchDbUser(sealedPassword) { DANI, CRIS }
 enum class CouchDbVault(vararg members: CouchDbUser) {
   DANI(CouchDbUser.DANI),               // vault-dani
   CRIS(CouchDbUser.CRIS),               // vault-cris
-  SHARED(CouchDbUser.DANI, CouchDbUser.CRIS), // vault-dani-cris
+  SHARED(CouchDbUser.CRIS, CouchDbUser.DANI), // vault-cris-dani
 }
 ```
 
@@ -63,12 +63,12 @@ Pasos:
 1. **Escritorio (dispositivo con el vault completo)**: en los ajustes de LiveSync cambiar la BBDD a `vault-dani`, el usuario a `dani` y su contraseña (desde el gestor de contraseñas) → *Maintenance* → «Rebuild remote». Opcional: Claude puede cambiar solo `couchDB_DBNAME`/`couchDB_USER` (no secretos) con `obsidian eval`; contraseña y rebuild siempre a mano.
 2. **Verificación**: Claude comprueba que `vault-dani` tiene documentos (recuento por curl con el admin desde el clúster, sin leer secretos del plugin).
 3. **Móvil y resto de dispositivos**: generar una *setup URI* o QR con la config nueva (`livesync-copysetupuri` / `livesync-setting-qr`) y aplicarla en cada dispositivo, en lugar de reteclear todo.
-4. **Cris**: lo mismo con su usuario para `vault-cris` (empieza vacío) y `vault-dani-cris`; en el compartido, uno de los dos crea el contenido inicial y el otro se une.
+4. **Cris**: lo mismo con su usuario para `vault-cris` (empieza vacío) y `vault-cris-dani`; en el compartido, uno de los dos crea el contenido inicial y el otro se une.
 
 ## Acceptance Criteria
 
 - [ ] #1 Existen los usuarios `dani` y `cris`, con contraseñas selladas en git y en claro solo en el gestor de contraseñas.
-- [x] #2 Cada vault es una entrada de `CouchDbVault` con su lista de miembros y genera la BBDD `vault-<miembros>` (`vault-dani`, `vault-cris`, `vault-dani-cris`), cuyo `_security` fija un Job idempotente.
+- [x] #2 Cada vault es una entrada de `CouchDbVault` con su lista de miembros y genera la BBDD `vault-<miembros>` (`vault-dani`, `vault-cris`, `vault-cris-dani`), cuyo `_security` fija un Job idempotente.
 - [x] #3 Añadir un usuario o un vault solo exige una entrada en el enum correspondiente.
 - [x] #4 Un usuario no puede acceder a un vault del que no es miembro (comprobado con curl: 403).
 - [ ] #5 El vault personal de Dani está migrado a `vault-dani` vía «Rebuild remote» y sincroniza en escritorio y móvil.
@@ -84,7 +84,7 @@ Pasos:
 2. **Código** — sellar las contraseñas desde los ficheros; separar `CouchDbUser`/`CouchDbVault`; partir el script en un único `provision.sh` con dos pasos opcionales (Job `create-user-<usuario>` con `USER_NAME`, Job `create-vault-<miembros>` con `DB_NAME` + `MEMBERS` como array JSON); quitar `OBSIDIAN` del código ya (los Jobs no borran, así que `obsidian`/`obsidian-vault` siguen vivos en CouchDB y el vault sigue sincronizando mientras se migra). `synth`, `spotless`, `detekt test`, `golden-master.sh` (diff solo en `couchdb`).
 3. **Despliegue** — 👤 revisar el diff → `/deploy` (PR, CI, merge, ArgoCD). Verificar en Loki que los Jobs terminan bien; curl: existen los usuarios y las BBDD, y `cris` recibe 403 en `vault-dani` (#4).
 4. **Vault `knowledge`** — 👤 en escritorio: BBDD `vault-dani`, usuario `dani`, contraseña → «Rebuild remote». Claude verifica el recuento de docs en `vault-dani`. 👤 Resto de dispositivos con setup URI/QR.
-5. **Cris y compartido** — 👤 pasar la contraseña a Cris por un canal seguro; configurar `vault-cris` y `vault-dani-cris`; uno crea el compartido y el otro se une (passphrase E2E común); probar un cambio en ambos sentidos.
+5. **Cris y compartido** — 👤 pasar la contraseña a Cris por un canal seguro; configurar `vault-cris` y `vault-cris-dani`; uno crea el compartido y el otro se une (passphrase E2E común); probar un cambio en ambos sentidos.
 6. **Limpieza** — 👤 confirmar que todo sincroniza → Claude borra `obsidian` y `obsidian-vault` con curl (pidiendo confirmación antes, es irreversible) y los ficheros de `~/.secrets/couchdb/` (tras confirmar que están en el gestor).
 7. **Cierre** — repasar los AC, Implementation Notes, 👤 OK → `status: Done` y commit.
 

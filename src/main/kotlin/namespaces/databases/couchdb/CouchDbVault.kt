@@ -7,7 +7,7 @@ package namespaces.databases.couchdb
 enum class CouchDbVault(vararg val members: CouchDbUser) {
   DANI(CouchDbUser.DANI),
   CRIS(CouchDbUser.CRIS),
-  SHARED(CouchDbUser.DANI, CouchDbUser.CRIS);
+  SHARED(CouchDbUser.CRIS, CouchDbUser.DANI);
 
   val database = "vault-" + members.joinToString("-") { it.role }
 }
