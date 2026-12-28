@@ -52,7 +52,7 @@ object Images {
       "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
   const val POSTGRES_EXPORTER = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1"
   const val PROWLARR = "ghcr.io/hotio/prowlarr:release-3.1.0.5799"
-  const val RADARR = "ghcr.io/hotio/radarr:release-7.0.3.10918"
+  const val RADARR = "ghcr.io/hotio/radarr:release-7.1.2.11103"
   const val RSYNC = "instrumentisto/rsync-ssh:alpine3.23-r3"
   const val RECYCLARR = "ghcr.io/recyclarr/recyclarr:9.2.0"
   const val SCRAPARR = "ghcr.io/thecfu/scraparr:3.2.1"
