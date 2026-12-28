@@ -22,7 +22,7 @@ object Images {
   const val FACTURASCRIPTS = "docker.io/facturascripts/facturascripts:2026.85"
   const val GENERIC_DEVICE_PLUGIN =
       "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
-  const val GLUETUN = "ghcr.io/qdm12/gluetun:v3.41.3"
+  const val GLUETUN = "ghcr.io/qdm12/gluetun:v3.41.4"
   const val GRAFANA = "docker.io/grafana/grafana-oss:13.0.2"
   const val GRIMMORY = "grimmory/grimmory:v3.6.0"
   const val IMMICH_EXPORTER = "eithan1231/immich-exporter:2025-05-12-commit-241dce4"
