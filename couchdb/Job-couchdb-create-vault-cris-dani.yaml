@@ -5,7 +5,7 @@ metadata:
     argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-dani-cris"
+  name: "couchdb-create-vault-cris-dani"
   namespace: "databases"
 spec:
   template:
@@ -28,11 +28,11 @@ spec:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
             - name: "DB_NAME"
-              value: "vault-dani-cris"
+              value: "vault-cris-dani"
             - name: "MEMBERS"
-              value: "[\"dani\",\"cris\"]"
+              value: "[\"cris\",\"dani\"]"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-vault-dani-cris"
+          name: "create-vault-cris-dani"
           volumeMounts:
             - mountPath: "/mnt/scripts/provision.sh"
               name: "couchdb-provision-sh"
