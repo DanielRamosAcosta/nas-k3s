@@ -166,4 +166,4 @@ Desplegado el 2026-12-29 en las PRs #590 a #595 (fases 0 a 4). Dani probó el re
 - **Backup previo:** `/cold-data/postgres/backups/logical/synapse/synapse-20261229-113824.sql.gz`. El pruner lo conserva 7 días.
 - **Vuelta atrás:** una sola PR que revierta #593, #594 y #595. Las sesiones creadas en MAS se perderían. No se ha probado.
 
-**Pendiente:** la fase 5 (limpieza de la configuración antigua) no se ha hecho. Se deja para después de unos días estables, porque lo que retira facilita la vuelta atrás.
+**Fase 5 (limpieza):** hecha aparte, en [[Retirar la configuración OIDC antigua de Synapse]]. La vuelta atrás exige revertir también la #597.
