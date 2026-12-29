@@ -23,7 +23,7 @@ El plan es de ejecución secuencial fase a fase: quien lo ejecute implementa **u
 
 El plan debe leerse como una guía paso a paso de cómo se va a implementar la tarea, con ejemplos de comandos, ficheros a editar, etc.
 
-Cuando tengas el plan, actualiza la tarea con el plan de implementación.
+Cuando tengas el plan, actualiza la tarea con el plan de implementación: `backlog task edit NASKS-N --plan "$(cat <fichero>)"`, con el plan escrito antes en un fichero temporal.
 
 Luego, pásale la tarea a un subagente, y pídele que haga un "dry run" del plan, es decir, que simule la ejecución del plan paso a paso pero sin ejecutar ni tocar ficheros, prediciendo qué saldrá en cada paso. El subagente debe devolver un informe de qué saldría en cada paso, e indicar huecos en el plan, pasos no definidos, contradicciones, desorden de los pasos, etc.
 

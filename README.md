@@ -88,7 +88,7 @@ nas-k3s/
 ├── scripts/
 │   ├── golden-master.sh         # Diff the synthesized manifests against the deployed ones
 │   └── encrypt-secret.sh        # Seal a secret with kubeseal
-├── docs/nas-k3s/                # Obsidian vault: tasks, guides and runbooks
+├── backlog/                     # Backlog.md: tasks, guides and runbooks
 └── .github/workflows/validate.yml
 ```
 
