@@ -3,7 +3,10 @@ id: NASKS-187
 title: Hacer multiusuario el CouchDB de Obsidian LiveSync
 status: In Progress
 assignee: []
-created_date: 2026-12-21 12:33
+created_date: '2026-12-21T12:33:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.977Z'
 labels:
   - couchdb
   - obsidian
@@ -95,3 +98,18 @@ Pasos:
 6. **Limpieza** — 👤 confirmar que todo sincroniza → Claude borra `obsidian` y `obsidian-vault` con curl (pidiendo confirmación antes, es irreversible) y los ficheros de `~/.secrets/couchdb/` (tras confirmar que están en el gestor).
 7. **Cierre** — repasar los AC, Implementation Notes, 👤 OK → `status: Done` y commit.
 <!-- SECTION:PLAN:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:49Z
+
+---
+
+Revisión del 2026-12-29: casi lista. El código ya solo declara los usuarios `dani` y `cris` y los vaults `vault-dani`, `vault-cris` y `vault-cris-dani`.
+
+Falta: confirmar que sincronizan el vault de Dani (escritorio y móvil), el de Cris y el compartido, y que el usuario `obsidian` y la BBDD `obsidian-vault` están borrados dentro de CouchDB.
+
+---
+<!-- COMMENTS:END -->

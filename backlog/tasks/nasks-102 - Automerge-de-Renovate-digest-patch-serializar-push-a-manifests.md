@@ -1,9 +1,13 @@
 ---
 id: NASKS-102
 title: Automerge de Renovate (digest/patch) + serializar push a manifests
-status: In Progress
+status: Done
 assignee: []
-created_date: 2026-10-25 14:10
+created_date: '2026-10-25T14:10:00Z'
+updated_date: '2026-12-29T23:28:48Z'
+field_updated_at:
+  status: '2026-12-29T23:28:48.921Z'
+  content: '2026-12-29T23:28:48.921Z'
 labels:
   - ci
   - infrastructure
@@ -12,6 +16,11 @@ dependencies: []
 references:
   - https://docs.renovatebot.com/configuration-options/#automerge
 priority: medium
+workflow_history:
+  - at: '2026-12-29T23:28:48Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5]}
 ---
 
 ## Description
@@ -40,9 +49,15 @@ Implementación:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Renovate automergea solo bumps de digest y patch (minor/major siguen manuales)
-- [ ] #2 El push a la rama `manifests` queda serializado (concurrency group) — sin carrera al fusionar varias PRs
-- [ ] #3 `main` con branch protection ligera: el check `validate` es requerido
-- [ ] #4 `allow_auto_merge` activado en el repo
-- [ ] #5 Verificado: una PR de Renovate digest/patch se fusiona sola tras pasar CI
+- [x] #1 Renovate automergea solo bumps de digest y patch (minor/major siguen manuales)
+- [x] #2 El push a la rama `manifests` queda serializado (concurrency group) — sin carrera al fusionar varias PRs
+- [x] #3 `main` con branch protection ligera: el check `validate` es requerido
+- [x] #4 `allow_auto_merge` activado en el repo
+- [x] #5 Verificado: una PR de Renovate digest/patch se fusiona sola tras pasar CI
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Renovate fusiona solo los bumps de digest y patch cuando pasan los checks obligatorios de main (p. ej. #581, #582 y #583), y el grupo de concurrencia de validate.yml serializa el push a manifests. Comprobado el 2026-12-29 en renovate.json, la protección de rama y las PRs fusionadas por app/renovate.
+<!-- SECTION:FINAL_SUMMARY:END -->

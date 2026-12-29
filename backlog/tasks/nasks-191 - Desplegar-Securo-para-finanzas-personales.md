@@ -3,7 +3,10 @@ id: NASKS-191
 title: Desplegar Securo para finanzas personales
 status: In Progress
 assignee: []
-created_date: 2026-12-22 09:31
+created_date: '2026-12-22T09:31:00Z'
+updated_date: '2026-12-29T23:28:50Z'
+field_updated_at:
+  content: '2026-12-29T23:28:50.060Z'
 labels:
   - feature
   - business
@@ -81,3 +84,18 @@ Revisado sobre la v0.28.0 (2026-12-21). `Wger` sirve de molde: misma combinació
 - Historial anterior importado por la API (`POST /api/transactions/import`) desde los CSV de Revolut, cortando por la fecha de inicio para no duplicar lo sincronizado; los saldos cuadran.
 - Los fondos flexibles son una cuenta manual: cada movimiento se enlaza con `POST /api/transactions/{id}/create-counterpart`. Los nuevos no se enlazan solos; pendiente automatizarlo.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:50Z
+
+---
+
+Revisión del 2026-12-29: casi lista. Está desplegada, hay logins con Authelia en los logs, y las notas ya recogen la importación de CSV y la sincronización con Revolut.
+
+Falta: probar la app Android, confirmar que el registro está cerrado y que el usuario es administrador, y comprobar que la BD y los adjuntos entran en las copias.
+
+---
+<!-- COMMENTS:END -->

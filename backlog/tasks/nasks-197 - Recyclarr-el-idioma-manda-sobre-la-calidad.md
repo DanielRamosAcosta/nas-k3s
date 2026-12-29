@@ -3,14 +3,19 @@ id: NASKS-197
 title: Recyclarr - el idioma manda sobre la calidad
 status: In Progress
 assignee: []
-created_date: 2026-12-26 00:21
+created_date: '2026-12-26T00:21:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.896Z'
 labels:
   - arr
   - recyclarr
 dependencies: []
 references:
-  - https://github.com/trash-guides/guides/blob/master/docs/Radarr/Tips/Merge-quality.md
-  - https://github.com/recyclarr/wiki/blob/master/docs/reference/configuration/quality-profiles.mdx
+  - >-
+    https://github.com/trash-guides/guides/blob/master/docs/Radarr/Tips/Merge-quality.md
+  - >-
+    https://github.com/recyclarr/wiki/blob/master/docs/reference/configuration/quality-profiles.mdx
 priority: high
 ---
 
@@ -57,3 +62,18 @@ La norma acordada:
 3. Desmonitorizar en Radarr las películas pendientes de cruzar audio.
 4. Desplegar, sincronizar y comprobar la norma con búsquedas que no descargan nada.
 <!-- SECTION:PLAN:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:49Z
+
+---
+
+Revisión del 2026-12-29: casi lista. Las reglas están desplegadas desde el 2026-12-26 (#580).
+
+Falta: confirmar con descargas reales que una copia en español no se reemplaza por una en inglés y que lo contrario sí ocurre, y comprobar que las películas pendientes de cruzar audio quedaron sin monitorizar en Radarr.
+
+---
+<!-- COMMENTS:END -->

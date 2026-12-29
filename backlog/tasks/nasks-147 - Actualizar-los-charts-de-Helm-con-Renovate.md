@@ -3,7 +3,10 @@ id: NASKS-147
 title: Actualizar los charts de Helm con Renovate
 status: To Do
 assignee: []
-created_date: 2026-12-13 12:00
+created_date: '2026-12-13T12:00:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.815Z'
 labels:
   - renovate
   - system
@@ -39,3 +42,18 @@ Todas las imágenes de `lib/versions.json` las mantiene Renovate, pero las que v
 - [ ] #2 Las PRs pasan CI (vendor + export) y su diff de manifests es revisable
 - [ ] #3 prowlarr y las imágenes con tag de commit quedan cubiertas por las reglas de versionado correctas
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:49Z
+
+---
+
+Revisión del 2026-12-29: casi lista. Renovate ya abre PRs de los charts desde Versions.kt (#522 y #587 de Traefik, #569 y #583 de Argo CD) y pasan el CI.
+
+Falta: añadir `ghcr.io/hotio/prowlarr` a la regla de versionado de hotio en renovate.json (solo están sonarr, radarr y lidarr) y revisar si las demás imágenes con tag de commit, como `laliga-proxy`, deben entrar en la regla `loose`.
+
+---
+<!-- COMMENTS:END -->
