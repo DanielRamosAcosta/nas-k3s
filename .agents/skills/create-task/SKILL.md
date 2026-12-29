@@ -1,40 +1,44 @@
 ---
 name: create-task
-description: Explica cómo crear tareas en el vault de Obsidian (docs/nas-k3s/Tasks/). Usar cuando se ordene crear una tarea nueva.
+description: Explica cómo crear tareas en Backlog.md con el CLI `backlog`. Usar cuando se ordene crear una tarea nueva.
 ---
 
-# create-task — crear una tarea en el vault de Obsidian
-
-Las tareas son notas markdown en `docs/nas-k3s/Tasks/`, visualizadas con la Base `Tasks.base` (kanban por `status`). Se crean a partir de la plantilla `Task` vía el **CLI de Obsidian** — nunca a mano ni con un MCP de backlog (ya no existe).
+# create-task — crear una tarea en Backlog.md
 
 ## 1. Acordar los criterios de aceptación
 
-Primero, decide qué Acceptance Criteria debe tener la tarea en base a la conversación mantenida. Transmíteselos al usuario y pídele que los confirme. Si has hecho análisis con el usuario, deja todo documentado al rellenar la tarea.
+Comprueba primero que no exista ya: `backlog search "<tema>" --type task`.
 
-## 2. Crear la nota desde la plantilla
+Decide qué criterios de aceptación debe tener la tarea en base a la conversación mantenida. Transmíteselos al usuario y pídele que los confirme. Si has hecho análisis con el usuario, deja todo documentado al crear la tarea.
+
+## 2. Crear la tarea
+
+Escribe la descripción en un fichero temporal y créala con el CLI:
 
 ```bash
-obsidian vault=nas-k3s create name="<título>" path="Tasks/<título>.md" template="Task"
+backlog task create '<título>' \
+  -d "$(cat <fichero-descripción>)" \
+  --priority medium \
+  -l etiqueta1,etiqueta2 \
+  --ac '<criterio 1>' \
+  --ac '<criterio 2>' \
+  --ref '<url o ruta>'
 ```
 
-- El CLI resuelve `{{title}}` y `{{date}}` y aplica la plantilla `Task`.
-- `vault=` va **antes** del comando: detrás lo ignora y usa el vault activo (p. ej. otro abierto), con el error «No template folder configured». El vault `nas-k3s` debe estar abierto en la app (`open -g "obsidian://open?vault=nas-k3s"`).
-- Usa un `<título>` sin puntuación problemática en el nombre de fichero (`:` `/` `\` `?` `*` `"` `<` `>` `|`); el título real queda igualmente en la propiedad `title`.
+- **Título**: descriptivo, 1–200 caracteres.
+- **Descripción**, con estos encabezados:
+  - `## 📌 TLDR` — resumen breve, 1–3 frases.
+  - `## 🎯 Contexto funcional` — qué hace la tarea y por qué es necesaria.
+  - `## ⚙️ Contexto técnico` — cómo se implementará, qué servicios/APIs/librerías, qué endpoints o métricas se tocan.
+- **Prioridad**: `high`, `medium` o `low`, según lo hablado.
+- **Criterios de aceptación**: los confirmados, en alto nivel. Un `--ac` por criterio, de una sola línea.
+- **Referencias** (`--ref`): investigación, documentación o pruebas ya realizadas.
+- **Relaciones**, si aplica: `-p NASKS-N` (tarea padre) y `--dep NASKS-N` (dependencias).
+- Usa comillas simples si el texto lleva comillas invertidas: entre comillas dobles, el shell las ejecuta.
 
-## 3. Rellenar la nota creada
-
-- **Description** (ya trae los sub-encabezados):
-  - 📌 TLDR — resumen breve, 1–3 frases.
-  - 🎯 Contexto funcional — qué hace la tarea y por qué es necesaria.
-  - ⚙️ Contexto técnico — cómo se implementará, qué servicios/APIs/librerías, qué endpoints o métricas se tocan.
-- **status**: `To Do` (ya por defecto).
-- **priority**: `1` (alta), `2` (media) o `3` (baja) — decide la criticidad según lo hablado.
-- **labels**: etiquetas de clasificación.
-- **references**: enlaces a investigación/documentación/pruebas ya realizadas.
-- **parent** / **dependencies**: si aplica, como wikilinks (`"[[Otra tarea]]"`).
-- **Acceptance Criteria**: los criterios confirmados, en alto nivel (`- [ ] #1 ...`).
+Si la tarea es para **crear un servicio nuevo**, añade `--dod 'desplegar con /deploy'`. No lo pongas como criterio de aceptación.
 
 ## Qué NO hacer al crear
 
-- **No rellenes `## Implementation Plan` ni `## Implementation Notes`** — se completan más adelante (Plan al empezar a ejecutar, Notes al terminar). Deja esas secciones vacías.
-- Si la tarea es para **crear un servicio nuevo**, añade una sección `## Definition of Done` con `- [ ] #1 desplegar con /deploy`. No lo pongas como Acceptance Criterion.
+- No incluyas un plan de implementación ni notas (`--plan`, `--notes`): el plan se añade al empezar a ejecutar y las notas al terminar.
+- No busques el siguiente ID: lo asigna Backlog.

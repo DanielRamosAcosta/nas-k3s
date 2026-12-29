@@ -259,21 +259,32 @@ Cuando pidas una decisión al usuario y tengas análisis suficiente para inclina
 
 ## Gestión del proyecto
 
-Todo el trabajo se gestiona en un **vault de Obsidian versionado en el repo**, bajo `docs/nas-k3s/`. Las tareas son notas markdown en `docs/nas-k3s/Tasks/`, visualizadas con la Base `Tasks.base` (kanban por `status`: Draft → To Do → In Progress → Done). Las guías/runbooks viven en `docs/nas-k3s/Docs/`.
+Todo el trabajo se gestiona con **Backlog.md** (2.x), en `backlog/`: tareas `NASKS-N` en `backlog/tasks/` y guías/runbooks en `backlog/docs/`. Tablero: `backlog board` (terminal) o `backlog browser` (web).
 
 ### Reglas
 
-1. **NUNCA trabajar sin ticket.** Ten siempre una o más tareas en `In Progress` que representen el trabajo actual. Si no existe ninguna, encuentra o pregunta al usuario para crear la tarea apropiada antes de empezar.
-2. **Creación vs Edición**: Para crear, usa la skill `create-task` (crea la nota desde la plantilla `Task` vía el CLI de Obsidian). Para editar, edita el markdown a mano.
-3. **Flujo de finalización.** Cuando una tarea esté terminada, confírmalo con el usuario. Solo tras su aprobación explícita: establece `status: Done` y commitea.
-4. **Nunca te auto-apruebes.** No muevas tareas a `Done` ni commitees sin el OK explícito del usuario.
+Si estas reglas y las guías de `backlog agent-instructions` se contradicen, mandan estas.
 
-### Formato de tarea
+1. **NUNCA trabajar sin ticket**, tampoco en cambios triviales. Ten siempre una o más tareas en `In Progress` que representen el trabajo actual. Si no existe ninguna, encuentra o pregunta al usuario para crear la tarea apropiada antes de empezar.
+2. **Tareas y documentos se modifican solo con el CLI `backlog`**, nunca editando el markdown a mano: así se conservan los metadatos y el historial. Para crear tareas, usa la skill `create-task`.
+3. **Flujo de finalización.** Cuando una tarea esté terminada, marca los criterios verificados y confírmalo con el usuario. Solo tras su aprobación explícita: `backlog task edit NASKS-N -s Done` y commitea.
+4. **Nunca te auto-apruebes.** No muevas tareas a `Done` ni commitees sin el OK explícito del usuario. Tampoco uses `--force` para cerrar con criterios sin marcar salvo que el usuario lo pida.
+5. **Las tareas terminadas se quedan en `backlog/tasks/`.** No las archives, borres ni ejecutes `backlog cleanup` salvo que el usuario lo pida.
 
-- **Frontmatter**: `title`, `status` (Draft/To Do/In Progress/Done), `priority` (`1` alta, `2` media, `3` baja), `labels`, `created_date`, `ordinal` (orden manual), `references`, y `dependencies`/`parent` como wikilinks (`"[[Otra tarea]]"`).
-- **Cuerpo**: `## Description` (📌 TLDR, 🎯 Contexto funcional, ⚙️ Contexto técnico), `## Acceptance Criteria` (`- [ ] #N`), `## Implementation Plan` (al empezar a ejecutar), `## Implementation Notes` (al terminar).
-- La plantilla base está en `docs/nas-k3s/Templates/Task.md`.
+### Qué va en cada sección
 
-### Finalizar tareas (a mano)
+- **Description** (`-d`): el **porqué**, con 📌 TLDR, 🎯 Contexto funcional y ⚙️ Contexto técnico. Sin pasos de implementación.
+- **Acceptance Criteria** (`--ac`, `--check-ac N`): el **qué**, en criterios verificables e independientes.
+- **Implementation Plan** (`--plan`): el **cómo**. Se rellena al empezar a ejecutar.
+- **Implementation Notes** (`--append-notes`): qué se hizo realmente. Se completa al terminar.
+- **Definition of Done** (`--dod`, `--check-dod N`): higiene de cierre (desplegar, lint, tests). No es lo mismo que los criterios de aceptación.
 
-Al terminar una tarea, edita su nota y establece `status: Done` en el frontmatter. NO muevas ni borres el fichero — las tareas permanecen en `docs/nas-k3s/Tasks/`.
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 2.0.0 -->
+## Backlog.md
+
+This project uses Backlog.md for tasks (plans, acceptance criteria, Q&A), drafts, milestones, docs and project decisions.
+
+- `backlog agent-instructions` — Start here for Backlog work.
+- `backlog <command> --help` — Commands and options (record changes via CLI only).
+<!-- BACKLOG.MD GUIDELINES END -->
