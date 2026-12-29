@@ -4,8 +4,8 @@ metadata:
   labels:
     app.kubernetes.io/name: "traefik"
     app.kubernetes.io/instance: "traefik-system"
-    app.kubernetes.io/version: "v3.8.2"
-    helm.sh/chart: "traefik-43.3.1"
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: "traefik-43.4.0"
     app.kubernetes.io/managed-by: "Helm"
     app: "traefik"
   name: "traefik"
@@ -33,7 +33,7 @@ spec:
         app.kubernetes.io/instance: "traefik-system"
         app.kubernetes.io/managed-by: "Helm"
         app.kubernetes.io/name: "traefik"
-        app.kubernetes.io/version: "v3.8.2"
+        app.kubernetes.io/version: "v3.8.3"
     spec:
       automountServiceAccountToken: true
       containers:
@@ -87,7 +87,7 @@ spec:
                 secretKeyRef:
                   key: "CF_DNS_API_TOKEN"
                   name: "traefik-cf-dns-api-token-sealed-secret"
-          image: "docker.io/traefik:v3.8.2"
+          image: "docker.io/traefik:v3.8.3"
           imagePullPolicy: "IfNotPresent"
           lifecycle: null
           livenessProbe:
