@@ -2,15 +2,17 @@ package namespaces.communications.matrix
 
 import dsl.AppScope
 import dsl.config.ConfigMap
-import dsl.config.ConfigMapRef
 import dsl.config.SecretRef
 import dsl.config.toYaml
+import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
-import dsl.workloads.CronJob
-import dsl.workloads.Schedule
+import dsl.workloads.Deployment
+import dsl.workloads.Workload
 import namespaces.auth.authelia.OidcProvider
 import namespaces.databases.DatabaseLogin
+import platform.Port
 import platform.PublicHost
+import platform.StandardProbes
 import versions.Images
 
 internal const val MAS_CLIENT_ID = "matrix-authentication-service"
@@ -26,46 +28,29 @@ private const val SECRETS_DIR = "/secrets"
 private const val SYNAPSE_SECRET_DIR = "/synapse"
 private const val DATABASE_SECRET_DIR = "/database"
 
-/**
- * Manual jobs that import Synapse's users and sessions into MAS, to trigger with `kubectl create
- * job --from`. They read the login provider from Synapse's own [homeserver] config.
- */
+/** It serves the login pages and the OAuth endpoints, and tells Synapse who each token is. */
 context(_: AppScope)
-internal fun MigrationToMas(
+internal fun MasDeployment(
     config: MasConfig,
-    homeserver: ConfigMapRef,
     databasePassword: SecretRef,
-    synapseDatabasePassword: SecretRef,
-) {
-  val masConfig = ConfigMap("mas.yaml", config.toYaml())
+    synapseSecret: SecretRef,
+): Workload {
+  val configFile = ConfigMap("mas.yaml", config.toYaml())
   val secrets = SealedSecret(MasSecret.entries, purpose = "mas")
-  val synapseSecret = SealedSecret(MasSynapseSecret.entries, purpose = "mas-synapse")
-
-  fun syn2mas(purpose: String, vararg command: String) =
-      CronJob("syn2mas-$purpose", Schedule.manual) {
-        Container(Images.MATRIX_AUTHENTICATION_SERVICE) {
-          Args(
-              "syn2mas",
-              *command,
-              "--config",
-              "$CONFIG_DIR/${masConfig.fileName}",
-              "--synapse-config",
-              "$CONFIG_DIR/${homeserver.fileName}",
-          )
-          Env { "PGPASSWORD" from synapseDatabasePassword }
-          Mounts {
-            masConfig at CONFIG_DIR
-            homeserver at CONFIG_DIR
-            secrets at SECRETS_DIR
-            synapseSecret at SYNAPSE_SECRET_DIR
-            databasePassword at DATABASE_SECRET_DIR
-          }
-        }
+  return Deployment("mas") {
+    Container(Images.MATRIX_AUTHENTICATION_SERVICE) {
+      Args("server")
+      Port(8080)
+      Env { Value("MAS_CONFIG", "$CONFIG_DIR/${configFile.fileName}") }
+      Mounts {
+        configFile at CONFIG_DIR
+        secrets at SECRETS_DIR
+        synapseSecret at SYNAPSE_SECRET_DIR
+        databasePassword at DATABASE_SECRET_DIR
       }
-
-  syn2mas("check", "check")
-  syn2mas("dry-run", "migrate", "--dry-run")
-  syn2mas("migrate", "migrate")
+      StandardProbes(http("/.well-known/openid-configuration"))
+    }
+  }
 }
 
 internal fun masConfig(

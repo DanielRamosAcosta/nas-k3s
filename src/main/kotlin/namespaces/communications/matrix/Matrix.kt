@@ -12,7 +12,6 @@ import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
-import namespaces.auth.authelia.OidcProvider
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
@@ -42,6 +41,7 @@ private const val BRIDGE_PORT = 29318
 object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   // Synapse loads the bridge's registration and the bridge talks back to Synapse.
   private val synapse = service(8008, purpose = "synapse")
+  private val mas = service(8080, purpose = "mas")
   private val bridge = service(BRIDGE_PORT, purpose = "mautrix-whatsapp")
 
   override val oidcClients =
@@ -75,16 +75,15 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
     val signingKey = SealedSecret(SynapseSigningKey.entries, purpose = "signing-key")
     val synapseDbPassword = SealedSecret(synapseDb.password(purpose = "synapse-shared"))
+    val masSecret = SealedSecret(MasSynapseSecret.entries, purpose = "mas-synapse")
     val homeserver =
         ConfigMap(
             "homeserver.yaml",
-            homeserverConfig(synapseDb, Authelia.provider, secretsDir = "/secrets").toYaml(),
+            homeserverConfig(synapseDb, mas.url, secretsDir = "/secrets").toYaml(),
         )
     val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
     val synapseDeployment =
         Deployment("synapse") {
-          // Stopped while syn2mas migrates the users to MAS.
-          replicas = 0
           // Two main processes must not share a database.
           strategy = DeploymentStrategy.RECREATE
           val rendered = RenderTemplates(registration) { Secret(tokens) }
@@ -99,6 +98,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               homeserver at "/config"
               secretFiles at "/secrets"
               signingKey at "/keys"
+              masSecret at MAS_SECRET_DIR
               rendered[registration] at REGISTRATION_FILE
               ColdData("media") at "/media"
             }
@@ -106,15 +106,20 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
           }
         }
     Service(synapse, exposing = synapseDeployment)
-    IngressRoute(synapse, at = host)
+    // Clients without OAuth support log in through the endpoints Synapse no longer serves.
+    IngressRoute(synapse, at = host) {
+      PathRegexp("^/_matrix/client/[^/]+/(login|logout|refresh)", to = mas)
+    }
 
     val masDb = Postgres.login(PostgresUser.MAS)
-    MigrationToMas(
-        masConfig(masDb, Authelia.provider, serverName = host.name, synapse.url, scopes),
-        homeserver,
-        databasePassword = SealedSecret(masDb.password(purpose = "mas-shared")),
-        synapseDatabasePassword = synapseDbPassword,
-    )
+    val masDeployment =
+        MasDeployment(
+            masConfig(masDb, Authelia.provider, serverName = host.name, synapse.url, scopes),
+            databasePassword = SealedSecret(masDb.password(purpose = "mas-shared")),
+            synapseSecret = masSecret,
+        )
+    Service(mas, exposing = masDeployment)
+    IngressRoute(mas, at = masHost)
 
     val bridgeSecret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
     val bridgeDbPasswordVariable = "DB_PASSWORD"
@@ -152,8 +157,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
     val bridgeDeployment =
         Deployment("mautrix-whatsapp") {
-          // Stopped while syn2mas migrates the users to MAS.
-          replicas = 0
           // Two bridges would share the same WhatsApp session.
           strategy = DeploymentStrategy.RECREATE
           // The entrypoint, which this bypasses, would su-exec to the image's uid 1337.
@@ -179,11 +182,12 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   }
 }
 
+private const val MAS_SECRET_DIR = "/mas"
 private const val REGISTRATION_FILE = "/appservice/registration.yaml"
 
 private fun homeserverConfig(
     database: DatabaseLogin,
-    sso: OidcProvider,
+    masUrl: String,
     secretsDir: String,
 ) =
     HomeserverConfig(
@@ -233,26 +237,11 @@ private fun homeserverConfig(
         rcInvites = InviteLimits(perRoom = unthrottled, perUser = unthrottled),
         rcMessage = unthrottled,
         passwordConfig = PasswordConfig(enabled = false),
-        oidcProviders =
-            listOf(
-                OidcProviderConfig(
-                    idpId = "authelia",
-                    idpName = "Authelia",
-                    issuer = sso.issuerUrl,
-                    clientId = CLIENT_ID,
-                    clientSecretPath = "$secretsDir/${SynapseSecret.OIDC_CLIENT_SECRET.key}",
-                    scopes = scopes,
-                    allowExistingUsers = true,
-                    userProfileMethod = "userinfo_endpoint",
-                    userMappingProvider =
-                        UserMappingProvider(
-                            UserMapping(
-                                localpartTemplate = "{{ user.preferred_username }}",
-                                displayNameTemplate = "{{ user.name }}",
-                                emailTemplate = "{{ user.email }}",
-                            )
-                        ),
-                )
+        matrixAuthenticationService =
+            MasIntegration(
+                enabled = true,
+                endpoint = masUrl,
+                secretPath = "$MAS_SECRET_DIR/${MasSynapseSecret.MAS_SHARED_SECRET.key}",
             ),
     )
 
