@@ -41,7 +41,7 @@ private const val BRIDGE_PORT = 29318
 object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   // Synapse loads the bridge's registration and the bridge talks back to Synapse.
   private val synapse = service(8008, purpose = "synapse")
-  private val mas = service(8080, purpose = "mas")
+  private val mas = service(MAS_PORT, purpose = "mas")
   private val bridge = service(BRIDGE_PORT, purpose = "mautrix-whatsapp")
 
   override val oidcClients =
