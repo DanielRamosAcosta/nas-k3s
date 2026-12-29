@@ -30,7 +30,6 @@ data:
         host: "postgres.databases.svc.cluster.local"
         database: "synapse"
     macaroon_secret_key_path: "/secrets/macaroon_secret_key"
-    registration_shared_secret_path: "/secrets/registration_shared_secret"
     report_stats: false
     suppress_key_server_warning: true
     enable_metrics: true

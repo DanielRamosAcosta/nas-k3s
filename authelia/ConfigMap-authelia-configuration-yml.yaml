@@ -239,16 +239,6 @@ data:
           - "profile"
           - "email"
           token_endpoint_auth_method: "client_secret_post"
-        - client_id: "synapse"
-          client_name: "Synapse"
-          client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SYNAPSE_CLIENT_SECRET_DIGEST` }}"
-          consent_mode: "implicit"
-          redirect_uris:
-          - "https://matrix.danielramos.me/_synapse/client/oidc/callback"
-          scopes:
-          - "openid"
-          - "profile"
-          - "email"
         - client_id: "wger"
           client_name: "wger"
           client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_WGER_CLIENT_SECRET_DIGEST` }}"
