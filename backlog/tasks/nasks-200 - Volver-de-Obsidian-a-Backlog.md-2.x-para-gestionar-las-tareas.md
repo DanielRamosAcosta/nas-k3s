@@ -1,0 +1,54 @@
+---
+id: NASKS-200
+title: Volver de Obsidian a Backlog.md 2.x para gestionar las tareas
+status: In Progress
+assignee: []
+created_date: '2026-12-29T23:14:11Z'
+labels:
+  - tooling
+  - dx
+dependencies: []
+references:
+  - https://github.com/MrLesk/Backlog.md/blob/main/MIGRATING-TO-2.0.md
+  - https://github.com/DanielRamosAcosta/nas-k3s/pull/252
+priority: high
+type: chore
+ordinal: 87000
+workflow_history:
+  - at: '2026-12-29T23:14:11Z'
+    status: In Progress
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+## 📌 TLDR
+
+Las tareas y los documentos vuelven del vault de Obsidian a Backlog.md 2.x, y el vault se retira del repo.
+
+## 🎯 Contexto funcional
+
+El repo pasó de Backlog.md a Obsidian en #252, pero Obsidian no ha convencido. Backlog.md 2.x mejora mucho el CLI, que es ahora la vía para los agentes: la 2.0 eliminó el servidor MCP.
+
+## ⚙️ Contexto técnico
+
+No sirve revertir #252: el vault ha crecido de 115 a 220 tareas. Se convierte su contenido actual con un script de un solo uso, recuperando de git los IDs antiguos; las tareas sin ID se numeran desde NASKS-90 por fecha de creación. Las tareas pasan a editarse solo con el CLI.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Las 220 tareas y los 10 documentos del vault están en Backlog sin perder texto ni enlaces
+- [ ] #2 Las tareas que tenían ID de Backlog antes de #252 lo recuperan
+- [ ] #3 backlog doctor no informa de problemas y una edición por CLI no altera el resto de la tarea
+- [ ] #4 AGENTS.md, las skills y el README describen el flujo con el CLI de Backlog
+- [ ] #5 El vault de Obsidian y el servidor MCP de Backlog ya no están en el repo
+<!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Inicializar Backlog en una rama
+2. Convertir el vault y verificar que no se pierde contenido
+3. Adaptar AGENTS.md, las skills y el README, y retirar el vault y el MCP
+4. Probar el flujo completo, abrir la PR y fusionar con el OK del usuario
+<!-- SECTION:PLAN:END -->
