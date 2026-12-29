@@ -6,7 +6,7 @@ metadata:
   name: "matrix-synapse"
   namespace: "communications"
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       name: "matrix-synapse"
