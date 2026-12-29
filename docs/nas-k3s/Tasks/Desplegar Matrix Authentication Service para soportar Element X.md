@@ -1,6 +1,6 @@
 ---
 title: "Desplegar Matrix Authentication Service para soportar Element X"
-status: In Progress
+status: Done
 priority: 2
 labels: [matrix, synapse, oidc, authelia, communications]
 parent:
@@ -64,17 +64,17 @@ Alternativas descartadas:
 
 ## Acceptance Criteria
 
-- [ ] #1 Se puede iniciar sesión en Element X (iOS) en `matrix.danielramos.me` a través de Authelia
-- [ ] #2 El usuario existente conserva su Matrix ID, sus salas y su historial tras la migración con `syn2mas`, sin crear una cuenta duplicada
-- [ ] #3 El login por contraseña sigue desactivado: Authelia es la única forma de entrar
-- [ ] #4 Los clientes con el SSO antiguo (p. ej. Element Web) siguen pudiendo iniciar sesión
-- [ ] #5 El bridge de WhatsApp sigue enviando y recibiendo mensajes en salas cifradas, con `encryption.msc4190` activado
-- [ ] #6 Antes de migrar hay un backup de la BBDD de Synapse y un procedimiento de vuelta atrás documentado
-- [ ] #7 MAS queda declarado en Kotlin, con su propia BBDD en Postgres y sus secretos sellados
+- [x] #1 Se puede iniciar sesión en Element X (iOS) en `matrix.danielramos.me` a través de Authelia
+- [x] #2 El usuario existente conserva su Matrix ID, sus salas y su historial tras la migración con `syn2mas`, sin crear una cuenta duplicada
+- [x] #3 El login por contraseña sigue desactivado: Authelia es la única forma de entrar
+- [x] #4 Los clientes con el SSO antiguo (p. ej. Element Web) siguen pudiendo iniciar sesión
+- [x] #5 El bridge de WhatsApp sigue enviando y recibiendo mensajes en salas cifradas, con `encryption.msc4190` activado
+- [x] #6 Antes de migrar hay un backup de la BBDD de Synapse y un procedimiento de vuelta atrás documentado
+- [x] #7 MAS queda declarado en Kotlin, con su propia BBDD en Postgres y sus secretos sellados
 
 ## Definition of Done
 
-- [ ] #1 desplegar con /deploy
+- [x] #1 desplegar con /deploy
 
 ## Implementation Plan
 
@@ -157,3 +157,13 @@ Cinco fases secuenciales, sin adelantar código de la siguiente. Cada despliegue
 - **Para reintentar:** con MAS parado y tu OK, `DROP DATABASE mas WITH (FORCE)` y borrar el Job `postgres-create-user-mas`; Argo CD debería recrearlo. Esperar a que termine y comprobar que `mas` existe antes de relanzar `syn2mas`.
 
 ## Implementation Notes
+
+Desplegado el 2026-12-29 en las PRs #590 a #595 (fases 0 a 4). Dani probó el resultado y dio el OK.
+
+- **Migración:** `syn2mas` migró 10 usuarios y 11 sesiones. `dani` conserva su enlace con Authelia y el bridge, su dispositivo.
+- **Caída:** el login estuvo caído unos 12 minutos (11:38–11:50 UTC). Al definir la sección `http` de MAS, `listeners` queda vacío (el valor por defecto solo se aplica si falta toda la sección), así que MAS no abría el 8080 y la sonda de liveness lo reiniciaba. La #595 declara el listener.
+- **Cuentas de los agentes:** las otras 9 cuentas no tienen enlace con Authelia y dependen de los tokens migrados (comprobado que 5 de ellas escriben con el suyo). Para darles un token nuevo o crear otra cuenta hay que usar `mas-cli`.
+- **Backup previo:** `/cold-data/postgres/backups/logical/synapse/synapse-20261229-113824.sql.gz`. El pruner lo conserva 7 días.
+- **Vuelta atrás:** una sola PR que revierta #593, #594 y #595. Las sesiones creadas en MAS se perderían. No se ha probado.
+
+**Pendiente:** la fase 5 (limpieza de la configuración antigua) no se ha hecho. Se deja para después de unos días estables, porque lo que retira facilita la vuelta atrás.
