@@ -9,6 +9,17 @@ data:
   mas.yaml: |
     http:
       public_base: "https://matrix-auth.danielramos.me/"
+      listeners:
+      - name: "web"
+        resources:
+        - name: "discovery"
+        - name: "human"
+        - name: "oauth"
+        - name: "compat"
+        - name: "graphql"
+        - name: "assets"
+        binds:
+        - address: "[::]:8080"
     database:
       host: "postgres.databases.svc.cluster.local"
       username: "mas"
