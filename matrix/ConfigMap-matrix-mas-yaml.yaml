@@ -1,0 +1,52 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "matrix"
+  name: "matrix-mas-yaml"
+  namespace: "communications"
+data:
+  mas.yaml: |
+    http:
+      public_base: "https://matrix-auth.danielramos.me/"
+    database:
+      host: "postgres.databases.svc.cluster.local"
+      username: "mas"
+      password_file: "/database/USER_PASSWORD"
+      database: "mas"
+    secrets:
+      encryption_file: "/secrets/encryption"
+      keys:
+      - key_file: "/secrets/rsa.key"
+    passwords:
+      enabled: false
+      schemes:
+      - version: 1
+        algorithm: "bcrypt"
+        unicode_normalization: true
+    matrix:
+      kind: "synapse"
+      homeserver: "matrix.danielramos.me"
+      endpoint: "http://matrix-synapse.communications.svc.cluster.local:8008"
+      secret_file: "/synapse/mas_shared_secret"
+    upstream_oauth2:
+      providers:
+      - id: "01MB0QH1RWZYHH4V09NZKVPAQN"
+        synapse_idp_id: "oidc-authelia"
+        human_name: "Authelia"
+        issuer: "https://auth.danielramos.me"
+        client_id: "matrix-authentication-service"
+        client_secret_file: "/secrets/oidc_client_secret"
+        token_endpoint_auth_method: "client_secret_basic"
+        scope: "openid profile email"
+        fetch_userinfo: true
+        claims_imports:
+          localpart:
+            action: "require"
+            template: "{{ user.preferred_username }}"
+          displayname:
+            action: "suggest"
+            template: "{{ user.name }}"
+          email:
+            action: "suggest"
+            template: "{{ user.email }}"

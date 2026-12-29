@@ -189,6 +189,17 @@ data:
           - "profile"
           - "groups"
           token_endpoint_auth_method: "client_secret_post"
+        - client_id: "matrix-authentication-service"
+          client_name: "Matrix Authentication Service"
+          client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_MATRIX_AUTHENTICATION_SERVICE_CLIENT_SECRET_DIGEST` }}"
+          consent_mode: "implicit"
+          pkce_challenge_method: "S256"
+          redirect_uris:
+          - "https://matrix-auth.danielramos.me/upstream/callback/01MB0QH1RWZYHH4V09NZKVPAQN"
+          scopes:
+          - "openid"
+          - "profile"
+          - "email"
         - client_id: "sftpgo"
           client_name: "SFTPGo"
           client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST` }}"
