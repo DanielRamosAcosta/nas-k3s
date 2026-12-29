@@ -16,7 +16,21 @@ internal data class MasConfig(
     val upstreamOauth2: UpstreamOauth2,
 ) : SnakeCase
 
-internal data class MasHttp(val publicBase: String)
+internal data class MasHttp(
+    val publicBase: String,
+    /** MAS only falls back to its default listeners when the whole `http` section is missing. */
+    val listeners: List<MasListener>,
+)
+
+internal data class MasListener(
+    val name: String,
+    val resources: List<MasResource>,
+    val binds: List<MasBind>,
+)
+
+internal data class MasResource(val name: String)
+
+internal data class MasBind(val address: String)
 
 internal data class MasDatabase(
     val host: String,

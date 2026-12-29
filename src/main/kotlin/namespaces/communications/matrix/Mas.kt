@@ -15,6 +15,7 @@ import platform.PublicHost
 import platform.StandardProbes
 import versions.Images
 
+internal const val MAS_PORT = 8080
 internal const val MAS_CLIENT_ID = "matrix-authentication-service"
 // Not a secret: it travels in the redirect URI.
 private const val AUTHELIA_PROVIDER_ID = "01MB0QH1RWZYHH4V09NZKVPAQN" // gitleaks:allow
@@ -40,7 +41,7 @@ internal fun MasDeployment(
   return Deployment("mas") {
     Container(Images.MATRIX_AUTHENTICATION_SERVICE) {
       Args("server")
-      Port(8080)
+      Port(MAS_PORT)
       Env { Value("MAS_CONFIG", "$CONFIG_DIR/${configFile.fileName}") }
       Mounts {
         configFile at CONFIG_DIR
@@ -61,7 +62,7 @@ internal fun masConfig(
     scopes: List<String>,
 ) =
     MasConfig(
-        http = MasHttp(publicBase = "${masHost.url}/"),
+        http = MasHttp(publicBase = "${masHost.url}/", listeners = listOf(publicListener)),
         database =
             MasDatabase(
                 host = database.host,
@@ -109,4 +110,12 @@ internal fun masConfig(
                     )
                 )
             ),
+    )
+
+private val publicListener =
+    MasListener(
+        name = "web",
+        resources =
+            listOf("discovery", "human", "oauth", "compat", "graphql", "assets").map(::MasResource),
+        binds = listOf(MasBind("[::]:$MAS_PORT")),
     )
