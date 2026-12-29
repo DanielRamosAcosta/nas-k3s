@@ -45,6 +45,8 @@ internal data class Encryption(
     val default: Boolean,
     /** Through the appservice transactions, since appservice users can no longer /sync. */
     val appservice: Boolean,
+    /** Creates the bot's device without the appservice login, which MAS does not offer. */
+    val msc4190: Boolean,
     /** Encrypts the bridge's own Olm sessions in the database. */
     val pickleKey: String,
 )

@@ -122,6 +122,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
                     allow = true,
                     default = true,
                     appservice = true,
+                    msc4190 = true,
                     pickleKey = templateVar(MautrixWhatsappSecret.PICKLE_KEY),
                 ),
             network =
