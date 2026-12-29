@@ -33,7 +33,6 @@ import platform.templateVar
 import versions.Images
 
 private val host = PublicHost("matrix")
-private const val CLIENT_ID = "synapse"
 private val scopes = listOf("openid", "profile", "email")
 private const val BRIDGE_PORT = 29318
 
@@ -46,14 +45,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
 
   override val oidcClients =
       listOf(
-          OidcClient(
-              clientId = CLIENT_ID,
-              clientName = "Synapse",
-              clientSecret = sealed(OidcClientCredential.SYNAPSE_CLIENT_SECRET_DIGEST),
-              consentMode = "implicit",
-              redirectUris = host.urls("/_synapse/client/oidc/callback"),
-              scopes = scopes,
-          ),
           OidcClient(
               clientId = MAS_CLIENT_ID,
               clientName = "Matrix Authentication Service",
@@ -218,8 +209,6 @@ private fun homeserverConfig(
                     ),
             ),
         macaroonSecretKeyPath = "$secretsDir/${SynapseSecret.MACAROON_SECRET_KEY.key}",
-        registrationSharedSecretPath =
-            "$secretsDir/${SynapseSecret.REGISTRATION_SHARED_SECRET.key}",
         reportStats = false,
         suppressKeyServerWarning = true,
         enableMetrics = true,

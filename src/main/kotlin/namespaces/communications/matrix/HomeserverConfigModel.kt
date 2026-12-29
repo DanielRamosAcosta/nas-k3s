@@ -17,7 +17,6 @@ internal data class HomeserverConfig(
     val listeners: List<Listener>,
     val database: Database,
     val macaroonSecretKeyPath: String,
-    val registrationSharedSecretPath: String,
     val reportStats: Boolean,
     /** Silences the warning about trusting matrix.org as the only key server. */
     val suppressKeyServerWarning: Boolean,
