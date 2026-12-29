@@ -28,6 +28,7 @@ data:
       allow: true
       default: true
       appservice: true
+      msc4190: true
       pickle_key: "${PICKLE_KEY}"
     network:
       history_sync:
