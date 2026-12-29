@@ -1,12 +1,13 @@
 ---
 id: NASKS-200
 title: Volver de Obsidian a Backlog.md 2.x para gestionar las tareas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T23:14:11Z'
-updated_date: '2026-12-29T23:15:03Z'
+updated_date: '2026-12-29T23:18:10Z'
 field_updated_at:
-  content: '2026-12-29T23:15:03.167Z'
+  content: '2026-12-29T23:18:10.210Z'
+  status: '2026-12-29T23:18:10.210Z'
 labels:
   - tooling
   - dx
@@ -22,6 +23,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-29T23:15:03Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-29T23:18:10Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -68,3 +72,9 @@ No sirve revertir #252: el vault ha crecido de 115 a 220 tareas. Se convierte su
 - Incluye el commit de la PR #536, que añadía notas a una tarea del vault.
 - Probado en una copia: crear, editar, cerrar (rechaza Done con criterios sin marcar) y archivar; la web carga las 218 tareas activas.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Las tareas y documentos vuelven a Backlog.md 2.x sin perder contenido, los agentes trabajan con el CLI y el vault de Obsidian y el MCP de Backlog salen del repo.
+<!-- SECTION:FINAL_SUMMARY:END -->
