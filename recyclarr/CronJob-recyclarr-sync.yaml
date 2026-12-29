@@ -30,7 +30,7 @@ spec:
                     secretKeyRef:
                       key: "API_KEY"
                       name: "recyclarr-sonarr-api-key-sealed-secret"
-              image: "ghcr.io/recyclarr/recyclarr:9.2.0"
+              image: "ghcr.io/recyclarr/recyclarr:9.3.0"
               name: "sync"
               volumeMounts:
                 - mountPath: "/config"

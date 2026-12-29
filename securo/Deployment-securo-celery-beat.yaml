@@ -111,7 +111,7 @@ spec:
               value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/securo-finance/securo-backend:0.28.0"
+          image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "securo-celery-beat"
       enableServiceLinks: false
       initContainers:
@@ -204,5 +204,5 @@ spec:
               value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/securo-finance/securo-backend:0.28.0"
+          image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "wait-for-schema"

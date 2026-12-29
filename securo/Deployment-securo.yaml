@@ -24,7 +24,7 @@ spec:
                 configMapKeyRef:
                   key: "BACKEND_URL"
                   name: "securo-config-env"
-          image: "ghcr.io/securo-finance/securo-frontend:0.28.0"
+          image: "ghcr.io/securo-finance/securo-frontend:0.29.0"
           livenessProbe:
             failureThreshold: 3
             httpGet:

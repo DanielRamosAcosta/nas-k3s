@@ -51,7 +51,7 @@ spec:
                 secretKeyRef:
                   key: "ND_LASTFM_SECRET"
                   name: "navidrome-sealed-secret"
-          image: "docker.io/deluan/navidrome:0.65.0"
+          image: "docker.io/deluan/navidrome:0.66.0"
           livenessProbe:
             failureThreshold: 3
             httpGet:
