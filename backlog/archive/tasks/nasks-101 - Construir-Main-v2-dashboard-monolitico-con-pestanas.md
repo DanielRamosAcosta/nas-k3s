@@ -3,7 +3,10 @@ id: NASKS-101
 title: Construir Main v2 dashboard monolitico con pestanas
 status: In Progress
 assignee: []
-created_date: 2026-10-16 22:33
+created_date: '2026-10-16T22:33:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.470Z'
 labels:
   - monitoring
   - observability
@@ -76,3 +79,16 @@ El Main actual (v1, 72 paneles en 7 filas) está desequilibrado: mucha capa fís
 - **Dashboards de prueba huérfanos a borrar a mano** (token sin permiso delete): `main-v2`, `mainv2`, `nasmainv2`, `nasmainv3`, `nasmainv4`.
 - Decidir uid/nombre definitivo (ahora `nasmainv5`) y si reemplaza al Main actual.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:49Z
+
+---
+
+Se archiva: el dashboard Main v2 (nasmainv5) ya no existe en Grafana. El 2026-12-29 solo quedan Main, Immich, Arr-stuff y NAS Vanity.
+
+---
+<!-- COMMENTS:END -->

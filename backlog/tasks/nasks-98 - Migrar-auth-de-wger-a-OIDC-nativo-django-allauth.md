@@ -1,9 +1,13 @@
 ---
 id: NASKS-98
 title: Migrar auth de wger a OIDC nativo (django-allauth)
-status: In Progress
+status: Done
 assignee: []
-created_date: 2026-10-12 21:42
+created_date: '2026-10-12T21:42:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  status: '2026-12-29T23:28:49.078Z'
+  content: '2026-12-29T23:28:49.078Z'
 labels:
   - wger
   - oidc
@@ -12,8 +16,14 @@ labels:
 dependencies: []
 references:
   - https://github.com/wger-project/wger/issues/1797
-  - https://wger.readthedocs.io/en/latest/administration/social_auth.html#generic-openid-connect-oidc
+  - >-
+    https://wger.readthedocs.io/en/latest/administration/social_auth.html#generic-openid-connect-oidc
 priority: low
+workflow_history:
+  - at: '2026-12-29T23:28:49Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5]}
 ---
 
 ## Description
@@ -85,11 +95,11 @@ Esto rompe el patrón declarativo del repo (todo lo demás vive en Jsonnet/Confi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 wger ofrece login OIDC contra Authelia (botón/flujo "login con Authelia") y crea/mapea el usuario correctamente
-- [ ] #2 Cliente OIDC `wger` registrado en `authelia.config.yml` con su SealedSecret de `client_secret`
-- [ ] #3 El `SocialApp` de allauth se provisiona de forma reproducible (Job idempotente documentado), no por un paso manual que se olvide al recrear la BD
-- [ ] #4 Retirado el forward-auth + auth-proxy headers del IngressRoute/ConfigMap (o decisión consciente y documentada de mantenerlos)
-- [ ] #5 Preservado el acceso sin auth a `/api` para apps/tokens propios de wger
+- [x] #1 wger ofrece login OIDC contra Authelia (botón/flujo "login con Authelia") y crea/mapea el usuario correctamente
+- [x] #2 Cliente OIDC `wger` registrado en `authelia.config.yml` con su SealedSecret de `client_secret`
+- [x] #3 El `SocialApp` de allauth se provisiona de forma reproducible (Job idempotente documentado), no por un paso manual que se olvide al recrear la BD
+- [x] #4 Retirado el forward-auth + auth-proxy headers del IngressRoute/ConfigMap (o decisión consciente y documentada de mantenerlos)
+- [x] #5 Preservado el acceso sin auth a `/api` para apps/tokens propios de wger
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -218,3 +228,9 @@ Objetivo: retirar el middleware de Authelia y los auth-proxy headers; dejar que 
 
    **Checkpoint Fase 3 (AC #1):** entrar en `https://gym.danielramos.me` ya **no** dispara el portal forward-auth de Authelia de golpe; aparece la pantalla de login de wger con el botón "Authelia". El flujo OIDC completo funciona (login → callback `/accounts/oidc/authelia/login/callback/` → sesión iniciada en wger como el usuario correcto). `/api` sigue accesible sin auth de Traefik (AC #5). El superusuario local sigue entrando por `/django-admin/` (red de seguridad). Logs de wger y Authelia sin errores de OIDC.
 <!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+wger entra por OIDC con Authelia desde octubre de 2026 (#278, #279, #282, #284): cliente registrado, Job PostSync idempotente que provisiona el SocialApp, sin forward-auth y con /api accesible. Al cerrar no había logins de wger en los últimos 30 días de logs, así que el flujo completo no se ha vuelto a probar.
+<!-- SECTION:FINAL_SUMMARY:END -->

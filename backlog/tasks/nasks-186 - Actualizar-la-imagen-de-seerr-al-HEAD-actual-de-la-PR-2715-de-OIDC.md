@@ -1,9 +1,13 @@
 ---
 id: NASKS-186
 title: Actualizar la imagen de seerr al HEAD actual de la PR 2715 de OIDC
-status: In Progress
+status: Done
 assignee: []
-created_date: 2026-12-21 12:20
+created_date: '2026-12-21T12:20:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  status: '2026-12-29T23:28:49.159Z'
+  content: '2026-12-29T23:28:49.159Z'
 labels:
   - seerr
   - oidc
@@ -13,6 +17,11 @@ dependencies:
 references:
   - https://github.com/seerr-team/seerr/pull/2715
 priority: medium
+workflow_history:
+  - at: '2026-12-29T23:28:49Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5]}
 ---
 
 ## Description
@@ -36,11 +45,11 @@ Nuestra imagen (`sha-d2a5a2b`) parte del estado de la PR del 10-10. Desde entonc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `homelab-build` del fork apunta al HEAD actual de la PR, con solo nuestros commits de CI encima
-- [ ] #2 La imagen `sha-<nuevo>` está publicada en ghcr y fijada en `Versions.kt`
-- [ ] #3 Backup de Postgres hecho antes del despliegue
-- [ ] #4 seerr arranca y las migraciones se aplican sin errores (Loki)
-- [ ] #5 El login OIDC con Authelia funciona y las cuentas vinculadas existentes se conservan
+- [x] #1 `homelab-build` del fork apunta al HEAD actual de la PR, con solo nuestros commits de CI encima
+- [x] #2 La imagen `sha-<nuevo>` está publicada en ghcr y fijada en `Versions.kt`
+- [x] #3 Backup de Postgres hecho antes del despliegue
+- [x] #4 seerr arranca y las migraciones se aplican sin errores (Loki)
+- [x] #5 El login OIDC con Authelia funciona y las cuentas vinculadas existentes se conservan
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -52,3 +61,9 @@ Nuestra imagen (`sha-d2a5a2b`) parte del estado de la PR del 10-10. Desde entonc
 4. Bump de `Images.SEERR`, `golden-master.sh` (diff solo en seerr) y `/deploy`.
 5. Verificar arranque/migraciones en Loki y login OIDC.
 <!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Imagen sha-7f5fa8d, construida sobre el HEAD e92f6de de la PR #2715, desplegada el 2026-12-21 (#552) tras un backup de Postgres. Los callbacks OIDC de seerr responden bien el 21, 22, 25 y 26 de diciembre.
+<!-- SECTION:FINAL_SUMMARY:END -->

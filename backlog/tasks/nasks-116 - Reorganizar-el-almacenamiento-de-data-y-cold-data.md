@@ -3,7 +3,10 @@ id: NASKS-116
 title: Reorganizar el almacenamiento de data y cold-data
 status: In Progress
 assignee: []
-created_date: 2026-12-06 12:00
+created_date: '2026-12-06T12:00:00Z'
+updated_date: '2026-12-29T23:28:50Z'
+field_updated_at:
+  content: '2026-12-29T23:28:50.139Z'
 labels:
   - kotlin-migration-review
   - storage
@@ -148,3 +151,18 @@ Decidido con el usuario el 19-12-2026, con acceso físico al NAS. Prioridad: sim
 - snapper (`system`, commit `752ff27`): las configs pasan a llamarse `matrix` y `facturascripts`, y conservan el historial.
 - Verificado: synapse arranca y ve su media antigua, un `postgres-logical-dump` lanzado a mano escribe 12 dumps en `/cold-data/postgres/backups/logical`, `facturascripts-myfiles-backup` termina bien y jdownloader arranca.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:50Z
+
+---
+
+Revisión del 2026-12-29: casi lista. Las fases 1 y 2 están hechas (19 y 20 de diciembre).
+
+Falta: ver una importación real terminada por tipo (película, serie y música) y comprobar que queda como hardlink. Después, marcar los criterios y cerrar.
+
+---
+<!-- COMMENTS:END -->

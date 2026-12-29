@@ -3,7 +3,10 @@ id: NASKS-153
 title: Migrar la generación de Applications de Argo CD a ApplicationSet
 status: To Do
 assignee: []
-created_date: 2026-12-13 14:00
+created_date: '2026-12-13T14:00:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.544Z'
 labels:
   - argocd
   - system
@@ -43,3 +46,16 @@ Hoy las 46 Applications de Argo CD las genera Jsonnet (patrón app-of-apps). Sus
 - [ ] #2 La migración adopta las Applications existentes sin borrar ni recrear ningún recurso del clúster
 - [ ] #3 Añadir un servicio nuevo no requiere tocar la configuración de Argo CD
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-29T23:28:49Z
+
+---
+
+Se archiva sin hacer: el DSL de Kotlin ya genera una Application por cada app de Main.kt, así que añadir un servicio no exige tocar Argo CD. El ApplicationSet aportaría poco frente al riesgo de que el finalizer de cascada borre recursos durante la adopción.
+
+---
+<!-- COMMENTS:END -->

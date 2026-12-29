@@ -1,9 +1,13 @@
 ---
 id: NASKS-97
 title: Proxy smart bypass LaLiga para los arr
-status: In Progress
+status: Done
 assignee: []
-created_date: 2026-10-12 12:38
+created_date: '2026-10-12T12:38:00Z'
+updated_date: '2026-12-29T23:28:49Z'
+field_updated_at:
+  content: '2026-12-29T23:28:49.314Z'
+  status: '2026-12-29T23:28:49.314Z'
 labels:
   - arr
   - networking
@@ -15,6 +19,12 @@ references:
   - https://hayahora.futbol/estado/data.json
   - https://github.com/jmalarcon/SiFutbolNoCF
 priority: medium
+workflow_history:
+  - at: '2026-12-29T23:28:49Z'
+    checked: {ac: [1, 2, 3, 5, 6, 7]}
+  - at: '2026-12-29T23:28:49Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -49,13 +59,13 @@ Meter todo el tráfico de los *arr permanentemente por la VPN no interesa (penal
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Proxy HTTP(S) forward desplegado en `arr`, con los *arr (Radarr/Prowlarr/Sonarr/Lidarr) apuntando su `HTTP_PROXY`/`HTTPS_PROXY` a él.
-- [ ] #2 Estado por defecto = passthrough directo (sin VPN).
-- [ ] #3 Disparador A: sondeo periódico de la lista de Vodafone de hayahora.futbol; si las IPs de Cloudflare relevantes (`188.114.96.0/24` / `api.radarr.video`) están bloqueadas, conmuta el upstream a gluetun.
+- [x] #1 Proxy HTTP(S) forward desplegado en `arr`, con los *arr (Radarr/Prowlarr/Sonarr/Lidarr) apuntando su `HTTP_PROXY`/`HTTPS_PROXY` a él.
+- [x] #2 Estado por defecto = passthrough directo (sin VPN).
+- [x] #3 Disparador A: sondeo periódico de la lista de Vodafone de hayahora.futbol; si las IPs de Cloudflare relevantes (`188.114.96.0/24` / `api.radarr.video`) están bloqueadas, conmuta el upstream a gluetun.
 - [ ] #4 Disparador B: circuit breaker por códigos HTTP; al superar un umbral configurable de errores en una ventana, abre el circuito y enruta por gluetun aunque la API no lo marque aún.
-- [ ] #5 Recuperación automática: con API limpia y/o sondeo half-open con éxito, cierra el circuito y vuelve a directo.
-- [ ] #6 Al estar abierto, encadena el upstream al HTTP proxy de gluetun (`gluetun.system.svc.cluster.local:8888`).
-- [ ] #7 Observabilidad: estado del circuito (abierto/cerrado, motivo, nº de conmutaciones) consultable en Loki/Grafana.
+- [x] #5 Recuperación automática: con API limpia y/o sondeo half-open con éxito, cierra el circuito y vuelve a directo.
+- [x] #6 Al estar abierto, encadena el upstream al HTTP proxy de gluetun (`gluetun.system.svc.cluster.local:8888`).
+- [x] #7 Observabilidad: estado del circuito (abierto/cerrado, motivo, nº de conmutaciones) consultable en Loki/Grafana.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,4 +77,12 @@ Meter todo el tráfico de los *arr permanentemente por la VPN no interesa (penal
 
 <!-- SECTION:NOTES:BEGIN -->
 - **2026-12-14 — latencia de gluetun (~7,5 s/petición).** El 13/12 Seerr marcó como FAILED 5 peticiones (timeout de 10 s) aunque `laliga-proxy` ya había conmutado a gluetun. Causa: con el `ndots:5` por defecto, el resolver de gluetun prueba antes los 3 dominios de búsqueda `*.cluster.local`, que su DNS (127.0.0.1) nunca responde → 3 × 2 s de timeout por cada conexión nueva. Medido: `api.radarr.video` 7,70 s frente a `api.radarr.video.` (FQDN) 1,55 s. Arreglo: `dnsConfig` con `ndots:1` en el pod de gluetun.
+
+- **2026-12-29, revisión para cerrar.** Radarr, Sonarr, Lidarr y Prowlarr tienen `laliga-proxy` como proxy en su configuración. En 21 días de logs el circuito se abrió 68 veces. El disparador B se implementó por fallo de DNS o de conexión TCP, no por códigos HTTP: el proxy retransmite el TLS sin abrirlo y no ve los códigos. Por eso el criterio #4 queda sin marcar.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+laliga-proxy da salida directa a los *arr y desvía por gluetun los destinos bloqueados, según hayahora.futbol y un circuit breaker por IP. Se cierra con el criterio #4 sin marcar a petición del usuario: el circuito salta por fallos de conexión, no por códigos HTTP.
+<!-- SECTION:FINAL_SUMMARY:END -->
