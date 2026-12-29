@@ -14,7 +14,16 @@ internal constructor(private val host: String, private val service: ServiceRef) 
     routes += route("Host(`$host`) && PathPrefix(`$prefix`)", middlewares)
   }
 
-  internal fun route(match: String, middlewares: List<MiddlewareRef>): Map<String, Any> = buildMap {
+  /** Sends the paths matching [regex] to another service, [to]. */
+  fun PathRegexp(regex: String, to: ServiceRef) {
+    routes += route("Host(`$host`) && PathRegexp(`$regex`)", emptyList(), to)
+  }
+
+  internal fun route(
+      match: String,
+      middlewares: List<MiddlewareRef>,
+      service: ServiceRef = this.service,
+  ): Map<String, Any> = buildMap {
     put("match", match)
     put("kind", "Rule")
     put("services", listOf(mapOf("name" to service.name, "port" to service.port)))

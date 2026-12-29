@@ -28,7 +28,7 @@ internal data class HomeserverConfig(
     val rcInvites: InviteLimits,
     val rcMessage: RateLimit,
     val passwordConfig: PasswordConfig,
-    val oidcProviders: List<OidcProviderConfig>,
+    val matrixAuthenticationService: MasIntegration,
 ) : SnakeCase
 
 internal data class Listener(
@@ -58,27 +58,13 @@ internal data class InviteLimits(val perRoom: RateLimit, val perUser: RateLimit)
 
 internal data class RateLimit(val perSecond: Int, val burstCount: Int)
 
-/** Off: users log in through the OIDC provider only. */
+/** Off: users log in through MAS only. */
 internal data class PasswordConfig(val enabled: Boolean)
 
-internal data class OidcProviderConfig(
-    val idpId: String,
-    val idpName: String,
-    val issuer: String,
-    val clientId: String,
-    val clientSecretPath: String,
-    val scopes: List<String>,
-    /** Links an OIDC login to the existing user of the same localpart. */
-    val allowExistingUsers: Boolean,
-    val userProfileMethod: String,
-    val userMappingProvider: UserMappingProvider,
-)
-
-internal data class UserMappingProvider(val config: UserMapping)
-
-/** Jinja2 templates over the OIDC userinfo. */
-internal data class UserMapping(
-    val localpartTemplate: String,
-    val displayNameTemplate: String,
-    val emailTemplate: String,
+/** Delegates the login, and the management of sessions, to Matrix Authentication Service. */
+internal data class MasIntegration(
+    val enabled: Boolean,
+    val endpoint: String,
+    /** The secret both present to each other. */
+    val secretPath: String,
 )
