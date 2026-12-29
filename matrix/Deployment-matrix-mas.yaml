@@ -1,0 +1,74 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  labels:
+    app: "matrix"
+  name: "matrix-mas"
+  namespace: "communications"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: "matrix-mas"
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        name: "matrix-mas"
+    spec:
+      containers:
+        - args:
+            - "server"
+          env:
+            - name: "MAS_CONFIG"
+              value: "/config/mas.yaml"
+          image: "ghcr.io/element-hq/matrix-authentication-service:1.31.1"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/.well-known/openid-configuration"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: "matrix-mas"
+          ports:
+            - containerPort: 8080
+              name: "http"
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: "/.well-known/openid-configuration"
+              port: 8080
+              scheme: "HTTP"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/config/mas.yaml"
+              name: "matrix-mas-yaml"
+              subPath: "mas.yaml"
+            - mountPath: "/secrets"
+              name: "matrix-mas-sealed-secret"
+            - mountPath: "/synapse/mas_shared_secret"
+              name: "matrix-mas-synapse-sealed-secret"
+              subPath: "mas_shared_secret"
+            - mountPath: "/database/USER_PASSWORD"
+              name: "matrix-mas-shared-sealed-secret"
+              subPath: "USER_PASSWORD"
+      enableServiceLinks: false
+      volumes:
+        - configMap:
+            name: "matrix-mas-yaml"
+          name: "matrix-mas-yaml"
+        - name: "matrix-mas-sealed-secret"
+          secret:
+            secretName: "matrix-mas-sealed-secret"
+        - name: "matrix-mas-synapse-sealed-secret"
+          secret:
+            secretName: "matrix-mas-synapse-sealed-secret"
+        - name: "matrix-mas-shared-sealed-secret"
+          secret:
+            secretName: "matrix-mas-shared-sealed-secret"

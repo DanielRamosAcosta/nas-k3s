@@ -16,6 +16,11 @@ spec:
       services:
         - name: "matrix-synapse"
           port: 8008
+    - match: "Host(`matrix.danielramos.me`) && PathRegexp(`^/_matrix/client/[^/]+/(login|logout|refresh)`)"
+      kind: "Rule"
+      services:
+        - name: "matrix-mas"
+          port: 8080
   tls:
     store:
       name: "default"

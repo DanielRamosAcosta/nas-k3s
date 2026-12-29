@@ -6,7 +6,7 @@ metadata:
   name: "matrix-synapse"
   namespace: "communications"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "matrix-synapse"
@@ -70,6 +70,9 @@ spec:
             - mountPath: "/keys/signing.key"
               name: "matrix-signing-key-sealed-secret"
               subPath: "signing.key"
+            - mountPath: "/mas/mas_shared_secret"
+              name: "matrix-mas-synapse-sealed-secret"
+              subPath: "mas_shared_secret"
             - mountPath: "/appservice/registration.yaml"
               name: "rendered"
               readOnly: true
@@ -111,6 +114,9 @@ spec:
         - name: "matrix-signing-key-sealed-secret"
           secret:
             secretName: "matrix-signing-key-sealed-secret"
+        - name: "matrix-mas-synapse-sealed-secret"
+          secret:
+            secretName: "matrix-mas-synapse-sealed-secret"
         - emptyDir: {}
           name: "rendered"
         - hostPath:

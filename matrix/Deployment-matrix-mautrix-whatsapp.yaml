@@ -6,7 +6,7 @@ metadata:
   name: "matrix-mautrix-whatsapp"
   namespace: "communications"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "matrix-mautrix-whatsapp"
