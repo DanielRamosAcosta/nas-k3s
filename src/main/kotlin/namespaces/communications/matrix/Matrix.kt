@@ -53,7 +53,17 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               consentMode = "implicit",
               redirectUris = host.urls("/_synapse/client/oidc/callback"),
               scopes = scopes,
-          )
+          ),
+          OidcClient(
+              clientId = MAS_CLIENT_ID,
+              clientName = "Matrix Authentication Service",
+              clientSecret =
+                  sealed(OidcClientCredential.MATRIX_AUTHENTICATION_SERVICE_CLIENT_SECRET_DIGEST),
+              consentMode = "implicit",
+              pkceChallengeMethod = "S256",
+              redirectUris = masRedirectUris,
+              scopes = scopes,
+          ),
       )
 
   override fun AppScope.declare(cluster: Cluster) {
@@ -95,6 +105,14 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
         }
     Service(synapse, exposing = synapseDeployment)
     IngressRoute(synapse, at = host)
+
+    val masDb = Postgres.login(PostgresUser.MAS)
+    MigrationToMas(
+        masConfig(masDb, Authelia.provider, serverName = host.name, synapse.url, scopes),
+        homeserver,
+        databasePassword = SealedSecret(masDb.password(purpose = "mas-shared")),
+        synapseDatabasePassword = synapseDbPassword,
+    )
 
     val bridgeSecret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
     val bridgeDbPasswordVariable = "DB_PASSWORD"
