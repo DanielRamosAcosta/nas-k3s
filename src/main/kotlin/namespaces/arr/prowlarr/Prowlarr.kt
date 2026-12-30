@@ -8,7 +8,14 @@ import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import versions.Images
 
-object Prowlarr : Servarr("prowlarr", Images.PROWLARR, port = 9696, PostgresUser.PROWLARR) {
+object Prowlarr :
+    Servarr(
+        "prowlarr",
+        Images.PROWLARR,
+        port = 9696,
+        PostgresUser.PROWLARR,
+        ProwlarrSecret.API_KEY,
+    ) {
   override fun AppScope.extra(): PodScope.() -> Unit {
     val definitions = ConfigMap("torrentio.yml")
     return {
