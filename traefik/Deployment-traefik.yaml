@@ -19,8 +19,8 @@ spec:
   strategy:
     type: "RollingUpdate"
     rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+      maxUnavailable: 1
+      maxSurge: 0
   minReadySeconds: 0
   template:
     metadata:
@@ -109,9 +109,11 @@ spec:
               name: "traefik"
               protocol: "TCP"
             - containerPort: 8000
+              hostPort: 80
               name: "web"
               protocol: "TCP"
             - containerPort: 8443
+              hostPort: 443
               name: "websecure"
               protocol: "TCP"
           readinessProbe:
