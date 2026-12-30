@@ -43,6 +43,10 @@ misconfigurations:
     paths:
       - node-exporter/DaemonSet-node-exporter.yaml
       - nut-exporter/DaemonSet-nut-exporter.yaml
+  - id: KSV-0024
+    statement: The NAS's entry point listens on its ports 80 and 443, to see the client IP.
+    paths:
+      - traefik/Deployment-traefik.yaml
   - id: KSV-0010
     statement: node-exporter reads the host's processes.
     paths:
