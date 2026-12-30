@@ -65,8 +65,7 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
           AppData() at "/config"
           // At the very paths Radarr and Sonarr report, to write the subtitles next to the video.
           servarrs.forEach { app ->
-            val library = "${app.library}/library"
-            MediaLibrary(library, name = "${app.library}-library") at "/data/$library"
+            MediaLibrary(app.rootFolder, name = "${app.library}-library") at app.rootFolderPath
           }
         }
         // Allowed hosts rejects the kubelet's probes, which arrive with the pod IP as Host.

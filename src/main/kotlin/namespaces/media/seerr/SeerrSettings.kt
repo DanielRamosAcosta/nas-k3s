@@ -16,7 +16,7 @@ internal fun seerrSettings(sso: OidcProvider, client: OidcClient, mail: Mailer) 
                 localLogin = false,
                 mediaServerLogin = false,
                 oidcLogin = true,
-                discoverRegion = "",
+                discoverRegion = "ES",
                 streamingRegion = "ES",
                 mediaServerType = 2,
                 locale = "es",
@@ -99,9 +99,6 @@ private fun email(mail: Mailer) =
             ),
     )
 
-/** The variable the template takes the API key of [app] from. */
-internal fun apiKeyVariable(app: MediaServarr) = "${app.name.uppercase()}_API_KEY"
-
 /** [activeProfileId] is the id the app gave to the 1080p profile Recyclarr keeps. */
 private fun server(app: MediaServarr, name: String, activeProfileId: Int) =
     ServarrServer(
@@ -109,9 +106,9 @@ private fun server(app: MediaServarr, name: String, activeProfileId: Int) =
         name = name,
         hostname = app.api.host,
         port = app.api.port,
-        apiKey = templateVar(apiKeyVariable(app)),
+        apiKey = templateVar(app.apiKeyVariable),
         activeProfileId = activeProfileId,
         activeProfileName = "1080p",
-        activeDirectory = "/data/${app.library}/library",
+        activeDirectory = app.rootFolderPath,
         externalUrl = "http://localhost:${app.api.port}",
     )

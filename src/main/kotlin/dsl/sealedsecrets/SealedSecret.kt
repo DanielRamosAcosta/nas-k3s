@@ -45,10 +45,13 @@ internal constructor(
     val clusterWide: Boolean,
 )
 
-/** Emits [entry] as SealedSecret `<app>-<purpose>-sealed-secret`. */
+/**
+ * Emits [entry] as SealedSecret `<app>-<purpose>-sealed-secret`. The app the entry belongs to can
+ * shorten the [purpose], which otherwise repeats its name.
+ */
 context(_: AppScope)
-fun SealedSecret(entry: SharedSealedEntry): SecretRef =
-    SealedSecret(mapOf(entry.key to entry.ciphertext), entry.purpose, entry.clusterWide)
+fun SealedSecret(entry: SharedSealedEntry, purpose: String = entry.purpose): SecretRef =
+    SealedSecret(mapOf(entry.key to entry.ciphertext), purpose, entry.clusterWide)
 
 /**
  * A SealedSecret of app [app] known before it renders, for another app that mounts it by name.

@@ -89,8 +89,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
     val db = Postgres.login(PostgresUser.SEERR)
     val dbPassword = SealedSecret(db.password())
     val secrets = SealedSecret(SeerrSecret.entries)
-    val servarrKeys =
-        listOf(Radarr, Sonarr).associate { apiKeyVariable(it) to SealedSecret(it.apiKey) }
+    val servarrKeys = listOf(Radarr, Sonarr).map { it.apiKeyVariable to SealedSecret(it.apiKey) }
     val settings =
         ConfigMap(
             "settings.json",

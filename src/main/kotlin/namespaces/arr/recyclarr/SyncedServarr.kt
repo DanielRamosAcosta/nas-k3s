@@ -16,7 +16,6 @@ internal class SyncedServarr(
     standardDefinition: List<String>,
 ) {
   val formatsDir = "$CUSTOM_FORMATS_DIR/${app.name}"
-  val apiKeyVariable = "${app.name.uppercase()}_API_KEY"
 
   private val languageFormats =
       ReleaseLanguage.entries.associateWith { language ->
@@ -69,7 +68,7 @@ internal class SyncedServarr(
     get() =
         Instance(
             baseUrl = app.api.url,
-            apiKey = Verbatim("!env_var $apiKeyVariable"),
+            apiKey = Verbatim("!env_var ${app.apiKeyVariable}"),
             qualityProfiles = profiles,
             customFormats =
                 languageFormats.map { (language, format) ->

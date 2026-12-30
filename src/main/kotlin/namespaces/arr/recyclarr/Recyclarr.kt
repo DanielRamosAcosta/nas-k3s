@@ -24,7 +24,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("recyclarr.yml", recyclarrConfig.toYaml())
     val settings = ConfigMap("settings.yml", recyclarrSettings.toYaml())
-    val apiKeys = syncedApps.map { it.apiKeyVariable to SealedSecret(it.app.apiKey) }
+    val apiKeys = syncedApps.map { it.app.apiKeyVariable to SealedSecret(it.app.apiKey) }
     val formats = syncedApps.flatMap { app ->
       app.formats.map { format ->
         ConfigMap("${format.trashId}.json", format.toJson()) to app.formatsDir
