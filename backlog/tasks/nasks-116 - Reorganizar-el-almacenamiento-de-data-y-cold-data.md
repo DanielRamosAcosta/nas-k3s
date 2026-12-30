@@ -1,12 +1,13 @@
 ---
 id: NASKS-116
 title: Reorganizar el almacenamiento de data y cold-data
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-06T12:00:00Z'
-updated_date: '2026-12-29T23:28:50Z'
+updated_date: '2026-12-30T09:19:19Z'
 field_updated_at:
-  content: '2026-12-29T23:28:50.139Z'
+  content: '2026-12-30T09:19:19.109Z'
+  status: '2026-12-30T09:19:19.109Z'
 labels:
   - kotlin-migration-review
   - storage
@@ -14,6 +15,11 @@ labels:
   - security
 dependencies: []
 priority: low
+workflow_history:
+  - at: '2026-12-30T09:19:19Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5, 6]}
 ---
 
 ## Description
@@ -67,12 +73,12 @@ Código afectado (rama cdk8s): las apps con `HostPath(...)` explícito marcadas 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Plan de la nueva estructura validado contra la configuración de snapper/btrfs (subvolúmenes, snapshots y retención) antes de mover nada
-- [ ] #2 Rutas de las apps en la convención: config de los *arr en `/data/<app>`, backups de Postgres en `/cold-data/postgres/backups`, y decisión tomada (y aplicada) para `contabilidad`, `downloads` y `synapse/media`
-- [ ] #3 Radarr, Sonarr y Lidarr montan solo su tipo de contenido y los hardlinks siguen funcionando (comprobado con una descarga real por tipo)
-- [ ] #4 Carpetas raíz y rutas del cliente de descarga de cada *arr apuntando a la nueva estructura
-- [ ] #5 Jellyfin, Navidrome, beets, slskd y Samba funcionando con la nueva estructura, y los snapshots de snapper cubriendo todo el contenido
-- [ ] #6 Sin `HostPath(...)` explícito para datos de apps en el código de cdk8s (solo rutas del sistema), y sin `// TODO` de esta tarea
+- [x] #1 Plan de la nueva estructura validado contra la configuración de snapper/btrfs (subvolúmenes, snapshots y retención) antes de mover nada
+- [x] #2 Rutas de las apps en la convención: config de los *arr en `/data/<app>`, backups de Postgres en `/cold-data/postgres/backups`, y decisión tomada (y aplicada) para `contabilidad`, `downloads` y `synapse/media`
+- [x] #3 Radarr, Sonarr y Lidarr montan solo su tipo de contenido y los hardlinks siguen funcionando (comprobado con una descarga real por tipo)
+- [x] #4 Carpetas raíz y rutas del cliente de descarga de cada *arr apuntando a la nueva estructura
+- [x] #5 Jellyfin, Navidrome, beets, slskd y Samba funcionando con la nueva estructura, y los snapshots de snapper cubriendo todo el contenido
+- [x] #6 Sin `HostPath(...)` explícito para datos de apps en el código de cdk8s (solo rutas del sistema), y sin `// TODO` de esta tarea
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -150,6 +156,15 @@ Decidido con el usuario el 19-12-2026, con acceso físico al NAS. Prioridad: sim
 - Subvolúmenes renombrados con `mv` (atómico, los `.snapshots` van con ellos): `synapse` → `matrix`, `contabilidad` → `facturascripts/contabilidad`, `postgres-backups` → `postgres/backups`. `downloads` se queda en su sitio (Samba) y jdownloader escribe ahora en `downloads/jdownloader` con el helper `SharedFolder`.
 - snapper (`system`, commit `752ff27`): las configs pasan a llamarse `matrix` y `facturascripts`, y conservan el historial.
 - Verificado: synapse arranca y ve su media antigua, un `postgres-logical-dump` lanzado a mano escribe 12 dumps en `/cold-data/postgres/backups/logical`, `facturascripts-myfiles-backup` termina bien y jdownloader arranca.
+
+**Revisión final del 30-12-2026**
+
+- **Importaciones reales con hardlink:** desde el 20-12 hay 80 vídeos de películas y 237 de series en `library/` que comparten inode con su descarga en `<tipo>/torrents`. Las últimas son del 30-12 (Radarr) y del 29-12 (Sonarr).
+- **Música:** no aplica el hardlink. Lidarr no tiene cliente de descarga ni ha importado nada desde el 20-12; la música entra por slskd y beets, y hay álbumes nuevos en la biblioteca del 29-12. Lidarr ve su carpeta raíz.
+- **Montajes:** Radarr, Sonarr y Lidarr montan solo su parte de la biblioteca, y las carpetas raíz son accesibles.
+- **Apps:** Jellyfin y Navidrome cargan su contenido (comprobado en el navegador); beets está en marcha y Samba, activo.
+- **snapper:** cubre `media`, `matrix` y `facturascripts/contabilidad`.
+- **`postgres/backups`** ha dejado de ser un subvolumen: ahora es un directorio normal, en la misma ruta. No tenía snapshots.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
