@@ -1,13 +1,13 @@
 ---
 id: NASKS-202
 title: Restringir el acceso al servidor de Minecraft con una whitelist
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T21:10:13Z'
-updated_date: '2026-12-30T21:11:01Z'
+updated_date: '2026-12-30T21:21:05Z'
 field_updated_at:
-  status: '2026-12-30T21:11:01.423Z'
-  content: '2026-12-30T21:11:01.423Z'
+  status: '2026-12-30T21:21:05.069Z'
+  content: '2026-12-30T21:21:05.069Z'
 labels:
   - minecraft
   - security
@@ -24,6 +24,10 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [2, 5]}
+  - at: '2026-12-30T21:21:05Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 3, 4]}
 ---
 
 ## Description
@@ -48,10 +52,10 @@ La lista de jugadores no se publica: el repositorio es visible y los nombres ide
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Solo pueden entrar los jugadores aprobados por el usuario
+- [x] #1 Solo pueden entrar los jugadores aprobados por el usuario
 - [x] #2 La lista está cifrada en un SealedSecret y ni el código ni la tarea dicen quién está en ella
-- [ ] #3 La whitelist se sincroniza desde git en cada arranque: quien se quite de la lista pierde el acceso
-- [ ] #4 El servidor arranca bien tras el despliegue y whitelist.json contiene exactamente los UUID aprobados
+- [x] #3 La whitelist se sincroniza desde git en cada arranque: quien se quite de la lista pierde el acceso
+- [x] #4 El servidor arranca bien tras el despliegue y whitelist.json contiene exactamente los UUID aprobados
 - [x] #5 scripts/golden-master.sh solo muestra diferencias en la app minecraft
 <!-- AC:END -->
 
@@ -65,4 +69,6 @@ Sellar la lista de UUID, inyectarla como WHITELIST en el StatefulSet con EXISTIN
 
 <!-- SECTION:NOTES:BEGIN -->
 CI caída: commit directo en main y manifests generados y publicados a mano, por decisión del usuario.
+
+Desplegado y verificado: el servidor arranca con white-list=true, whitelist.json contiene exactamente los UUID aprobados y un jugador de la lista entra por la IP local. No se ha probado el rechazo con una cuenta ajena. El código llega a main por la PR #621, porque la rama está protegida. Entrar por el dominio desde la LAN falla (probable falta de hairpin NAT en el router); fuera de esta tarea.
 <!-- SECTION:NOTES:END -->
