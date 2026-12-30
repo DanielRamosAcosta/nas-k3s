@@ -46,6 +46,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val rcon = SealedSecret(MinecraftRconSecret.entries, purpose = "rcon")
+    val whitelist = SealedSecret(MinecraftWhitelistSecret.entries, purpose = "whitelist")
     val restic = SealedSecret(MinecraftResticSecret.entries, purpose = "restic")
     val nginxConfig = ConfigMap("default.conf")
 
@@ -69,11 +70,13 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
               "USE_AIKAR_FLAGS" to true,
               "OPS" to "Duning",
               "EXISTING_OPS_FILE" to "SYNCHRONIZE",
+              "EXISTING_WHITELIST_FILE" to "SYNCHRONIZE",
               "DIFFICULTY" to "hard",
               "MOTD" to "§c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la",
               "MODRINTH_PROJECTS" to "squaremap",
           )
           Secret(rcon)
+          Secret(whitelist)
           Timezone()
         }
         Mounts {
