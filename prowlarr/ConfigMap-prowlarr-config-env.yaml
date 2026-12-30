@@ -8,6 +8,9 @@ metadata:
 data:
   PGID: "100"
   PROWLARR__LOG__CONSOLEFORMAT: "Clef"
+  PROWLARR__AUTH__METHOD: "Forms"
+  PROWLARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+  PROWLARR__SERVER__ALLOWEDHOSTS: "prowlarr,prowlarr.arr,prowlarr.arr.svc,prowlarr.arr.svc.cluster.local"
   PROWLARR__POSTGRES__HOST: "postgres.databases.svc.cluster.local"
   PROWLARR__POSTGRES__PORT: "5432"
   PROWLARR__POSTGRES__USER: "prowlarr"

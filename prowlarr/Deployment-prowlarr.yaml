@@ -24,6 +24,16 @@ spec:
                 configMapKeyRef:
                   key: "PGID"
                   name: "prowlarr-config-env"
+            - name: "PROWLARR__AUTH__METHOD"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__AUTH__METHOD"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__AUTH__REQUIRED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__AUTH__REQUIRED"
+                  name: "prowlarr-config-env"
             - name: "PROWLARR__LOG__CONSOLEFORMAT"
               valueFrom:
                 configMapKeyRef:
@@ -54,6 +64,16 @@ spec:
                 configMapKeyRef:
                   key: "PROWLARR__POSTGRES__USER"
                   name: "prowlarr-config-env"
+            - name: "PROWLARR__SERVER__ALLOWEDHOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "PROWLARR__SERVER__ALLOWEDHOSTS"
+                  name: "prowlarr-config-env"
+            - name: "PROWLARR__AUTH__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "prowlarr-api-key-sealed-secret"
             - name: "PROWLARR__POSTGRES__PASSWORD"
               valueFrom:
                 secretKeyRef:

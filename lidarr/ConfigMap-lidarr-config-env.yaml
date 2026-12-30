@@ -8,6 +8,9 @@ metadata:
 data:
   PGID: "100"
   LIDARR__LOG__CONSOLEFORMAT: "Clef"
+  LIDARR__AUTH__METHOD: "Forms"
+  LIDARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+  LIDARR__SERVER__ALLOWEDHOSTS: "lidarr,lidarr.arr,lidarr.arr.svc,lidarr.arr.svc.cluster.local"
   LIDARR__POSTGRES__HOST: "postgres.databases.svc.cluster.local"
   LIDARR__POSTGRES__PORT: "5432"
   LIDARR__POSTGRES__USER: "lidarr"

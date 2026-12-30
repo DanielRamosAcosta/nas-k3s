@@ -19,6 +19,16 @@ spec:
     spec:
       containers:
         - env:
+            - name: "LIDARR__AUTH__METHOD"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__AUTH__METHOD"
+                  name: "lidarr-config-env"
+            - name: "LIDARR__AUTH__REQUIRED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__AUTH__REQUIRED"
+                  name: "lidarr-config-env"
             - name: "LIDARR__LOG__CONSOLEFORMAT"
               valueFrom:
                 configMapKeyRef:
@@ -49,11 +59,21 @@ spec:
                 configMapKeyRef:
                   key: "LIDARR__POSTGRES__USER"
                   name: "lidarr-config-env"
+            - name: "LIDARR__SERVER__ALLOWEDHOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "LIDARR__SERVER__ALLOWEDHOSTS"
+                  name: "lidarr-config-env"
             - name: "PGID"
               valueFrom:
                 configMapKeyRef:
                   key: "PGID"
                   name: "lidarr-config-env"
+            - name: "LIDARR__AUTH__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "lidarr-api-key-sealed-secret"
             - name: "LIDARR__POSTGRES__PASSWORD"
               valueFrom:
                 secretKeyRef:

@@ -8,6 +8,9 @@ metadata:
 data:
   PGID: "100"
   SONARR__LOG__CONSOLEFORMAT: "Clef"
+  SONARR__AUTH__METHOD: "Forms"
+  SONARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+  SONARR__SERVER__ALLOWEDHOSTS: "sonarr,sonarr.arr,sonarr.arr.svc,sonarr.arr.svc.cluster.local"
   SONARR__POSTGRES__HOST: "postgres.databases.svc.cluster.local"
   SONARR__POSTGRES__PORT: "5432"
   SONARR__POSTGRES__USER: "sonarr"

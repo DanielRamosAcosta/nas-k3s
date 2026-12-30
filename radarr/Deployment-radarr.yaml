@@ -24,6 +24,16 @@ spec:
                 configMapKeyRef:
                   key: "PGID"
                   name: "radarr-config-env"
+            - name: "RADARR__AUTH__METHOD"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__AUTH__METHOD"
+                  name: "radarr-config-env"
+            - name: "RADARR__AUTH__REQUIRED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__AUTH__REQUIRED"
+                  name: "radarr-config-env"
             - name: "RADARR__LOG__CONSOLEFORMAT"
               valueFrom:
                 configMapKeyRef:
@@ -54,6 +64,16 @@ spec:
                 configMapKeyRef:
                   key: "RADARR__POSTGRES__USER"
                   name: "radarr-config-env"
+            - name: "RADARR__SERVER__ALLOWEDHOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "RADARR__SERVER__ALLOWEDHOSTS"
+                  name: "radarr-config-env"
+            - name: "RADARR__AUTH__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "radarr-api-key-sealed-secret"
             - name: "RADARR__POSTGRES__PASSWORD"
               valueFrom:
                 secretKeyRef:

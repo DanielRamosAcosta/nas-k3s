@@ -24,6 +24,16 @@ spec:
                 configMapKeyRef:
                   key: "PGID"
                   name: "sonarr-config-env"
+            - name: "SONARR__AUTH__METHOD"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__AUTH__METHOD"
+                  name: "sonarr-config-env"
+            - name: "SONARR__AUTH__REQUIRED"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__AUTH__REQUIRED"
+                  name: "sonarr-config-env"
             - name: "SONARR__LOG__CONSOLEFORMAT"
               valueFrom:
                 configMapKeyRef:
@@ -54,6 +64,16 @@ spec:
                 configMapKeyRef:
                   key: "SONARR__POSTGRES__USER"
                   name: "sonarr-config-env"
+            - name: "SONARR__SERVER__ALLOWEDHOSTS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SONARR__SERVER__ALLOWEDHOSTS"
+                  name: "sonarr-config-env"
+            - name: "SONARR__AUTH__APIKEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "sonarr-api-key-sealed-secret"
             - name: "SONARR__POSTGRES__PASSWORD"
               valueFrom:
                 secretKeyRef:

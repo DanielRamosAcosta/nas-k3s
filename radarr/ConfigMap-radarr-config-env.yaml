@@ -8,6 +8,9 @@ metadata:
 data:
   PGID: "100"
   RADARR__LOG__CONSOLEFORMAT: "Clef"
+  RADARR__AUTH__METHOD: "Forms"
+  RADARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+  RADARR__SERVER__ALLOWEDHOSTS: "radarr,radarr.arr,radarr.arr.svc,radarr.arr.svc.cluster.local"
   RADARR__POSTGRES__HOST: "postgres.databases.svc.cluster.local"
   RADARR__POSTGRES__PORT: "5432"
   RADARR__POSTGRES__USER: "radarr"
