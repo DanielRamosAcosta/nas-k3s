@@ -23,7 +23,7 @@ import platform.Variables
 import versions.Images
 
 object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
-  private val host = PublicHost("media")
+  val host = PublicHost("media")
   val api = service(8096)
 
   override val oidcClients =
