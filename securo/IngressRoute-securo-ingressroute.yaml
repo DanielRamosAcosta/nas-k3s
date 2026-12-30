@@ -16,6 +16,8 @@ spec:
       services:
         - name: "securo"
           port: 8080
+      middlewares:
+        - name: "securo-cloudflare-only"
   tls:
     store:
       name: "default"

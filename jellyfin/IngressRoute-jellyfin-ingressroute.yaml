@@ -16,6 +16,8 @@ spec:
       services:
         - name: "jellyfin"
           port: 8096
+      middlewares:
+        - name: "jellyfin-cloudflare-only"
   tls:
     store:
       name: "default"

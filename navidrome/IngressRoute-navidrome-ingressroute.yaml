@@ -16,6 +16,8 @@ spec:
       services:
         - name: "navidrome"
           port: 4533
+      middlewares:
+        - name: "navidrome-cloudflare-only"
   tls:
     store:
       name: "default"

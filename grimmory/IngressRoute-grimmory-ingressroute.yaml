@@ -16,6 +16,8 @@ spec:
       services:
         - name: "grimmory"
           port: 6060
+      middlewares:
+        - name: "grimmory-cloudflare-only"
   tls:
     store:
       name: "default"

@@ -16,6 +16,8 @@ spec:
       services:
         - name: "matrix-mas"
           port: 8080
+      middlewares:
+        - name: "matrix-cloudflare-only"
   tls:
     store:
       name: "default"

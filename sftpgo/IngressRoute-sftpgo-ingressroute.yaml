@@ -16,6 +16,8 @@ spec:
       services:
         - name: "sftpgo"
           port: 8080
+      middlewares:
+        - name: "sftpgo-cloudflare-only"
   tls:
     store:
       name: "default"

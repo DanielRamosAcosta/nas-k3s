@@ -16,6 +16,8 @@ spec:
       services:
         - name: "grafana"
           port: 3000
+      middlewares:
+        - name: "grafana-cloudflare-only"
   tls:
     store:
       name: "default"

@@ -16,6 +16,8 @@ spec:
       services:
         - name: "minecraft-squaremap"
           port: 80
+      middlewares:
+        - name: "minecraft-cloudflare-only"
   tls:
     store:
       name: "default"

@@ -16,6 +16,8 @@ spec:
       services:
         - name: "facturascripts"
           port: 80
+      middlewares:
+        - name: "facturascripts-cloudflare-only"
   tls:
     store:
       name: "default"

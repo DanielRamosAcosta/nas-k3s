@@ -16,6 +16,8 @@ spec:
       services:
         - name: "wger"
           port: 80
+      middlewares:
+        - name: "wger-cloudflare-only"
   tls:
     store:
       name: "default"

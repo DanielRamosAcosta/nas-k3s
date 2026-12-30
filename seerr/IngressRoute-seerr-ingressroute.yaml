@@ -16,6 +16,8 @@ spec:
       services:
         - name: "seerr"
           port: 5055
+      middlewares:
+        - name: "seerr-cloudflare-only"
   tls:
     store:
       name: "default"
