@@ -200,6 +200,17 @@ data:
           - "openid"
           - "profile"
           - "email"
+        - client_id: "navidrome"
+          client_name: "Navidrome"
+          public: true
+          consent_mode: "implicit"
+          pkce_challenge_method: "S256"
+          redirect_uris:
+          - "https://music.danielramos.me/auth/plugin/oidc-login/authelia/callback"
+          scopes:
+          - "openid"
+          - "profile"
+          - "email"
         - client_id: "sftpgo"
           client_name: "SFTPGo"
           client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_SFTPGO_CLIENT_SECRET_DIGEST` }}"
