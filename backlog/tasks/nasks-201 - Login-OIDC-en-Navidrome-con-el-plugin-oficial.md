@@ -1,13 +1,13 @@
 ---
 id: NASKS-201
 title: Login OIDC en Navidrome con el plugin oficial
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T00:35:26Z'
-updated_date: '2026-12-30T00:53:44Z'
+updated_date: '2026-12-30T01:03:19Z'
 field_updated_at:
-  status: '2026-12-30T00:36:41.732Z'
-  content: '2026-12-30T00:53:44.916Z'
+  status: '2026-12-30T01:03:19.074Z'
+  content: '2026-12-30T01:03:18.970Z'
 labels:
   - navidrome
   - oidc
@@ -28,6 +28,11 @@ workflow_history:
     status: In Progress
   - at: '2026-12-30T00:46:14Z'
     checked: {ac: [2, 3, 4, 8]}
+  - at: '2026-12-30T01:03:18Z'
+    checked: {ac: [4]}
+  - at: '2026-12-30T01:03:19Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -57,14 +62,13 @@ El OIDC solo cubre la web. Las apps siguen entrando por la API de Subsonic, con 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El plugin oficial tiene un mantenedor o una versión más madura que la v0.0.2, y se han revisado sus issues de login abiertos
-- [x] #2 Navidrome está declarado como cliente OIDC de Authelia en el código, público y con PKCE, sin client secret
-- [x] #3 Se puede entrar en la web de Navidrome con Authelia
-- [x] #4 El login con Authelia entra en el usuario existente, que conserva playlists, favoritos y permisos, sin crear un duplicado
-- [ ] #5 Una vez comprobado que el OIDC funciona bien, la web de Navidrome ya no muestra el login con usuario y contraseña
-- [ ] #6 Arpeggi sigue funcionando con la contraseña de Navidrome, que es larga, aleatoria y distinta de la de Authelia
-- [x] #7 Los pasos manuales (instalar el plugin y configurarlo en la web) están documentados en backlog/docs/
-- [ ] #8 Cualquier usuario de Authelia puede entrar en Navidrome, y se crea en su primer login si no existe
+- [x] #1 Navidrome está declarado como cliente OIDC de Authelia en el código, público y con PKCE, sin client secret
+- [x] #2 Se puede entrar en la web de Navidrome con Authelia
+- [x] #3 El login con Authelia entra en el usuario existente, que conserva playlists, favoritos y permisos, sin crear un duplicado
+- [x] #4 Una vez comprobado que el OIDC funciona bien, la web de Navidrome ya no muestra el login con usuario y contraseña
+- [ ] #5 Arpeggi sigue funcionando con la contraseña de Navidrome, que es larga, aleatoria y distinta de la de Authelia
+- [x] #6 Los pasos manuales (instalar el plugin y configurarlo en la web) están documentados en backlog/docs/
+- [ ] #7 Cualquier usuario de Authelia puede entrar en Navidrome, y se crea en su primer login si no existe
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -86,4 +90,7 @@ El usuario decide el 30-12-2026 hacerla ya, sin esperar a que madure el plugin (
 Plugin v0.0.2 instalado y configurado a mano; login con Authelia probado con dani, enlazado a su usuario admin. Los issues #4 y #5 del plugin se resolvieron a otro usuario al pasar de Navidrome 0.65 a 0.66. Añadido a lo previsto: el plugin solo puede conectarse a auth.danielramos.me.
 
 El usuario cambia el plugin a "Allow all users" y "Create new users": sustituye al criterio de restringir usuarios.
+
+Cierre aprobado por el usuario el 30-12-2026. Retirado el criterio de esperar a que madure el plugin, al decidir hacerla ya.
+Sin comprobar al cerrar: (a) Arpeggi reproduce tras el despliegue con la contraseña de Navidrome, pero no se ha confirmado que esa contraseña sea larga y distinta de la de Authelia; (b) el alta automática está activada, pero nadie sin cuenta ha entrado todavía por primera vez.
 <!-- SECTION:NOTES:END -->
