@@ -7,7 +7,11 @@ import dsl.networking.ServiceRef
 
 @K8sDsl
 class IngressRouteScope
-internal constructor(private val host: String, private val service: ServiceRef) {
+internal constructor(
+    private val host: String,
+    private val service: ServiceRef,
+    private val guards: List<MiddlewareRef>,
+) {
   internal val routes = mutableListOf<Map<String, Any>>()
 
   fun PathPrefix(prefix: String, middlewares: List<MiddlewareRef> = emptyList()) {
@@ -27,7 +31,8 @@ internal constructor(private val host: String, private val service: ServiceRef) 
     put("match", match)
     put("kind", "Rule")
     put("services", listOf(mapOf("name" to service.name, "port" to service.port)))
-    if (middlewares.isNotEmpty()) put("middlewares", middlewares.map { mapOf("name" to it.name) })
+    val chain = guards + middlewares
+    if (chain.isNotEmpty()) put("middlewares", chain.map { mapOf("name" to it.name) })
   }
 }
 
@@ -38,17 +43,19 @@ private const val TLS_STORE = "default"
 
 /**
  * Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
- * plus any [extraRoutes] (more specific matches on the same host).
+ * plus any [extraRoutes] (more specific matches on the same host). The [guards] run first on every
+ * route, the extra ones included; the [middlewares], only on the host's.
  */
 context(scope: AppScope)
 fun IngressRoute(
     service: ServiceRef,
     at: String,
     middlewares: List<MiddlewareRef> = emptyList(),
+    guards: List<MiddlewareRef> = emptyList(),
     annotations: Map<String, String> = emptyMap(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
-  val routes = IngressRouteScope(at, service)
+  val routes = IngressRouteScope(at, service, guards)
   val hostRoute = routes.route("Host(`$at`)", middlewares)
   routes.extraRoutes()
 

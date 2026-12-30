@@ -31,6 +31,10 @@ fun RateLimit(average: Int, burst: Int, period: Duration) =
         ),
     )
 
+/** Only lets through the connections from [ranges], whatever X-Forwarded-For says. */
+fun IpAllowList(purpose: String, ranges: List<String>) =
+    MiddlewareSpec(purpose, mapOf("ipAllowList" to mapOf("sourceRange" to ranges)))
+
 /** A middleware provided by the Traefik plugin [plugin], configured with [config]. */
 fun Plugin(purpose: String, plugin: String, config: Map<String, Any>) =
     MiddlewareSpec(purpose, mapOf("plugin" to mapOf(plugin to config)))
