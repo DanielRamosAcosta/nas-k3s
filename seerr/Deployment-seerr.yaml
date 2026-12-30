@@ -81,8 +81,63 @@ spec:
             - mountPath: "/app/config"
               name: "config"
       enableServiceLinks: false
+      initContainers:
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/settings.json > /output/settings.json"
+          env:
+            - name: "JELLYFIN_API_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "JELLYFIN_API_KEY"
+                  name: "seerr-sealed-secret"
+            - name: "OIDC_CLIENT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  key: "OIDC_CLIENT_SECRET"
+                  name: "seerr-sealed-secret"
+            - name: "RADARR_API_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "seerr-radarr-api-key-sealed-secret"
+            - name: "SONARR_API_KEY"
+              valueFrom:
+                secretKeyRef:
+                  key: "API_KEY"
+                  name: "seerr-sonarr-api-key-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          volumeMounts:
+            - mountPath: "/templates/settings.json"
+              name: "seerr-settings-json"
+              subPath: "settings.json"
+            - mountPath: "/output"
+              name: "rendered"
+        - command:
+            - "sh"
+            - "-c"
+            - "[ -e /config/settings.json ] || cp /seed/settings.json /config/"
+          image: "busybox:1.38.0"
+          name: "seed-settings"
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/seed/settings.json"
+              name: "rendered"
+              readOnly: true
+              subPath: "settings.json"
+      securityContext:
+        runAsGroup: 1000
+        runAsUser: 1000
       volumes:
         - hostPath:
             path: "/data/seerr"
             type: "DirectoryOrCreate"
           name: "config"
+        - configMap:
+            name: "seerr-settings-json"
+          name: "seerr-settings-json"
+        - emptyDir: {}
+          name: "rendered"

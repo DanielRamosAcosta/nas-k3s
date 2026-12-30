@@ -1,0 +1,118 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "seerr"
+  name: "seerr-settings-json"
+  namespace: "media"
+data:
+  settings.json: |
+    {
+      "main" : {
+        "localLogin" : false,
+        "mediaServerLogin" : false,
+        "oidcLogin" : true,
+        "discoverRegion" : "",
+        "streamingRegion" : "ES",
+        "mediaServerType" : 2,
+        "locale" : "es"
+      },
+      "jellyfin" : {
+        "name" : "nas",
+        "ip" : "jellyfin.media.svc.cluster.local",
+        "port" : 8096,
+        "externalHostname" : "https://media.danielramos.me",
+        "libraries" : [ {
+          "id" : "ed2a25286c558a96e1424971742ca250",
+          "name" : "Películas",
+          "enabled" : true,
+          "type" : "movie"
+        }, {
+          "id" : "5ddaa59a73205234890fdcfc683e14ed",
+          "name" : "Series",
+          "enabled" : true,
+          "type" : "show"
+        }, {
+          "id" : "fd842ba74709ccaec75bb8fcb3ff3f04",
+          "name" : "Videoclips",
+          "enabled" : false,
+          "type" : "show"
+        } ],
+        "serverId" : "d89b4c241a0748c38141b3ac50fed751",
+        "apiKey" : "${JELLYFIN_API_KEY}"
+      },
+      "oidc" : {
+        "providers" : [ {
+          "slug" : "authelia",
+          "name" : "Authelia",
+          "issuerUrl" : "https://auth.danielramos.me",
+          "clientId" : "seerr",
+          "clientSecret" : "${OIDC_CLIENT_SECRET}",
+          "logo" : "https://www.authelia.com/images/branding/logo-cropped.png",
+          "scopes" : "openid profile email",
+          "newUserLogin" : true
+        } ]
+      },
+      "radarr" : [ {
+        "id" : 0,
+        "name" : "Radarr",
+        "hostname" : "radarr.arr.svc.cluster.local",
+        "port" : 7878,
+        "apiKey" : "${RADARR_API_KEY}",
+        "activeProfileId" : 8,
+        "activeProfileName" : "1080p",
+        "activeDirectory" : "/data/movies/library",
+        "externalUrl" : "http://localhost:7878",
+        "useSsl" : false,
+        "baseUrl" : "",
+        "tags" : [ ],
+        "is4k" : false,
+        "isDefault" : true,
+        "syncEnabled" : true,
+        "preventSearch" : false,
+        "tagRequests" : false,
+        "minimumAvailability" : "released"
+      } ],
+      "sonarr" : [ {
+        "id" : 0,
+        "name" : "Sonarr",
+        "hostname" : "sonarr.arr.svc.cluster.local",
+        "port" : 8989,
+        "apiKey" : "${SONARR_API_KEY}",
+        "activeProfileId" : 7,
+        "activeProfileName" : "1080p",
+        "activeDirectory" : "/data/tv/library",
+        "externalUrl" : "http://localhost:8989",
+        "useSsl" : false,
+        "baseUrl" : "",
+        "tags" : [ ],
+        "is4k" : false,
+        "isDefault" : true,
+        "syncEnabled" : true,
+        "preventSearch" : false,
+        "tagRequests" : false,
+        "activeLanguageProfileId" : 1,
+        "animeSeriesType" : "anime",
+        "activeAnimeDirectory" : "",
+        "animeTags" : [ ],
+        "enableSeasonFolders" : true,
+        "monitorNewItems" : "all"
+      } ],
+      "public" : {
+        "initialized" : true
+      },
+      "notifications" : {
+        "agents" : {
+          "email" : {
+            "enabled" : true,
+            "options" : {
+              "emailFrom" : "nas@mail.danielramos.me",
+              "senderName" : "NAS",
+              "smtpHost" : "smtp-relay.system.svc.cluster.local",
+              "smtpPort" : 587,
+              "allowSelfSigned" : true
+            }
+          }
+        }
+      }
+    }
