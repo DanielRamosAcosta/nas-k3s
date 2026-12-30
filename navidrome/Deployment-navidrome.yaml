@@ -36,6 +36,11 @@ spec:
                 configMapKeyRef:
                   key: "ND_ENABLETRANSCODINGCONFIG"
                   name: "navidrome-config-env"
+            - name: "ND_HIDEPASSWORDLOGIN"
+              valueFrom:
+                configMapKeyRef:
+                  key: "ND_HIDEPASSWORDLOGIN"
+                  name: "navidrome-config-env"
             - name: "ND_PROMETHEUS_ENABLED"
               valueFrom:
                 configMapKeyRef:
