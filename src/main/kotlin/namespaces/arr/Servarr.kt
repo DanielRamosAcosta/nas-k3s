@@ -57,12 +57,7 @@ abstract class Servarr(
   final override fun AppScope.declare(cluster: Cluster) {
     val extra = extra()
     val prefix = name.uppercase()
-    val ownApiKey =
-        SealedSecret(
-            mapOf(apiKey.key to apiKey.ciphertext),
-            purpose = "api-key",
-            clusterWide = true,
-        )
+    val ownApiKey = SealedSecret(apiKey, purpose = "api-key")
     val db = Postgres.login(database)
     val (mainDb, logDb) = db.databases
     val dbPassword = SealedSecret(db.password())
