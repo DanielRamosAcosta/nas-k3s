@@ -12,6 +12,7 @@ internal data class TraefikValues(
     val env: List<EnvVar>,
     val deployment: Deployment,
     val additionalVolumeMounts: List<VolumeMount>,
+    val updateStrategy: UpdateStrategy,
     val ports: Ports,
     val accessLog: AccessLogs,
     val service: ChartService,
@@ -59,9 +60,15 @@ internal data class VolumeMount(
     val readOnly: Boolean? = null,
 )
 
+internal data class UpdateStrategy(val rollingUpdate: RollingUpdate)
+
+internal data class RollingUpdate(val maxUnavailable: Int, val maxSurge: Int)
+
 internal data class Ports(val web: EntryPoint, val websecure: EntryPoint)
 
 internal data class EntryPoint(
+    /** Port of the NAS itself where the entry point listens. */
+    val hostPort: Int,
     val http: PortHttp? = null,
     val forwardedHeaders: ForwardedHeaders,
     val transport: Transport? = null,
@@ -86,4 +93,4 @@ internal data class AccessLogs(val enabled: Boolean, val format: String)
 
 internal data class ChartService(val spec: ServiceSpec)
 
-internal data class ServiceSpec(val ipFamilyPolicy: String, val externalTrafficPolicy: String)
+internal data class ServiceSpec(val type: String, val ipFamilyPolicy: String)

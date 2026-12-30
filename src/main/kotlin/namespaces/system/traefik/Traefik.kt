@@ -79,17 +79,23 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
                     VolumeMount("acme", mountPath = ACME_DIR),
                     bouncerKeyVolumeMount,
                 ),
+            // The new pod cannot start until the old one frees the host ports.
+            updateStrategy = UpdateStrategy(RollingUpdate(maxUnavailable = 1, maxSurge = 0)),
+            // The host ports are the only way in, and they keep the client IP. A LoadBalancer adds
+            // k3s's svclb, which replaces it with its own and hides it from GeoBlock and CrowdSec.
             // Trusting Cloudflare's edges as proxies gives X-Forwarded-For the real client IP of
             // the proxied hosts (logs, rate limits, CrowdSec).
             ports =
                 Ports(
                     web =
                         EntryPoint(
+                            hostPort = 80,
                             http = PortHttp(Redirections(RedirectionTarget("websecure", "https"))),
                             forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
                         ),
                     websecure =
                         EntryPoint(
+                            hostPort = 443,
                             forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
                             // The default 60s kills any upload slower than a minute (large Immich
                             // videos).
@@ -99,15 +105,7 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
             // In JSON, so the per-request fields stay parseable in Loki.
             accessLog = AccessLogs(enabled = true, format = "json"),
             service =
-                ChartService(
-                    ServiceSpec(
-                        ipFamilyPolicy = "PreferDualStack",
-                        // k3s's default Cluster policy SNATs the traffic to the node's CNI
-                        // gateway, hiding the client IP from GeoBlock and CrowdSec. On a single
-                        // node, Local costs nothing.
-                        externalTrafficPolicy = "Local",
-                    )
-                ),
+                ChartService(ServiceSpec(type = "ClusterIP", ipFamilyPolicy = "PreferDualStack")),
         )
 
     HelmChart(Charts.TRAEFIK, values = values.toValues()) {}
