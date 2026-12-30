@@ -9,7 +9,7 @@ import dsl.workloads.StatefulSet
 import namespaces.databases.CreateMonitoringUserJob
 import namespaces.databases.CreateUserJobs
 import namespaces.databases.DatabaseServer
-import namespaces.databases.LogicalBackups
+import namespaces.databases.ServerBackups
 import platform.AppData
 import platform.Cluster
 import platform.Exporter
@@ -57,7 +57,7 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
         api,
     )
 
-    LogicalBackups(Images.MARIADB) {
+    ServerBackups(Images.MARIADB) {
       Value("MYSQL_HOST", api.name)
       "MYSQL_PWD" from admin[MariaDbAdminSecret.MYSQL_ROOT_PASSWORD]
     }

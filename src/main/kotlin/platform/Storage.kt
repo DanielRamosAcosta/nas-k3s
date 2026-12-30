@@ -29,6 +29,10 @@ private fun NasDirectory(path: String, name: String? = null): Volume =
 fun MountsScope.AppData(sub: String? = null) =
     NasDirectory(listOfNotNull(APP_STATE, appName, sub).joinToString("/"))
 
+/** `/data/<app>/<sub>` of another [app], in a volume named after it. */
+fun MountsScope.AppData(app: NasApp, sub: String) =
+    NasDirectory("$APP_STATE/${app.name}/$sub", name = app.name)
+
 /** `/cold-data/<app>[/<sub>]`: the app's bulky files, on the slow disk. */
 fun MountsScope.ColdData(sub: String? = null) =
     NasDirectory(listOfNotNull(COLD_DATA, appName, sub).joinToString("/"))

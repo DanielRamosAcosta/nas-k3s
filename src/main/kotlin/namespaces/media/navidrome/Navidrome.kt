@@ -9,6 +9,8 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.UsesSso
+import namespaces.databases.sqlite.SqliteDatabase
+import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
@@ -21,7 +23,7 @@ import platform.StandardProbes
 import platform.Variables
 import versions.Images
 
-object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso {
+object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
   private val host = PublicHost("music")
   private val api = service(4533)
 
@@ -37,6 +39,8 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso {
               scopes = listOf("openid", "profile", "email"),
           )
       )
+
+  override val sqliteDatabase = SqliteDatabase("data", "navidrome.db")
 
   override fun AppScope.declare(cluster: Cluster) {
     val navidrome = Deployment {
