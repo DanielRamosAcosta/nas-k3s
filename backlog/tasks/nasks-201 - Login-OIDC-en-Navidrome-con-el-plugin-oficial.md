@@ -4,10 +4,10 @@ title: Login OIDC en Navidrome con el plugin oficial
 status: In Progress
 assignee: []
 created_date: '2026-12-30T00:35:26Z'
-updated_date: '2026-12-30T00:46:14Z'
+updated_date: '2026-12-30T00:53:44Z'
 field_updated_at:
   status: '2026-12-30T00:36:41.732Z'
-  content: '2026-12-30T00:46:14.467Z'
+  content: '2026-12-30T00:53:44.916Z'
 labels:
   - navidrome
   - oidc
@@ -61,10 +61,10 @@ El OIDC solo cubre la web. Las apps siguen entrando por la API de Subsonic, con 
 - [x] #2 Navidrome está declarado como cliente OIDC de Authelia en el código, público y con PKCE, sin client secret
 - [x] #3 Se puede entrar en la web de Navidrome con Authelia
 - [x] #4 El login con Authelia entra en el usuario existente, que conserva playlists, favoritos y permisos, sin crear un duplicado
-- [ ] #5 Un usuario de Authelia que no esté permitido en el plugin no puede entrar
-- [ ] #6 Una vez comprobado que el OIDC funciona bien, la web de Navidrome ya no muestra el login con usuario y contraseña
-- [ ] #7 Arpeggi sigue funcionando con la contraseña de Navidrome, que es larga, aleatoria y distinta de la de Authelia
-- [x] #8 Los pasos manuales (instalar el plugin y configurarlo en la web) están documentados en backlog/docs/
+- [ ] #5 Una vez comprobado que el OIDC funciona bien, la web de Navidrome ya no muestra el login con usuario y contraseña
+- [ ] #6 Arpeggi sigue funcionando con la contraseña de Navidrome, que es larga, aleatoria y distinta de la de Authelia
+- [x] #7 Los pasos manuales (instalar el plugin y configurarlo en la web) están documentados en backlog/docs/
+- [ ] #8 Cualquier usuario de Authelia puede entrar en Navidrome, y se crea en su primer login si no existe
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -84,4 +84,6 @@ El OIDC solo cubre la web. Las apps siguen entrando por la API de Subsonic, con 
 El usuario decide el 30-12-2026 hacerla ya, sin esperar a que madure el plugin (v0.0.2).
 
 Plugin v0.0.2 instalado y configurado a mano; login con Authelia probado con dani, enlazado a su usuario admin. Los issues #4 y #5 del plugin se resolvieron a otro usuario al pasar de Navidrome 0.65 a 0.66. Añadido a lo previsto: el plugin solo puede conectarse a auth.danielramos.me.
+
+El usuario cambia el plugin a "Allow all users" y "Create new users": sustituye al criterio de restringir usuarios.
 <!-- SECTION:NOTES:END -->

@@ -2,6 +2,7 @@
 id: doc-11
 title: Plugin OIDC de Navidrome
 created_date: '2026-12-30T00:46:14Z'
+updated_date: '2026-12-30T00:53:44Z'
 ---
 # Plugin OIDC de Navidrome
 
@@ -43,16 +44,18 @@ En la web de Navidrome, como admin: Settings → Plugins → OIDC Login.
 | Issuer URL | `https://auth.danielramos.me` |
 | Client ID | `navidrome` |
 | Client Secret | vacío: es un cliente público con PKCE |
-| Selected users | cada usuario que pueda entrar (`dani`, `cris`) |
+| Allow all users | activado: entra cualquier usuario de Authelia |
 | Link existing users | activado |
-| Create new users | desactivado |
+| Create new users | activado; los usuarios nuevos nunca son admin |
 | Limit network access | activado, solo `auth.danielramos.me` |
 
 Guardar y activar el plugin arriba del todo.
 
 ## Dar acceso a otro usuario
 
-Crear el usuario en Navidrome con **el mismo username que en Authelia** y marcarlo en Selected users. El primer login los enlaza.
+Basta con que exista en Authelia. En su primer login, Navidrome lo enlaza con el usuario que tenga el mismo username o, si no hay ninguno, lo crea.
+
+A los usuarios creados así Navidrome les genera una contraseña que nadie conoce. Para usar una app de Subsonic, tienen que ponerse una en su perfil.
 
 ## Si Authelia no funciona
 
