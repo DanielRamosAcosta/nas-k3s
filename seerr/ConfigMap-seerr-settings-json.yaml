@@ -12,7 +12,7 @@ data:
         "localLogin" : false,
         "mediaServerLogin" : false,
         "oidcLogin" : true,
-        "discoverRegion" : "",
+        "discoverRegion" : "ES",
         "streamingRegion" : "ES",
         "mediaServerType" : 2,
         "locale" : "es"
