@@ -15,7 +15,6 @@ data:
   USE_AIKAR_FLAGS: "true"
   OPS: "Duning"
   EXISTING_OPS_FILE: "SYNCHRONIZE"
-  EXISTING_WHITELIST_FILE: "SYNCHRONIZE"
   DIFFICULTY: "hard"
   MOTD: "§c§lE§6§ls§e§lc§a§lr§b§lo§9§lt§d§lo§c§ln§6§le§e§lt§a§la"
   MODRINTH_PROJECTS: "squaremap"

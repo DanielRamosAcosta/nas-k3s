@@ -34,11 +34,6 @@ spec:
                 configMapKeyRef:
                   key: "EXISTING_OPS_FILE"
                   name: "minecraft-config-env"
-            - name: "EXISTING_WHITELIST_FILE"
-              valueFrom:
-                configMapKeyRef:
-                  key: "EXISTING_WHITELIST_FILE"
-                  name: "minecraft-config-env"
             - name: "MEMORY"
               valueFrom:
                 configMapKeyRef:
@@ -89,11 +84,6 @@ spec:
                 secretKeyRef:
                   key: "RCON_PASSWORD"
                   name: "minecraft-rcon-sealed-secret"
-            - name: "WHITELIST"
-              valueFrom:
-                secretKeyRef:
-                  key: "WHITELIST"
-                  name: "minecraft-whitelist-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "docker.io/itzg/minecraft-server:java25"
