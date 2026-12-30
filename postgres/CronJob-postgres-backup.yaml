@@ -1,0 +1,82 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "postgres"
+  name: "postgres-backup"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            name: "postgres-backup"
+        spec:
+          containers:
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/backup.sh"
+              env:
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+                - name: "RESTIC_REPOSITORY"
+                  value: "/restic"
+                - name: "RESTIC_HOST"
+                  value: "postgres"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "postgres-restic-sealed-secret"
+              image: "docker.io/restic/restic:0.20.0"
+              name: "backup"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/restic"
+                  name: "restic"
+                - mountPath: "/mnt/scripts/backup.sh"
+                  name: "postgres-backup-sh"
+                  subPath: "backup.sh"
+          enableServiceLinks: false
+          initContainers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/dump.sh"
+              env:
+                - name: "PGHOST"
+                  value: "postgres"
+                - name: "PGPASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "POSTGRES_PASSWORD"
+                      name: "postgres-sealed-secret"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
+              name: "dump"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/dump.sh"
+                  name: "postgres-dump-sh"
+                  subPath: "dump.sh"
+          restartPolicy: "Never"
+          volumes:
+            - emptyDir: {}
+              name: "dumps"
+            - hostPath:
+                path: "/cold-data/postgres/restic"
+                type: "Directory"
+              name: "restic"
+            - configMap:
+                name: "postgres-backup-sh"
+              name: "postgres-backup-sh"
+            - configMap:
+                name: "postgres-dump-sh"
+              name: "postgres-dump-sh"
+  schedule: "0 1 * * *"

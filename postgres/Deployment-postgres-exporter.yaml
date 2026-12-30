@@ -29,11 +29,6 @@ spec:
                 configMapKeyRef:
                   key: "DATA_SOURCE_USER"
                   name: "postgres-exporter-config-env"
-            - name: "PG_EXPORTER_EXTEND_QUERY_PATH"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PG_EXPORTER_EXTEND_QUERY_PATH"
-                  name: "postgres-exporter-config-env"
             - name: "DATA_SOURCE_PASS"
               valueFrom:
                 secretKeyRef:
@@ -62,12 +57,4 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
-          volumeMounts:
-            - mountPath: "/etc/postgres-exporter/queries.yml"
-              name: "postgres-queries-yml"
-              subPath: "queries.yml"
       enableServiceLinks: false
-      volumes:
-        - configMap:
-            name: "postgres-queries-yml"
-          name: "postgres-queries-yml"

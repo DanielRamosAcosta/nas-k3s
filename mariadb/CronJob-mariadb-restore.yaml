@@ -10,6 +10,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      backoffLimit: 0
       template:
         metadata:
           labels:
@@ -20,8 +21,29 @@ spec:
                 - "/bin/bash"
                 - "/mnt/scripts/restore.sh"
               env:
-                - name: "LOGICAL_DIR"
-                  value: "/backups/logical"
+                - name: "MYSQL_HOST"
+                  value: "mariadb"
+                - name: "MYSQL_PWD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "MYSQL_ROOT_PASSWORD"
+                      name: "mariadb-sealed-secret"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              name: "restore"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/restore.sh"
+                  name: "mariadb-restore-sh"
+                  subPath: "restore.sh"
+          enableServiceLinks: false
+          initContainers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/pre-restore.sh"
+              env:
                 - name: "MYSQL_HOST"
                   value: "mariadb"
                 - name: "MYSQL_PWD"
@@ -33,23 +55,57 @@ spec:
                   valueFrom:
                     fieldRef:
                       fieldPath: "metadata.name"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
               image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
-              name: "restore"
+              name: "pre-restore"
               volumeMounts:
-                - mountPath: "/backups"
-                  name: "backups"
-                - mountPath: "/mnt/scripts/restore.sh"
-                  name: "mariadb-restore-sh"
-                  subPath: "restore.sh"
-          enableServiceLinks: false
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/pre-restore.sh"
+                  name: "mariadb-pre-restore-sh"
+                  subPath: "pre-restore.sh"
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/fetch-dump.sh"
+              env:
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+                - name: "RESTIC_REPOSITORY"
+                  value: "/restic"
+                - name: "RESTIC_HOST"
+                  value: "mariadb"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "mariadb-restic-sealed-secret"
+              image: "docker.io/restic/restic:0.20.0"
+              name: "fetch-dump"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/restic"
+                  name: "restic"
+                - mountPath: "/mnt/scripts/fetch-dump.sh"
+                  name: "mariadb-fetch-dump-sh"
+                  subPath: "fetch-dump.sh"
           restartPolicy: "Never"
           volumes:
-            - hostPath:
-                path: "/cold-data/mariadb/backups"
-                type: "Directory"
-              name: "backups"
+            - emptyDir: {}
+              name: "dumps"
             - configMap:
                 name: "mariadb-restore-sh"
               name: "mariadb-restore-sh"
+            - configMap:
+                name: "mariadb-pre-restore-sh"
+              name: "mariadb-pre-restore-sh"
+            - hostPath:
+                path: "/cold-data/mariadb/restic"
+                type: "Directory"
+              name: "restic"
+            - configMap:
+                name: "mariadb-fetch-dump-sh"
+              name: "mariadb-fetch-dump-sh"
   schedule: "0 0 31 2 *"
   suspend: true

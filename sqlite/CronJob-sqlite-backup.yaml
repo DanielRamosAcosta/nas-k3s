@@ -1,0 +1,97 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "sqlite"
+  name: "sqlite-backup"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            name: "sqlite-backup"
+        spec:
+          containers:
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/backup.sh"
+              env:
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+                - name: "RESTIC_REPOSITORY"
+                  value: "/restic"
+                - name: "RESTIC_HOST"
+                  value: "sqlite"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "sqlite-restic-sealed-secret"
+              image: "docker.io/restic/restic:0.20.0"
+              name: "backup"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/restic"
+                  name: "restic"
+                - mountPath: "/mnt/scripts/backup.sh"
+                  name: "sqlite-backup-sh"
+                  subPath: "backup.sh"
+          enableServiceLinks: false
+          initContainers:
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/dump.sh"
+              env:
+                - name: "DATABASES"
+                  value: "beets/library.db jellyfin/jellyfin.db navidrome/navidrome.db"
+                - name: "DATABASES_DIR"
+                  value: "/databases"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+              image: "docker.io/deluan/navidrome:0.66.0"
+              name: "dump"
+              volumeMounts:
+                - mountPath: "/databases/beets"
+                  name: "beets"
+                - mountPath: "/databases/jellyfin"
+                  name: "jellyfin"
+                - mountPath: "/databases/navidrome"
+                  name: "navidrome"
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/dump.sh"
+                  name: "sqlite-dump-sh"
+                  subPath: "dump.sh"
+          restartPolicy: "Never"
+          volumes:
+            - emptyDir: {}
+              name: "dumps"
+            - hostPath:
+                path: "/cold-data/sqlite/restic"
+                type: "Directory"
+              name: "restic"
+            - configMap:
+                name: "sqlite-backup-sh"
+              name: "sqlite-backup-sh"
+            - hostPath:
+                path: "/data/beets/data"
+                type: "DirectoryOrCreate"
+              name: "beets"
+            - hostPath:
+                path: "/data/jellyfin/config/data"
+                type: "DirectoryOrCreate"
+              name: "jellyfin"
+            - hostPath:
+                path: "/data/navidrome/data"
+                type: "DirectoryOrCreate"
+              name: "navidrome"
+            - configMap:
+                name: "sqlite-dump-sh"
+              name: "sqlite-dump-sh"
+  schedule: "0 1 * * *"

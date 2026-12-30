@@ -10,6 +10,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      backoffLimit: 0
       template:
         metadata:
           labels:
@@ -20,8 +21,29 @@ spec:
                 - "/bin/bash"
                 - "/mnt/scripts/restore.sh"
               env:
-                - name: "LOGICAL_DIR"
-                  value: "/backups/logical"
+                - name: "PGHOST"
+                  value: "postgres"
+                - name: "PGPASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "POSTGRES_PASSWORD"
+                      name: "postgres-sealed-secret"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+              image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
+              name: "restore"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/restore.sh"
+                  name: "postgres-restore-sh"
+                  subPath: "restore.sh"
+          enableServiceLinks: false
+          initContainers:
+            - command:
+                - "/bin/bash"
+                - "/mnt/scripts/pre-restore.sh"
+              env:
                 - name: "PGHOST"
                   value: "postgres"
                 - name: "PGPASSWORD"
@@ -33,23 +55,57 @@ spec:
                   valueFrom:
                     fieldRef:
                       fieldPath: "metadata.name"
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
-              name: "restore"
+              name: "pre-restore"
               volumeMounts:
-                - mountPath: "/backups"
-                  name: "backups"
-                - mountPath: "/mnt/scripts/restore.sh"
-                  name: "postgres-restore-sh"
-                  subPath: "restore.sh"
-          enableServiceLinks: false
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/mnt/scripts/pre-restore.sh"
+                  name: "postgres-pre-restore-sh"
+                  subPath: "pre-restore.sh"
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/fetch-dump.sh"
+              env:
+                - name: "DUMPS_DIR"
+                  value: "/dumps"
+                - name: "RESTIC_REPOSITORY"
+                  value: "/restic"
+                - name: "RESTIC_HOST"
+                  value: "postgres"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "postgres-restic-sealed-secret"
+              image: "docker.io/restic/restic:0.20.0"
+              name: "fetch-dump"
+              volumeMounts:
+                - mountPath: "/dumps"
+                  name: "dumps"
+                - mountPath: "/restic"
+                  name: "restic"
+                - mountPath: "/mnt/scripts/fetch-dump.sh"
+                  name: "postgres-fetch-dump-sh"
+                  subPath: "fetch-dump.sh"
           restartPolicy: "Never"
           volumes:
-            - hostPath:
-                path: "/cold-data/postgres/backups"
-                type: "Directory"
-              name: "backups"
+            - emptyDir: {}
+              name: "dumps"
             - configMap:
                 name: "postgres-restore-sh"
               name: "postgres-restore-sh"
+            - configMap:
+                name: "postgres-pre-restore-sh"
+              name: "postgres-pre-restore-sh"
+            - hostPath:
+                path: "/cold-data/postgres/restic"
+                type: "Directory"
+              name: "restic"
+            - configMap:
+                name: "postgres-fetch-dump-sh"
+              name: "postgres-fetch-dump-sh"
   schedule: "0 0 31 2 *"
   suspend: true
