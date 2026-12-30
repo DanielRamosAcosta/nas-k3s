@@ -8,6 +8,7 @@ import dsl.traefik.IpAllowList
 import dsl.traefik.Middleware
 import dsl.traefik.MiddlewareRef
 import dsl.traefik.Plugin
+import dsl.traefik.TlsOption
 
 /** The community plugins Traefik loads, which the middlewares refer to by [key]. */
 enum class TraefikPlugin(val moduleName: String, val version: String) {
@@ -22,7 +23,7 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
 /**
  * Publishes [service] at [at], a host of the NAS domain, whose DNS record external-dns creates. A
  * proxied host only answers to Cloudflare, so that nobody skips its WAF by going straight to the
- * NAS's IP.
+ * NAS's IP; the others opt out of the client certificate that Traefik's default TLS options check.
  */
 context(scope: AppScope)
 fun IngressRoute(
@@ -32,7 +33,8 @@ fun IngressRoute(
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val guards = if (at.proxied) listOf(scope.cloudflareOnly()) else emptyList()
-  IngressRoute(service, at.name, middlewares, guards, at.dnsAnnotations(), extraRoutes)
+  val tlsOption = if (at.proxied) null else TlsOption("no-client-cert")
+  IngressRoute(service, at.name, middlewares, guards, tlsOption, at.dnsAnnotations(), extraRoutes)
 }
 
 private fun AppScope.cloudflareOnly() =
