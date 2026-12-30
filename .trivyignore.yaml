@@ -24,6 +24,10 @@ misconfigurations:
       - postgres/ConfigMap-postgres-create-monitoring-user-sh.yaml
       - postgres/ConfigMap-postgres-create-user-sh.yaml
       - wger/ConfigMap-wger-config-env.yaml
+  - id: KSV-0109
+    statement: Not a secret but a flag with PASSWORD in its name (ND_HIDEPASSWORDLOGIN).
+    paths:
+      - navidrome/ConfigMap-navidrome-config-env.yaml
 
   - id: KSV-0017
     statement: Need the host's devices or network stack (logs, disks, GPU, VPN tunnel).
