@@ -1,0 +1,12 @@
+apiVersion: "traefik.io/v1alpha1"
+kind: "TLSOption"
+metadata:
+  labels:
+    app: "traefik"
+  name: "default"
+  namespace: "system"
+spec:
+  clientAuth:
+    clientAuthType: "VerifyClientCertIfGiven"
+    secretNames:
+      - "traefik-origin-pull-ca-sealed-secret"

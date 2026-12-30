@@ -32,3 +32,6 @@ spec:
   tls:
     store:
       name: "default"
+    options:
+      name: "immich-no-client-cert"
+      namespace: "media"
