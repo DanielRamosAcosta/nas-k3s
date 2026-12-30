@@ -7,6 +7,8 @@ import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
+import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.UsesSso
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
@@ -19,9 +21,22 @@ import platform.StandardProbes
 import platform.Variables
 import versions.Images
 
-object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
+object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso {
   private val host = PublicHost("music")
   private val api = service(4533)
+
+  override val oidcClients =
+      listOf(
+          OidcClient(
+              clientId = "navidrome",
+              clientName = "Navidrome",
+              public = true,
+              consentMode = "implicit",
+              pkceChallengeMethod = "S256",
+              redirectUris = host.urls("/auth/plugin/oidc-login/authelia/callback"),
+              scopes = listOf("openid", "profile", "email"),
+          )
+      )
 
   override fun AppScope.declare(cluster: Cluster) {
     val navidrome = Deployment {
