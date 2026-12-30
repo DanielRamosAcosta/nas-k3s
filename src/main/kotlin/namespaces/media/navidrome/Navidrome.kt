@@ -52,6 +52,9 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso {
               // 0.65 drops Last.fm from the default agents: keep it while our key can still fetch
               // metadata.
               "ND_AGENTS" to "lastfm,deezer,listenbrainz",
+              // Only hides the form (`/app/#/login?password` still shows it): Subsonic apps need
+              // passwords.
+              "ND_HIDEPASSWORDLOGIN" to true,
               "ND_PROMETHEUS_ENABLED" to true,
           )
           SealedSecret(NavidromeSecret.entries)
