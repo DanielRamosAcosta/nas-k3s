@@ -117,9 +117,10 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
 
     // Cloudflare's Authenticated Origin Pulls: it presents a certificate only our zone has, which
-    // tells it from the rest of Cloudflare's network. Not required until every host gets it.
+    // tells it from the rest of Cloudflare's network. It expires on 2031-12-29, and without a valid
+    // one no proxied host answers.
     DefaultTlsOption(
-        ClientAuth.VERIFY_IF_GIVEN,
+        ClientAuth.REQUIRE,
         ca = SealedSecret(TraefikOriginPullCa.entries, purpose = "origin-pull-ca"),
     )
   }
