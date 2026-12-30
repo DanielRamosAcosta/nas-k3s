@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "🏗️  Creando rol de monitoring, BBDD 'monitoring' y tabla backup_log..."
+echo "🏗️  Creando rol de monitoring y BBDD 'monitoring'..."
 
 # Validar variables requeridas
 : "${USER_PASSWORD:?Variable USER_PASSWORD es requerida}"
@@ -35,14 +35,4 @@ SELECT 'CREATE DATABASE monitoring OWNER monitoring'
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'monitoring')\gexec
 SQL
 
-# Reconectar a la BBDD 'monitoring' para crear la tabla marcador de frescura de backups.
-echo "🔧 Creando tabla backup_log en la BBDD 'monitoring'..."
-PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d monitoring -v ON_ERROR_STOP=1 <<'SQL'
-CREATE TABLE IF NOT EXISTS public.backup_log (
-    db          text PRIMARY KEY,
-    finished_at timestamptz NOT NULL
-);
-GRANT SELECT ON public.backup_log TO monitoring;
-SQL
-
-echo "✅  Rol 'monitoring', BBDD 'monitoring' y tabla backup_log listos."
+echo "✅  Rol 'monitoring' y BBDD 'monitoring' listos."

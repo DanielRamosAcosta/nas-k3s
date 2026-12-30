@@ -52,6 +52,8 @@ internal constructor(
   var restartPolicy = if (manual) RestartPolicy.NEVER else RestartPolicy.ON_FAILURE
   var suspend: Boolean? = if (manual) true else null
   var failedHistoryLimit: Int? = defaults.failedJobsHistoryLimit
+  /** How many times a failed run is retried; Kubernetes' default is 6. */
+  var retries: Int? = null
 }
 
 /** CronJob `<app>-<purpose>`; its container is named after the [purpose]. */
@@ -73,6 +75,7 @@ fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Uni
                       JobTemplateSpecBuilder()
                           .withSpec(
                               JobSpecBuilder()
+                                  .withBackoffLimit(cron.retries)
                                   .withTemplate(
                                       cron.buildTemplate(emptyMap(), cron.restartPolicy.value)
                                   )

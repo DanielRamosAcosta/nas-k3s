@@ -9,6 +9,8 @@ import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
+import namespaces.databases.sqlite.SqliteDatabase
+import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
 import platform.Gpu
@@ -22,7 +24,7 @@ import platform.PublicHost
 import platform.Variables
 import versions.Images
 
-object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
+object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
   val host = PublicHost("media")
   val api = service(8096)
 
@@ -40,6 +42,8 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
               tokenEndpointAuthMethod = "client_secret_post",
           )
       )
+
+  override val sqliteDatabase = SqliteDatabase("config/data", "jellyfin.db")
 
   override fun AppScope.declare(cluster: Cluster) {
     val jellyfin = Deployment {

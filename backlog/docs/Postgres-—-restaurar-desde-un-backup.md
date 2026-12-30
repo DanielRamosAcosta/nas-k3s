@@ -1,26 +1,26 @@
 ---
 id: doc-7
 title: Postgres — restaurar desde un backup
-created_date: 2026-07-16 20:57
+created_date: '2026-07-16T20:57:00Z'
+updated_date: '2026-12-30T18:22:31Z'
 labels:
   - postgres
   - restore
   - runbook
 ---
+Restaurar **una sola BBDD** desde su dump lógico (`pg_dump` SQL, guardado en restic), sin tocar el resto del clúster. Escenario típico: un upgrade corrompió el esquema de un servicio (p. ej. immich) y hay que volver atrás solo esa BBDD.
 
-Restaurar **una sola BBDD** desde su dump lógico (`pg_dump` SQL + gzip), sin tocar el resto del clúster. Escenario típico: un upgrade corrompió el esquema de un servicio (p. ej. immich) y hay que volver atrás solo esa BBDD.
+El restore se hace con `kubectl` puro disparando el CronJob **suspendido** `postgres-restore`. El primer paso (`pre-restore.sh`) saca los parámetros del **nombre del Job**: `restore-<db>-<selector>`, donde `<selector>` es `latest` o `YYYYMMDD`.
 
-El restore se hace con `kubectl` puro disparando el CronJob **suspendido** `postgres-restore`. El script (`restore.sh`, en ConfigMap) saca los parámetros del **nombre del Job**: `restore-<db>-<selector>`, donde `<selector>` es `latest` o `YYYYMMDD`.
-
-Qué hace el Job automáticamente: guardrail (aborta si la app sigue conectada, salvo `FORCE=yes`) → **dump de seguridad pre-restore** de la BBDD actual → restore atómico (`gunzip | sed(search_path) | psql --single-transaction --set ON_ERROR_STOP=on`) → `REINDEX face_index/clip_index` **solo si la BBDD es immich**.
+Qué hace el Job automáticamente: guardrail (aborta si la app sigue conectada, salvo `FORCE=yes`) → **dump de seguridad pre-restore** de la BBDD actual → restore atómico (`sed(search_path) | psql --single-transaction --set ON_ERROR_STOP=on`) → `REINDEX face_index/clip_index` **solo si la BBDD es immich**.
 
 El Job **solo restaura la BBDD**. Parar y arrancar la app son 2 comandos aparte, derivados por la etiqueta `app=<db>` (sin tabla que mantener).
 
 ## 0. Listar qué hay
 
 ```bash
-ssh nas ls /cold-data/postgres/backups/logical/            # BBDD con dumps
-ssh nas ls /cold-data/postgres/backups/logical/<db>/       # dumps de una BBDD
+# En el NAS; pide la contraseña de restic (la misma que la de Minecraft):
+sudo nix shell nixpkgs#restic -c restic -r /cold-data/postgres/restic snapshots --compact --path /dumps/<db>.sql
 ```
 
 ## 1. Parar el workload de la app
@@ -49,10 +49,10 @@ kubectl -n databases create job restore-<db>-latest --from=cronjob/postgres-rest
 # o un día concreto:
 kubectl -n databases create job restore-<db>-20260716 --from=cronjob/postgres-restore
 
-kubectl -n databases logs -f job/restore-<db>-latest
+kubectl -n databases logs -f job/restore-<db>-latest --all-containers
 ```
 
-El Job crea antes un **dump de seguridad pre-restore** en `/cold-data/postgres/backups/logical/<db>/_pre-restore/` (tu deshacer).
+El Job crea antes un **dump de seguridad pre-restore** y lo guarda en el mismo repositorio restic, con la etiqueta `pre-restore` y la ruta `/dumps/pre-restore/<db>.sql` (tu deshacer).
 
 ## 3. Re-arrancar la app
 
@@ -89,7 +89,7 @@ kubectl -n databases create job restore-<db>-latest --from=cronjob/postgres-rest
 ## Notas y caveats
 
 - **Guardrail**: el restore aborta si la BBDD destino tiene conexiones de cliente activas. Para forzar (con la app aún conectada) añade `FORCE=yes` como env en un Job inline; lo normal es escalar la app a 0 antes.
-- **Pre-restore dump**: la carpeta `_pre-restore/` está **excluida del pruner GFS** → **no se poda sola**. Limpia esos dumps de deshacer a mano cuando ya no los necesites (`ssh nas rm .../logical/<db>/_pre-restore/<fichero>`).
+- **Pre-restore dump**: tiene su propia retención, aparte de las copias nocturnas, así que se poda solo.
 - **El dump por-BBDD NO incluye roles/globals** ni las propiedades a nivel de BBDD (colación, template, ACLs). Por eso el restore **in-place** asume que la BBDD y su role ya existen con la colación/permisos correctos.
 - **immich y snapper**: las fotos físicas (`/cold-data/immich`) están protegidas por BTRFS+snapper con horizonte ~6 meses, alineado con la retención GFS de estos dumps. Restaurar la BBDD a un punto muy anterior puede referenciar fotos ya podadas por snapper.
 - **Extensiones en todas las BBDD**: `create-user.sh` de Postgres crea `vector`, `vchord`, `cube` y `earthdistance` en todas las BBDD, aunque solo immich las usa. Se dejan así a propósito (decidido el 2026-12-13): ocupan ~1 MB de catálogo por BBDD y no afectan al rendimiento, porque las librerías se cargan una vez al arrancar Postgres. Consecuencias a tener en cuenta:

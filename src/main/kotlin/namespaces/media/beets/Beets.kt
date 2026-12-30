@@ -7,6 +7,8 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
+import namespaces.databases.sqlite.SqliteDatabase
+import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
@@ -19,11 +21,13 @@ import platform.Timezone
 import platform.Variables
 import versions.Images
 
-object Beets : NasApp("beets", Namespace.MEDIA) {
+object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
   private const val CONFIG_DIR = "/config"
   private const val MUSIC_DIR = "/music"
 
   private val api = service(8337)
+
+  override val sqliteDatabase = SqliteDatabase("data", "library.db")
 
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())

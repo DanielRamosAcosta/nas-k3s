@@ -57,6 +57,7 @@ object Images {
   const val RADARR = "ghcr.io/hotio/radarr:release-7.1.2.11103"
   const val RSYNC = "instrumentisto/rsync-ssh:alpine3.23-r3"
   const val RECYCLARR = "ghcr.io/recyclarr/recyclarr:9.3.0"
+  const val RESTIC = "docker.io/restic/restic:0.20.0"
   const val SCRAPARR = "ghcr.io/thecfu/scraparr:3.2.1"
   const val SECURO_BACKEND = "ghcr.io/securo-finance/securo-backend:0.29.0"
   const val SECURO_FRONTEND = "ghcr.io/securo-finance/securo-frontend:0.29.0"

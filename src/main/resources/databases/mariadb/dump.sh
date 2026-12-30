@@ -1,13 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
-# Backup lógico por BBDD (mariadb-dump SQL plano + gzip): permite restaurar UNA
+# Volcado lógico por BBDD (mariadb-dump, SQL plano): permite restaurar UNA
 # sola BBDD sin tocar el resto. --single-transaction da un volcado consistente
 # de InnoDB sin bloquear a la app.
 # MYSQL_PWD llega por el entorno (MYSQL_ROOT_PASSWORD de mariadb-sealed-secret).
 
 : "${MYSQL_HOST:?Variable MYSQL_HOST es requerida}"
-: "${LOGICAL_DIR:?Variable LOGICAL_DIR es requerida}"
+: "${DUMPS_DIR:?Variable DUMPS_DIR es requerida}"
+
+# Los volcados llevan hashes de contraseñas y tokens de las apps.
+umask 077
 
 # Sin --databases: el dump no fija el nombre de la BBDD (ni CREATE DATABASE ni
 # USE), así que restore.sh puede cargarlo en cualquier otra.
@@ -21,20 +24,12 @@ echo "==> BBDD a respaldar:"
 echo "$DBS" | sed 's/^/    - /'
 
 for db in $DBS; do
-  dir="$LOGICAL_DIR/$db"
-  ts=$(date +%Y%m%d-%H%M%S)
-  final="$dir/$db-$ts.sql.gz"
-  tmp="$final.tmp"
-
-  mkdir -p "$dir"
-  echo "==> [$db] dump -> $final"
-
-  # .tmp + mv: con pipefail, un fallo de mariadb-dump aborta el script y nunca
-  # deja un .sql.gz "válido" a medias.
-  "${DUMP[@]}" "$db" | gzip > "$tmp"
-  mv "$tmp" "$final"
-
-  echo "==> [$db] listo ($(du -h "$final" | cut -f1))"
+  echo "==> [$db] volcando"
+  # Un volcado a medias no se guarda: se apunta para que backup.sh termine en error.
+  if "${DUMP[@]}" "$db" > "$DUMPS_DIR/$db.sql"; then
+    echo "==> [$db] listo ($(du -h "$DUMPS_DIR/$db.sql" | cut -f1))"
+  else
+    rm -f "$DUMPS_DIR/$db.sql"
+    echo "$db" >> "$DUMPS_DIR/failed"
+  fi
 done
-
-echo "==> Dump lógico completado para todas las BBDD"

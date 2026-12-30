@@ -18,6 +18,7 @@ import namespaces.communications.matrix.Matrix
 import namespaces.databases.couchdb.CouchDb
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.postgres.Postgres
+import namespaces.databases.sqlite.Sqlite
 import namespaces.databases.valkey.Valkey
 import namespaces.games.minecraft.Minecraft
 import namespaces.media.beets.Beets
@@ -63,6 +64,7 @@ fun main() =
         MariaDb,
         Valkey,
         CouchDb,
+        Sqlite,
         // Shared services: mail, logs, the edge, the VPN, the login and the deployments.
         SmtpRelay,
         Loki,
