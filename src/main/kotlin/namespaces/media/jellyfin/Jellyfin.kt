@@ -43,6 +43,8 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jellyfin = Deployment {
+      // Stopped while the indexes of its database are rebuilt (NASKS-178).
+      replicas = 0
       // An old server must not keep writing while the new one migrates the SQLite database.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.JELLYFIN) {
