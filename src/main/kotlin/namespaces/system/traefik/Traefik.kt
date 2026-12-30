@@ -5,6 +5,8 @@ import dsl.CustomResource
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.ClientAuth
+import dsl.traefik.DefaultTlsOption
 import namespaces.system.crowdsec.Crowdsec
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
@@ -113,6 +115,13 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
     // The default store serves a Let's Encrypt wildcard, which both the Cloudflare-proxied hosts
     // and the ones exposed directly accept.
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
+
+    // Cloudflare's Authenticated Origin Pulls: it presents a certificate only our zone has, which
+    // tells it from the rest of Cloudflare's network. Not required until every host gets it.
+    DefaultTlsOption(
+        ClientAuth.VERIFY_IF_GIVEN,
+        ca = SealedSecret(TraefikOriginPullCa.entries, purpose = "origin-pull-ca"),
+    )
   }
 }
 

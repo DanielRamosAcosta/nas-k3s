@@ -44,7 +44,8 @@ private const val TLS_STORE = "default"
 /**
  * Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
  * plus any [extraRoutes] (more specific matches on the same host). The [guards] run first on every
- * route, the extra ones included; the [middlewares], only on the host's.
+ * route, the extra ones included; the [middlewares], only on the host's. Without [tlsOption], the
+ * host takes the cluster-wide default one.
  */
 context(scope: AppScope)
 fun IngressRoute(
@@ -52,6 +53,7 @@ fun IngressRoute(
     at: String,
     middlewares: List<MiddlewareRef> = emptyList(),
     guards: List<MiddlewareRef> = emptyList(),
+    tlsOption: TlsOptionRef? = null,
     annotations: Map<String, String> = emptyMap(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
@@ -66,7 +68,13 @@ fun IngressRoute(
       mapOf(
           "entryPoints" to listOf(TLS_ENTRY_POINT),
           "routes" to listOf(hostRoute) + routes.routes,
-          "tls" to mapOf("store" to mapOf("name" to TLS_STORE)),
+          "tls" to
+              buildMap {
+                put("store", mapOf("name" to TLS_STORE))
+                tlsOption?.let {
+                  put("options", mapOf("name" to it.name, "namespace" to it.namespace))
+                }
+              },
       ),
       annotations,
   )
