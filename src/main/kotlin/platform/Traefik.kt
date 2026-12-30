@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.networking.ServiceRef
 import dsl.traefik.IngressRoute
 import dsl.traefik.IngressRouteScope
+import dsl.traefik.IpAllowList
+import dsl.traefik.Middleware
 import dsl.traefik.MiddlewareRef
 import dsl.traefik.Plugin
 
@@ -17,14 +19,24 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
   val key = name.lowercase()
 }
 
-/** Publishes [service] at [at], a host of the NAS domain, whose DNS record external-dns creates. */
-context(_: AppScope)
+/**
+ * Publishes [service] at [at], a host of the NAS domain, whose DNS record external-dns creates. A
+ * proxied host only answers to Cloudflare, so that nobody skips its WAF by going straight to the
+ * NAS's IP.
+ */
+context(scope: AppScope)
 fun IngressRoute(
     service: ServiceRef,
     at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
     extraRoutes: IngressRouteScope.() -> Unit = {},
-) = IngressRoute(service, at.name, middlewares, at.dnsAnnotations(), extraRoutes)
+) {
+  val guards = if (at.proxied) listOf(scope.cloudflareOnly()) else emptyList()
+  IngressRoute(service, at.name, middlewares, guards, at.dnsAnnotations(), extraRoutes)
+}
+
+private fun AppScope.cloudflareOnly() =
+    once("cloudflare-only") { Middleware(IpAllowList("cloudflare-only", CLOUDFLARE_EDGES)) }
 
 /**
  * What external-dns reads: where the record points, and whether to override its proxied default.
