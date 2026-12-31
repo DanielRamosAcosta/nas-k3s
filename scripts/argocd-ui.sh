@@ -35,6 +35,12 @@ forward() {
 }
 
 redis_db="$(kubectl get configmap -n argocd argocd-cmd-params-cm -o jsonpath='{.data.redis\.db}')"
+redis_login() {
+  kubectl get secret -n argocd argocd-valkey-sealed-secret -o "jsonpath={.data.redis-$1}" | base64 -d
+}
+REDIS_USERNAME="$(redis_login username)"
+REDIS_PASSWORD="$(redis_login password)"
+export REDIS_USERNAME REDIS_PASSWORD
 forward databases valkey 6379
 redis="localhost:$forwarded"
 forward argocd argocd-repo-server 8081
