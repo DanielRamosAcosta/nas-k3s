@@ -2,7 +2,7 @@
 id: doc-7
 title: Postgres — restaurar desde un backup
 created_date: '2026-07-16T20:57:00Z'
-updated_date: '2026-12-31T11:54:10Z'
+updated_date: '2026-12-31T12:31:04Z'
 labels:
   - postgres
   - restore
@@ -77,7 +77,7 @@ kubectl -n databases create job dropdb-<db>-$(date +%s) --from=cronjob/postgres-
 #          DROP DATABASE <db> WITH (FORCE);
 
 # 2. Recrear la BBDD con colación C + extensiones RELANZANDO el Job de create-user:
-kubectl -n databases delete job postgres-create-user-<db> --ignore-not-found
+kubectl -n databases get jobs -o name | grep -E "/postgres-create-user-<db>-[0-9a-f]{8}$" | xargs kubectl -n databases delete
 scripts/argocd-refresh.sh postgres    # ArgoCD recrea el Job desde la rama manifests
 #    (create-user.sh crea: ENCODING UTF8 LC_COLLATE C LC_CTYPE C TEMPLATE template0
 #     + extensiones vector/vchord/cube/earthdistance + ACLs)

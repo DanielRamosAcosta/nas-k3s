@@ -20,6 +20,8 @@ internal constructor(val app: String, val kind: WorkloadKind, val name: String) 
   var enableServiceLinks: Boolean? = null
   var failedJobsHistoryLimit: Int? = null
   var concurrencyPolicy: String? = null
+  /** Whether a Job's name ends in a hash of its content. */
+  var nameByContent = true
   /** User and group its pods run as; null leaves it to each image. */
   var user: Int? = null
   /**

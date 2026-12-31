@@ -255,6 +255,9 @@ Consecuencia para el flujo de despliegue: un cambio que solo afecta a un ConfigM
 #### Applications
 Una Application por app (no por namespace), que sincroniza el directorio `<app>/` de la rama `manifests`. Las genera `Nas(...)` (`platform/NasApp.kt`) para cada app de `Main.kt`: al añadir una app a esa lista, ArgoCD la recoge automáticamente.
 
+#### Jobs
+Un Job no se puede modificar una vez creado, así que el DSL añade a su nombre una huella de su contenido (`postgres-create-user-immich-c2742b5b`): si cambia, ArgoCD crea el nuevo, que se ejecuta, y borra el anterior. Por eso todo `Job` debe poder repetirse sin efectos. No uses `Replace=true`/`Force=true`: rompen la comparación de ArgoCD (argoproj/argo-cd#29348).
+
 #### CRÍTICO: Eliminar Applications de ArgoCD
 
 **NUNCA borres una Application sin quitarle antes su finalizer.** Con él, al eliminarla se eliminan también TODOS los recursos del clúster que gestiona (prune). Esto tirará servicios.

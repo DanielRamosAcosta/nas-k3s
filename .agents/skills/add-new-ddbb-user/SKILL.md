@@ -45,7 +45,7 @@ enum class PostgresUser(override val sealedPassword: String) : DatabaseUser {
 }
 ```
 
-No hay que registrarlo en ningún otro sitio: `Postgres` emite un Job `postgres-create-user-<nombreapp>` (con su SealedSecret) por cada entrada del enum.
+No hay que registrarlo en ningún otro sitio: `Postgres` emite un Job `postgres-create-user-<nombreapp>-<huella>` (con su SealedSecret) por cada entrada del enum.
 
 ## Paso 3 — Conectar la app
 
@@ -80,7 +80,7 @@ override fun AppScope.declare(cluster: Cluster) {
 scripts/golden-master.sh postgres <nombreapp>
 ```
 
-Las dos apps deben salir ❌ solo con lo esperado: en `postgres`, el Job `postgres-create-user-<nombreapp>` y su SealedSecret nuevos; en la app, su `<app>-shared-sealed-secret` y la variable de la contraseña. Cualquier otro diff es un error.
+Las dos apps deben salir ❌ solo con lo esperado: en `postgres`, el Job `postgres-create-user-<nombreapp>-<huella>` y su SealedSecret nuevos; en la app, su `<app>-shared-sealed-secret` y la variable de la contraseña. Cualquier otro diff es un error.
 
 ## Notas sobre el script de creación
 
@@ -93,4 +93,4 @@ El Job se ejecuta automáticamente cuando Argo CD sincroniza la app `postgres`.
 
 ## Resultado esperado
 
-Cuando Argo CD sincronice, el Job `postgres-create-user-<nombreapp>` correrá y dejará el rol y la base de datos listos en Postgres. La app recibe la contraseña desde su `<app>-shared-sealed-secret`, con el mismo texto cifrado que usó el Job.
+Cuando Argo CD sincronice, el Job `postgres-create-user-<nombreapp>-<huella>` correrá y dejará el rol y la base de datos listos en Postgres. La app recibe la contraseña desde su `<app>-shared-sealed-secret`, con el mismo texto cifrado que usó el Job.

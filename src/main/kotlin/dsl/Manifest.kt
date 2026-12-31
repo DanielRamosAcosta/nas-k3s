@@ -4,6 +4,7 @@ import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.ObjectMeta
 import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
+import java.security.MessageDigest
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.dataformat.yaml.YAMLFactory
 import tools.jackson.dataformat.yaml.YAMLMapper
@@ -26,6 +27,15 @@ private val manifestYaml: ObjectMapper =
         .build()
 
 internal fun toManifest(obj: HasMetadata): String = manifestYaml.writeValueAsString(obj)
+
+private const val HASH_LENGTH = 8
+
+/** Short hash of what [content] renders to. */
+internal fun contentHash(content: Any): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(manifestYaml.writeValueAsBytes(content))
+        .toHexString()
+        .take(HASH_LENGTH)
 
 internal fun objectMeta(
     name: String? = null,
