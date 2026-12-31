@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.WorkloadKind
+import dsl.contentHash
 import dsl.defaultsFor
 import dsl.objectMeta
 import dsl.pod.PodScope
@@ -18,7 +19,11 @@ enum class RestartPolicy(val value: String) {
   NEVER("Never"),
 }
 
-/** Job `<app>-<purpose>`; its container is named after the [purpose]. */
+/**
+ * Job `<app>-<purpose>-<hash>`; its container is named after the [purpose]. A Job cannot be
+ * modified, so its name changes with its content: Argo CD creates the new one, which runs, and
+ * prunes the old one. Only for what is safe to run again.
+ */
 context(scope: AppScope)
 fun Job(
     purpose: String,
@@ -28,14 +33,14 @@ fun Job(
   val defaults = scope.defaultsFor(WorkloadKind.JOB, workloadName(purpose))
   val pod = PodScope(scope, defaults, purpose).apply(content)
 
+  val spec =
+      JobSpecBuilder().withTemplate(pod.buildTemplate(emptyMap(), restartPolicy.value)).build()
+  val name = if (defaults.nameByContent) "${defaults.name}-${contentHash(spec)}" else defaults.name
+
   scope.add(
       JobBuilder()
-          .withMetadata(objectMeta(defaults.name, annotations = defaults.annotations))
-          .withSpec(
-              JobSpecBuilder()
-                  .withTemplate(pod.buildTemplate(emptyMap(), restartPolicy.value))
-                  .build()
-          )
+          .withMetadata(objectMeta(name, annotations = defaults.annotations))
+          .withSpec(spec)
           .build()
   )
 }
