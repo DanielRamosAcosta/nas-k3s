@@ -28,7 +28,7 @@ spec:
           env:
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "lscr.io/linuxserver/beets:2.15.0-ls365"
+          image: "lscr.io/linuxserver/beets:2.15.0-ls367"
           livenessProbe:
             failureThreshold: 3
             httpGet:
