@@ -51,7 +51,7 @@ object Images {
   const val NORZNAB = "ghcr.io/danielramosacosta/norznab:main-6508067"
   const val NUT_EXPORTER = "ghcr.io/druggeri/nut_exporter:3.3.0"
   const val POSTGRES =
-      "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
+      "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
   const val POSTGRES_EXPORTER = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1"
   const val PROWLARR = "ghcr.io/hotio/prowlarr:release-3.2.1.5871"
   const val RADARR = "ghcr.io/hotio/radarr:release-7.1.2.11103"
