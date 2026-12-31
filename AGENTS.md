@@ -219,6 +219,7 @@ internal enum class NavidromeSecret(override val ciphertext: String) : SealedKey
 - `SealedSecret(XSecret.entries, purpose = "…", clusterWide = true)` en el `declare` — emite `<app>[-<purpose>]-sealed-secret` y devuelve un `SecretRef`
 - `"VARIABLE" from secretRef` (o `from secretRef[XSecret.KEY]`) — una variable desde una clave concreta
 - Contraseñas de BD: `Postgres.login(PostgresUser.X)` / `MariaDb.login(MariaDbUser.X)` y `SealedSecret(db.password())`, que emite `<app>-shared-sealed-secret` con la clave `USER_PASSWORD` y **el mismo texto cifrado** que usa el Job que crea el usuario (ver la skill `add-new-ddbb-user`)
+- Valkey: `ValkeyUrls("REDIS_URL" to ValkeyDatabase.X)` dentro de `Env { }` (o `Valkey[ValkeyDatabase.X]`, con `host`, `username` y `password()` por separado). Una app nueva necesita su entrada en `ValkeyDatabase` y en `ValkeyUser`, con una contraseña hexadecimal (`openssl rand -hex 32`) sellada en ámbito cluster-wide; añadirla reinicia Valkey y lo vacía
 - `NamedSealedSecret(name, keys)` — solo cuando un consumidor externo exige un nombre exacto
 
 #### Patrón: Config con secretos embebidos (plantilla + envsubst)

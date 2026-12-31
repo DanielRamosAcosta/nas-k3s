@@ -35,8 +35,8 @@ internal fun valkeyAcl(): String {
   val exporter =
       "user $EXPORTER_USER on >${templateVar(ValkeyExporterSecret.REDIS_PASSWORD)} " +
           EXPORTER_COMMANDS.joinToString(" ") { "+$it" }
-  // Open until every app logs in with its own user.
-  val default = "user default on nopass ~* &* +@all"
+  // Without this line, Valkey lets anyone in as `default`, with no password.
+  val default = "user default off"
   return (apps + exporter + default).joinToString("\n", postfix = "\n")
 }
 
