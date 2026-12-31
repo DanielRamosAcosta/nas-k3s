@@ -6,7 +6,7 @@ import dsl.helm.Chart
 object Images {
   const val ALLOY = "docker.io/grafana/alloy:v1.23.0"
   const val AUTHELIA = "ghcr.io/authelia/authelia:4.39.28"
-  const val BEETS = "lscr.io/linuxserver/beets:2.15.0-ls365"
+  const val BEETS = "lscr.io/linuxserver/beets:2.15.0-ls367"
   const val BLACKBOX_EXPORTER = "quay.io/prometheus/blackbox-exporter:v0.30.0"
   const val BAZARR = "ghcr.io/hotio/bazarr:release-1.6.3"
   const val BUSYBOX = "busybox:1.38.0"
@@ -23,7 +23,7 @@ object Images {
   const val GENERIC_DEVICE_PLUGIN =
       "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
   const val GLUETUN = "ghcr.io/qdm12/gluetun:v3.41.4"
-  const val GRAFANA = "docker.io/grafana/grafana-oss:13.0.2"
+  const val GRAFANA = "docker.io/grafana/grafana:13.4.1"
   const val GRIMMORY = "grimmory/grimmory:v3.7.0"
   const val IMMICH_EXPORTER = "eithan1231/immich-exporter:2025-05-12-commit-241dce4"
   const val IMMICH_MACHINE_LEARNING = "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
@@ -53,7 +53,7 @@ object Images {
   const val POSTGRES =
       "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
   const val POSTGRES_EXPORTER = "quay.io/prometheuscommunity/postgres-exporter:v0.21.1"
-  const val PROWLARR = "ghcr.io/hotio/prowlarr:release-3.1.0.5799"
+  const val PROWLARR = "ghcr.io/hotio/prowlarr:release-3.2.1.5871"
   const val RADARR = "ghcr.io/hotio/radarr:release-7.1.2.11103"
   const val RSYNC = "instrumentisto/rsync-ssh:alpine3.23-r3"
   const val RECYCLARR = "ghcr.io/recyclarr/recyclarr:9.3.0"

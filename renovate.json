@@ -6,12 +6,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Container images, one \"<image>:<tag>\" per line",
+      "description": "Container images, one \"<image>:<tag>[@<digest>]\" per line",
       "managerFilePatterns": [
         "/src/main/kotlin/versions/Versions\\.kt$/"
       ],
       "matchStrings": [
-        "\"(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)\""
+        "\"(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)(@(?<currentDigest>sha256:[a-f0-9]{64}))?\""
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
@@ -77,13 +77,34 @@
       "automerge": false
     },
     {
-      "description": "Hotio images versioning",
+      "description": "Hotio images: release-<version>, with three or four numbers",
       "matchPackageNames": [
-        "ghcr.io/hotio/sonarr",
-        "ghcr.io/hotio/radarr",
-        "ghcr.io/hotio/lidarr"
+        "ghcr.io/hotio/**"
       ],
-      "versioning": "regex:^release-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+      "versioning": "regex:^release-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.(?<build>\\d+))?$"
+    },
+    {
+      "description": "LinuxServer images: the suffix is a build number (-ls<N>, sometimes after -r<N>), not a variant",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/**"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-r\\d+)?-ls(?<build>\\d+)$"
+    },
+    {
+      "description": "Jellyfin: versions went from three numbers (10.11.11) to two (12.4)",
+      "matchPackageNames": [
+        "docker.io/jellyfin/jellyfin"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?$"
+    },
+    {
+      "description": "Postgres: its tag names the extensions and is rebuilt with each Postgres patch, which only the digest shows. By hand: a new VectorChord needs ALTER EXTENSION and REINDEX as postgres",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/postgres"
+      ],
+      "versioning": "regex:^(?<compatibility>\\d+)-vectorchord(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-pgvector0\\.(?<build>\\d+)\\.(?<revision>\\d+)$",
+      "pinDigests": true,
+      "automerge": false
     },
     {
       "description": "Deluge: ignore legacy 18.x tag (old LinuxServer date-based versioning)",
