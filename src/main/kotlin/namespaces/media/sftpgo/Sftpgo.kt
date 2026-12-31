@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -73,6 +74,8 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
         Mounts {
           ColdData("data") at "/srv/sftpgo"
           config at "/etc/sftpgo"
+          // Its working directory, where it leaves the host keys of an SFTP server nobody reaches.
+          emptyDir("work") at "/var/lib/sftpgo"
           Tmp()
         }
         Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER")

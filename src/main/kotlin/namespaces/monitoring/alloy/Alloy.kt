@@ -21,6 +21,9 @@ import versions.Images
 object Alloy : NasApp("alloy", Namespace.MONITORING) {
   private const val PORT = 12345
 
+  /** Not the default, inside a directory of the image that root needs a capability to enter. */
+  private const val STORAGE = "/data"
+
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("config.alloy", alloyConfig(Loki.pushUrl))
     DaemonSet {
@@ -34,11 +37,11 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
             "run",
             "/etc/alloy/config.alloy",
             "--server.http.listen-addr=0.0.0.0:$PORT",
-            "--storage.path=/var/lib/alloy/data",
+            "--storage.path=$STORAGE",
         )
         Mounts {
           config at "/etc/alloy"
-          AppData() at "/var/lib/alloy/data"
+          AppData() at STORAGE
           Tmp()
           Mount(HostPath("/var/log"), at = "/host/var/log", readOnly = true)
           Mount(
