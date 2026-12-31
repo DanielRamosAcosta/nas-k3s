@@ -11,6 +11,7 @@ import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.Middleware
 import dsl.workloads.StatefulSet
+import namespaces.databases.DirectoryBackup
 import namespaces.databases.USER_PASSWORD_KEY
 import namespaces.system.crowdsec.Crowdsec
 import namespaces.system.crowdsec.HttpStatus
@@ -83,6 +84,10 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
     }
     Service(api, exposing = couchdb)
     IngressRoute(api, at = host, middlewares = listOf(Middleware(Crowdsec.lapi.bouncer)))
+
+    // CouchDB only appends to its files, so they can be copied at any time:
+    // https://docs.couchdb.org/en/stable/maintenance/backups.html
+    DirectoryBackup()
 
     CouchDbUser.entries.forEach { user ->
       ProvisionJob("create-user-${user.role}", admin, api) {

@@ -1,17 +1,27 @@
 ---
 id: NASKS-72
 title: Añadir CronJob de backup para CouchDB
-status: To Do
+status: In Progress
 assignee: []
-created_date: 2026-06-25 22:53
+created_date: '2026-06-25T22:53:00Z'
+updated_date: '2026-12-31T16:12:51Z'
+field_updated_at:
+  status: '2026-12-31T16:11:20.838Z'
+  content: '2026-12-31T16:12:51.604Z'
 labels: []
 dependencies:
   - NASKS-71
 references:
   - lib/databases/postgres
   - lib/databases/couchdb
-priority: low
+priority: high
 ordinal: 68000
+workflow_history:
+  - at: '2026-12-31T16:11:20Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T16:12:51Z'
+    checked: {ac: [2, 3]}
 ---
 
 ## Description
@@ -40,6 +50,25 @@ Sin embargo, un backup dedicado protege de dos escenarios:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 CronJob de backup en el módulo lib/databases/couchdb/ que vuelca la(s) database(s) de CouchDB a /cold-data de forma periódica
-- [ ] #2 Limpieza/rotación de backups antiguos (estilo cleanup.sh de Postgres)
-- [ ] #3 Backup verificado: un dump se puede restaurar correctamente en una database de CouchDB
+- [x] #2 Limpieza/rotación de backups antiguos (estilo cleanup.sh de Postgres)
+- [x] #3 Backup verificado: un dump se puede restaurar correctamente en una database de CouchDB
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. `backup.sh` común: con `DATA_DIR` guarda ese directorio en vez de los volcados.
+2. `DirectoryBackup` en `Backups.kt` y CronJob `couchdb-backup` a la 01:00: restic lee `/data/couchdb` en solo lectura, en caliente, como recomienda la documentación de CouchDB (los `.couch` solo crecen por el final).
+3. Ensayo en un pod temporal: copia, restauración en un CouchDB de usar y tirar y comparación de recuentos.
+4. Crear `/cold-data/couchdb/restic` (uid 40043), desplegar, lanzar la primera copia y escribir la guía.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementado en local el 31-12-2026, sin desplegar. El CronJob `couchdb-backup` copia los ficheros de CouchDB con restic en vez de volcarlos por la API: es lo que describe la documentación oficial.
+
+Ensayo en un pod temporal: 1 GB copiado en 3 s (861 MB en restic) y restaurado en un CouchDB de usar y tirar, con documentos, revisiones, contenido y permisos idénticos a los reales en las cuatro bases. `/cold-data/couchdb/restic` ya está creado en el NAS (uid 40043).
+
+Pendiente: desplegar y lanzar la primera copia real.
+<!-- SECTION:NOTES:END -->
