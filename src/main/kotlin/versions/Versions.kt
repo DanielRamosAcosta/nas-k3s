@@ -48,7 +48,7 @@ object Images {
   const val NAVIDROME = "docker.io/deluan/navidrome:0.66.0"
   const val NGINX = "docker.io/nginx:1.31.11-alpine"
   const val NODE_EXPORTER = "quay.io/prometheus/node-exporter:v1.13.1"
-  const val NORZNAB = "ghcr.io/danielramosacosta/norznab:main-26acf44"
+  const val NORZNAB = "ghcr.io/danielramosacosta/norznab:main-6508067"
   const val NUT_EXPORTER = "ghcr.io/druggeri/nut_exporter:3.3.0"
   const val POSTGRES =
       "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"

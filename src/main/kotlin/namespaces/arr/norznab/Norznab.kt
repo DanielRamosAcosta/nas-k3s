@@ -14,7 +14,6 @@ import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.StandardProbes
-import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -26,9 +25,6 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
     val norznab = Deployment {
       strategy = DeploymentStrategy.RECREATE
       Container(Images.NORZNAB) {
-        // It keeps its cache in the working directory, which the image leaves read-only.
-        WorkingDirectory("/tmp")
-        Command("node", "/app/src/index.ts")
         Port(3000)
         Env {
           SealedSecret(NorznabSecret.entries)
@@ -39,7 +35,6 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
               "ROUTE_ADVISOR_URL" to laliga.advisorUrl,
           )
         }
-        Mounts { Tmp() }
         StandardProbes(tcp())
       }
     }
