@@ -27,7 +27,15 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
       strategy = DeploymentStrategy.RECREATE
       RunAsRoot(because = "its supervisor needs it; JDownloader itself runs as USER_ID")
       Container(Images.JDOWNLOADER) {
-        Unprivileged("CHOWN", "DAC_OVERRIDE", "KILL", "NET_BIND_SERVICE", "SETGID", "SETUID")
+        Unprivileged(
+            "CHOWN",
+            "DAC_OVERRIDE",
+            "FOWNER",
+            "KILL",
+            "NET_BIND_SERVICE",
+            "SETGID",
+            "SETUID",
+        )
         WritableRootFilesystem(because = "its init scripts write all over the image")
         Port(5800)
         Port("myjd", 3129)
