@@ -7,3 +7,4 @@ metadata:
   namespace: "databases"
 data:
   REDIS_ADDR: "redis://valkey.databases.svc.cluster.local:6379"
+  REDIS_USER: "exporter"

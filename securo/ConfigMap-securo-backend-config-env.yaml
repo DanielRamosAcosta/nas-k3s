@@ -7,7 +7,6 @@ metadata:
   namespace: "business"
 data:
   FRONTEND_URL: "https://finanzas.danielramos.me"
-  REDIS_URL: "redis://valkey.databases.svc.cluster.local:6379/6"
   DEFAULT_CURRENCY: "EUR"
   LOCAL_AUTH_ENABLED: "false"
   OIDC_ENABLED: "true"

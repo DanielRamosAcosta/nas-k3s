@@ -37,16 +37,18 @@ spec:
                 configMapKeyRef:
                   key: "FALLBACK_PROXY_URL"
                   name: "norznab-config-env"
-            - name: "REDIS_URL"
-              valueFrom:
-                configMapKeyRef:
-                  key: "REDIS_URL"
-                  name: "norznab-config-env"
             - name: "ROUTE_ADVISOR_URL"
               valueFrom:
                 configMapKeyRef:
                   key: "ROUTE_ADVISOR_URL"
                   name: "norznab-config-env"
+            - name: "VALKEY_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "VALKEY_PASSWORD"
+                  name: "norznab-valkey-sealed-secret"
+            - name: "REDIS_URL"
+              value: "redis://norznab:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/5"
           image: "ghcr.io/danielramosacosta/norznab:main-6508067"
           livenessProbe:
             failureThreshold: 3

@@ -1,0 +1,16 @@
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  labels:
+    app: "valkey"
+  name: "valkey-users-acl"
+  namespace: "databases"
+data:
+  users.acl: |
+    user immich on >${IMMICH_PASSWORD} ~* &* db=0 +@all -@admin +client|list
+    user argocd on >${ARGOCD_PASSWORD} ~* &* db=1 +@all -@admin
+    user wger on >${WGER_PASSWORD} ~* &* db=2,3,4 +@all -@admin
+    user norznab on >${NORZNAB_PASSWORD} ~* &* db=5 +@all -@admin
+    user securo on >${SECURO_PASSWORD} ~* &* db=6 +@all -@admin
+    user exporter on >${REDIS_PASSWORD} +client|setname +command|info +commandlog|len +config|get +info +latency|histogram +latency|latest +ping +select +slowlog|get +slowlog|len
+    user default on nopass ~* &* +@all

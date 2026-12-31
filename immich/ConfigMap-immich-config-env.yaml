@@ -12,3 +12,4 @@ data:
   IMMICH_LOG_FORMAT: "json"
   IMMICH_TELEMETRY_INCLUDE: "all"
   REDIS_HOSTNAME: "valkey.databases.svc.cluster.local"
+  REDIS_USERNAME: "immich"

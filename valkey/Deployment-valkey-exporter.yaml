@@ -25,6 +25,16 @@ spec:
                 configMapKeyRef:
                   key: "REDIS_ADDR"
                   name: "valkey-exporter-config-env"
+            - name: "REDIS_USER"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_USER"
+                  name: "valkey-exporter-config-env"
+            - name: "REDIS_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "REDIS_PASSWORD"
+                  name: "valkey-exporter-sealed-secret"
           image: "docker.io/oliver006/redis_exporter:v1.100.0"
           livenessProbe:
             failureThreshold: 3

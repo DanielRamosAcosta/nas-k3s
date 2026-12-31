@@ -77,11 +77,6 @@ spec:
                 configMapKeyRef:
                   key: "OIDC_SYNC_ROLES"
                   name: "securo-backend-config-env"
-            - name: "REDIS_URL"
-              valueFrom:
-                configMapKeyRef:
-                  key: "REDIS_URL"
-                  name: "securo-backend-config-env"
             - name: "TRUSTED_PROXY_HOPS"
               valueFrom:
                 configMapKeyRef:
@@ -109,6 +104,13 @@ spec:
                   name: "securo-shared-sealed-secret"
             - name: "DATABASE_URL"
               value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
+            - name: "VALKEY_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "VALKEY_PASSWORD"
+                  name: "securo-valkey-sealed-secret"
+            - name: "REDIS_URL"
+              value: "redis://securo:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/6"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
@@ -183,11 +185,6 @@ spec:
                 configMapKeyRef:
                   key: "OIDC_SYNC_ROLES"
                   name: "securo-backend-config-env"
-            - name: "REDIS_URL"
-              valueFrom:
-                configMapKeyRef:
-                  key: "REDIS_URL"
-                  name: "securo-backend-config-env"
             - name: "TRUSTED_PROXY_HOPS"
               valueFrom:
                 configMapKeyRef:
@@ -215,6 +212,13 @@ spec:
                   name: "securo-shared-sealed-secret"
             - name: "DATABASE_URL"
               value: "postgresql+asyncpg://securo:$(DB_PASSWORD)@postgres.databases.svc.cluster.local:5432/securo"
+            - name: "VALKEY_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "VALKEY_PASSWORD"
+                  name: "securo-valkey-sealed-secret"
+            - name: "REDIS_URL"
+              value: "redis://securo:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/6"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"

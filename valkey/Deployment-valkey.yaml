@@ -19,7 +19,10 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: "valkey/valkey:9.2.2-alpine"
+        - args:
+            - "--aclfile"
+            - "/etc/valkey/users.acl"
+          image: "valkey/valkey:9.2.2-alpine"
           name: "valkey"
           ports:
             - containerPort: 6379
@@ -46,7 +49,61 @@ spec:
           volumeMounts:
             - mountPath: "/data"
               name: "data"
+            - mountPath: "/etc/valkey/users.acl"
+              name: "rendered"
+              readOnly: true
+              subPath: "users.acl"
       enableServiceLinks: false
+      initContainers:
+        - command:
+            - "sh"
+            - "-c"
+            - "envsubst < /templates/users.acl > /output/users.acl"
+          env:
+            - name: "ARGOCD_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "ARGOCD_PASSWORD"
+                  name: "valkey-users-sealed-secret"
+            - name: "IMMICH_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "IMMICH_PASSWORD"
+                  name: "valkey-users-sealed-secret"
+            - name: "NORZNAB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "NORZNAB_PASSWORD"
+                  name: "valkey-users-sealed-secret"
+            - name: "SECURO_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "SECURO_PASSWORD"
+                  name: "valkey-users-sealed-secret"
+            - name: "WGER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "WGER_PASSWORD"
+                  name: "valkey-users-sealed-secret"
+            - name: "REDIS_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "REDIS_PASSWORD"
+                  name: "valkey-exporter-sealed-secret"
+          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/templates/users.acl"
+              name: "valkey-users-acl"
+              subPath: "users.acl"
+            - mountPath: "/output"
+              name: "rendered"
       securityContext:
         runAsGroup: 40013
         runAsNonRoot: true
@@ -56,3 +113,8 @@ spec:
       volumes:
         - emptyDir: {}
           name: "data"
+        - emptyDir: {}
+          name: "rendered"
+        - configMap:
+            name: "valkey-users-acl"
+          name: "valkey-users-acl"

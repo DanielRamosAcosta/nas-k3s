@@ -52,11 +52,21 @@ spec:
                 configMapKeyRef:
                   key: "REDIS_HOSTNAME"
                   name: "immich-config-env"
+            - name: "REDIS_USERNAME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "REDIS_USERNAME"
+                  name: "immich-config-env"
             - name: "DB_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
                   name: "immich-shared-sealed-secret"
+            - name: "REDIS_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "VALKEY_PASSWORD"
+                  name: "immich-valkey-sealed-secret"
           image: "ghcr.io/immich-app/immich-server:v4.0.1"
           livenessProbe:
             failureThreshold: 3

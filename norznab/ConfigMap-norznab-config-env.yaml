@@ -8,5 +8,4 @@ metadata:
 data:
   DON_TORRENT_BASE_URL: "https://dontorrent.bargains"
   FALLBACK_PROXY_URL: "http://laliga-proxy.arr.svc.cluster.local:8888"
-  REDIS_URL: "redis://valkey.databases.svc.cluster.local:6379/5"
   ROUTE_ADVISOR_URL: "http://laliga-proxy.arr.svc.cluster.local:9090"
