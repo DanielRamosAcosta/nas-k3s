@@ -13,4 +13,4 @@ data:
     user norznab on >${NORZNAB_PASSWORD} ~* &* db=5 +@all -@admin
     user securo on >${SECURO_PASSWORD} ~* &* db=6 +@all -@admin
     user exporter on >${REDIS_PASSWORD} +client|setname +command|info +commandlog|len +config|get +info +latency|histogram +latency|latest +ping +select +slowlog|get +slowlog|len
-    user default on nopass ~* &* +@all
+    user default off
