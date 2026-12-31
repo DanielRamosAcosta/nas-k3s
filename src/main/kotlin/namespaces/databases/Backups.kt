@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
+import dsl.pod.PodScope
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
@@ -11,6 +12,7 @@ import dsl.workloads.RestartPolicy
 import dsl.workloads.Schedule
 import platform.ColdData
 import platform.RunScript
+import platform.Tmp
 import versions.Images
 
 /** Where the containers of a job hand the dumps over to each other. */
@@ -61,6 +63,7 @@ context(_: AppScope)
 internal fun NightlyBackup(
     image: String,
     shell: String = "/bin/bash",
+    pod: PodScope.() -> Unit = {},
     content: ContainerScope.() -> Unit,
 ) {
   val dump = ConfigMap("dump.sh")
@@ -70,6 +73,7 @@ internal fun NightlyBackup(
     // A retry would save again the databases that did not fail.
     restartPolicy = RestartPolicy.NEVER
     retries = 0
+    pod()
     InitContainer("dump", image) {
       content()
       Dumps()
@@ -84,7 +88,10 @@ internal fun NightlyBackup(
 
 private fun ContainerScope.Dumps() {
   Env { Value("DUMPS_DIR", DUMPS_DIR) }
-  Mounts { dumps at DUMPS_DIR }
+  Mounts {
+    dumps at DUMPS_DIR
+    Tmp()
+  }
 }
 
 private fun ContainerScope.ResticRepository() {
