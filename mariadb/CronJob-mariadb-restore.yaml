@@ -31,7 +31,7 @@ spec:
                       name: "mariadb-sealed-secret"
                 - name: "DUMPS_DIR"
                   value: "/dumps"
-              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
               name: "restore"
               securityContext:
                 allowPrivilegeEscalation: false
@@ -66,7 +66,7 @@ spec:
                       fieldPath: "metadata.name"
                 - name: "DUMPS_DIR"
                   value: "/dumps"
-              image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+              image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
               name: "pre-restore"
               securityContext:
                 allowPrivilegeEscalation: false

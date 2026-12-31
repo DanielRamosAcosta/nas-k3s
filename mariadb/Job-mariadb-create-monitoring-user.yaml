@@ -28,7 +28,7 @@ spec:
                 secretKeyRef:
                   key: "MYSQL_ROOT_PASSWORD"
                   name: "mariadb-sealed-secret"
-          image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
           name: "create-monitoring-user"
           securityContext:
             allowPrivilegeEscalation: false
