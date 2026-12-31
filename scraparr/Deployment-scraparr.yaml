@@ -17,6 +17,7 @@ spec:
       labels:
         name: "scraparr"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "JELLYFIN_INTERVAL"
@@ -102,4 +103,16 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40012
+        runAsNonRoot: true
+        runAsUser: 40012
+        seccompProfile:
+          type: "RuntimeDefault"

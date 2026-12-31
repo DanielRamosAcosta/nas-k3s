@@ -17,6 +17,7 @@ spec:
       labels:
         name: "grafana"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "GF_AUTH_DISABLE_LOGIN_FORM"
@@ -177,6 +178,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/etc/grafana/provisioning/datasources/loki.yaml"
               name: "grafana-loki-yaml"
@@ -184,7 +191,17 @@ spec:
             - mountPath: "/etc/grafana/provisioning/datasources/victoriametrics.yaml"
               name: "grafana-victoriametrics-yaml"
               subPath: "victoriametrics.yaml"
+            - mountPath: "/var/lib/grafana"
+              name: "grafana"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40005
+        runAsNonRoot: true
+        runAsUser: 40005
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "grafana-loki-yaml"
@@ -192,3 +209,7 @@ spec:
         - configMap:
             name: "grafana-victoriametrics-yaml"
           name: "grafana-victoriametrics-yaml"
+        - emptyDir: {}
+          name: "grafana"
+        - emptyDir: {}
+          name: "tmp"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "blackbox-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "quay.io/prometheus/blackbox-exporter:v0.30.0"
           livenessProbe:
@@ -41,11 +42,23 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/etc/blackbox_exporter/config.yml"
               name: "blackbox-exporter-config-yml"
               subPath: "config.yml"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40002
+        runAsNonRoot: true
+        runAsUser: 40002
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "blackbox-exporter-config-yml"

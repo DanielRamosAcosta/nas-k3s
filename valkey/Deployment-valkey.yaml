@@ -17,6 +17,7 @@ spec:
       labels:
         name: "valkey"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "valkey/valkey:9.2.2-alpine"
           name: "valkey"
@@ -30,10 +31,28 @@ spec:
             tcpSocket:
               port: 6379
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             periodSeconds: 10
             tcpSocket:
               port: 6379
             timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: "/data"
+              name: "data"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40013
+        runAsNonRoot: true
+        runAsUser: 40013
+        seccompProfile:
+          type: "RuntimeDefault"
+      volumes:
+        - emptyDir: {}
+          name: "data"

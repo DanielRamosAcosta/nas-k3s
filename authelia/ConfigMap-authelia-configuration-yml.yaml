@@ -7,6 +7,8 @@ metadata:
   namespace: "auth"
 data:
   configuration.yml: |
+    server:
+      disable_healthcheck: true
     telemetry:
       metrics:
         enabled: true

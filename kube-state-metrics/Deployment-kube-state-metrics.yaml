@@ -43,5 +43,17 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40006
+        runAsNonRoot: true
+        runAsUser: 40006
+        seccompProfile:
+          type: "RuntimeDefault"
       serviceAccountName: "kube-state-metrics"

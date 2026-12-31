@@ -17,6 +17,7 @@ spec:
       labels:
         name: "authelia"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "AUTHELIA_SESSION_SECRET"
@@ -114,6 +115,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config/configuration.yml"
               name: "authelia-configuration-yml"
@@ -159,12 +166,24 @@ spec:
                   name: "authelia-user-passwords-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/users_database.yml"
               name: "authelia-users-database-yml"
               subPath: "users_database.yml"
             - mountPath: "/output"
               name: "rendered"
+      securityContext:
+        runAsGroup: 40001
+        runAsNonRoot: true
+        runAsUser: 40001
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "authelia-configuration-yml"

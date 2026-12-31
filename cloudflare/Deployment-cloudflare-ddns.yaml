@@ -17,6 +17,7 @@ spec:
       labels:
         name: "cloudflare-ddns"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DOMAINS"
@@ -36,4 +37,16 @@ spec:
                   name: "cloudflare-ddns-sealed-secret"
           image: "docker.io/favonia/cloudflare-ddns:1.18.0"
           name: "cloudflare-ddns"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40003
+        runAsNonRoot: true
+        runAsUser: 40003
+        seccompProfile:
+          type: "RuntimeDefault"

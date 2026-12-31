@@ -16,6 +16,7 @@ spec:
       labels:
         name: "node-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "--path.rootfs=/host"
@@ -40,6 +41,12 @@ spec:
             tcpSocket:
               port: 9100
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/host"
               name: "host"
@@ -53,6 +60,12 @@ spec:
       enableServiceLinks: false
       hostNetwork: true
       hostPID: true
+      securityContext:
+        runAsGroup: 40008
+        runAsNonRoot: true
+        runAsUser: 40008
+        seccompProfile:
+          type: "RuntimeDefault"
       tolerations:
         - effect: "NoSchedule"
           operator: "Exists"

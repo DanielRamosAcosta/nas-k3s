@@ -19,6 +19,7 @@ spec:
       labels:
         name: "laliga-proxy"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "LALIGA_PROXY_HAYAHORA_ISPS"
@@ -68,4 +69,16 @@ spec:
             requests:
               cpu: "10m"
               memory: "16Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40007
+        runAsNonRoot: true
+        runAsUser: 40007
+        seccompProfile:
+          type: "RuntimeDefault"

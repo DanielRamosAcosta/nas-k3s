@@ -17,6 +17,7 @@ spec:
       labels:
         name: "valkey-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "REDIS_ADDR"
@@ -47,4 +48,16 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40013
+        runAsNonRoot: true
+        runAsUser: 40013
+        seccompProfile:
+          type: "RuntimeDefault"

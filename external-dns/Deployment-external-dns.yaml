@@ -63,9 +63,11 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
-            runAsNonRoot: true
       enableServiceLinks: false
       securityContext:
-        runAsGroup: 65532
-        runAsUser: 65532
+        runAsGroup: 40004
+        runAsNonRoot: true
+        runAsUser: 40004
+        seccompProfile:
+          type: "RuntimeDefault"
       serviceAccountName: "external-dns"

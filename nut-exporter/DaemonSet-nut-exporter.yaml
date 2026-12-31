@@ -16,6 +16,7 @@ spec:
       labels:
         name: "nut-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "--nut.username=monuser"
@@ -44,9 +45,21 @@ spec:
             tcpSocket:
               port: 9199
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       dnsPolicy: "ClusterFirstWithHostNet"
       enableServiceLinks: false
       hostNetwork: true
+      securityContext:
+        runAsGroup: 40010
+        runAsNonRoot: true
+        runAsUser: 40010
+        seccompProfile:
+          type: "RuntimeDefault"
       tolerations:
         - effect: "NoSchedule"
           operator: "Exists"
