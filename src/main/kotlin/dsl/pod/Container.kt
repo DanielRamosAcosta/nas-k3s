@@ -38,7 +38,6 @@ internal constructor(
 
   private var command: List<String>? = null
   private var args: List<String>? = null
-  private var workingDirectory: String? = null
   private val restricted = pod.defaults.restricted
   private var allowPrivilegeEscalation: Boolean? = if (restricted) false else null
   private var keptCapabilities: List<String>? = if (restricted) emptyList() else null
@@ -60,10 +59,6 @@ internal constructor(
 
   fun Args(vararg args: String) {
     this.args = args.toList()
-  }
-
-  fun WorkingDirectory(path: String) {
-    workingDirectory = path
   }
 
   fun Port(name: String, number: Int, udp: Boolean = false) {
@@ -154,7 +149,6 @@ internal constructor(
           .withImage(image)
           .withCommand(command)
           .withArgs(args)
-          .withWorkingDir(workingDirectory)
           .withEnv(env.distinct())
           .withPorts(
               ports.map {
