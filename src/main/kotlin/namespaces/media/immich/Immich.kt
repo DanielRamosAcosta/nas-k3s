@@ -68,6 +68,8 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
   override fun AppScope.declare(cluster: Cluster) {
     val db = Postgres.login(PostgresUser.IMMICH)
     val dbPassword = SealedSecret(db.password())
+    val valkey = Valkey[ValkeyDatabase.IMMICH]
+    val valkeyPassword = SealedSecret(valkey.password())
     val secrets = SealedSecret(ImmichSecret.entries)
     val config =
         ConfigMap(
@@ -106,9 +108,11 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
               "IMMICH_CONFIG_FILE" to CONFIG_FILE,
               "IMMICH_LOG_FORMAT" to "json",
               "IMMICH_TELEMETRY_INCLUDE" to "all",
-              "REDIS_HOSTNAME" to Valkey[ValkeyDatabase.IMMICH].host,
+              "REDIS_HOSTNAME" to valkey.host,
+              "REDIS_USERNAME" to valkey.username,
           )
           "DB_PASSWORD" from dbPassword
+          "REDIS_PASSWORD" from valkeyPassword
         }
         Mounts {
           ColdData("upload") at "/usr/src/app/upload"

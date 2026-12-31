@@ -63,8 +63,9 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     val db = Postgres.login(PostgresUser.SECURO)
     val secret = SealedSecret(SecuroSecret.entries)
     val dbPassword = SealedSecret(db.password())
+    val valkeyPassword = SealedSecret(Valkey[ValkeyDatabase.SECURO].password())
 
-    val backendEnv: EnvScope.() -> Unit = { BackendEnv(db, secret, dbPassword) }
+    val backendEnv: EnvScope.() -> Unit = { BackendEnv(db, secret, dbPassword, valkeyPassword) }
     val backendData: MountsScope.() -> Unit = {
       AppData("attachments") at "/app/data/attachments"
       AppData("backups") at "/app/data/backups"
@@ -130,11 +131,15 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
   }
 
   /** Of every container running the backend image, the migrations included. */
-  private fun EnvScope.BackendEnv(db: DatabaseLogin, secret: SecretRef, dbPassword: SecretRef) {
+  private fun EnvScope.BackendEnv(
+      db: DatabaseLogin,
+      secret: SecretRef,
+      dbPassword: SecretRef,
+      valkeyPassword: SecretRef,
+  ) {
     ConfigMap(
         "securo-backend-config-env",
         "FRONTEND_URL" to host.url,
-        "REDIS_URL" to Valkey[ValkeyDatabase.SECURO].url,
         "DEFAULT_CURRENCY" to "EUR",
         // Also closes /api/setup/create-admin, which makes whoever calls it first the admin
         // while there are no users.
@@ -157,6 +162,8 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         "DATABASE_URL",
         "postgresql+asyncpg://${db.username}:$(DB_PASSWORD)@${db.host}:${db.port}/${db.name}",
     )
+    Secret(valkeyPassword)
+    Value("REDIS_URL", Valkey[ValkeyDatabase.SECURO].url)
     Timezone()
   }
 }

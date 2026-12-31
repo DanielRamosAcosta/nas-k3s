@@ -22,6 +22,8 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val laliga = LaligaProxy.bypass
+    val valkey = Valkey[ValkeyDatabase.NORZNAB]
+    val valkeyPassword = SealedSecret(valkey.password())
     val norznab = Deployment {
       strategy = DeploymentStrategy.RECREATE
       Container(Images.NORZNAB) {
@@ -31,9 +33,10 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
           Variables(
               "DON_TORRENT_BASE_URL" to "https://dontorrent.bargains",
               "FALLBACK_PROXY_URL" to laliga.proxyUrl,
-              "REDIS_URL" to Valkey[ValkeyDatabase.NORZNAB].url,
               "ROUTE_ADVISOR_URL" to laliga.advisorUrl,
           )
+          Secret(valkeyPassword)
+          Value("REDIS_URL", valkey.url)
         }
         StandardProbes(tcp())
       }
