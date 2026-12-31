@@ -19,6 +19,7 @@ import platform.Port
 import platform.PublicHost
 import platform.RenderTemplates
 import platform.StandardProbes
+import platform.Tmp
 import platform.at
 import versions.Images
 
@@ -47,6 +48,8 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
             Env { "SERVER_SECRET_KEY" from secret[InvidiousSecret.INVIDIOUS_COMPANION_KEY] }
             Mounts {
               AppData("companion-cache") at "/var/tmp/youtubei.js"
+              // Where it unpacks its workers.
+              Tmp()
             }
             StandardProbes(tcp())
           }

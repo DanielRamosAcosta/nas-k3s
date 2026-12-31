@@ -20,6 +20,7 @@ import platform.NasApp
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -66,6 +67,7 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
         Mounts {
           Mount(MediaLibrary("music/library"), at = "/library", readOnly = true)
           AppData("data") at "/data"
+          Tmp()
         }
         StandardProbes(http("/ping"))
       }

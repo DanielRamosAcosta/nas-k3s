@@ -28,6 +28,7 @@ import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.RenderTemplates
 import platform.StandardProbes
+import platform.Tmp
 import platform.at
 import platform.templateVar
 import versions.Images
@@ -92,6 +93,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               masSecret at MAS_SECRET_DIR
               rendered[registration] at REGISTRATION_FILE
               ColdData("media") at "/media"
+              Tmp()
             }
             ProbesWithStartup(http("/_matrix/client/versions"))
           }
@@ -150,9 +152,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
         Deployment("mautrix-whatsapp") {
           // Two bridges would share the same WhatsApp session.
           strategy = DeploymentStrategy.RECREATE
-          // The entrypoint, which this bypasses, would su-exec to the image's uid 1337.
-          RunAs(user = 1337, group = 1337)
-          FsGroup(1337)
           val rendered =
               RenderTemplates(bridgeConfigTemplate) {
                 Secret(bridgeSecret)

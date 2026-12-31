@@ -21,6 +21,7 @@ import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -55,6 +56,15 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
     val grimmory = Deployment {
       Container(Images.GRIMMORY) {
         Port(6060)
+        // The image's own command: its entrypoint only creates a user and drops root.
+        Command(
+            "java",
+            "--enable-native-access=ALL-UNNAMED",
+            "--enable-preview",
+            "-XX:-UseBASE64Intrinsics",
+            "-jar",
+            "/app/app.jar",
+        )
         Env {
           Variables(
               "DATABASE_HOST" to db.host,
@@ -70,6 +80,7 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
           ColdData("books") at "/books"
           ColdData("bookdrop") at "/bookdrop"
           logback at "/config"
+          Tmp()
         }
         ProbesWithStartup(http("/api/v1/healthcheck"), startupTimeout = 10.minutes)
       }

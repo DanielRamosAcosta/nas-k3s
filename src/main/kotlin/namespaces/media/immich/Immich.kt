@@ -38,6 +38,7 @@ import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.RenderTemplates
+import platform.Tmp
 import platform.Variables
 import platform.at
 import versions.Images
@@ -79,7 +80,10 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
           strategy = DeploymentStrategy.RECREATE
           Container(Images.IMMICH_MACHINE_LEARNING) {
             Port(3003)
-            Mounts { AppData("ml-cache") at "/cache" }
+            Mounts {
+              AppData("ml-cache") at "/cache"
+              Tmp()
+            }
             Requests(cpu = 1.cores, memory = 2.Gi)
             Limits(cpu = 4.cores, memory = 6.Gi)
             ProbesWithStartup(http("/ping"))
@@ -109,6 +113,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
         Mounts {
           ColdData("upload") at "/usr/src/app/upload"
           AppData("cache") at "/cache"
+          Tmp()
           rendered[config] at CONFIG_FILE
         }
         // A major version can rewrite and reindex every embedding before it starts to listen.
