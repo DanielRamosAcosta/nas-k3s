@@ -33,7 +33,7 @@ Before starting, determine which services are affected by the current changes:
 
 ## Step 4 — Watch ArgoCD detect the change
 
-**Do NOT run `argocd app sync`.** ArgoCD is notified automatically via webhook on every push to GitHub — manual sync is never needed and skips the normal GitOps flow.
+**Do NOT sync by hand.** Argo CD looks for changes every 2-3 minutes and syncs them by itself. `scripts/argocd-refresh.sh` makes it look right away.
 
 Do NOT use `sleep`. Instead, actively poll for the rollout:
 
@@ -43,14 +43,20 @@ Do NOT use `sleep`. Instead, actively poll for the rollout:
    ```
    Poll this with `gh run watch` until the post-merge CI run completes.
 
-2. Then watch the affected pods for restart/rollout using kubectl:
+2. Make Argo CD look at it, only after that run, as before it there is nothing new to see:
+   ```
+   scripts/argocd-refresh.sh <app-name> ...
+   ```
+   A new app does not exist for Argo CD yet: refresh `argocd`, which creates it.
+
+3. Then watch the affected pods for restart/rollout using kubectl:
    ```
    kubectl get pods -n <namespace> -l app=<app-name> -w
    ```
    Use a short timeout (90s). Look for new pod creation or container restart.
    If the pod doesn't restart, check if ArgoCD has synced:
    ```
-   argocd app get <app-name> --grpc-web -o json | jq '{syncStatus: .status.sync.status, healthStatus: .status.health.status}'
+   kubectl get application -n argocd <app-name>
    ```
 
 ## Step 5 — Verify health

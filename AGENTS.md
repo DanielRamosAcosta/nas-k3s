@@ -113,8 +113,9 @@ scripts/golden-master.sh <app> ...                     # Solo las indicadas
 # Despliegue (GitOps vía ArgoCD — NUNCA apliques manifiestos con kubectl apply)
 # 1. Commit + push a main
 # 2. CI exporta los manifiestos a la rama 'manifests'
-# 3. ArgoCD detecta los cambios (vía webhook) y SINCRONIZA AUTOMÁTICAMENTE — no hace falta acción manual
-argocd app sync <app-name> --grpc-web                  # Solo para forzar una sync inmediata (normalmente innecesario)
+# 3. ArgoCD detecta los cambios (consulta la rama cada 2-3 minutos) y SINCRONIZA AUTOMÁTICAMENTE
+scripts/argocd-refresh.sh                              # Que ArgoCD mire ya si hay cambios, tras el paso 2 (o solo en <app> ...)
+scripts/argocd-ui.sh                                   # Web de ArgoCD en http://localhost:8080, hasta pulsar Ctrl-C
 ```
 
 ### Conexión con el clúster (port-forward SSH)
@@ -239,8 +240,9 @@ ArgoCD gestiona todos los despliegues vía GitOps. Es la app `ArgoCd` (`src/main
 #### Arquitectura
 - **CI** exporta los manifiestos a la rama `manifests` en cada push a main
 - **ArgoCD** lee los YAMLs desde la rama `manifests` (sin plugins/sidecars)
-- **Webhook** notifica a ArgoCD en cada push para detección instantánea (sin polling)
-- **Sincronización automática** — todas las Applications tienen `syncPolicy.automated` con `prune: true` y `selfHeal: true`. ArgoCD aplica los cambios de la rama `manifests` por sí solo (en segundos tras el push, vía webhook) y revierte cualquier drift en el clúster. No hace falta `argocd app sync` a mano tras un push a main.
+- **Sin servidor** — `argocd-server` (API, web y webhook) no se despliega, porque podía modificar cualquier recurso del clúster. No hay nada publicado en internet ni login: `scripts/argocd-ui.sh` levanta la web en local con el acceso de `kubectl` de quien la lanza.
+- **Detección de cambios** — ArgoCD consulta la rama cada 2-3 minutos. Para no esperar, `scripts/argocd-refresh.sh [app…]` una vez que el CI ha publicado en `manifests`.
+- **Sincronización automática** — todas las Applications tienen `syncPolicy.automated` con `prune: true` y `selfHeal: true`. ArgoCD aplica los cambios de la rama `manifests` por sí solo y revierte cualquier drift en el clúster. No hace falta sincronizar a mano tras un push a main.
 
 #### Los cambios de config reinician los pods automáticamente (Reloader) — NO hagas `kubectl rollout restart` a mano
 
@@ -253,19 +255,17 @@ Consecuencia para el flujo de despliegue: un cambio que solo afecta a un ConfigM
 #### Applications
 Una Application por app (no por namespace), que sincroniza el directorio `<app>/` de la rama `manifests`. Las genera `Nas(...)` (`platform/NasApp.kt`) para cada app de `Main.kt`: al añadir una app a esa lista, ArgoCD la recoge automáticamente.
 
-#### OIDC
-ArgoCD usa Authelia para SSO. Los client IDs y el secret se almacenan en el SealedSecret `argocd-oidc-secret` y se referencian desde `argocd-cm` con la sintaxis `$argocd-oidc-secret:key-name`. El `argocd-secret` (con `server.secretkey` y `webhook.github.secret`) también es un SealedSecret — el `createSecret` del Helm chart está deshabilitado.
-
 #### CRÍTICO: Eliminar Applications de ArgoCD
 
-**NUNCA uses `argocd app delete <name>` sin `--cascade=false`**. Por defecto, eliminar una Application también elimina TODOS los recursos del clúster que gestiona (prune). Esto tirará servicios.
+**NUNCA borres una Application sin quitarle antes su finalizer.** Con él, al eliminarla se eliminan también TODOS los recursos del clúster que gestiona (prune). Esto tirará servicios.
 
 ```bash
 # MAL — elimina del clúster todos los recursos gestionados por la app:
-argocd app delete myapp -y
+kubectl delete application -n argocd myapp
 
 # BIEN — solo elimina el recurso Application, mantiene los recursos del clúster:
-argocd app delete myapp --cascade=false
+kubectl patch application -n argocd myapp --type merge -p '{"metadata":{"finalizers":null}}'
+kubectl delete application -n argocd myapp
 ```
 
 #### Server-Side Apply

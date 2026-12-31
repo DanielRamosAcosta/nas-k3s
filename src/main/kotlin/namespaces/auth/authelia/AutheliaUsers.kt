@@ -3,7 +3,7 @@ package namespaces.auth.authelia
 import dsl.config.SnakeCase
 import platform.templateVar
 
-/** Members of Authelia's `admins` group are admins in the apps that map it (Grafana, Argo CD). */
+/** Members of Authelia's `admins` group are admins in the apps that map it (Grafana). */
 const val ADMINS_GROUP = "admins"
 
 /** The NAS users; Authelia reads their hashed passwords from the sealed [AutheliaUserPassword]. */
