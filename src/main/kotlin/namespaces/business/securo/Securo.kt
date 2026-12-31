@@ -19,8 +19,8 @@ import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import platform.AppData
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
@@ -63,9 +63,8 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     val db = Postgres.login(PostgresUser.SECURO)
     val secret = SealedSecret(SecuroSecret.entries)
     val dbPassword = SealedSecret(db.password())
-    val valkeyPassword = SealedSecret(Valkey[ValkeyDatabase.SECURO].password())
 
-    val backendEnv: EnvScope.() -> Unit = { BackendEnv(db, secret, dbPassword, valkeyPassword) }
+    val backendEnv: EnvScope.() -> Unit = { BackendEnv(db, secret, dbPassword) }
     val backendData: MountsScope.() -> Unit = {
       AppData("attachments") at "/app/data/attachments"
       AppData("backups") at "/app/data/backups"
@@ -131,12 +130,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
   }
 
   /** Of every container running the backend image, the migrations included. */
-  private fun EnvScope.BackendEnv(
-      db: DatabaseLogin,
-      secret: SecretRef,
-      dbPassword: SecretRef,
-      valkeyPassword: SecretRef,
-  ) {
+  private fun EnvScope.BackendEnv(db: DatabaseLogin, secret: SecretRef, dbPassword: SecretRef) {
     ConfigMap(
         "securo-backend-config-env",
         "FRONTEND_URL" to host.url,
@@ -162,8 +156,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         "DATABASE_URL",
         "postgresql+asyncpg://${db.username}:$(DB_PASSWORD)@${db.host}:${db.port}/${db.name}",
     )
-    Secret(valkeyPassword)
-    Value("REDIS_URL", Valkey[ValkeyDatabase.SECURO].url)
+    ValkeyUrls("REDIS_URL" to ValkeyDatabase.SECURO)
     Timezone()
   }
 }

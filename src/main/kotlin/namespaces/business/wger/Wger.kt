@@ -23,8 +23,8 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import namespaces.system.smtprelay.SmtpRelay
 import platform.AppData
 import platform.Cluster
@@ -70,8 +70,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     val mail = SmtpRelay.mailer
     val secret = SealedSecret(WgerSecret.entries)
     val dbPassword = SealedSecret(db.password())
-    val cache = Valkey[ValkeyDatabase.WGER_CACHE]
-    val valkeyPassword = SealedSecret(cache.password())
     val nginxConfig = ConfigMap("default.conf")
     val loginPage = ConfigMap("login.html")
     val customSettings = ConfigMap("custom.py")
@@ -126,10 +124,11 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       // that Job gets it.
       Secret(secret, keys = WgerSecret.entries.map { it.key } - WgerSecret.OIDC_CLIENT_SECRET.key)
       "DJANGO_DB_PASSWORD" from dbPassword
-      Secret(valkeyPassword)
-      Value("CELERY_BROKER", Valkey[ValkeyDatabase.WGER_CELERY_BROKER].url)
-      Value("CELERY_BACKEND", Valkey[ValkeyDatabase.WGER_CELERY_BACKEND].url)
-      Value("DJANGO_CACHE_LOCATION", cache.url)
+      ValkeyUrls(
+          "CELERY_BROKER" to ValkeyDatabase.WGER_CELERY_BROKER,
+          "CELERY_BACKEND" to ValkeyDatabase.WGER_CELERY_BACKEND,
+          "DJANGO_CACHE_LOCATION" to ValkeyDatabase.WGER_CACHE,
+      )
       Timezone()
     }
     // Every container running Django loads settings.custom, which opens the sign-up to social

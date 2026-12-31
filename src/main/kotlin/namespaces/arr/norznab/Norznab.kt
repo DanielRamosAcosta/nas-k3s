@@ -7,8 +7,8 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.arr.laligaproxy.LaligaProxy
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import platform.Cluster
 import platform.Namespace
 import platform.NasApp
@@ -22,8 +22,6 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val laliga = LaligaProxy.bypass
-    val valkey = Valkey[ValkeyDatabase.NORZNAB]
-    val valkeyPassword = SealedSecret(valkey.password())
     val norznab = Deployment {
       strategy = DeploymentStrategy.RECREATE
       Container(Images.NORZNAB) {
@@ -35,8 +33,7 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
               "FALLBACK_PROXY_URL" to laliga.proxyUrl,
               "ROUTE_ADVISOR_URL" to laliga.advisorUrl,
           )
-          Secret(valkeyPassword)
-          Value("REDIS_URL", valkey.url)
+          ValkeyUrls("REDIS_URL" to ValkeyDatabase.NORZNAB)
         }
         StandardProbes(tcp())
       }

@@ -40,6 +40,6 @@ internal fun valkeyAcl(): String {
   return (apps + exporter + default).joinToString("\n", postfix = "\n")
 }
 
-/** The variable Valkey reads the user's password from. */
+/** The variable that fills the user's password into the ACL file. */
 internal val ValkeyUser.passwordVariable
   get() = "${name}_PASSWORD"
