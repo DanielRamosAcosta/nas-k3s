@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.config.toIni
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -26,6 +27,7 @@ import platform.Namespace
 import platform.NasApp
 import platform.PublicHost
 import platform.StatefulProbes
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -65,16 +67,14 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
     val config = ConfigMap("config.ini", couchDbConfig.toIni())
 
     val couchdb = StatefulSet {
-      // The image's entrypoint, started as root, chowns /opt/couchdb, read-only config included,
-      // and aborts without a log line.
-      RunAs(user = 5984, group = 5984)
-      FsGroup(5984)
       Container(Images.COUCHDB) {
         Port("couchdb", 5984)
         Env { Secret(admin) }
         Mounts {
           AppData() at "/opt/couchdb/data"
-          // A file in local.d/, next to the docker.ini the image generates.
+          Tmp()
+          // Where the image generates its docker.ini, next to our file.
+          emptyDir("local-d") at "/opt/couchdb/etc/local.d"
           config at "/opt/couchdb/etc/local.d"
         }
         // require_valid_user answers 401 to an anonymous /_up, so the probe is TCP.

@@ -19,7 +19,13 @@ object Sqlite : NasApp("sqlite", Namespace.DATABASES) {
             .sortedBy { (app) -> app.name }
 
     // Navidrome's image is one the NAS already runs that ships the sqlite3 shell; it has no bash.
-    NightlyBackup(Images.NAVIDROME, shell = "/bin/sh") {
+    NightlyBackup(
+        Images.NAVIDROME,
+        shell = "/bin/sh",
+        pod = { RunAsRoot(because = "each database belongs to the user of its app") },
+    ) {
+      // CHOWN: SQLite gives the files it creates next to a database to the owner of the database.
+      Unprivileged("CHOWN", "DAC_OVERRIDE")
       Env {
         Value(
             "DATABASES",
