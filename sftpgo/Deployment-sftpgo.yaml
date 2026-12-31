@@ -17,6 +17,7 @@ spec:
       labels:
         name: "sftpgo"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET"
@@ -63,19 +64,21 @@ spec:
                 - "FOWNER"
               drop:
                 - "ALL"
-            seccompProfile:
-              type: "RuntimeDefault"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/srv/sftpgo"
               name: "sftpgo"
             - mountPath: "/etc/sftpgo/sftpgo.json"
               name: "sftpgo-sftpgo-json"
               subPath: "sftpgo.json"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       securityContext:
-        fsGroup: 0
         runAsGroup: 0
         runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/cold-data/sftpgo/data"
@@ -84,3 +87,5 @@ spec:
         - configMap:
             name: "sftpgo-sftpgo-json"
           name: "sftpgo-sftpgo-json"
+        - emptyDir: {}
+          name: "tmp"

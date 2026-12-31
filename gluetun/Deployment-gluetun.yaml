@@ -19,6 +19,7 @@ spec:
       labels:
         name: "gluetun"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "OPENVPN_PASSWORD"
@@ -66,9 +67,29 @@ spec:
               port: 8888
             timeoutSeconds: 5
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - "CHOWN"
+                - "DAC_OVERRIDE"
+                - "NET_ADMIN"
+              drop:
+                - "ALL"
+          volumeMounts:
+            - mountPath: "/dev/net/tun"
+              name: "tun"
       dnsConfig:
         options:
           - name: "ndots"
             value: "1"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
+      volumes:
+        - hostPath:
+            path: "/dev/net/tun"
+            type: "CharDevice"
+          name: "tun"

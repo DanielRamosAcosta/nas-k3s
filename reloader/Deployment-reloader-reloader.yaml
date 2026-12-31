@@ -86,7 +86,15 @@ spec:
             periodSeconds: 10
             successThreshold: 1
             initialDelaySeconds: 10
-          securityContext: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/tmp/"
+              name: "tmp-volume"
           args:
             - "--log-level=info"
       securityContext:
@@ -95,3 +103,6 @@ spec:
         seccompProfile:
           type: "RuntimeDefault"
       serviceAccountName: "reloader-reloader"
+      volumes:
+        - emptyDir: {}
+          name: "tmp-volume"

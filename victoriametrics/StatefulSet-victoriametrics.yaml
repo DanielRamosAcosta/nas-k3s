@@ -47,6 +47,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -58,6 +64,8 @@ spec:
           volumeMounts:
             - mountPath: "/victoria-metrics-data"
               name: "victoria-metrics-data"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/etc/victoriametrics/victoriametrics.yml"
               name: "victoriametrics-victoriametrics-yml"
               subPath: "victoriametrics.yml"
@@ -65,12 +73,20 @@ spec:
               name: "victoriametrics-license-sealed-secret"
               subPath: "vm-license"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40042
+        runAsNonRoot: true
+        runAsUser: 40042
+        seccompProfile:
+          type: "RuntimeDefault"
       serviceAccountName: "victoriametrics"
       volumes:
         - hostPath:
             path: "/data/victoriametrics/data"
             type: "DirectoryOrCreate"
           name: "victoria-metrics-data"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "victoriametrics-victoriametrics-yml"
           name: "victoriametrics-victoriametrics-yml"

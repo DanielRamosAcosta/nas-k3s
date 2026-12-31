@@ -48,7 +48,10 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
             readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/etc/alloy/config.alloy"
@@ -56,6 +59,8 @@ spec:
               subPath: "config.alloy"
             - mountPath: "/var/lib/alloy/data"
               name: "data"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/host/var/log"
               name: "log"
               readOnly: true
@@ -63,6 +68,11 @@ spec:
               name: "machine-id"
               readOnly: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
       serviceAccountName: "alloy"
       tolerations:
         - effect: "NoSchedule"
@@ -75,6 +85,8 @@ spec:
             path: "/data/alloy"
             type: "DirectoryOrCreate"
           name: "data"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/var/log"
           name: "log"

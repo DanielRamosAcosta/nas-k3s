@@ -16,6 +16,7 @@ spec:
       labels:
         name: "generic-device-plugin"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "--device"
@@ -23,13 +24,23 @@ spec:
           image: "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
           name: "generic-device-plugin"
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/var/lib/kubelet/device-plugins"
               name: "device-plugins"
-            - mountPath: "/dev"
-              name: "dev"
+            - mountPath: "/dev/dri"
+              name: "dri"
+              readOnly: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
       tolerations:
         - effect: "NoSchedule"
           operator: "Exists"
@@ -39,6 +50,6 @@ spec:
             type: "Directory"
           name: "device-plugins"
         - hostPath:
-            path: "/dev"
+            path: "/dev/dri"
             type: "Directory"
-          name: "dev"
+          name: "dri"

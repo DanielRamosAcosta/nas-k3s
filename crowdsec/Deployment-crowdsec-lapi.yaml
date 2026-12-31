@@ -95,6 +95,9 @@ spec:
               memory: "200Mi"
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
             privileged: false
           startupProbe:
             failureThreshold: 30

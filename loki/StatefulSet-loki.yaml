@@ -17,6 +17,7 @@ spec:
       labels:
         name: "loki"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "docker.io/grafana/loki:3.7.11"
           livenessProbe:
@@ -41,6 +42,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -52,15 +59,25 @@ spec:
           volumeMounts:
             - mountPath: "/var/lib/loki"
               name: "loki"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/etc/loki/local-config.yaml"
               name: "loki-local-config-yaml"
               subPath: "local-config.yaml"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40038
+        runAsNonRoot: true
+        runAsUser: 40038
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/loki/data"
             type: "DirectoryOrCreate"
           name: "loki"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "loki-local-config-yaml"
           name: "loki-local-config-yaml"

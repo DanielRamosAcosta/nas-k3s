@@ -19,6 +19,7 @@ spec:
       labels:
         name: "smtp-relay"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "RELAYHOST_PASSWORD"
@@ -82,10 +83,26 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - "CHOWN"
+                - "DAC_OVERRIDE"
+                - "FOWNER"
+                - "SETGID"
+                - "SETUID"
+              drop:
+                - "ALL"
           volumeMounts:
             - mountPath: "/var/spool/postfix"
               name: "postfix"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/smtp-relay"
