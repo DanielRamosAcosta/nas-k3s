@@ -32,6 +32,7 @@ object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
     val beets = Deployment {
+      replicas = 0
       // Two instances would share the same SQLite library.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.BEETS) {

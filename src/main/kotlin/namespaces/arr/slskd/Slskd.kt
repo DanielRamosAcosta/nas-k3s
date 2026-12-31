@@ -40,6 +40,7 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {
+      replicas = 0
       // Two instances would share the SQLite databases and the Soulseek login.
       strategy = DeploymentStrategy.RECREATE
       RunAs(user = MediaOwner.UID, group = MediaOwner.GID)

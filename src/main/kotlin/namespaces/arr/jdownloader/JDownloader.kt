@@ -22,6 +22,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jdownloader = Deployment {
+      replicas = 0
       // Two instances would overwrite each other's config files.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.JDOWNLOADER) {
