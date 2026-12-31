@@ -36,7 +36,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
           )
         }
         Mounts { HostPath("/dev/net/tun", type = HostPathType.CHAR_DEVICE) at "/dev/net/tun" }
-        Unprivileged("CHOWN", "DAC_OVERRIDE", "NET_ADMIN", "NET_RAW")
+        Unprivileged("CHOWN", "DAC_OVERRIDE", "NET_ADMIN")
         WritableRootFilesystem(because = "it rewrites its own /etc")
         StandardProbes(tcp())
       }
