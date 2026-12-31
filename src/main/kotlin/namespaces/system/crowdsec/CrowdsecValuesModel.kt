@@ -67,7 +67,7 @@ internal data class Agent(
 /** Merged over the chart's, which already forbids escalating privileges. */
 internal data class ContainerSecurity(val capabilities: Capabilities)
 
-internal data class Capabilities(val drop: List<String>)
+internal data class Capabilities(val drop: List<String>, val add: List<String>? = null)
 
 /** What the agents install from https://app.crowdsec.net/hub when they start. */
 internal data class Hub(val collections: List<String>)
