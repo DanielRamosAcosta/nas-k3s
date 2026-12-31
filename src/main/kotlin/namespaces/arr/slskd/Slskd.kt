@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -11,12 +12,13 @@ import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
 import platform.MediaLibrary
-import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.ProbesWithStartup
+import platform.ShareMedia
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -40,21 +42,23 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {
-      replicas = 0
       // Two instances would share the SQLite databases and the Soulseek login.
       strategy = DeploymentStrategy.RECREATE
-      RunAs(user = MediaOwner.UID, group = MediaOwner.GID)
+      ShareMedia()
       Container(Images.SLSKD) {
         Port(5030)
         Port("https", 5031)
         Port("slsk", 50300)
         Env {
-          Variables("SLSKD_SHARED_DIR" to SHARED_DIR)
+          Variables("SLSKD_SHARED_DIR" to SHARED_DIR, "SLSKD_UMASK" to "002")
           SealedSecret(SlskdSecret.entries)
           Timezone()
         }
         Mounts {
           AppData() at "/app"
+          Tmp()
+          // Where the image unpacks its single-file executable.
+          emptyDir("bundle") at "/.net"
           MediaLibrary("music/library/all") at SHARED_DIR
           MediaLibrary("music/downloads") at DOWNLOADS_DIR
           MediaLibrary("music/incomplete") at INCOMPLETE_DIR

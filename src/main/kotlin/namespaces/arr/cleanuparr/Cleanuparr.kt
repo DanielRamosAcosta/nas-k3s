@@ -9,12 +9,12 @@ import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
-import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.StandardProbes
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -32,12 +32,10 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
     val db = Postgres.login(PostgresUser.CLEANUPARR)
     val dbPassword = SealedSecret(db.password())
     val cleanuparr = Deployment {
-      replicas = 0
       Container(Images.CLEANUPARR) {
         Port(11011)
         Env {
           Variables(
-              *MediaOwner.linuxServerEnv,
               "DATABASE_PROVIDER" to "postgres",
               "POSTGRES_HOST" to db.host,
               "POSTGRES_PORT" to db.port,
@@ -47,7 +45,10 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
           "POSTGRES_PASS" from dbPassword
           Timezone()
         }
-        Mounts { AppData() at "/config" }
+        Mounts {
+          AppData() at "/config"
+          Tmp()
+        }
         StandardProbes(http("/health"))
       }
     }

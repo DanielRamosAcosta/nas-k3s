@@ -12,13 +12,15 @@ import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
+import platform.GroupWritableCommand
 import platform.MediaLibrary
-import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
 import platform.Port
+import platform.ShareMedia
 import platform.StandardProbes
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -40,12 +42,12 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
     val db = Postgres.login(PostgresUser.BAZARR)
     val dbPassword = SealedSecret(db.password())
     val bazarr = Deployment {
-      replicas = 0
+      ShareMedia()
       Container(Images.BAZARR) {
         Port(6767)
+        GroupWritableCommand("python3 /app/bin/bazarr.py --no-update --config /config --port 6767")
         Env {
           Variables(
-              *MediaOwner.hotioEnv,
               "DYNACONF_GENERAL__ENABLED_PROVIDERS" to list("opensubtitlescom"),
               "DYNACONF_GENERAL__ALLOWED_HOSTS" to list("localhost", api.host),
               *defaultProfile("SERIE"),
@@ -64,6 +66,7 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
         }
         Mounts {
           AppData() at "/config"
+          Tmp()
           // At the very paths Radarr and Sonarr report, to write the subtitles next to the video.
           servarrs.forEach { app ->
             MediaLibrary(app.rootFolder, name = "${app.library}-library") at app.rootFolderPath

@@ -12,13 +12,15 @@ import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
+import platform.GroupWritableCommand
 import platform.MediaLibrary
-import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
 import platform.Port
+import platform.ShareMedia
 import platform.StandardProbes
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 
 /**
@@ -63,13 +65,15 @@ abstract class Servarr(
     val dbPassword = SealedSecret(db.password())
     val postgres = "${prefix}__POSTGRES"
     val servarr = Deployment {
-      replicas = 0
       extra()
+      if (library != null) ShareMedia()
       Container(image) {
         Port(port)
+        GroupWritableCommand(
+            "/app/bin/${name.replaceFirstChar(Char::uppercase)} --nobrowser --data=/config"
+        )
         Env {
           Variables(
-              *MediaOwner.hotioEnv,
               "${prefix}__LOG__CONSOLEFORMAT" to "Clef",
               "${prefix}__AUTH__METHOD" to "Forms",
               "${prefix}__AUTH__REQUIRED" to "DisabledForLocalAddresses",
@@ -86,6 +90,7 @@ abstract class Servarr(
         }
         Mounts {
           AppData() at "/config"
+          Tmp()
           // Deluge mounts its downloads at the very same path, so imports are hardlinks.
           if (library != null) MediaLibrary(library) at "/data/$library"
         }

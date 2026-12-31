@@ -3,6 +3,7 @@ package platform
 import dsl.pod.HostPathType
 import dsl.pod.MountsScope
 import dsl.pod.Volume
+import dsl.pod.emptyDir
 import dsl.pod.hostPath
 
 private const val APP_STATE = "/data"
@@ -50,3 +51,8 @@ fun MountsScope.MediaLibrary(sub: String? = null, name: String? = null) =
  */
 fun MountsScope.SharedFolder(folder: String, sub: String? = null) =
     NasDirectory(listOfNotNull(COLD_DATA, folder, sub).joinToString("/"))
+
+private val tmp = emptyDir("tmp")
+
+/** A scratch `/tmp`, shared by the pod: the read-only root filesystem takes the image's away. */
+fun MountsScope.Tmp() = tmp at "/tmp"
