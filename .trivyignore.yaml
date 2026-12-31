@@ -16,7 +16,6 @@ misconfigurations:
   - id: KSV-0109
     statement: Not secrets but placeholders, filled from a SealedSecret (${VAR}, {{ env }}, $secret:key) or empty.
     paths:
-      - argocd/ConfigMap-argocd-cm.yaml
       - authelia/ConfigMap-authelia-configuration-yml.yaml
       - authelia/ConfigMap-authelia-users-database-yml.yaml
       - couchdb/ConfigMap-couchdb-provision-sh.yaml
@@ -73,7 +72,6 @@ misconfigurations:
     statement: Argo CD manages every resource of the cluster by design.
     paths:
       - argocd/ClusterRole-argocd-application-controller.yaml
-      - argocd/ClusterRole-argocd-server.yaml
   - id: KSV-0047
     statement: VictoriaMetrics scrapes the kubelets through nodes/proxy.
     paths:

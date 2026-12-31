@@ -11,7 +11,7 @@ graph LR
     A[Push to main] --> B[GitHub Actions CI]
     B --> C{./gradlew synth}
     C -->|pass| D[manifests branch]
-    D -->|webhook| E[Argo CD]
+    D -->|polled| E[Argo CD]
     E -->|auto-sync + prune| F[K3s cluster]
 ```
 
@@ -28,7 +28,7 @@ No YAML is written by hand. Every app is a Kotlin object that declares its Kuber
 
 1. **Pull request** — CI checks it (below) and comments the diff of the manifests: which apps change and how, field by field
 2. **Merge to `main`** — CI publishes `dist/` to the `manifests` branch
-3. **Argo CD** gets a webhook and syncs the changed apps
+3. **Argo CD** notices within 3 minutes and syncs the changed apps
 
 Nothing is applied to the cluster by hand: the `manifests` branch is what runs.
 
