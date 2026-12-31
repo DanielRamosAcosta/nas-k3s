@@ -31,7 +31,7 @@ object Images {
   const val INVIDIOUS = "quay.io/invidious/invidious:2.20261114.0"
   const val INVIDIOUS_COMPANION = "quay.io/invidious/invidious-companion:2026.11.27-2476628"
   const val JDOWNLOADER = "docker.io/jlesage/jdownloader-2:v26.12.2"
-  const val JELLYFIN = "docker.io/jellyfin/jellyfin:10.11.11"
+  const val JELLYFIN = "docker.io/jellyfin/jellyfin:12.4"
   const val KUBE_STATE_METRICS = "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0"
   const val LALIGA_PROXY = "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7"
   const val LIDARR = "ghcr.io/hotio/lidarr:release-3.1.6.5079"
