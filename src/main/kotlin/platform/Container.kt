@@ -18,11 +18,16 @@ fun ContainerScope.MetricsPort(number: Int, path: String = "/metrics") {
   Scrape(number, path)
 }
 
-/** The device the generic device plugin shares the host GPU as, `squat.ai/<name>`. */
+/** Domain of the devices the generic device plugin shares, `<domain>/<name>`. */
+const val DEVICE_DOMAIN = "squat.ai"
 const val GPU_DEVICE = "dri"
+const val DISKS_DEVICE = "disks"
 
 /** The host GPU (/dev/dri), shared through the generic device plugin. */
-fun ContainerScope.Gpu() = Limit("squat.ai/$GPU_DEVICE", 1)
+fun ContainerScope.Gpu() = Limit("$DEVICE_DOMAIN/$GPU_DEVICE", 1)
+
+/** Every disk of the host, read-only, shared through the generic device plugin. */
+fun ContainerScope.Disks() = Limit("$DEVICE_DOMAIN/$DISKS_DEVICE", 1)
 
 private val READINESS = ProbeTiming(5.seconds, 10.seconds, 5.seconds, failureThreshold = 3)
 private val LIVENESS = ProbeTiming(15.seconds, 30.seconds, 5.seconds, failureThreshold = 3)

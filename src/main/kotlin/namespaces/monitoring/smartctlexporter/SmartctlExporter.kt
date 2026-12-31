@@ -2,9 +2,9 @@ package namespaces.monitoring.smartctlexporter
 
 import dsl.AppScope
 import dsl.pod.ContainerScope
-import dsl.pod.HostPathType
 import dsl.pod.PodScope
 import dsl.pod.tcp
+import platform.Disks
 import platform.Exporter
 import versions.Images
 
@@ -22,11 +22,8 @@ object SmartctlExporter :
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit = {
-    // Without it the container cannot open the disks in /dev.
-    Privileged()
-    Mounts {
-      HostPath("/dev", type = HostPathType.DIRECTORY) at "/dev"
-      Mount(HostPath("/run/udev", type = HostPathType.DIRECTORY), at = "/run/udev", readOnly = true)
-    }
+    // The kernel asks for the first one to query a SATA disk, and for the second an NVMe one.
+    Unprivileged("SYS_RAWIO", "SYS_ADMIN")
+    Disks()
   }
 }

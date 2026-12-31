@@ -45,6 +45,7 @@ internal constructor(
   private var privileged: Boolean? = null
   private var readOnlyRootFilesystem: Boolean? = if (restricted) true else null
   private var nonRoot: Boolean? = null
+  private var terminationMessagePath: String? = null
   private var postStart: List<String>? = null
   private var preStop: List<String>? = null
   private val requests = mutableMapOf<String, Quantity>()
@@ -121,6 +122,11 @@ internal constructor(
     nonRoot = true
   }
 
+  /** Where the kubelet mounts the file for the last words of the container, by default in /dev. */
+  fun TerminationMessagePath(path: String) {
+    terminationMessagePath = path
+  }
+
   /** Runs [command] in the container right after it starts. */
   fun PostStart(vararg command: String) {
     postStart = command.toList()
@@ -171,6 +177,7 @@ internal constructor(
           )
           .withSecurityContext(buildSecurityContext())
           .withLifecycle(buildLifecycle())
+          .withTerminationMessagePath(terminationMessagePath)
           .withResources(
               if (requests.isEmpty() && limits.isEmpty()) null
               else ResourceRequirementsBuilder().addToRequests(requests).addToLimits(limits).build()
