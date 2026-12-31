@@ -2,6 +2,7 @@ package namespaces.system.gluetun
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.pod.HostPathType
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -23,6 +24,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
       // The tunnel's DNS never answers the cluster search domains, so with the default ndots:5
       // every external lookup first waits out three 2s timeouts on *.cluster.local.
       DnsOptions(ndots = 1)
+      RunAsRoot(because = "it sets up the tunnel, its routes and its firewall")
       Container(Images.GLUETUN) {
         Port("http-proxy", 8888)
         Env {
@@ -33,8 +35,9 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
               "VPN_SERVICE_PROVIDER" to "protonvpn",
           )
         }
-        // Creating the tunnel device and its firewall rules needs full privileges.
-        Privileged()
+        Mounts { HostPath("/dev/net/tun", type = HostPathType.CHAR_DEVICE) at "/dev/net/tun" }
+        Unprivileged("CHOWN", "DAC_OVERRIDE", "NET_ADMIN", "NET_RAW")
+        WritableRootFilesystem(because = "it rewrites its own /etc")
         StandardProbes(tcp())
       }
     }

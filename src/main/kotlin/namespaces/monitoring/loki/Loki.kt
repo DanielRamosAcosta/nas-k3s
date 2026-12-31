@@ -12,6 +12,7 @@ import platform.Cluster
 import platform.Namespace
 import platform.NasApp
 import platform.ProbesWithStartup
+import platform.Tmp
 import versions.Images
 
 /** Stores the logs of the cluster and the NAS, for Grafana and CrowdSec to query. */
@@ -30,6 +31,7 @@ object Loki : NasApp("loki", Namespace.MONITORING) {
         Scrape(PORT)
         Mounts {
           AppData("data") at DATA_DIR
+          Tmp()
           config at "/etc/loki"
         }
         ProbesWithStartup(http("/ready"))

@@ -30,11 +30,8 @@ misconfigurations:
       - navidrome/ConfigMap-navidrome-config-env.yaml
 
   - id: KSV-0017
-    statement: Need the host's devices or network stack (logs, disks, GPU, VPN tunnel).
+    statement: Opens the host's disks, which a container cannot do otherwise.
     paths:
-      - alloy/DaemonSet-alloy.yaml
-      - generic-device-plugin/DaemonSet-generic-device-plugin.yaml
-      - gluetun/Deployment-gluetun.yaml
       - smartctl-exporter/DaemonSet-smartctl-exporter.yaml
   - id: KSV-0121
     statement: Mount /dev, /proc or /sys to expose the host's devices or metrics.

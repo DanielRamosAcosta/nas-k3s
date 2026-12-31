@@ -17,13 +17,13 @@ object SmartctlExporter :
         daemonSet = true,
     ) {
   override fun PodScope.pod() {
-    RunAs(user = 0, group = 0)
+    RunAsRoot(because = "it sends raw commands to the disks")
     TolerateNoSchedule()
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit = {
+    // Without it the container cannot open the disks in /dev.
     Privileged()
-    ReadOnlyRootFilesystem()
     Mounts {
       HostPath("/dev", type = HostPathType.DIRECTORY) at "/dev"
       Mount(HostPath("/run/udev", type = HostPathType.DIRECTORY), at = "/run/udev", readOnly = true)

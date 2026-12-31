@@ -34,6 +34,9 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private val bouncerKey = sealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
   val lapi = CrowdsecLapi(lapiService, bouncerKey)
 
+  /** The image only works as root: it copies its configuration into place when it starts. */
+  private val rootWithoutCapabilities = ContainerSecurity(Capabilities(drop = listOf("ALL")))
+
   override fun AppScope.declare(cluster: Cluster) {
     val db = Postgres.login(PostgresUser.CROWDSEC)
     val watched = cluster.all<WatchedByCrowdsec>()
@@ -65,6 +68,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     // pile up forever.
                     config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
                     env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
+                    securityContext = rootWithoutCapabilities,
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(
@@ -87,6 +91,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     files =
                         whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
                             scenarios.filesIn("scenarios") { it.fileName },
+                    securityContext = rootWithoutCapabilities,
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(

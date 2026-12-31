@@ -17,6 +17,7 @@ enum class HostPathType(internal val value: String) {
   DIRECTORY("Directory"),
   DIRECTORY_OR_CREATE("DirectoryOrCreate"),
   FILE("File"),
+  CHAR_DEVICE("CharDevice"),
 }
 
 /** Mounts of the same host path, in any container of the pod, share one volume. */

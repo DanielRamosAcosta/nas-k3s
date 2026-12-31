@@ -14,6 +14,7 @@ import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.StandardProbes
+import platform.Tmp
 import versions.Images
 
 /** Ships the logs of every node to Loki. */
@@ -24,6 +25,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
     val config = ConfigMap("config.alloy", alloyConfig(Loki.pushUrl))
     DaemonSet {
       TolerateNoSchedule()
+      RunAsRoot(because = "the host's logs belong to root and nobody else can read them")
       Scrape(PORT)
       ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
       Container(Images.ALLOY) {
@@ -34,12 +36,10 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
             "--server.http.listen-addr=0.0.0.0:$PORT",
             "--storage.path=/var/lib/alloy/data",
         )
-        // Reads the host's logs, journal included, whatever their owner.
-        Privileged()
-        ReadOnlyRootFilesystem()
         Mounts {
           config at "/etc/alloy"
           AppData() at "/var/lib/alloy/data"
+          Tmp()
           Mount(HostPath("/var/log"), at = "/host/var/log", readOnly = true)
           Mount(
               HostPath("/etc/machine-id", type = HostPathType.FILE),

@@ -18,6 +18,7 @@ import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.ProbesWithStartup
+import platform.Tmp
 import versions.Images
 
 /** Scrapes and stores the cluster's metrics, downsampled as they age, for Grafana to query. */
@@ -58,6 +59,7 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING) {
         Scrape(PORT)
         Mounts {
           AppData("data") at "/victoria-metrics-data"
+          Tmp()
           config at CONFIG_DIR
           license at LICENSE_DIR
         }
