@@ -10,6 +10,7 @@ metadata:
 spec:
   template:
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "/bin/sh"
@@ -33,12 +34,24 @@ spec:
               value: "[\"dani\"]"
           image: "docker.io/curlimages/curl:8.24.0"
           name: "create-vault-dani"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/mnt/scripts/provision.sh"
               name: "couchdb-provision-sh"
               subPath: "provision.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
+      securityContext:
+        runAsGroup: 40043
+        runAsNonRoot: true
+        runAsUser: 40043
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "couchdb-provision-sh"

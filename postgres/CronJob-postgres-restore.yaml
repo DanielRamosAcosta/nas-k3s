@@ -35,6 +35,8 @@ spec:
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/mnt/scripts/restore.sh"
                   name: "postgres-restore-sh"
                   subPath: "restore.sh"
@@ -62,6 +64,8 @@ spec:
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/mnt/scripts/pre-restore.sh"
                   name: "postgres-pre-restore-sh"
                   subPath: "pre-restore.sh"
@@ -85,6 +89,8 @@ spec:
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/restic"
                   name: "restic"
                 - mountPath: "/mnt/scripts/fetch-dump.sh"
@@ -94,6 +100,8 @@ spec:
           volumes:
             - emptyDir: {}
               name: "dumps"
+            - emptyDir: {}
+              name: "tmp"
             - configMap:
                 name: "postgres-restore-sh"
               name: "postgres-restore-sh"

@@ -37,6 +37,8 @@ spec:
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/restic"
                   name: "restic"
                 - mountPath: "/mnt/scripts/backup.sh"
@@ -62,6 +64,8 @@ spec:
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/mnt/scripts/dump.sh"
                   name: "postgres-dump-sh"
                   subPath: "dump.sh"
@@ -69,6 +73,8 @@ spec:
           volumes:
             - emptyDir: {}
               name: "dumps"
+            - emptyDir: {}
+              name: "tmp"
             - hostPath:
                 path: "/cold-data/postgres/restic"
                 type: "Directory"

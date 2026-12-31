@@ -16,6 +16,7 @@ spec:
           labels:
             name: "sqlite-backup"
         spec:
+          automountServiceAccountToken: false
           containers:
             - command:
                 - "/bin/sh"
@@ -34,9 +35,17 @@ spec:
                       name: "sqlite-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "backup"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/restic"
                   name: "restic"
                 - mountPath: "/mnt/scripts/backup.sh"
@@ -56,6 +65,15 @@ spec:
                   value: "/dumps"
               image: "docker.io/deluan/navidrome:0.66.0"
               name: "dump"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  add:
+                    - "CHOWN"
+                    - "DAC_OVERRIDE"
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/databases/beets"
                   name: "beets"
@@ -65,13 +83,22 @@ spec:
                   name: "navidrome"
                 - mountPath: "/dumps"
                   name: "dumps"
+                - mountPath: "/tmp"
+                  name: "tmp"
                 - mountPath: "/mnt/scripts/dump.sh"
                   name: "sqlite-dump-sh"
                   subPath: "dump.sh"
           restartPolicy: "Never"
+          securityContext:
+            runAsGroup: 0
+            runAsUser: 0
+            seccompProfile:
+              type: "RuntimeDefault"
           volumes:
             - emptyDir: {}
               name: "dumps"
+            - emptyDir: {}
+              name: "tmp"
             - hostPath:
                 path: "/cold-data/sqlite/restic"
                 type: "Directory"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "couchdb"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "COUCHDB_PASSWORD"
@@ -46,6 +47,12 @@ spec:
             tcpSocket:
               port: 5984
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             periodSeconds: 10
@@ -55,19 +62,29 @@ spec:
           volumeMounts:
             - mountPath: "/opt/couchdb/data"
               name: "data"
+            - mountPath: "/tmp"
+              name: "tmp"
+            - mountPath: "/opt/couchdb/etc/local.d"
+              name: "local-d"
             - mountPath: "/opt/couchdb/etc/local.d/config.ini"
               name: "couchdb-config-ini"
               subPath: "config.ini"
       enableServiceLinks: false
       securityContext:
-        fsGroup: 5984
-        runAsGroup: 5984
-        runAsUser: 5984
+        runAsGroup: 40043
+        runAsNonRoot: true
+        runAsUser: 40043
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/couchdb"
             type: "DirectoryOrCreate"
           name: "data"
+        - emptyDir: {}
+          name: "tmp"
+        - emptyDir: {}
+          name: "local-d"
         - configMap:
             name: "couchdb-config-ini"
           name: "couchdb-config-ini"
