@@ -6,7 +6,6 @@ metadata:
   name: "prowlarr-config-env"
   namespace: "arr"
 data:
-  PGID: "100"
   PROWLARR__LOG__CONSOLEFORMAT: "Clef"
   PROWLARR__AUTH__METHOD: "Forms"
   PROWLARR__AUTH__REQUIRED: "DisabledForLocalAddresses"

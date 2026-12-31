@@ -6,7 +6,7 @@ metadata:
   name: "beets"
   namespace: "media"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "beets"
@@ -19,23 +19,13 @@ spec:
       labels:
         name: "beets"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
-                  name: "beets-config-env"
-            - name: "PUID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PUID"
-                  name: "beets-config-env"
-            - name: "UMASK"
-              valueFrom:
-                configMapKeyRef:
-                  key: "UMASK"
-                  name: "beets-config-env"
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec beet web"
+          env:
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "lscr.io/linuxserver/beets:2.15.0-ls365"
@@ -61,20 +51,38 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/music"
               name: "music"
             - mountPath: "/config/config.yaml"
               name: "beets-config-yaml"
               subPath: "config.yaml"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40015
+        runAsNonRoot: true
+        runAsUser: 40015
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/beets/data"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/music/library/all"
             type: "Directory"

@@ -6,7 +6,6 @@ metadata:
   name: "sonarr-config-env"
   namespace: "arr"
 data:
-  PGID: "100"
   SONARR__LOG__CONSOLEFORMAT: "Clef"
   SONARR__AUTH__METHOD: "Forms"
   SONARR__AUTH__REQUIRED: "DisabledForLocalAddresses"

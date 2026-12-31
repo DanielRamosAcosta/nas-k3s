@@ -6,7 +6,7 @@ metadata:
   name: "jdownloader"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "jdownloader"
@@ -19,6 +19,7 @@ spec:
       labels:
         name: "jdownloader"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "GROUP_ID"
@@ -30,6 +31,21 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   key: "KEEP_APP_RUNNING"
+                  name: "jdownloader-config-env"
+            - name: "SUP_GROUP_IDS"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SUP_GROUP_IDS"
+                  name: "jdownloader-config-env"
+            - name: "UMASK"
+              valueFrom:
+                configMapKeyRef:
+                  key: "UMASK"
+                  name: "jdownloader-config-env"
+            - name: "USER_ID"
+              valueFrom:
+                configMapKeyRef:
+                  key: "USER_ID"
                   name: "jdownloader-config-env"
             - name: "TZ"
               value: "Atlantic/Canary"
@@ -58,12 +74,29 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - "CHOWN"
+                - "DAC_OVERRIDE"
+                - "KILL"
+                - "NET_BIND_SERVICE"
+                - "SETGID"
+                - "SETUID"
+              drop:
+                - "ALL"
           volumeMounts:
             - mountPath: "/config"
               name: "config"
             - mountPath: "/output"
               name: "output"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/jdownloader/config"

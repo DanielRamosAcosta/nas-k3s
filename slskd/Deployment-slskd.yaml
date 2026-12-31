@@ -6,7 +6,7 @@ metadata:
   name: "slskd"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "slskd"
@@ -19,12 +19,18 @@ spec:
       labels:
         name: "slskd"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "SLSKD_SHARED_DIR"
               valueFrom:
                 configMapKeyRef:
                   key: "SLSKD_SHARED_DIR"
+                  name: "slskd-config-env"
+            - name: "SLSKD_UMASK"
+              valueFrom:
+                configMapKeyRef:
+                  key: "SLSKD_UMASK"
                   name: "slskd-config-env"
             - name: "SLSKD_API_KEY"
               valueFrom:
@@ -70,6 +76,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -81,6 +93,10 @@ spec:
           volumeMounts:
             - mountPath: "/app"
               name: "app"
+            - mountPath: "/tmp"
+              name: "tmp"
+            - mountPath: "/.net"
+              name: "bundle"
             - mountPath: "/music"
               name: "music"
             - mountPath: "/downloads"
@@ -92,13 +108,22 @@ spec:
               subPath: "slskd.yml"
       enableServiceLinks: false
       securityContext:
-        runAsGroup: 100
-        runAsUser: 1000
+        runAsGroup: 40022
+        runAsNonRoot: true
+        runAsUser: 40022
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/slskd"
             type: "DirectoryOrCreate"
           name: "app"
+        - emptyDir: {}
+          name: "tmp"
+        - emptyDir: {}
+          name: "bundle"
         - hostPath:
             path: "/cold-data/media/music/library/all"
             type: "Directory"

@@ -6,7 +6,7 @@ metadata:
   name: "prowlarr"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "prowlarr"
@@ -17,13 +17,13 @@ spec:
       labels:
         name: "prowlarr"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
-                  name: "prowlarr-config-env"
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec /app/bin/Prowlarr --nobrowser --data=/config"
+          env:
             - name: "PROWLARR__AUTH__METHOD"
               valueFrom:
                 configMapKeyRef:
@@ -110,9 +110,17 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -121,17 +129,31 @@ spec:
             - "mkdir -p /config/Definitions/Custom && cp /src/torrentio.yml /config/Definitions/Custom/torrentio.yml"
           image: "busybox:1.38.0"
           name: "install-definitions"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
             - mountPath: "/src/torrentio.yml"
               name: "prowlarr-torrentio-yml"
               subPath: "torrentio.yml"
+      securityContext:
+        runAsGroup: 40020
+        runAsNonRoot: true
+        runAsUser: 40020
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/prowlarr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "prowlarr-torrentio-yml"
           name: "prowlarr-torrentio-yml"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "deluge-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DELUGE_URL"
@@ -52,4 +53,16 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40017
+        runAsNonRoot: true
+        runAsUser: 40017
+        seccompProfile:
+          type: "RuntimeDefault"

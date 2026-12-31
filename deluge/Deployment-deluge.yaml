@@ -6,7 +6,7 @@ metadata:
   name: "deluge"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "deluge"
@@ -19,28 +19,15 @@ spec:
       labels:
         name: "deluge"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "DELUGE_LOGLEVEL"
-              valueFrom:
-                configMapKeyRef:
-                  key: "DELUGE_LOGLEVEL"
-                  name: "deluge-config-env"
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
-                  name: "deluge-config-env"
-            - name: "PUID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PUID"
-                  name: "deluge-config-env"
-            - name: "UMASK"
-              valueFrom:
-                configMapKeyRef:
-                  key: "UMASK"
-                  name: "deluge-config-env"
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec deluge-web -d -c /config --loglevel=info"
+          env:
+            - name: "TMPDIR"
+              value: "/tmp"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1"
@@ -57,13 +44,6 @@ spec:
           ports:
             - containerPort: 8112
               name: "http"
-            - containerPort: 58846
-              name: "daemon"
-            - containerPort: 58946
-              name: "peer-tcp"
-            - containerPort: 58946
-              name: "peer-udp"
-              protocol: "UDP"
           readinessProbe:
             failureThreshold: 3
             httpGet:
@@ -73,9 +53,61 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec deluged -d -c /config --loglevel=info"
+          env:
+            - name: "TMPDIR"
+              value: "/tmp"
+            - name: "TZ"
+              value: "Atlantic/Canary"
+          image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1"
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            tcpSocket:
+              port: 58846
+            timeoutSeconds: 5
+          name: "daemon"
+          ports:
+            - containerPort: 58846
+              name: "daemon"
+            - containerPort: 58946
+              name: "peer-tcp"
+            - containerPort: 58946
+              name: "peer-udp"
+              protocol: "UDP"
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 58846
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/config"
+              name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/data/torrents"
               name: "torrents"
             - mountPath: "/data/movies/torrents"
@@ -83,11 +115,21 @@ spec:
             - mountPath: "/data/tv/torrents"
               name: "tv-torrents"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40017
+        runAsNonRoot: true
+        runAsUser: 40017
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/deluge"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/torrents"
             type: "Directory"

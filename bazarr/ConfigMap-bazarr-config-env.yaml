@@ -6,7 +6,6 @@ metadata:
   name: "bazarr-config-env"
   namespace: "arr"
 data:
-  PGID: "100"
   DYNACONF_GENERAL__ENABLED_PROVIDERS: "['opensubtitlescom']"
   DYNACONF_GENERAL__ALLOWED_HOSTS: "['localhost', 'bazarr.arr.svc.cluster.local']"
   DYNACONF_GENERAL__SERIE_DEFAULT_ENABLED: "true"

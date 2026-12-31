@@ -6,5 +6,8 @@ metadata:
   name: "jdownloader-config-env"
   namespace: "arr"
 data:
-  GROUP_ID: "100"
+  USER_ID: "40018"
+  GROUP_ID: "40018"
+  SUP_GROUP_IDS: "40000"
+  UMASK: "0002"
   KEEP_APP_RUNNING: "1"

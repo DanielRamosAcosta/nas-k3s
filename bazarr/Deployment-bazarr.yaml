@@ -6,7 +6,7 @@ metadata:
   name: "bazarr"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "bazarr"
@@ -17,8 +17,13 @@ spec:
       labels:
         name: "bazarr"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec python3 /app/bin/bazarr.py --no-update --config /config --port 6767"
+          env:
             - name: "DYNACONF_GENERAL__ALLOWED_HOSTS"
               valueFrom:
                 configMapKeyRef:
@@ -78,11 +83,6 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   key: "DYNACONF_SONARR__PORT"
-                  name: "bazarr-config-env"
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
                   name: "bazarr-config-env"
             - name: "POSTGRES_DATABASE"
               valueFrom:
@@ -165,19 +165,37 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/data/movies/library"
               name: "movies-library"
             - mountPath: "/data/tv/library"
               name: "tv-library"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40014
+        runAsNonRoot: true
+        runAsUser: 40014
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/bazarr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/movies/library"
             type: "Directory"

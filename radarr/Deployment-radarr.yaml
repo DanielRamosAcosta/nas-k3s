@@ -6,7 +6,7 @@ metadata:
   name: "radarr"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "radarr"
@@ -17,13 +17,13 @@ spec:
       labels:
         name: "radarr"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
-                  name: "radarr-config-env"
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec /app/bin/Radarr --nobrowser --data=/config"
+          env:
             - name: "RADARR__AUTH__METHOD"
               valueFrom:
                 configMapKeyRef:
@@ -110,17 +110,35 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/data/movies"
               name: "movies"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40021
+        runAsNonRoot: true
+        runAsUser: 40021
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/radarr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/movies"
             type: "Directory"

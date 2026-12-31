@@ -7,3 +7,4 @@ metadata:
   namespace: "arr"
 data:
   SLSKD_SHARED_DIR: "/music"
+  SLSKD_UMASK: "002"

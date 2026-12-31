@@ -6,7 +6,7 @@ metadata:
   name: "cleanuparr"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "cleanuparr"
@@ -17,17 +17,13 @@ spec:
       labels:
         name: "cleanuparr"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DATABASE_PROVIDER"
               valueFrom:
                 configMapKeyRef:
                   key: "DATABASE_PROVIDER"
-                  name: "cleanuparr-config-env"
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
                   name: "cleanuparr-config-env"
             - name: "POSTGRES_DB"
               valueFrom:
@@ -48,16 +44,6 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   key: "POSTGRES_USER"
-                  name: "cleanuparr-config-env"
-            - name: "PUID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PUID"
-                  name: "cleanuparr-config-env"
-            - name: "UMASK"
-              valueFrom:
-                configMapKeyRef:
-                  key: "UMASK"
                   name: "cleanuparr-config-env"
             - name: "POSTGRES_PASS"
               valueFrom:
@@ -89,12 +75,28 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40016
+        runAsNonRoot: true
+        runAsUser: 40016
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/cleanuparr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"

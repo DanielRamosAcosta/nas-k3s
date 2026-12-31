@@ -6,7 +6,6 @@ metadata:
   name: "lidarr-config-env"
   namespace: "arr"
 data:
-  PGID: "100"
   LIDARR__LOG__CONSOLEFORMAT: "Clef"
   LIDARR__AUTH__METHOD: "Forms"
   LIDARR__AUTH__REQUIRED: "DisabledForLocalAddresses"

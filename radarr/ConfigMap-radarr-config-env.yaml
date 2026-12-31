@@ -6,7 +6,6 @@ metadata:
   name: "radarr-config-env"
   namespace: "arr"
 data:
-  PGID: "100"
   RADARR__LOG__CONSOLEFORMAT: "Clef"
   RADARR__AUTH__METHOD: "Forms"
   RADARR__AUTH__REQUIRED: "DisabledForLocalAddresses"

@@ -6,7 +6,7 @@ metadata:
   name: "lidarr"
   namespace: "arr"
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       name: "lidarr"
@@ -17,8 +17,13 @@ spec:
       labels:
         name: "lidarr"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
+        - command:
+            - "sh"
+            - "-c"
+            - "umask 002; exec /app/bin/Lidarr --nobrowser --data=/config"
+          env:
             - name: "LIDARR__AUTH__METHOD"
               valueFrom:
                 configMapKeyRef:
@@ -64,11 +69,6 @@ spec:
                 configMapKeyRef:
                   key: "LIDARR__SERVER__ALLOWEDHOSTS"
                   name: "lidarr-config-env"
-            - name: "PGID"
-              valueFrom:
-                configMapKeyRef:
-                  key: "PGID"
-                  name: "lidarr-config-env"
             - name: "LIDARR__AUTH__APIKEY"
               valueFrom:
                 secretKeyRef:
@@ -110,17 +110,35 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/data/music"
               name: "music"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40019
+        runAsNonRoot: true
+        runAsUser: 40019
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 40000
       volumes:
         - hostPath:
             path: "/data/lidarr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/music"
             type: "Directory"
