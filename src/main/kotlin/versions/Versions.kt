@@ -36,7 +36,7 @@ object Images {
   const val LALIGA_PROXY = "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7"
   const val LIDARR = "ghcr.io/hotio/lidarr:release-3.1.6.5079"
   const val LOKI = "docker.io/grafana/loki:3.7.11"
-  const val MARIADB = "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
+  const val MARIADB = "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
   const val MARIADB_EXPORTER = "quay.io/prometheus/mysqld-exporter:v0.21.0"
   const val MATRIX_AUTHENTICATION_SERVICE =
       "ghcr.io/element-hq/matrix-authentication-service:1.31.1"
