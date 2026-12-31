@@ -1,13 +1,13 @@
 ---
 id: NASKS-149.1
 title: Backup nocturno de las bases SQLite con restic
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T17:47:34Z'
-updated_date: '2026-12-30T18:22:32Z'
+updated_date: '2026-12-31T13:56:03Z'
 field_updated_at:
-  status: '2026-12-30T17:48:14.400Z'
-  content: '2026-12-30T18:22:32.197Z'
+  status: '2026-12-31T13:56:03.730Z'
+  content: '2026-12-31T13:56:03.730Z'
 labels:
   - backup
   - databases
@@ -26,6 +26,12 @@ workflow_history:
   - at: '2026-12-30T17:48:14Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T19:58:22Z'
+    checked: {ac: [2, 3, 4, 5]}
+  - at: '2026-12-31T13:56:03Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -53,11 +59,11 @@ Fuera de alcance: slskd (solo historial), CouchDB (NASKS-72), las alertas de bac
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada noche se guardan en restic (/cold-data/sqlite/restic) las bases de Jellyfin, Navidrome y beets sin parar las apps
-- [ ] #2 Una copia que no pasa integrity_check no se guarda, no impide guardar las demás y deja el job en error
-- [ ] #3 La retención es de 7 diarias, 4 semanales y 6 mensuales
-- [ ] #4 Restauración probada: un Navidrome temporal arranca con su copia y conserva usuarios, listas y valoraciones; las copias de Jellyfin y beets se abren y sus recuentos coinciden
-- [ ] #5 Guía de restauración en backlog/docs/
+- [x] #1 Cada noche se guardan en restic (/cold-data/sqlite/restic) las bases de Jellyfin, Navidrome y beets sin parar las apps
+- [x] #2 Una copia que no pasa integrity_check no se guarda, no impide guardar las demás y deja el job en error
+- [x] #3 La retención es de 7 diarias, 4 semanales y 6 mensuales
+- [x] #4 Restauración probada: un Navidrome temporal arranca con su copia y conserva usuarios, listas y valoraciones; las copias de Jellyfin y beets se abren y sus recuentos coinciden
+- [x] #5 Guía de restauración en backlog/docs/
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -73,4 +79,8 @@ Fuera de alcance: slskd (solo historial), CouchDB (NASKS-72), las alertas de bac
 
 <!-- SECTION:NOTES:BEGIN -->
 Implementado en local el 30-12-2026, sin desplegar. Probado en pods temporales con bases falsas: copia íntegra con escrituras a la vez y con la base bloqueada, y bases dañadas o inexistentes, que no se guardan y dejan el job en error.
+
+Desplegado el 30-12-2026 (PR #619). Primera copia lanzada a mano: las tres bases guardadas (35 MB en restic). Un Navidrome temporal arranca con su copia, y los recuentos de las tres bases coinciden con los reales. Queda ver la primera ejecución programada (01:00 UTC del 31-12).
+
+- **Primera ejecución programada (31-12, 01:00 UTC):** Jellyfin, Navidrome y beets copiadas en 12 segundos, sin errores.
 <!-- SECTION:NOTES:END -->

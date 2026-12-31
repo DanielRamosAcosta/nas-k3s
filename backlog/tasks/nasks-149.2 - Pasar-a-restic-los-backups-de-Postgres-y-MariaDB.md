@@ -1,13 +1,13 @@
 ---
 id: NASKS-149.2
 title: Pasar a restic los backups de Postgres y MariaDB
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T18:22:32Z'
-updated_date: '2026-12-30T18:36:35Z'
+updated_date: '2026-12-31T13:56:03Z'
 field_updated_at:
-  status: '2026-12-30T18:22:32.448Z'
-  content: '2026-12-30T18:36:35.996Z'
+  status: '2026-12-31T13:56:03.810Z'
+  content: '2026-12-31T13:56:03.810Z'
 labels:
   - backup
   - databases
@@ -24,6 +24,12 @@ workflow_history:
   - at: '2026-12-30T18:22:32Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T19:58:22Z'
+    checked: {ac: [2, 3, 4, 6, 7]}
+  - at: '2026-12-31T13:56:03Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 5]}
 ---
 
 ## Description
@@ -49,13 +55,13 @@ La contraseña pasa a ser imprescindible: sin ella no se puede restaurar nada. T
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada noche se guarda en restic cada BBDD de Postgres y MariaDB, con retención de 7 diarias, 4 semanales y 6 mensuales
-- [ ] #2 Una BBDD que falla no impide guardar las demás y deja el job en error
-- [ ] #3 Todos los volcados antiguos están en restic, con su fecha original y el contenido comprobado
-- [ ] #4 Restauración probada en real desde una copia nueva y desde una migrada
-- [ ] #5 Los volcados antiguos solo se borran con el OK del usuario, cuando todo lo anterior esté comprobado
-- [ ] #6 Las guías de backup y restauración describen el flujo con restic
-- [ ] #7 Una alerta de Grafana avisa si cualquier CronJob *-backup lleva más de 26 horas sin terminar bien, o no ha terminado bien nunca
+- [x] #1 Cada noche se guarda en restic cada BBDD de Postgres y MariaDB, con retención de 7 diarias, 4 semanales y 6 mensuales
+- [x] #2 Una BBDD que falla no impide guardar las demás y deja el job en error
+- [x] #3 Todos los volcados antiguos están en restic, con su fecha original y el contenido comprobado
+- [x] #4 Restauración probada en real desde una copia nueva y desde una migrada
+- [x] #5 Los volcados antiguos solo se borran con el OK del usuario, cuando todo lo anterior esté comprobado
+- [x] #6 Las guías de backup y restauración describen el flujo con restic
+- [x] #7 Una alerta de Grafana avisa si cualquier CronJob *-backup lleva más de 26 horas sin terminar bien, o no ha terminado bien nunca
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -67,4 +73,15 @@ Implementado en local el 30-12-2026, sin desplegar. Ensayado en pods temporales 
 - **MariaDB:** migrados los 8 volcados reales a un repositorio temporal con fecha y contenido correctos; relanzar la migración no duplica nada. Un volcado migrado (25-12) se restaura con 73 tablas y 94 libros.
 
 Se retira el marcador `backup_log` (script, tabla y métrica `pg_backup_last_backup_epoch`): ninguna alerta lo usaba y solo cubría Postgres. Lo sustituye una alerta sobre `kube_cronjob_status_last_successful_time`. Pendiente al desplegar: crear la alerta y borrar la tabla `backup_log` de la BBDD `monitoring`.
+
+Desplegado el 30-12-2026 (PR #619). GitHub Actions no asignaba máquinas: la CI se pasó en local (sin zizmor ni CodeQL) y los manifiestos se publicaron a mano en `manifests`.
+
+- **Migración:** 240 volcados de Postgres y 8 de MariaDB, comparados uno a uno. 15 GB pasan a 4,3 GB.
+- **Primera copia de Postgres:** 24 BBDD en 84 segundos.
+- **Restauraciones en bases temporales, ya borradas:** Immich desde la copia nueva (88 tablas, sin índices inválidos), Grafana desde la del 30-09 y Grimmory desde la del 25-12.
+- **Alerta:** «Backup Overdue», en la carpeta NAS Alerts. Tabla `backup_log` borrada.
+- **Pendiente:** ver la primera ejecución programada (01:00 UTC del 31-12) y decidir si se borran los volcados antiguos.
+
+- **Primera ejecución programada (31-12, 01:00 UTC):** Postgres (24 BBDD, 76 segundos) y MariaDB (9 segundos), con `restic check` sin errores.
+- **Volcados antiguos:** borrados el 31-12 con el OK del usuario (`/cold-data/postgres/backups` y `/cold-data/mariadb/backups`).
 <!-- SECTION:NOTES:END -->
