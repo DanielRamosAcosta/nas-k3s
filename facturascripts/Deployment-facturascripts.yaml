@@ -17,6 +17,7 @@ spec:
       labels:
         name: "facturascripts"
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "bash"
@@ -26,7 +27,6 @@ spec:
               if [ ! -f /var/www/html/.htaccess ]; then
                 cp -r /usr/src/facturascripts/* /var/www/html/
                 cp /var/www/html/htaccess-sample /var/www/html/.htaccess
-                chmod -R o+w /var/www/html
               fi
               # Build Dinamic/ and routes.json the way AdminPlugins' "Reconstruir" does. Plugin routes
               # (the OIDC plugin's /oidc/callback and its /login override) are only registered by
@@ -38,16 +38,6 @@ spec:
               php -r "$bootstrap"' FacturaScripts\Core\Plugins::init(); FacturaScripts\Core\Plugins::deploy(true, true);'
               exec apache2-foreground
           env:
-            - name: "APACHE_RUN_GROUP"
-              valueFrom:
-                configMapKeyRef:
-                  key: "APACHE_RUN_GROUP"
-                  name: "facturascripts-config-env"
-            - name: "APACHE_RUN_USER"
-              valueFrom:
-                configMapKeyRef:
-                  key: "APACHE_RUN_USER"
-                  name: "facturascripts-config-env"
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "docker.io/facturascripts/facturascripts:2026.85"
@@ -73,6 +63,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -82,6 +78,14 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
           volumeMounts:
+            - mountPath: "/var/www/html"
+              name: "html"
+            - mountPath: "/run/apache2"
+              name: "run"
+            - mountPath: "/run/lock/apache2"
+              name: "lock"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/var/www/html/config.php"
               name: "rendered"
               readOnly: true
@@ -104,13 +108,33 @@ spec:
                   name: "facturascripts-shared-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/config.php"
               name: "facturascripts-config-php"
               subPath: "config.php"
             - mountPath: "/output"
               name: "rendered"
+      securityContext:
+        runAsGroup: 40024
+        runAsNonRoot: true
+        runAsUser: 40024
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
+        - emptyDir: {}
+          name: "html"
+        - emptyDir: {}
+          name: "run"
+        - emptyDir: {}
+          name: "lock"
+        - emptyDir: {}
+          name: "tmp"
         - emptyDir: {}
           name: "rendered"
         - hostPath:

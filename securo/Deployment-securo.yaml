@@ -17,6 +17,7 @@ spec:
       labels:
         name: "securo"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "BACKEND_URL"
@@ -47,4 +48,22 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40032
+        runAsNonRoot: true
+        runAsUser: 40032
+        seccompProfile:
+          type: "RuntimeDefault"
+      volumes:
+        - emptyDir: {}
+          name: "tmp"

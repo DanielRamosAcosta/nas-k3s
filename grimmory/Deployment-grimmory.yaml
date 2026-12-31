@@ -17,8 +17,16 @@ spec:
       labels:
         name: "grimmory"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
+        - command:
+            - "java"
+            - "--enable-native-access=ALL-UNNAMED"
+            - "--enable-preview"
+            - "-XX:-UseBASE64Intrinsics"
+            - "-jar"
+            - "/app/app.jar"
+          env:
             - name: "DATABASE_HOST"
               valueFrom:
                 configMapKeyRef:
@@ -69,6 +77,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 60
             httpGet:
@@ -87,7 +101,15 @@ spec:
             - mountPath: "/config/logback-spring.xml"
               name: "grimmory-logback-spring-xml"
               subPath: "logback-spring.xml"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40025
+        runAsNonRoot: true
+        runAsUser: 40025
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/cold-data/grimmory/data"
@@ -104,3 +126,5 @@ spec:
         - configMap:
             name: "grimmory-logback-spring-xml"
           name: "grimmory-logback-spring-xml"
+        - emptyDir: {}
+          name: "tmp"

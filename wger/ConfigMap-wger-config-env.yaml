@@ -6,6 +6,7 @@ metadata:
   name: "wger-config-env"
   namespace: "business"
 data:
+  HOME: "/home/wger"
   TIME_ZONE: "Atlantic/Canary"
   SITE_URL: "https://gym.danielramos.me"
   CSRF_TRUSTED_ORIGINS: "https://gym.danielramos.me"

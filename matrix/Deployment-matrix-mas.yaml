@@ -17,6 +17,7 @@ spec:
       labels:
         name: "matrix-mas"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "server"
@@ -46,6 +47,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config/mas.yaml"
               name: "matrix-mas-yaml"
@@ -59,6 +66,12 @@ spec:
               name: "matrix-mas-shared-sealed-secret"
               subPath: "USER_PASSWORD"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40029
+        runAsNonRoot: true
+        runAsUser: 40029
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "matrix-mas-yaml"

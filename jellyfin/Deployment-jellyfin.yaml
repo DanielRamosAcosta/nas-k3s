@@ -19,6 +19,7 @@ spec:
       labels:
         name: "jellyfin"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "JELLYFIN_PublishedServerUrl"
@@ -52,6 +53,12 @@ spec:
           resources:
             limits:
               squat.ai/dri: "1"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -65,6 +72,8 @@ spec:
               name: "config"
             - mountPath: "/cache"
               name: "cache"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/media/movies"
               name: "movies"
               readOnly: true
@@ -75,6 +84,12 @@ spec:
               name: "videos"
               readOnly: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40028
+        runAsNonRoot: true
+        runAsUser: 40028
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/jellyfin/config"
@@ -84,6 +99,8 @@ spec:
             path: "/data/jellyfin/cache"
             type: "DirectoryOrCreate"
           name: "cache"
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/cold-data/media/movies/library"
             type: "Directory"

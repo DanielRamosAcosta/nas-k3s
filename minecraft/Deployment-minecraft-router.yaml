@@ -55,8 +55,11 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            seccompProfile:
-              type: "RuntimeDefault"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40030
+        runAsNonRoot: true
+        runAsUser: 40030
+        seccompProfile:
+          type: "RuntimeDefault"
       serviceAccountName: "minecraft-router"

@@ -19,6 +19,7 @@ spec:
       labels:
         name: "navidrome"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "ND_AGENTS"
@@ -79,13 +80,27 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/library"
               name: "library"
               readOnly: true
             - mountPath: "/data"
               name: "data"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40031
+        runAsNonRoot: true
+        runAsUser: 40031
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/cold-data/media/music/library"
@@ -95,3 +110,5 @@ spec:
             path: "/data/navidrome/data"
             type: "DirectoryOrCreate"
           name: "data"
+        - emptyDir: {}
+          name: "tmp"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "minecraft-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "export-for-prometheus"
@@ -40,4 +41,16 @@ spec:
             tcpSocket:
               port: 8080
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40030
+        runAsNonRoot: true
+        runAsUser: 40030
+        seccompProfile:
+          type: "RuntimeDefault"

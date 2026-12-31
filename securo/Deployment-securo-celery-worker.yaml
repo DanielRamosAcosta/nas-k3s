@@ -17,6 +17,7 @@ spec:
       labels:
         name: "securo-celery-worker"
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "celery"
@@ -112,11 +113,19 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "securo-celery-worker"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/app/data/attachments"
               name: "attachments"
             - mountPath: "/app/data/backups"
               name: "backups"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -210,6 +219,18 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "wait-for-schema"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+      securityContext:
+        runAsGroup: 40032
+        runAsNonRoot: true
+        runAsUser: 40032
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/securo/attachments"
@@ -219,3 +240,5 @@ spec:
             path: "/data/securo/backups"
             type: "DirectoryOrCreate"
           name: "backups"
+        - emptyDir: {}
+          name: "tmp"

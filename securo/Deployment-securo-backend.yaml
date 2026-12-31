@@ -17,6 +17,7 @@ spec:
       labels:
         name: "securo-backend"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DEFAULT_CURRENCY"
@@ -126,6 +127,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -139,6 +146,8 @@ spec:
               name: "attachments"
             - mountPath: "/app/data/backups"
               name: "backups"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -232,6 +241,18 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "migrate"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+      securityContext:
+        runAsGroup: 40032
+        runAsNonRoot: true
+        runAsUser: 40032
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/securo/attachments"
@@ -241,3 +262,5 @@ spec:
             path: "/data/securo/backups"
             type: "DirectoryOrCreate"
           name: "backups"
+        - emptyDir: {}
+          name: "tmp"

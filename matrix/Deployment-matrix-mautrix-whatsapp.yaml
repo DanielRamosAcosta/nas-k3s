@@ -19,6 +19,7 @@ spec:
       labels:
         name: "matrix-mautrix-whatsapp"
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "/usr/bin/mautrix-whatsapp"
@@ -42,6 +43,12 @@ spec:
             tcpSocket:
               port: 29318
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/data/config.yaml"
               name: "rendered"
@@ -76,6 +83,12 @@ spec:
                   name: "matrix-whatsapp-appservice-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/config.yaml"
               name: "matrix-config-yaml"
@@ -83,9 +96,11 @@ spec:
             - mountPath: "/output"
               name: "rendered"
       securityContext:
-        fsGroup: 1337
-        runAsGroup: 1337
-        runAsUser: 1337
+        runAsGroup: 40029
+        runAsNonRoot: true
+        runAsUser: 40029
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - emptyDir: {}
           name: "rendered"

@@ -19,6 +19,7 @@ spec:
       labels:
         name: "immich"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DB_HOSTNAME"
@@ -81,6 +82,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 180
             httpGet:
@@ -94,6 +101,8 @@ spec:
               name: "upload"
             - mountPath: "/cache"
               name: "cache"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/app/config/immich.json"
               name: "rendered"
               readOnly: true
@@ -112,12 +121,24 @@ spec:
                   name: "immich-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/immich.json"
               name: "immich-immich-json"
               subPath: "immich.json"
             - mountPath: "/output"
               name: "rendered"
+      securityContext:
+        runAsGroup: 40026
+        runAsNonRoot: true
+        runAsUser: 40026
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/cold-data/immich/upload"
@@ -127,6 +148,8 @@ spec:
             path: "/data/immich/cache"
             type: "DirectoryOrCreate"
           name: "cache"
+        - emptyDir: {}
+          name: "tmp"
         - emptyDir: {}
           name: "rendered"
         - configMap:

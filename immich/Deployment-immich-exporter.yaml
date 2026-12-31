@@ -17,6 +17,7 @@ spec:
       labels:
         name: "immich-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "IMMICH_HOST"
@@ -52,4 +53,16 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40026
+        runAsNonRoot: true
+        runAsUser: 40026
+        seccompProfile:
+          type: "RuntimeDefault"

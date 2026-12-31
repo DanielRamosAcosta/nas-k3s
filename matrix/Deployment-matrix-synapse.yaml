@@ -19,6 +19,7 @@ spec:
       labels:
         name: "matrix-synapse"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "SYNAPSE_CONFIG_PATH"
@@ -53,6 +54,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -80,6 +87,8 @@ spec:
               subPath: "registration.yaml"
             - mountPath: "/media"
               name: "media"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -99,12 +108,24 @@ spec:
                   name: "matrix-whatsapp-appservice-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/registration.yaml"
               name: "matrix-registration-yaml"
               subPath: "registration.yaml"
             - mountPath: "/output"
               name: "rendered"
+      securityContext:
+        runAsGroup: 40029
+        runAsNonRoot: true
+        runAsUser: 40029
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - configMap:
             name: "matrix-homeserver-yaml"
@@ -124,6 +145,8 @@ spec:
             path: "/cold-data/matrix/media"
             type: "Directory"
           name: "media"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "matrix-registration-yaml"
           name: "matrix-registration-yaml"

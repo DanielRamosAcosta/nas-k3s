@@ -15,6 +15,7 @@ spec:
           labels:
             name: "facturascripts-myfiles-backup"
         spec:
+          automountServiceAccountToken: false
           containers:
             - command:
                 - "sh"
@@ -28,6 +29,12 @@ spec:
                     /mnt/source/ /mnt/dest/
               image: "instrumentisto/rsync-ssh:alpine3.23-r3"
               name: "myfiles-backup"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/mnt/source"
                   name: "source"
@@ -37,8 +44,11 @@ spec:
           enableServiceLinks: false
           restartPolicy: "OnFailure"
           securityContext:
-            runAsGroup: 1000
-            runAsUser: 1000
+            runAsGroup: 40024
+            runAsNonRoot: true
+            runAsUser: 40024
+            seccompProfile:
+              type: "RuntimeDefault"
           volumes:
             - hostPath:
                 path: "/data/facturascripts/myfiles"

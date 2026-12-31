@@ -17,6 +17,7 @@ spec:
       labels:
         name: "invidious"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "quay.io/invidious/invidious:2.20261114.0"
           livenessProbe:
@@ -37,6 +38,12 @@ spec:
             tcpSocket:
               port: 3000
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/invidious/config/config.yml"
               name: "rendered"
@@ -66,12 +73,24 @@ spec:
                   name: "invidious-shared-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/config.json"
               name: "invidious-config-json"
               subPath: "config.json"
             - mountPath: "/output"
               name: "rendered"
+      securityContext:
+        runAsGroup: 40027
+        runAsNonRoot: true
+        runAsUser: 40027
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - emptyDir: {}
           name: "rendered"

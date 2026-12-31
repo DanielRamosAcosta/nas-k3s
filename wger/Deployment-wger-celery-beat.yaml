@@ -19,6 +19,7 @@ spec:
       labels:
         name: "wger-celery-beat"
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "/start-beat"
@@ -143,6 +144,11 @@ spec:
                 configMapKeyRef:
                   key: "FROM_EMAIL"
                   name: "wger-config-env"
+            - name: "HOME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "HOME"
+                  name: "wger-config-env"
             - name: "NUMBER_OF_PROXIES"
               valueFrom:
                 configMapKeyRef:
@@ -222,7 +228,15 @@ spec:
               value: "Atlantic/Canary"
           image: "docker.io/wger/server:2.7"
           name: "wger-celery-beat"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/home/wger/beat"
               name: "beat"
             - mountPath: "/home/wger/src/settings/custom.py"
@@ -232,7 +246,17 @@ spec:
               name: "wger-wger-sso-adapter-py"
               subPath: "wger_sso_adapter.py"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40034
+        runAsNonRoot: true
+        runAsUser: 40034
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 1000
       volumes:
+        - emptyDir: {}
+          name: "tmp"
         - hostPath:
             path: "/data/wger/celery-beat"
             type: "DirectoryOrCreate"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "wger"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "docker.io/nginx:1.31.11-alpine"
           livenessProbe:
@@ -41,10 +42,20 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/etc/nginx/conf.d/default.conf"
               name: "wger-default-conf"
               subPath: "default.conf"
+            - mountPath: "/run"
+              name: "nginx-run"
+            - mountPath: "/var/cache/nginx"
+              name: "nginx-cache"
             - mountPath: "/wger/static"
               name: "static"
               readOnly: true
@@ -172,6 +183,11 @@ spec:
                 configMapKeyRef:
                   key: "FROM_EMAIL"
                   name: "wger-config-env"
+            - name: "HOME"
+              valueFrom:
+                configMapKeyRef:
+                  key: "HOME"
+                  name: "wger-config-env"
             - name: "NUMBER_OF_PROXIES"
               valueFrom:
                 configMapKeyRef:
@@ -272,6 +288,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -283,6 +305,10 @@ spec:
           volumeMounts:
             - mountPath: "/home/wger/static"
               name: "static"
+            - mountPath: "/home/wger/.gunicorn"
+              name: "gunicorn"
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/home/wger/media"
               name: "media"
             - mountPath: "/home/wger/src/wger/core/templates/account/login.html"
@@ -295,16 +321,32 @@ spec:
               name: "wger-wger-sso-adapter-py"
               subPath: "wger_sso_adapter.py"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40034
+        runAsNonRoot: true
+        runAsUser: 40034
+        seccompProfile:
+          type: "RuntimeDefault"
+        supplementalGroups:
+          - 1000
       volumes:
         - configMap:
             name: "wger-default-conf"
           name: "wger-default-conf"
+        - emptyDir: {}
+          name: "nginx-run"
+        - emptyDir: {}
+          name: "nginx-cache"
         - emptyDir: {}
           name: "static"
         - hostPath:
             path: "/cold-data/wger/media"
             type: "Directory"
           name: "media"
+        - emptyDir: {}
+          name: "gunicorn"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "wger-login-html"
           name: "wger-login-html"

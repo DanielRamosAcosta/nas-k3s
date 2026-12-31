@@ -19,6 +19,7 @@ spec:
       labels:
         name: "immich-machine-learning"
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
           livenessProbe:
@@ -50,6 +51,12 @@ spec:
             requests:
               cpu: "1000m"
               memory: "2Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -61,9 +68,19 @@ spec:
           volumeMounts:
             - mountPath: "/cache"
               name: "cache"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40026
+        runAsNonRoot: true
+        runAsUser: 40026
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/immich/ml-cache"
             type: "DirectoryOrCreate"
           name: "cache"
+        - emptyDir: {}
+          name: "tmp"

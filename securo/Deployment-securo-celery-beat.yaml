@@ -19,6 +19,7 @@ spec:
       labels:
         name: "securo-celery-beat"
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "celery"
@@ -26,6 +27,7 @@ spec:
             - "app.worker"
             - "beat"
             - "--loglevel=info"
+            - "--schedule=/tmp/celerybeat-schedule"
           env:
             - name: "DEFAULT_CURRENCY"
               valueFrom:
@@ -113,6 +115,15 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "securo-celery-beat"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -206,3 +217,18 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "wait-for-schema"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+      securityContext:
+        runAsGroup: 40032
+        runAsNonRoot: true
+        runAsUser: 40032
+        seccompProfile:
+          type: "RuntimeDefault"
+      volumes:
+        - emptyDir: {}
+          name: "tmp"

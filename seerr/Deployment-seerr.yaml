@@ -17,6 +17,7 @@ spec:
       labels:
         name: "seerr"
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: "DB_HOST"
@@ -69,6 +70,7 @@ spec:
             capabilities:
               drop:
                 - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -80,6 +82,8 @@ spec:
           volumeMounts:
             - mountPath: "/app/config"
               name: "config"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -109,6 +113,12 @@ spec:
                   name: "seerr-sonarr-api-key-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/templates/settings.json"
               name: "seerr-settings-json"
@@ -121,6 +131,12 @@ spec:
             - "[ -e /config/settings.json ] || cp /seed/settings.json /config/"
           image: "busybox:1.38.0"
           name: "seed-settings"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/config"
               name: "config"
@@ -129,13 +145,18 @@ spec:
               readOnly: true
               subPath: "settings.json"
       securityContext:
-        runAsGroup: 1000
-        runAsUser: 1000
+        runAsGroup: 40033
+        runAsNonRoot: true
+        runAsUser: 40033
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/seerr"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "seerr-settings-json"
           name: "seerr-settings-json"
