@@ -38,11 +38,12 @@ internal constructor(
 
   private var command: List<String>? = null
   private var args: List<String>? = null
-  private var allowPrivilegeEscalation: Boolean? = null
-  private var keptCapabilities: List<String>? = null
+  private val restricted = pod.defaults.restricted
+  private var allowPrivilegeEscalation: Boolean? = if (restricted) false else null
+  private var keptCapabilities: List<String>? = if (restricted) emptyList() else null
   private var runtimeDefaultSeccomp = false
   private var privileged: Boolean? = null
-  private var readOnlyRootFilesystem: Boolean? = null
+  private var readOnlyRootFilesystem: Boolean? = if (restricted) true else null
   private var nonRoot: Boolean? = null
   private var postStart: List<String>? = null
   private var preStop: List<String>? = null
@@ -98,12 +99,21 @@ internal constructor(
     runtimeDefaultSeccomp = true
   }
 
+  /** Full access to the host; it leaves nothing else to restrict but the root filesystem. */
   fun Privileged() {
     privileged = true
+    allowPrivilegeEscalation = null
+    keptCapabilities = null
   }
 
   fun ReadOnlyRootFilesystem() {
     readOnlyRootFilesystem = true
+  }
+
+  /** For images that write outside their volumes, in paths no volume can cover. */
+  fun WritableRootFilesystem(because: String) {
+    require(because.isNotBlank())
+    readOnlyRootFilesystem = null
   }
 
   /** Refuses to start if the image would run as root. */

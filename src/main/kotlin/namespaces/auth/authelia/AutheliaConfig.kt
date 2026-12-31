@@ -15,6 +15,7 @@ internal fun autheliaConfig(
     clients: List<OidcClient>,
 ): AutheliaConfig =
     AutheliaConfig(
+        server = Server(disableHealthcheck = true),
         telemetry = Telemetry(Metrics(enabled = true)),
         log = Log(format = "json"),
         authenticationBackend =

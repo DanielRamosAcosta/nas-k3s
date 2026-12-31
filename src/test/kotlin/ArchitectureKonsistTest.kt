@@ -3,7 +3,11 @@ import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArch
 import com.lemonappdev.konsist.api.architecture.Layer
 import com.lemonappdev.konsist.api.ext.list.withParentNamed
 import com.lemonappdev.konsist.api.verify.assertTrue
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import platform.AppUser
+
+private val appUsers = 40001..49999
 
 class ArchitectureKonsistTest {
   private val production = Konsist.scopeFromProduction()
@@ -47,5 +51,17 @@ class ArchitectureKonsistTest {
               file.interfaces().isEmpty() &&
               file.classes().all { it.hasEnumModifier && it.hasParentWithName("SealedKey") }
         }
+  }
+
+  @Test
+  fun `every user belongs to one app, outside the ranges the NAS allocates`() {
+    val names =
+        production.objects().withParentNamed("NasApp", "Exporter").mapNotNull {
+          Regex("""(?:NasApp|Exporter)\(\s*"([a-z0-9-]+)"""").find(it.text)?.groupValues?.get(1)
+        }
+    val uids = AppUser.entries.map { it.uid }
+    assertEquals(uids.distinct(), uids)
+    assertEquals(emptyList<Int>(), uids.filter { it !in appUsers })
+    assertEquals(emptyList<AppUser>(), AppUser.entries.filter { it.app !in names })
   }
 }
