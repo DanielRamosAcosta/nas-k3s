@@ -19,9 +19,13 @@ spec:
       automountServiceAccountToken: false
       containers:
         - args:
+            - "--domain"
+            - "squat.ai"
             - "--device"
             - "{\"groups\":[{\"count\":10,\"paths\":[{\"path\":\"/dev/dri/renderD128\"}]}],\"name\":\"dri\"}"
-          image: "ghcr.io/squat/generic-device-plugin:382f3461ae87b65c8a821ae65feccf346bbad792"
+            - "--device"
+            - "{\"groups\":[{\"count\":1,\"paths\":[{\"path\":\"/dev/sda\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdb\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdc\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdd\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/nvme0\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/nvme1\",\"permissions\":\"r\",\"optional\":true}]}],\"name\":\"disks\"}"
+          image: "ghcr.io/squat/generic-device-plugin:0.3.0"
           name: "generic-device-plugin"
           securityContext:
             allowPrivilegeEscalation: false
@@ -29,11 +33,12 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
+          terminationMessagePath: "/termination-log"
           volumeMounts:
             - mountPath: "/var/lib/kubelet/device-plugins"
               name: "device-plugins"
-            - mountPath: "/dev/dri"
-              name: "dri"
+            - mountPath: "/dev"
+              name: "dev"
               readOnly: true
       enableServiceLinks: false
       securityContext:
@@ -50,6 +55,6 @@ spec:
             type: "Directory"
           name: "device-plugins"
         - hostPath:
-            path: "/dev/dri"
+            path: "/dev"
             type: "Directory"
-          name: "dri"
+          name: "dev"

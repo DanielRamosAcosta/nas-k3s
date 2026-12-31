@@ -37,15 +37,18 @@ spec:
             tcpSocket:
               port: 9633
             timeoutSeconds: 5
+          resources:
+            limits:
+              squat.ai/disks: "1"
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - "SYS_RAWIO"
+                - "SYS_ADMIN"
+              drop:
+                - "ALL"
             readOnlyRootFilesystem: true
-          volumeMounts:
-            - mountPath: "/dev"
-              name: "dev"
-            - mountPath: "/run/udev"
-              name: "udev"
-              readOnly: true
       enableServiceLinks: false
       securityContext:
         runAsGroup: 0
@@ -55,12 +58,3 @@ spec:
       tolerations:
         - effect: "NoSchedule"
           operator: "Exists"
-      volumes:
-        - hostPath:
-            path: "/dev"
-            type: "Directory"
-          name: "dev"
-        - hostPath:
-            path: "/run/udev"
-            type: "Directory"
-          name: "udev"
