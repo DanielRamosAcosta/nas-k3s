@@ -1,0 +1,30 @@
+package platform
+
+/**
+ * The user, and group of the same number, that each app runs as: one per app, so that none can
+ * touch the files of another. They exist only as numbers; the range is free on the NAS, whose users
+ * start at 1000 and whose subordinate ids start at 100000. Never reuse the number of a removed app:
+ * its files may still be there.
+ */
+@Suppress("MagicNumber") // A registry of numbers.
+enum class AppUser(val uid: Int) {
+  AUTHELIA(40001),
+  BLACKBOX_EXPORTER(40002),
+  CLOUDFLARE(40003),
+  EXTERNAL_DNS(40004),
+  GRAFANA(40005),
+  KUBE_STATE_METRICS(40006),
+  LALIGA_PROXY(40007),
+  NODE_EXPORTER(40008),
+  NORZNAB(40009),
+  NUT_EXPORTER(40010),
+  RECYCLARR(40011),
+  SCRAPARR(40012),
+  VALKEY(40013);
+
+  val app = name.lowercase().replace('_', '-')
+
+  companion object {
+    fun of(app: String) = entries.find { it.app == app }
+  }
+}

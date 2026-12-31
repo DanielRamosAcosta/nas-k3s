@@ -13,6 +13,7 @@ import io.fabric8.kubernetes.api.model.PodSpec
 import io.fabric8.kubernetes.api.model.PodSpecBuilder
 import io.fabric8.kubernetes.api.model.PodTemplateSpec
 import io.fabric8.kubernetes.api.model.PodTemplateSpecBuilder
+import io.fabric8.kubernetes.api.model.SeccompProfileBuilder
 import io.fabric8.kubernetes.api.model.Toleration
 import io.fabric8.kubernetes.api.model.TolerationBuilder
 import kotlin.time.Duration
@@ -40,8 +41,8 @@ internal constructor(
   private var tolerations: List<Toleration>? = null
   internal var serviceAccount: String? = null
   private var terminationGracePeriod: Duration? = null
-  private var runAsUser: Long? = null
-  private var runAsGroup: Long? = null
+  private var runAsUser: Long? = defaults.user?.toLong()
+  private var runAsGroup: Long? = defaults.user?.toLong()
   private var fsGroup: Long? = null
   private var supplementalGroups: List<Long>? = null
 
@@ -77,6 +78,12 @@ internal constructor(
   fun RunAs(user: Int, group: Int) {
     runAsUser = user.toLong()
     runAsGroup = group.toLong()
+  }
+
+  /** For images that only work as root, whatever the user of the app. */
+  fun RunAsRoot(because: String) {
+    require(because.isNotBlank())
+    RunAs(user = 0, group = 0)
   }
 
   /** How long the pod's containers may take to stop before they are killed. */
@@ -119,6 +126,9 @@ internal constructor(
         .withDnsConfig(dnsConfig)
         .withTolerations(tolerations)
         .withServiceAccountName(serviceAccount)
+        .withAutomountServiceAccountToken(
+            if (defaults.restricted && serviceAccount == null) false else null
+        )
         .withTerminationGracePeriodSeconds(terminationGracePeriod?.inWholeSeconds)
         .withEnableServiceLinks(defaults.enableServiceLinks)
         .build()
@@ -140,13 +150,23 @@ internal constructor(
   }
 
   private fun buildSecurityContext(): PodSecurityContext? =
-      if (listOf(runAsUser, runAsGroup, fsGroup, supplementalGroups).all { it == null }) null
+      if (
+          !defaults.restricted &&
+              listOf(runAsUser, runAsGroup, fsGroup, supplementalGroups).all { it == null }
+      )
+          null
       else
           PodSecurityContextBuilder()
               .withRunAsUser(runAsUser)
               .withRunAsGroup(runAsGroup)
               .withFsGroup(fsGroup)
               .withSupplementalGroups(supplementalGroups)
+              .withRunAsNonRoot(if (defaults.restricted && runAsUser != 0L) true else null)
+              .withSeccompProfile(
+                  if (defaults.restricted)
+                      SeccompProfileBuilder().withType("RuntimeDefault").build()
+                  else null
+              )
               .build()
 
   /** Volumes come from the mounts; unnamed ones take the last segment of their first mount path. */

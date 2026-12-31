@@ -22,7 +22,6 @@ object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
     Deployment {
       strategy = DeploymentStrategy.RECREATE
-      RunAs(65532, 65532)
       ClusterAccess {
         ListWatch("traefik.io", "ingressroutes", "ingressroutetcps", "ingressrouteudps")
       }
@@ -38,9 +37,6 @@ object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
         )
         Port(7979)
         Env { SealedSecret(ExternalDnsSecret.entries) }
-        NonRoot()
-        Unprivileged()
-        ReadOnlyRootFilesystem()
         StandardProbes(http("/healthz"))
       }
     }

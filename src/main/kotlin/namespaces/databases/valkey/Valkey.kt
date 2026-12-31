@@ -2,6 +2,7 @@ package namespaces.databases.valkey
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.workloads.Deployment
 import platform.Cluster
@@ -22,6 +23,8 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
     val valkey = Deployment {
       Container(Images.VALKEY) {
         Port("valkey", 6379)
+        // Its snapshots: unable to save them, it would refuse every write.
+        Mounts { emptyDir() at "/data" }
         StatefulProbes(tcp())
       }
     }

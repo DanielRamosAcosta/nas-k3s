@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
@@ -128,6 +129,9 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
         Mounts {
           lokiDatasource at DATASOURCES_DIR
           metricsDatasource at DATASOURCES_DIR
+          // The plugins, reinstalled on every start.
+          emptyDir() at "/var/lib/grafana"
+          emptyDir() at "/tmp"
         }
         StandardProbes(http("/api/health"))
       }

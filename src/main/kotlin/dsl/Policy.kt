@@ -9,7 +9,8 @@ enum class WorkloadKind {
 }
 
 /** What a workload gets unless its own definition says otherwise; policies fill it in. */
-class WorkloadDefaults internal constructor(val kind: WorkloadKind, val name: String) {
+class WorkloadDefaults
+internal constructor(val app: String, val kind: WorkloadKind, val name: String) {
   /** Label carrying the workload name, shared by its selector, pods and Service. */
   var selectorLabel = "app.kubernetes.io/name"
   /** Annotations of the workload object itself, not of its pods. */
@@ -19,6 +20,13 @@ class WorkloadDefaults internal constructor(val kind: WorkloadKind, val name: St
   var enableServiceLinks: Boolean? = null
   var failedJobsHistoryLimit: Int? = null
   var concurrencyPolicy: String? = null
+  /** User and group its pods run as; null leaves it to each image. */
+  var user: Int? = null
+  /**
+   * No root, capabilities, privilege escalation, API token or writes outside its volumes. What a
+   * workload cannot do without, its own definition asks for.
+   */
+  var restricted = false
 }
 
 /** A decision applied to every workload of the [render], e.g. an annotation they all need. */
@@ -27,4 +35,4 @@ fun interface WorkloadPolicy {
 }
 
 internal fun AppScope.defaultsFor(kind: WorkloadKind, name: String) =
-    WorkloadDefaults(kind, name).apply { root.policies.forEach { with(it) { apply() } } }
+    WorkloadDefaults(this.name, kind, name).apply { root.policies.forEach { with(it) { apply() } } }

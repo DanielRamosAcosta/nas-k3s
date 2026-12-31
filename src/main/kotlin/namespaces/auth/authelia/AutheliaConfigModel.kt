@@ -9,6 +9,7 @@ import dsl.config.Verbatim
  * https://www.authelia.com/configuration/prologue/introduction/
  */
 internal data class AutheliaConfig(
+    val server: Server,
     val telemetry: Telemetry,
     val log: Log,
     val authenticationBackend: AuthenticationBackend,
@@ -20,6 +21,11 @@ internal data class AutheliaConfig(
     val definitions: Definitions?,
     val identityProviders: IdentityProviders,
 ) : SnakeCase
+
+internal data class Server(
+    /** Stops it from writing, next to its binary, a file that only Docker's healthcheck reads. */
+    val disableHealthcheck: Boolean
+)
 
 internal data class Telemetry(val metrics: Metrics)
 

@@ -28,6 +28,14 @@ val CronJobsOneAtATime = WorkloadPolicy {
   }
 }
 
+/** Every app listed in [AppUser] runs as its own user, with no more privileges than it asks for. */
+val LeastPrivilege = WorkloadPolicy {
+  AppUser.of(app)?.let {
+    user = it.uid
+    restricted = true
+  }
+}
+
 val NasPolicies =
     listOf(
         NameAsSelectorLabel,
@@ -35,4 +43,5 @@ val NasPolicies =
         ReloadOnConfigChange,
         CronJobsOneAtATime,
         RecreateJobsOnChange,
+        LeastPrivilege,
     )
