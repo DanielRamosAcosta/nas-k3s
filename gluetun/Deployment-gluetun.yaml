@@ -72,7 +72,10 @@ spec:
               add:
                 - "CHOWN"
                 - "DAC_OVERRIDE"
+                - "FOWNER"
                 - "NET_ADMIN"
+                - "SETGID"
+                - "SETUID"
               drop:
                 - "ALL"
           volumeMounts:

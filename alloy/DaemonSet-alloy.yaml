@@ -23,7 +23,7 @@ spec:
             - "run"
             - "/etc/alloy/config.alloy"
             - "--server.http.listen-addr=0.0.0.0:12345"
-            - "--storage.path=/var/lib/alloy/data"
+            - "--storage.path=/data"
           image: "docker.io/grafana/alloy:v1.23.0"
           livenessProbe:
             failureThreshold: 3
@@ -57,7 +57,7 @@ spec:
             - mountPath: "/etc/alloy/config.alloy"
               name: "alloy-config-alloy"
               subPath: "config.alloy"
-            - mountPath: "/var/lib/alloy/data"
+            - mountPath: "/data"
               name: "data"
             - mountPath: "/tmp"
               name: "tmp"

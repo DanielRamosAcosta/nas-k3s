@@ -71,6 +71,8 @@ spec:
             - mountPath: "/etc/sftpgo/sftpgo.json"
               name: "sftpgo-sftpgo-json"
               subPath: "sftpgo.json"
+            - mountPath: "/var/lib/sftpgo"
+              name: "work"
             - mountPath: "/tmp"
               name: "tmp"
       enableServiceLinks: false
@@ -87,5 +89,7 @@ spec:
         - configMap:
             name: "sftpgo-sftpgo-json"
           name: "sftpgo-sftpgo-json"
+        - emptyDir: {}
+          name: "work"
         - emptyDir: {}
           name: "tmp"
