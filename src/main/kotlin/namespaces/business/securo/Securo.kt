@@ -19,8 +19,8 @@ import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import platform.AppData
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
@@ -134,7 +134,6 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     ConfigMap(
         "securo-backend-config-env",
         "FRONTEND_URL" to host.url,
-        "REDIS_URL" to Valkey[ValkeyDatabase.SECURO].url,
         "DEFAULT_CURRENCY" to "EUR",
         // Also closes /api/setup/create-admin, which makes whoever calls it first the admin
         // while there are no users.
@@ -157,6 +156,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         "DATABASE_URL",
         "postgresql+asyncpg://${db.username}:$(DB_PASSWORD)@${db.host}:${db.port}/${db.name}",
     )
+    ValkeyUrls("REDIS_URL" to ValkeyDatabase.SECURO)
     Timezone()
   }
 }

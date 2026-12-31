@@ -23,8 +23,8 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import namespaces.system.smtprelay.SmtpRelay
 import platform.AppData
 import platform.Cluster
@@ -100,10 +100,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           "WGER_USE_GUNICORN" to "True",
           "USE_CELERY" to "True",
           "CELERY_WORKER_CONCURRENCY" to 2,
-          "CELERY_BROKER" to Valkey[ValkeyDatabase.WGER_CELERY_BROKER].url,
-          "CELERY_BACKEND" to Valkey[ValkeyDatabase.WGER_CELERY_BACKEND].url,
           "DJANGO_CACHE_BACKEND" to "django_redis.cache.RedisCache",
-          "DJANGO_CACHE_LOCATION" to Valkey[ValkeyDatabase.WGER_CACHE].url,
           "DJANGO_CACHE_CLIENT_CLASS" to "django_redis.client.DefaultClient",
           "SYNC_EXERCISES_CELERY" to "True",
           "EXPOSE_PROMETHEUS_METRICS" to "True",
@@ -127,6 +124,11 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       // that Job gets it.
       Secret(secret, keys = WgerSecret.entries.map { it.key } - WgerSecret.OIDC_CLIENT_SECRET.key)
       "DJANGO_DB_PASSWORD" from dbPassword
+      ValkeyUrls(
+          "CELERY_BROKER" to ValkeyDatabase.WGER_CELERY_BROKER,
+          "CELERY_BACKEND" to ValkeyDatabase.WGER_CELERY_BACKEND,
+          "DJANGO_CACHE_LOCATION" to ValkeyDatabase.WGER_CACHE,
+      )
       Timezone()
     }
     // Every container running Django loads settings.custom, which opens the sign-up to social

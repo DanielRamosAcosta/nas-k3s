@@ -7,8 +7,8 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.arr.laligaproxy.LaligaProxy
-import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
+import namespaces.databases.valkey.ValkeyUrls
 import platform.Cluster
 import platform.Namespace
 import platform.NasApp
@@ -31,9 +31,9 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
           Variables(
               "DON_TORRENT_BASE_URL" to "https://dontorrent.bargains",
               "FALLBACK_PROXY_URL" to laliga.proxyUrl,
-              "REDIS_URL" to Valkey[ValkeyDatabase.NORZNAB].url,
               "ROUTE_ADVISOR_URL" to laliga.advisorUrl,
           )
+          ValkeyUrls("REDIS_URL" to ValkeyDatabase.NORZNAB)
         }
         StandardProbes(tcp())
       }
