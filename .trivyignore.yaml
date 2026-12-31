@@ -8,7 +8,6 @@ misconfigurations:
       - crowdsec/Deployment-crowdsec-lapi.yaml
       - gluetun/Deployment-gluetun.yaml
       - jdownloader/Deployment-jdownloader.yaml
-      - smtp-relay/Deployment-smtp-relay.yaml
   - id: KSV-0118
     statement: The chart restricts its container but not the pod, and has no value for it.
     paths:

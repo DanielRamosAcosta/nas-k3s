@@ -65,7 +65,7 @@ object Images {
   const val SFTPGO = "docker.io/drakkan/sftpgo:v2.8.0-alpine"
   const val SLSKD = "slskd/slskd:0.26.2"
   const val SMARTCTL_EXPORTER = "quay.io/prometheuscommunity/smartctl-exporter:v0.15.0"
-  const val SMTP_RELAY = "boky/postfix:v5.2.1"
+  const val SMTP_RELAY = "docker.io/foxcpp/maddy:0.9.8"
   const val SONARR = "ghcr.io/hotio/sonarr:release-4.0.20.3014"
   const val SYNAPSE = "ghcr.io/element-hq/synapse:v1.167.1"
   const val VALKEY = "valkey/valkey:9.2.2-alpine"
