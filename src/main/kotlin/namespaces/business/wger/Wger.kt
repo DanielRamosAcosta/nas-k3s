@@ -8,6 +8,7 @@ import dsl.config.get
 import dsl.networking.Service
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
+import dsl.pod.PodScope
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -31,15 +32,19 @@ import platform.ColdData
 import platform.IngressRoute
 import platform.Namespace
 import platform.NasApp
+import platform.NginxScratch
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.StandardProbes
 import platform.TIMEZONE
 import platform.Timezone
+import platform.Tmp
 import versions.Images
 
 /** Workout and nutrition tracker, with single sign-on through Authelia only. */
+private const val IMAGE_GROUP = 1000
+
 object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
   /** Readable on purpose: an OIDC client id is no secret. */
   private const val CLIENT_ID = "wger"
@@ -75,6 +80,8 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     val djangoEnv: EnvScope.() -> Unit = {
       ConfigMap(
           "wger-config-env",
+          // Our uid has no home of its own, and the libraries live in the one of the image's user.
+          "HOME" to "/home/wger",
           "TIME_ZONE" to TIMEZONE,
           "SITE_URL" to host.url,
           "CSRF_TRUSTED_ORIGINS" to host.url,
@@ -133,11 +140,13 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
 
     val web = Deployment {
       val static = emptyDir("static")
+      ReadImageHome()
       // First, so that the Service's first port is nginx's.
       Container("nginx", Images.NGINX) {
         Port(80)
         Mounts {
           nginxConfig at "/etc/nginx/conf.d"
+          NginxScratch()
           Mount(static, at = "/wger/static", readOnly = true)
           Mount(ColdData("media"), at = "/wger/media", readOnly = true)
         }
@@ -149,6 +158,8 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
         Env(djangoEnv)
         Mounts {
           static at "/home/wger/static"
+          emptyDir("gunicorn") at "/home/wger/.gunicorn"
+          Tmp()
           ColdData("media") at "/home/wger/media"
           // The SSO-only login page, over the image's own.
           loginPage at "/home/wger/src/wger/core/templates/account"
@@ -161,10 +172,12 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     IngressRoute(api, at = host)
 
     Deployment("celery-worker") {
+      ReadImageHome()
       Container(Images.WGER) {
         Command("/start-worker")
         Env(djangoEnv)
         Mounts {
+          Tmp()
           ColdData("media") at "/home/wger/media"
           djangoSettings()
         }
@@ -173,10 +186,12 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     Deployment("celery-beat") {
       // Two schedulers would launch every task twice.
       strategy = DeploymentStrategy.RECREATE
+      ReadImageHome()
       Container(Images.WGER) {
         Command("/start-beat")
         Env(djangoEnv)
         Mounts {
+          Tmp()
           AppData("celery-beat") at "/home/wger/beat"
           djangoSettings()
         }
@@ -190,14 +205,23 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     // so these reasons live here and not in them.
     Job("provision-oidc") {
       PostSyncHook()
+      ReadImageHome()
       Container(Images.WGER) {
         Command("python3", "manage.py", "shell", "-c", provisionOidc)
         Env {
           djangoEnv()
           WgerSecret.OIDC_CLIENT_SECRET.key from secret[WgerSecret.OIDC_CLIENT_SECRET]
         }
-        Mounts { djangoSettings() }
+        Mounts {
+          Tmp()
+          djangoSettings()
+        }
       }
     }
   }
+
+  /**
+   * The code lives in the home of the image's user, which only that user and its group can enter.
+   */
+  private fun PodScope.ReadImageHome() = SupplementalGroups(IMAGE_GROUP)
 }

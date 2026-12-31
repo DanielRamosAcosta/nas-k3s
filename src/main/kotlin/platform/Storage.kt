@@ -56,3 +56,9 @@ private val tmp = emptyDir("tmp")
 
 /** A scratch `/tmp`, shared by the pod: the read-only root filesystem takes the image's away. */
 fun MountsScope.Tmp() = tmp at "/tmp"
+
+/** What nginx writes besides its logs: its pid and its temporary files. */
+fun MountsScope.NginxScratch() {
+  emptyDir("nginx-run") at "/run"
+  emptyDir("nginx-cache") at "/var/cache/nginx"
+}

@@ -8,7 +8,6 @@ import dsl.networking.ServiceType
 import dsl.pod.Gi
 import dsl.pod.NamespaceAccess
 import dsl.pod.cores
-import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -24,11 +23,13 @@ import platform.Exporter
 import platform.IngressRoute
 import platform.Namespace
 import platform.NasApp
+import platform.NginxScratch
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
 import platform.StatefulProbes
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -54,7 +55,6 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
       // mc-router scales it between zero and one.
       replicas = null
       governedByItsService = true
-      RunAs(user = 1000, group = 1000)
       TerminationGracePeriod(90.seconds)
       Container(Images.MINECRAFT) {
         Port("minecraft", PORT)
@@ -81,13 +81,10 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         }
         Mounts {
           AppData() at "/data"
-          emptyDir("tmp") at "/tmp"
+          Tmp()
         }
         Requests(cpu = 1.cores, memory = 6.Gi)
         Limits(memory = 6.Gi)
-        Unprivileged()
-        ReadOnlyRootFilesystem()
-        RuntimeDefaultSeccomp()
         PreStop("/bin/sh", "-c", "touch $PAUSED_MARKER")
         PostStart("/bin/sh", "-c", "rm -f $PAUSED_MARKER")
         StatefulProbes(tcp())
@@ -125,10 +122,6 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
                 "--auto-scale-loading-motd=Arrancando el servidor, reconéctate en unos segundos",
             )
             Env { PodNamespace("KUBE_NAMESPACE") }
-            NonRoot()
-            ReadOnlyRootFilesystem()
-            Unprivileged()
-            RuntimeDefaultSeccomp()
             StandardProbes(tcp())
           }
         }
@@ -139,7 +132,6 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
     }
 
     CronJob("backup", Schedule.daily(hour = 5)) {
-      RunAs(user = 1000, group = 1000)
       Container(Images.MINECRAFT_BACKUP) {
         Args("now")
         Env {
@@ -157,6 +149,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         Mounts {
           Mount(AppData(), at = "/data", readOnly = true)
           ColdData() at "/backups"
+          Tmp()
         }
       }
     }
@@ -168,6 +161,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
             Mounts {
               Mount(AppData("plugins/squaremap/web"), at = "/usr/share/nginx/html", readOnly = true)
               nginxConfig at "/etc/nginx/conf.d"
+              NginxScratch()
             }
             StandardProbes(http("/"))
           }

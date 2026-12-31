@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
@@ -26,7 +27,7 @@ import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.RenderTemplates
 import platform.Timezone
-import platform.Variables
+import platform.Tmp
 import platform.at
 import versions.Images
 
@@ -65,10 +66,14 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
         Port(80)
         Command("bash", "-c", startScript)
         Env {
-          Variables("APACHE_RUN_USER" to "#1000", "APACHE_RUN_GROUP" to "#1000")
           Timezone()
         }
         Mounts {
+          // The start script unpacks the application here, and builds more of it.
+          emptyDir("html") at "/var/www/html"
+          emptyDir("run") at "/run/apache2"
+          emptyDir("lock") at "/run/lock/apache2"
+          Tmp()
           rendered[config] at "/var/www/html/config.php"
           AppData("plugins") at "/var/www/html/Plugins"
           AppData("myfiles") at "/var/www/html/MyFiles"
@@ -82,7 +87,6 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
 
     // A daily copy of the documents on the slow disk.
     CronJob("myfiles-backup", Schedule.daily(hour = 3)) {
-      RunAs(user = 1000, group = 1000)
       Container(Images.RSYNC) {
         Command("sh", "-c", backupScript)
         Mounts {

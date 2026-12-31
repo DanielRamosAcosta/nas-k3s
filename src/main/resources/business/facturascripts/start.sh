@@ -2,7 +2,6 @@
 if [ ! -f /var/www/html/.htaccess ]; then
   cp -r /usr/src/facturascripts/* /var/www/html/
   cp /var/www/html/htaccess-sample /var/www/html/.htaccess
-  chmod -R o+w /var/www/html
 fi
 # Build Dinamic/ and routes.json the way AdminPlugins' "Reconstruir" does. Plugin routes
 # (the OIDC plugin's /oidc/callback and its /login override) are only registered by

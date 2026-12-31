@@ -32,6 +32,7 @@ import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.StandardProbes
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -67,6 +68,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     val backendData: MountsScope.() -> Unit = {
       AppData("attachments") at "/app/data/attachments"
       AppData("backups") at "/app/data/backups"
+      Tmp()
     }
     fun PodScope.WaitForSchema() =
         InitContainer("wait-for-schema", Images.SECURO_BACKEND) {
@@ -93,6 +95,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       Container(Images.SECURO_FRONTEND) {
         Port(8080)
         Env { Variables("BACKEND_URL" to api.url) }
+        Mounts { Tmp() }
         StandardProbes(http("/"))
       }
     }
@@ -112,8 +115,16 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       strategy = DeploymentStrategy.RECREATE
       WaitForSchema()
       Container(Images.SECURO_BACKEND) {
-        Command("celery", "-A", "app.worker", "beat", "--loglevel=info")
+        Command(
+            "celery",
+            "-A",
+            "app.worker",
+            "beat",
+            "--loglevel=info",
+            "--schedule=/tmp/celerybeat-schedule",
+        )
         Env(backendEnv)
+        Mounts { Tmp() }
       }
     }
   }

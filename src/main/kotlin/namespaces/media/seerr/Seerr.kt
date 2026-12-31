@@ -33,6 +33,7 @@ import platform.ProbesWithStartup
 import platform.PublicHost
 import platform.RenderTemplates
 import platform.Timezone
+import platform.Tmp
 import platform.Variables
 import platform.at
 import versions.Images
@@ -97,8 +98,6 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
         )
 
     val seerr = Deployment {
-      // The image's user, so that the seeded file belongs to it.
-      RunAs(user = 1000, group = 1000)
       val rendered =
           RenderTemplates(settings) {
             Secret(secrets)
@@ -118,8 +117,10 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
           "DB_PASS" from dbPassword
           Timezone()
         }
-        Mounts { AppData() at "/app/config" }
-        Unprivileged()
+        Mounts {
+          AppData() at "/app/config"
+          Tmp()
+        }
         ProbesWithStartup(http("/api/v1/settings/public"))
       }
     }

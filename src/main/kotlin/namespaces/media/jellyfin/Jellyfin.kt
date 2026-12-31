@@ -21,6 +21,7 @@ import platform.NasApp
 import platform.Port
 import platform.ProbesWithStartup
 import platform.PublicHost
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -55,6 +56,7 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
         Mounts {
           AppData("config") at "/config"
           AppData("cache") at "/cache"
+          Tmp()
           // Only the libraries, never the torrents; each at the path its Jellyfin library expects.
           for (part in listOf("movies", "tv")) {
             Mount(MediaLibrary("$part/library"), at = "/media/$part", readOnly = true)
