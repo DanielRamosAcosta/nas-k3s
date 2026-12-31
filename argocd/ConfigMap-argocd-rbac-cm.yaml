@@ -13,7 +13,7 @@ metadata:
   name: "argocd-rbac-cm"
   namespace: "argocd"
 data:
-  policy.csv: "g, admins, role:admin"
+  policy.csv: ""
   policy.default: ""
   policy.matchMode: "glob"
   scopes: "[groups]"

@@ -30,11 +30,6 @@ spec:
                 secretKeyRef:
                   key: "AUTHELIA_STORAGE_ENCRYPTION_KEY"
                   name: "authelia-sealed-secret"
-            - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST"
-              valueFrom:
-                secretKeyRef:
-                  key: "IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST"
-                  name: "authelia-sealed-secret"
             - name: "IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST"
               valueFrom:
                 secretKeyRef:

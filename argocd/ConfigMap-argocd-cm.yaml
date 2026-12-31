@@ -17,17 +17,6 @@ data:
   application.instanceLabelKey: "argocd.argoproj.io/instance"
   application.sync.impersonation.enabled: "false"
   exec.enabled: "false"
-  oidc.config: |
-    name: "Authelia"
-    issuer: "https://auth.danielramos.me"
-    clientID: "argocd"
-    clientSecret: "$argocd-oidc-secret:client-secret"
-    cliClientID: "argocd-cli"
-    requestedScopes:
-    - "openid"
-    - "email"
-    - "groups"
-    - "offline_access"
   resource.customizations.ignoreResourceUpdates.ConfigMap: |
     jqPathExpressions:
       # Ignore the cluster-autoscaler status
@@ -127,4 +116,4 @@ data:
   timeout.hard.reconciliation: "0s"
   timeout.reconciliation: "120s"
   timeout.reconciliation.jitter: "60s"
-  url: "https://argocd.danielramos.me"
+  url: "https://argocd.example.com"

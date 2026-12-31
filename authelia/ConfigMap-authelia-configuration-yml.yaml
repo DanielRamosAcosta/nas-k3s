@@ -56,10 +56,6 @@ data:
         - key_id: "main"
           key: {{ secret "/config/secrets/oidc/jwks/rsa.2048.key" | mindent 10 "|" | msquote }}
         claims_policies:
-          argocd:
-            id_token:
-            - "email"
-            - "groups"
           grafana:
             id_token:
             - "email"
@@ -84,41 +80,6 @@ data:
             claims:
             - "username"
         clients:
-        - client_id: "argocd"
-          client_name: "ArgoCD"
-          client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_ARGOCD_CLIENT_SECRET_DIGEST` }}"
-          claims_policy: "argocd"
-          consent_mode: "implicit"
-          redirect_uris:
-          - "https://argocd.danielramos.me/auth/callback"
-          scopes:
-          - "openid"
-          - "email"
-          - "groups"
-          - "offline_access"
-          grant_types:
-          - "authorization_code"
-          - "refresh_token"
-          response_types:
-          - "code"
-        - client_id: "argocd-cli"
-          client_name: "ArgoCD CLI"
-          public: true
-          claims_policy: "argocd"
-          consent_mode: "implicit"
-          pkce_challenge_method: "S256"
-          redirect_uris:
-          - "http://localhost:8085/auth/callback"
-          scopes:
-          - "openid"
-          - "offline_access"
-          - "email"
-          - "groups"
-          grant_types:
-          - "authorization_code"
-          - "refresh_token"
-          response_types:
-          - "code"
         - client_id: "facturascripts"
           client_name: "FacturaScripts"
           client_secret: "{{ env `IDENTITY_PROVIDERS_OIDC_CLIENTS_FACTURASCRIPTS_CLIENT_SECRET_DIGEST` }}"

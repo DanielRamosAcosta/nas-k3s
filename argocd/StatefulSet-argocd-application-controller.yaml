@@ -23,8 +23,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cmd-params: "c8250141fff6fb1a1aac89bbd1c081e8635c8dbb73376ba21c191a7a0be101ae"
-        checksum/cm: "0182e8a534e717f01dc48a248b646b313316e03b37022a4806be23536013c06b"
+        checksum/cmd-params: "dd434b2f4315960132f0beba506e57f85ecb2f950e91e5f3c0c3efee0a21bed1"
+        checksum/cm: "32f9bc2b1a86e75a711f2b44a8bca5f26fe36711175c2f39619d4ece4d744cb3"
         reloader.stakater.com/auto: "true"
       labels:
         app.kubernetes.io/component: "application-controller"
