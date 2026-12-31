@@ -265,25 +265,25 @@ spec:
             - name: "REDIS_USERNAME"
               valueFrom:
                 secretKeyRef:
-                  name: "argocd-redis"
+                  name: "argocd-valkey-sealed-secret"
                   key: "redis-username"
                   optional: true
             - name: "REDIS_PASSWORD"
               valueFrom:
                 secretKeyRef:
-                  name: "argocd-redis"
+                  name: "argocd-valkey-sealed-secret"
                   key: "redis-password"
-                  optional: true
+                  optional: false
             - name: "REDIS_SENTINEL_USERNAME"
               valueFrom:
                 secretKeyRef:
-                  name: "argocd-redis"
+                  name: "argocd-valkey-sealed-secret"
                   key: "redis-sentinel-username"
                   optional: true
             - name: "REDIS_SENTINEL_PASSWORD"
               valueFrom:
                 secretKeyRef:
-                  name: "argocd-redis"
+                  name: "argocd-valkey-sealed-secret"
                   key: "redis-sentinel-password"
                   optional: true
             - name: "ARGOCD_DEFAULT_CACHE_EXPIRATION"
