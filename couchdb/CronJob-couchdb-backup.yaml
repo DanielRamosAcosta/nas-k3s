@@ -1,0 +1,77 @@
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app: "couchdb"
+  name: "couchdb-backup"
+  namespace: "databases"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            name: "couchdb-backup"
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - command:
+                - "/bin/sh"
+                - "/mnt/scripts/backup.sh"
+              env:
+                - name: "RESTIC_REPOSITORY"
+                  value: "/restic"
+                - name: "RESTIC_HOST"
+                  value: "couchdb"
+                - name: "RESTIC_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "RESTIC_PASSWORD"
+                      name: "couchdb-restic-sealed-secret"
+                - name: "DATA_DIR"
+                  value: "/data"
+              image: "docker.io/restic/restic:0.20.0"
+              name: "backup"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - mountPath: "/restic"
+                  name: "restic"
+                - mountPath: "/data"
+                  name: "data"
+                  readOnly: true
+                - mountPath: "/tmp"
+                  name: "tmp"
+                - mountPath: "/mnt/scripts/backup.sh"
+                  name: "couchdb-backup-sh"
+                  subPath: "backup.sh"
+          enableServiceLinks: false
+          restartPolicy: "Never"
+          securityContext:
+            runAsGroup: 40043
+            runAsNonRoot: true
+            runAsUser: 40043
+            seccompProfile:
+              type: "RuntimeDefault"
+          volumes:
+            - hostPath:
+                path: "/cold-data/couchdb/restic"
+                type: "Directory"
+              name: "restic"
+            - hostPath:
+                path: "/data/couchdb"
+                type: "DirectoryOrCreate"
+              name: "data"
+            - emptyDir: {}
+              name: "tmp"
+            - configMap:
+                name: "couchdb-backup-sh"
+              name: "couchdb-backup-sh"
+  schedule: "0 1 * * *"
