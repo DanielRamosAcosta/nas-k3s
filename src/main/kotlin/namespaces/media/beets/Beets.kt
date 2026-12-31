@@ -11,14 +11,15 @@ import namespaces.databases.sqlite.SqliteDatabase
 import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
+import platform.GroupWritableCommand
 import platform.MediaLibrary
-import platform.MediaOwner
 import platform.Namespace
 import platform.NasApp
 import platform.Port
+import platform.ShareMedia
 import platform.StandardProbes
 import platform.Timezone
-import platform.Variables
+import platform.Tmp
 import versions.Images
 
 object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
@@ -32,17 +33,16 @@ object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
   override fun AppScope.declare(cluster: Cluster) {
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
     val beets = Deployment {
-      replicas = 0
       // Two instances would share the same SQLite library.
       strategy = DeploymentStrategy.RECREATE
+      ShareMedia()
       Container(Images.BEETS) {
         Port(8337)
-        Env {
-          Variables(*MediaOwner.linuxServerEnv)
-          Timezone()
-        }
+        GroupWritableCommand("beet web")
+        Env { Timezone() }
         Mounts {
           AppData("data") at CONFIG_DIR
+          Tmp()
           MediaLibrary("music/library/all") at MUSIC_DIR
           config at CONFIG_DIR
         }

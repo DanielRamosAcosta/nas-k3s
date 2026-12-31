@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import platform.AppUser
 
 private val appUsers = 40001..49999
+private val appClasses = listOf("NasApp", "Exporter", "Servarr", "MediaServarr")
 
 class ArchitectureKonsistTest {
   private val production = Konsist.scopeFromProduction()
@@ -56,8 +57,11 @@ class ArchitectureKonsistTest {
   @Test
   fun `every user belongs to one app, outside the ranges the NAS allocates`() {
     val names =
-        production.objects().withParentNamed("NasApp", "Exporter").mapNotNull {
-          Regex("""(?:NasApp|Exporter)\(\s*"([a-z0-9-]+)"""").find(it.text)?.groupValues?.get(1)
+        production.objects().withParentNamed(appClasses).mapNotNull {
+          Regex("""(?:${appClasses.joinToString("|")})\(\s*"([a-z0-9-]+)"""")
+              .find(it.text)
+              ?.groupValues
+              ?.get(1)
         }
     val uids = AppUser.entries.map { it.uid }
     assertEquals(uids.distinct(), uids)

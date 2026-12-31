@@ -20,7 +20,17 @@ enum class AppUser(val uid: Int) {
   NUT_EXPORTER(40010),
   RECYCLARR(40011),
   SCRAPARR(40012),
-  VALKEY(40013);
+  VALKEY(40013),
+  BAZARR(40014),
+  BEETS(40015),
+  CLEANUPARR(40016),
+  DELUGE(40017),
+  JDOWNLOADER(40018),
+  LIDARR(40019),
+  PROWLARR(40020),
+  RADARR(40021),
+  SLSKD(40022),
+  SONARR(40023);
 
   val app = name.lowercase().replace('_', '-')
 

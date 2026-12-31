@@ -6,8 +6,9 @@ import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import platform.AppData
+import platform.AppUser
 import platform.Cluster
-import platform.MediaOwner
+import platform.MEDIA_GROUP
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -22,15 +23,22 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jdownloader = Deployment {
-      replicas = 0
       // Two instances would overwrite each other's config files.
       strategy = DeploymentStrategy.RECREATE
+      RunAsRoot(because = "its supervisor needs it; JDownloader itself runs as USER_ID")
       Container(Images.JDOWNLOADER) {
+        Unprivileged("CHOWN", "DAC_OVERRIDE", "KILL", "NET_BIND_SERVICE", "SETGID", "SETUID")
+        WritableRootFilesystem(because = "its init scripts write all over the image")
         Port(5800)
         Port("myjd", 3129)
         Env {
-          // The image already runs as uid 1000; only the group differs.
-          Variables("GROUP_ID" to MediaOwner.GID, "KEEP_APP_RUNNING" to 1)
+          Variables(
+              "USER_ID" to AppUser.JDOWNLOADER.uid,
+              "GROUP_ID" to AppUser.JDOWNLOADER.uid,
+              "SUP_GROUP_IDS" to MEDIA_GROUP,
+              "UMASK" to "0002",
+              "KEEP_APP_RUNNING" to 1,
+          )
           Timezone()
         }
         Mounts {
