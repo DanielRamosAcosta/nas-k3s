@@ -49,15 +49,33 @@ Antes de escribir `homeserver.yaml`, `config.yaml`, o cualquier archivo de confi
 
 Un archivo de configuración con 10 líneas donde cada línea importa es mejor que 40 líneas donde 30 son valores por defecto.
 
-### Usuario de ejecución del contenedor (`runAsUser`)
+## Permisos mínimos
 
-**Cuando la doc/imagen de un servicio indica el uid con el que está pensada para correr, fija `runAsUser` (y `runAsGroup`/`fsGroup`) a ese uid en el pod por defecto** — especialmente si montas un ConfigMap/Secret **read-only** dentro de un directorio propio de la imagen (config, etc.).
+### Principios
 
-Muchas imágenes arrancan su entrypoint **como root** y hacen un `chown -R` sobre sus directorios. Si ahí dentro hay un montaje read-only, el `chown` falla; con `set -e` el entrypoint **aborta antes de loguear nada** → el contenedor sale con código 1 y **cero logs** (síntoma engañoso, parece un fallo de arranque del propio servicio). Correr como el uid de la app salta ese bloque de `chown`.
+1. **Permisos mínimos en todos los contenedores:** sin root, `drop: ALL`, sin escalada, seccomp y raíz de solo lectura. También init containers, CronJobs, exporters y charts. Toda excepción se declara en el código con su motivo.
+2. **Un uid propio por app,** sin colisiones entre ellas ni con el host.
+3. **El usuario del NAS gestiona medios y descargas sin `sudo`,** con un grupo `media` solo para las apps que lo necesitan. Sin ACL.
+4. **Cada app ve solo sus datos,** en solo lectura si no escribe. Nada escribible por todos en el host.
+5. **Seguro por defecto:** lo pone el DSL; relajarlo es lo que hay que escribir.
+6. **Se verifica solo:** el CI falla si algo incumple.
+7. **Reproducible:** dueños y permisos del host declarados en NixOS.
+8. **Sin riesgo para los datos:** una app cada vez, con copia previa y vuelta atrás.
 
-Caso real: `apache/couchdb` (corre como uid 5984) — montar nuestro `local.ini` read-only provocaba CrashLoopBackOff sin logs hasta fijar `runAsUser: 5984`.
+### Al añadir una app
 
-Si además el hostPath de datos lo crea root y la app corre non-root, **fija el owner del directorio una vez a mano en el host** (`sudo chown <uid>:<uid> /data/<app>`) en lugar de un init container `runAsUser: 0` que lo chownee en cada arranque. `fsGroup` no aplica a hostPath (el kubelet no lo chownea), y `DirectoryOrCreate` no re-crea ni re-chownea un dir existente, así que la propiedad persiste. Evita un contenedor privilegiado por pod. Contrapartida: la propiedad vive fuera del git; si se borra el dir o se reinstala el NAS, hay que rehacer el `chown`.
+1. **Dale un uid en `AppUser`** (`platform/AppUser.kt`): el siguiente libre, sin reutilizar nunca el de una app retirada. Con esa entrada, el DSL aplica todas las restricciones. No uses el uid que trae la imagen: aunque su documentación indique uno, casi siempre funciona con otro.
+2. **Prueba la imagen en local con las mismas restricciones** (`docker run --user <uid>:<uid> --cap-drop ALL --security-opt no-new-privileges --read-only`). Si ya tiene datos, prueba con una copia de ellos: una carpeta vacía no enseña los mismos fallos.
+3. **Relaja solo lo que falle, y lo menos posible:** antes que nada, un `emptyDir` o `Tmp()` donde escriba; después `Unprivileged("CAP")`, `WritableRootFilesystem(because = "…")` y, como último recurso, `RunAsRoot(because = "…")`.
+4. **Declara el dueño de sus carpetas** de `/data` y `/cold-data` en el repo `system` (`hosts/nas/app-directories.nix`) y actívalo. Esas reglas no son recursivas: si la carpeta ya tiene datos, haz además un `chown -R` a mano, con la app parada y una copia previa. No uses un init container root para eso.
+5. **Si comparte medios o descargas,** añade `ShareMedia()` y haz que cree los ficheros con umask `002` (`GroupWritableCommand` si la imagen no lo permite de otra forma).
+6. **Tras desplegar, usa una función real de la app** y busca en Loki `permission denied`, `EACCES`, `EROFS` y `not permitted`, también unas horas después: hay apps que solo escriben al usarlas.
+
+### Fallos típicos
+
+- **El contenedor sale con código 1 y sin logs:** muchas imágenes hacen `chown -R` al arrancar como root y, si dentro hay un montaje de solo lectura, abortan antes de escribir nada. Le pasaba a `apache/couchdb` con su `local.ini`; al correr con un uid sin privilegios se salta ese paso.
+- **`fsGroup` no afecta a los `hostPath`:** el kubelet no les cambia el dueño.
+- **Un uid desconocido para la imagen recibe `HOME=/`:** si la app depende de su carpeta personal, fija `HOME`.
 
 ## Observabilidad: logs
 
