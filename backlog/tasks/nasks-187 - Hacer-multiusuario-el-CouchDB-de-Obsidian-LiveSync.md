@@ -4,14 +4,17 @@ title: Hacer multiusuario el CouchDB de Obsidian LiveSync
 status: In Progress
 assignee: []
 created_date: '2026-12-21T12:33:00Z'
-updated_date: '2026-12-29T23:28:49Z'
+updated_date: '2026-12-31T16:15:33Z'
 field_updated_at:
-  content: '2026-12-29T23:28:49.977Z'
+  content: '2026-12-31T16:15:33.433Z'
 labels:
   - couchdb
   - obsidian
 dependencies: []
 priority: medium
+workflow_history:
+  - at: '2026-12-31T16:10:27Z'
+    checked: {ac: [8]}
 ---
 
 ## Description
@@ -82,7 +85,7 @@ Pasos:
 - [ ] #5 El vault personal de Dani está migrado a `vault-dani` vía «Rebuild remote» y sincroniza en escritorio y móvil.
 - [ ] #6 Cris tiene configurados su vault personal y el compartido, y sincronizan.
 - [ ] #7 El vault compartido sincroniza entre ambos (con passphrase E2E común si se usa).
-- [ ] #8 Tras verificar, el usuario `obsidian` y la BBDD `obsidian-vault` están borrados de CouchDB y fuera del código.
+- [x] #8 Tras verificar, el usuario `obsidian` y la BBDD `obsidian-vault` están borrados de CouchDB y fuera del código.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -98,6 +101,14 @@ Pasos:
 6. **Limpieza** — 👤 confirmar que todo sincroniza → Claude borra `obsidian` y `obsidian-vault` con curl (pidiendo confirmación antes, es irreversible) y los ficheros de `~/.secrets/couchdb/` (tras confirmar que están en el gestor).
 7. **Cierre** — repasar los AC, Implementation Notes, 👤 OK → `status: Done` y commit.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Limpieza hecha el 31-12-2026, a petición de Dani: borrados de CouchDB la BBDD `obsidian-vault` (2,5 GB) y el usuario `obsidian`; ya no estaban en el código. Antes se compararon nombres, fechas y tamaños con los vaults nuevos, y se comprobó que los 17 adjuntos que solo estaban en la antigua se conservan fuera de CouchDB.
+
+Pendiente: `obsidian-vault` recibió su última escritura el 27-12, después de crear `vault-dani`, así que puede quedar un dispositivo por reconfigurar. `vault-cris` sigue sin documentos.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

@@ -10,6 +10,7 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
 import dsl.workloads.RestartPolicy
 import dsl.workloads.Schedule
+import platform.AppData
 import platform.ColdData
 import platform.RunScript
 import platform.Tmp
@@ -18,6 +19,8 @@ import versions.Images
 /** Where the containers of a job hand the dumps over to each other. */
 private const val DUMPS_DIR = "/dumps"
 private val dumps = emptyDir("dumps")
+
+private const val DATA_DIR = "/data"
 
 /**
  * Nightly backup and manual restore of every database of a server, one by one: its `dump.sh`,
@@ -44,6 +47,7 @@ internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
       RunScript(preRestore)
     }
     InitContainer("fetch-dump", Images.RESTIC) {
+      Dumps()
       ResticRepository()
       RunScript(fetch, shell = "/bin/sh")
     }
@@ -80,7 +84,31 @@ internal fun NightlyBackup(
       RunScript(dump, shell)
     }
     Container(Images.RESTIC) {
+      Dumps()
       ResticRepository()
+      RunScript(backup, shell = "/bin/sh")
+    }
+  }
+}
+
+/**
+ * CronJob `<app>-backup`: restic saves `/data/<app>` as it is in `/cold-data/<app>/restic`. Only
+ * for apps whose files can be copied while they run.
+ */
+context(_: AppScope)
+internal fun DirectoryBackup() {
+  val backup = ConfigMap("backup.sh")
+
+  CronJob("backup", Schedule.daily(hour = 1)) {
+    restartPolicy = RestartPolicy.NEVER
+    retries = 0
+    Container(Images.RESTIC) {
+      ResticRepository()
+      Env { Value("DATA_DIR", DATA_DIR) }
+      Mounts {
+        Mount(AppData(), at = DATA_DIR, readOnly = true)
+        Tmp()
+      }
       RunScript(backup, shell = "/bin/sh")
     }
   }
@@ -95,7 +123,6 @@ private fun ContainerScope.Dumps() {
 }
 
 private fun ContainerScope.ResticRepository() {
-  Dumps()
   Env {
     Value("RESTIC_REPOSITORY", "/restic")
     Value("RESTIC_HOST", app.name)
