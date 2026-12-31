@@ -25,14 +25,15 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
     NamedSealedSecret("argocd-secret", ArgoCdServerSecret.entries, partOfArgoCd)
     val redis = Valkey[ValkeyDatabase.ARGOCD]
     val username = ArgoCdValkeySecret.USERNAME
-    SealedSecret(
-        mapOf(
-            username.key to username.ciphertext,
-            "redis-password" to redis.password().ciphertext,
-        ),
-        purpose = "valkey",
-        clusterWide = true,
-    )
+    val redisLogin =
+        SealedSecret(
+            mapOf(
+                username.key to username.ciphertext,
+                "redis-password" to redis.password().ciphertext,
+            ),
+            purpose = "valkey",
+            clusterWide = true,
+        )
 
     val values =
         ArgoCdValues(
@@ -40,7 +41,7 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
             dex = Toggle(false),
             redis = Toggle(false),
             notifications = Toggle(false),
-            externalRedis = ExternalRedis(host = redis.host),
+            externalRedis = ExternalRedis(host = redis.host, existingSecret = redisLogin.name),
             configs =
                 Configs(
                     commandParameters = CommandParameters(redisDb = redis.index),

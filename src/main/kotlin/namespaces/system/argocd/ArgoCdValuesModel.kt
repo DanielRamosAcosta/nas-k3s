@@ -20,7 +20,11 @@ internal data class ArgoCdValues(
 
 internal data class Toggle(val enabled: Boolean)
 
-internal data class ExternalRedis(val host: String)
+internal data class ExternalRedis(
+    val host: String,
+    /** The Secret with its `redis-username` and `redis-password`. */
+    val existingSecret: String,
+)
 
 internal data class Configs(
     /** `argocd-cmd-params-cm`: the components' command-line parameters. */
