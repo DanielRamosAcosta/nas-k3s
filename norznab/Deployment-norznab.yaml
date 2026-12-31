@@ -21,10 +21,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - command:
-            - "node"
-            - "/app/src/index.ts"
-          env:
+        - env:
             - name: "TMDB_API_KEY"
               valueFrom:
                 secretKeyRef:
@@ -50,7 +47,7 @@ spec:
                 configMapKeyRef:
                   key: "ROUTE_ADVISOR_URL"
                   name: "norznab-config-env"
-          image: "ghcr.io/danielramosacosta/norznab:main-26acf44"
+          image: "ghcr.io/danielramosacosta/norznab:main-6508067"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15
@@ -75,10 +72,6 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
-          volumeMounts:
-            - mountPath: "/tmp"
-              name: "tmp"
-          workingDir: "/tmp"
       enableServiceLinks: false
       securityContext:
         runAsGroup: 40009
@@ -86,6 +79,3 @@ spec:
         runAsUser: 40009
         seccompProfile:
           type: "RuntimeDefault"
-      volumes:
-        - emptyDir: {}
-          name: "tmp"
