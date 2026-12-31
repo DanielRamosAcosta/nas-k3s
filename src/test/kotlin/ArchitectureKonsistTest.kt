@@ -1,6 +1,7 @@
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
 import com.lemonappdev.konsist.api.architecture.Layer
+import com.lemonappdev.konsist.api.declaration.KoObjectDeclaration
 import com.lemonappdev.konsist.api.ext.list.withParentNamed
 import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -56,16 +57,30 @@ class ArchitectureKonsistTest {
 
   @Test
   fun `every user belongs to one app, outside the ranges the NAS allocates`() {
-    val names =
-        production.objects().withParentNamed(appClasses).mapNotNull {
-          Regex("""(?:${appClasses.joinToString("|")})\(\s*"([a-z0-9-]+)"""")
-              .find(it.text)
-              ?.groupValues
-              ?.get(1)
-        }
+    val names = production.objects().withParentNamed(appClasses).mapNotNull { it.appName }
     val uids = AppUser.entries.map { it.uid }
     assertEquals(uids.distinct(), uids)
     assertEquals(emptyList<Int>(), uids.filter { it !in appUsers })
     assertEquals(emptyList<AppUser>(), AppUser.entries.filter { it.app !in names })
   }
+
+  @Test
+  fun `every app runs as its own user, unless a chart decides it`() {
+    val missing =
+        production
+            .objects()
+            .withParentNamed(appClasses)
+            .filterNot { "HelmChart(" in it.text }
+            .mapNotNull { it.appName }
+            .filter { AppUser.of(it) == null }
+    assertEquals(emptyList<String>(), missing)
+  }
+
+  /** The name the app gives to its superclass. */
+  private val KoObjectDeclaration.appName
+    get() =
+        Regex("""(?:${appClasses.joinToString("|")})\(\s*"([a-z0-9-]+)"""")
+            .find(text)
+            ?.groupValues
+            ?.get(1)
 }

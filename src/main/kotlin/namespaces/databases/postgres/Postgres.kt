@@ -3,6 +3,7 @@ package namespaces.databases.postgres
 import dsl.AppScope
 import dsl.config.get
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
@@ -16,6 +17,7 @@ import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.StatefulProbes
+import platform.Tmp
 import platform.Variables
 import versions.Images
 
@@ -32,7 +34,13 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
       Container(Images.POSTGRES) {
         Port("postgres", 5432)
         Env { Secret(admin) }
-        Mounts { AppData("data") at "/var/lib/postgresql/data" }
+        Mounts {
+          AppData("data") at "/var/lib/postgresql/data"
+          // The image writes its postgresql.conf when it starts.
+          emptyDir("config") at "/etc/postgresql"
+          emptyDir("run") at "/var/run/postgresql"
+          Tmp()
+        }
         StatefulProbes(tcp())
       }
     }

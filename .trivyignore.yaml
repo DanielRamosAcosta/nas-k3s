@@ -1,12 +1,18 @@
 # Trivy's misconfiguration checks on dist/ fail the CI on HIGH and CRITICAL findings. These are the
 # accepted ones, each with its reason; anything new must be fixed or added here on purpose.
 misconfigurations:
-  # Hardening still to do across almost every app: a restricted securityContext and a read-only
-  # root filesystem. Ignored as a whole so that the check stays useful for everything else.
-  - id: KSV-0118
-    statement: Default securityContext, pending hardening of every app.
   - id: KSV-0014
-    statement: Writable root filesystem, pending hardening of every app.
+    statement: Their images write to /etc and other directories of their own when they start.
+    paths:
+      - crowdsec/DaemonSet-crowdsec-agent.yaml
+      - crowdsec/Deployment-crowdsec-lapi.yaml
+      - gluetun/Deployment-gluetun.yaml
+      - jdownloader/Deployment-jdownloader.yaml
+      - smtp-relay/Deployment-smtp-relay.yaml
+  - id: KSV-0118
+    statement: The chart restricts its container but not the pod, and has no value for it.
+    paths:
+      - crowdsec/Job-crowdsec-console-enroll-*.yaml
 
   - id: KSV-0109
     statement: Not secrets but placeholders, filled from a SealedSecret (${VAR}, {{ env }}, $secret:key) or empty.

@@ -51,7 +51,9 @@ enum class AppUser(val uid: Int) {
   SMTP_RELAY(40041),
   VICTORIAMETRICS(40042),
   COUCHDB(40043),
-  SQLITE(40044);
+  SQLITE(40044),
+  MARIADB(40045),
+  POSTGRES(40046);
 
   val app = name.lowercase().replace('_', '-')
 
