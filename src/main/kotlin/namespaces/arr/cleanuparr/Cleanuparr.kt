@@ -32,6 +32,7 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
     val db = Postgres.login(PostgresUser.CLEANUPARR)
     val dbPassword = SealedSecret(db.password())
     val cleanuparr = Deployment {
+      replicas = 0
       Container(Images.CLEANUPARR) {
         Port(11011)
         Env {

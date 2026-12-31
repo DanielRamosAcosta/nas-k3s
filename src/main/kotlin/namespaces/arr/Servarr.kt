@@ -63,6 +63,7 @@ abstract class Servarr(
     val dbPassword = SealedSecret(db.password())
     val postgres = "${prefix}__POSTGRES"
     val servarr = Deployment {
+      replicas = 0
       extra()
       Container(image) {
         Port(port)

@@ -26,6 +26,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val deluge = Deployment {
+      replicas = 0
       // Two daemons sharing /config can overwrite each other's torrent list.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.DELUGE) {
