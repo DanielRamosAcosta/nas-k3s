@@ -21,7 +21,10 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - env:
+        - command:
+            - "node"
+            - "/app/src/index.ts"
+          env:
             - name: "TMDB_API_KEY"
               valueFrom:
                 secretKeyRef:
@@ -72,6 +75,10 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
+          workingDir: "/tmp"
       enableServiceLinks: false
       securityContext:
         runAsGroup: 40009
@@ -79,3 +86,6 @@ spec:
         runAsUser: 40009
         seccompProfile:
           type: "RuntimeDefault"
+      volumes:
+        - emptyDir: {}
+          name: "tmp"
