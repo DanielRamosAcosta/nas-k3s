@@ -26,6 +26,7 @@ object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
     DaemonSet {
       TolerateNoSchedule()
+      RunAsRoot(because = "the kubelet's plugin directory is only for root")
       Container(Images.GENERIC_DEVICE_PLUGIN) {
         val gpu =
             Device(
@@ -39,9 +40,12 @@ object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
         Mounts {
           HostPath("/var/lib/kubelet/device-plugins", type = HostPathType.DIRECTORY) at
               "/var/lib/kubelet/device-plugins"
-          HostPath("/dev", type = HostPathType.DIRECTORY) at "/dev"
+          Mount(
+              HostPath("/dev/dri", type = HostPathType.DIRECTORY),
+              at = "/dev/dri",
+              readOnly = true,
+          )
         }
-        Privileged()
       }
     }
   }

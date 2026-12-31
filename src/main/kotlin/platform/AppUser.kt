@@ -41,7 +41,15 @@ enum class AppUser(val uid: Int) {
   NAVIDROME(40031),
   SECURO(40032),
   SEERR(40033),
-  WGER(40034);
+  WGER(40034),
+  ALLOY(40035),
+  GENERIC_DEVICE_PLUGIN(40036),
+  GLUETUN(40037),
+  LOKI(40038),
+  SFTPGO(40039),
+  SMARTCTL_EXPORTER(40040),
+  SMTP_RELAY(40041),
+  VICTORIAMETRICS(40042);
 
   val app = name.lowercase().replace('_', '-')
 

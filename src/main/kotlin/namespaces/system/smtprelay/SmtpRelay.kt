@@ -23,6 +23,7 @@ object SmtpRelay : NasApp("smtp-relay", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
     val relay = Deployment {
       strategy = DeploymentStrategy.RECREATE
+      RunAsRoot(because = "Postfix drops from root to the user of each of its processes")
       Container(Images.SMTP_RELAY) {
         Port("smtp", 587)
         Env {
@@ -38,6 +39,8 @@ object SmtpRelay : NasApp("smtp-relay", Namespace.SYSTEM) {
           )
         }
         Mounts { AppData() at "/var/spool/postfix" }
+        Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID")
+        WritableRootFilesystem(because = "it writes its configuration to /etc when it starts")
         StandardProbes(exec("/scripts/healthcheck.sh"))
       }
     }

@@ -27,6 +27,7 @@ import platform.NasApp
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
+import platform.Tmp
 import versions.Images
 
 internal val usernameClaim = CustomClaim("username", UserAttribute("username"))
@@ -61,10 +62,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
     val config = ConfigMap("sftpgo.json", settings.toJson())
 
     val sftpgo = Deployment {
-      // Root so SFTPGo can chown uploads to each user's host uid (the Samba shares force those
-      // same users); the container keeps only the capabilities that needs.
-      RunAs(user = 0, group = 0)
-      FsGroup(0)
+      RunAsRoot(because = "it gives each upload to its host user, the ones the Samba shares force")
       Container(Images.SFTPGO) {
         Port(8080)
         MetricsPort(settings.telemetry.bindPort)
@@ -75,9 +73,9 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
         Mounts {
           ColdData("data") at "/srv/sftpgo"
           config at "/etc/sftpgo"
+          Tmp()
         }
         Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER")
-        RuntimeDefaultSeccomp()
         StandardProbes(http("/healthz"))
       }
     }

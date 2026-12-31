@@ -17,6 +17,7 @@ internal data class Lapi(
     val onlineAPI: OnlineApi,
     /** Merged over the `config.yaml.local` the chart generates. */
     val config: LapiConfig,
+    val securityContext: ContainerSecurity,
     /** Extra environment variables of the crowdsec container. */
     val env: List<ChartEnvVar>,
     val podAnnotations: Map<String, String>,
@@ -58,9 +59,15 @@ internal data class Agent(
     val acquisition: List<Acquisition>,
     /** Extra files, by their path under `/etc/crowdsec`. */
     val files: Map<String, String>,
+    val securityContext: ContainerSecurity,
     val podAnnotations: Map<String, String>,
     val resources: Resources,
 )
+
+/** Merged over the chart's, which already forbids escalating privileges. */
+internal data class ContainerSecurity(val capabilities: Capabilities)
+
+internal data class Capabilities(val drop: List<String>)
 
 /** What the agents install from https://app.crowdsec.net/hub when they start. */
 internal data class Hub(val collections: List<String>)
