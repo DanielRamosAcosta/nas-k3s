@@ -27,84 +27,55 @@ spec:
                 secretKeyRef:
                   key: "RELAYHOST_PASSWORD"
                   name: "smtp-relay-sealed-secret"
-            - name: "ALLOWED_SENDER_DOMAINS"
-              valueFrom:
-                configMapKeyRef:
-                  key: "ALLOWED_SENDER_DOMAINS"
-                  name: "smtp-relay-config-env"
-            - name: "LOG_FORMAT"
-              valueFrom:
-                configMapKeyRef:
-                  key: "LOG_FORMAT"
-                  name: "smtp-relay-config-env"
-            - name: "POSTFIX_message_size_limit"
-              valueFrom:
-                configMapKeyRef:
-                  key: "POSTFIX_message_size_limit"
-                  name: "smtp-relay-config-env"
-            - name: "POSTFIX_myhostname"
-              valueFrom:
-                configMapKeyRef:
-                  key: "POSTFIX_myhostname"
-                  name: "smtp-relay-config-env"
-            - name: "POSTFIX_smtp_tls_security_level"
-              valueFrom:
-                configMapKeyRef:
-                  key: "POSTFIX_smtp_tls_security_level"
-                  name: "smtp-relay-config-env"
-            - name: "RELAYHOST"
-              valueFrom:
-                configMapKeyRef:
-                  key: "RELAYHOST"
-                  name: "smtp-relay-config-env"
-            - name: "RELAYHOST_USERNAME"
-              valueFrom:
-                configMapKeyRef:
-                  key: "RELAYHOST_USERNAME"
-                  name: "smtp-relay-config-env"
-          image: "boky/postfix:v5.2.1"
+          image: "docker.io/foxcpp/maddy:0.9.8"
           livenessProbe:
-            exec:
-              command:
-                - "/scripts/healthcheck.sh"
             failureThreshold: 3
             initialDelaySeconds: 15
             periodSeconds: 30
+            tcpSocket:
+              port: 587
             timeoutSeconds: 5
           name: "smtp-relay"
           ports:
             - containerPort: 587
               name: "smtp"
+            - containerPort: 9749
+              name: "metrics"
           readinessProbe:
-            exec:
-              command:
-                - "/scripts/healthcheck.sh"
             failureThreshold: 3
             initialDelaySeconds: 5
             periodSeconds: 10
+            tcpSocket:
+              port: 587
             timeoutSeconds: 5
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
-              add:
-                - "CHOWN"
-                - "DAC_OVERRIDE"
-                - "FOWNER"
-                - "SETGID"
-                - "SETUID"
               drop:
                 - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
-            - mountPath: "/var/spool/postfix"
-              name: "postfix"
+            - mountPath: "/data/maddy.conf"
+              name: "smtp-relay-maddy-conf"
+              subPath: "maddy.conf"
+            - mountPath: "/var/lib/maddy"
+              name: "maddy"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       securityContext:
-        runAsGroup: 0
-        runAsUser: 0
+        runAsGroup: 40041
+        runAsNonRoot: true
+        runAsUser: 40041
         seccompProfile:
           type: "RuntimeDefault"
       volumes:
+        - configMap:
+            name: "smtp-relay-maddy-conf"
+          name: "smtp-relay-maddy-conf"
         - hostPath:
-            path: "/data/smtp-relay"
+            path: "/data/smtp-relay/maddy"
             type: "DirectoryOrCreate"
-          name: "postfix"
+          name: "maddy"
+        - emptyDir: {}
+          name: "tmp"
