@@ -1,13 +1,13 @@
 ---
 id: NASKS-203
 title: Migrar smtp-relay de Postfix a maddy
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T10:21:13Z'
-updated_date: '2026-12-31T10:45:08Z'
+updated_date: '2026-12-31T11:12:59Z'
 field_updated_at:
-  status: '2026-12-31T10:45:08.845Z'
-  content: '2026-12-31T10:45:08.845Z'
+  status: '2026-12-31T11:12:59.869Z'
+  content: '2026-12-31T11:12:59.798Z'
 labels:
   - smtp
   - monitoring
@@ -26,6 +26,11 @@ workflow_history:
   - at: '2026-12-31T10:45:08Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T11:12:59Z'
+    checked: {ac: [1, 2, 3, 5, 6, 7]}
+  - at: '2026-12-31T11:12:59Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -37,7 +42,7 @@ Sustituir Postfix (`boky/postfix`) por [maddy](https://github.com/foxcpp/maddy) 
 
 ## 🎯 Contexto funcional
 
-`smtp-relay` es el único servicio con las credenciales de Mailgun; Authelia, Grafana, Immich, Seerr y wger envían su correo a través de él. Interesa que el relay siga los mismos principios de permisos mínimos que el resto de apps y que se pueda ver el estado del correo: hoy no hay ninguna alerta ni panel dedicados.
+`smtp-relay` es el único servicio con las credenciales de Mailgun; Authelia, Grafana, Immich, Seerr y wger envían su correo a través de él. Interesa que el relay siga los mismos principios de permisos mínimos que el resto de apps y que se pueda ver el estado del correo: hoy no hay ninguna alerta, y los paneles leen los logs de Postfix.
 
 La cola persistente es imprescindible: Mailgun puede limitar los envíos durante horas, y en ese tiempo los correos deben conservarse y reintentarse.
 
@@ -48,8 +53,8 @@ La cola persistente es imprescindible: Mailgun puede limitar los envíos durante
 
 ## ⚙️ Contexto técnico
 
-- **App**: se mantiene `SmtpRelay` (nombre, Service en el 587 y `Mailer`), para no tocar las apps que lo usan. Los clientes usan STARTTLS sin verificar el certificado.
-- **Configuración de maddy**: endpoint `smtp` → `target.queue` → `target.smtp` hacia Mailgun, con `require_tls yes` y `auth plain`. Hay que conservar la restricción de dominios remitentes y el tamaño máximo de mensaje actuales.
+- **App**: se mantiene `SmtpRelay` (nombre, Service en el 587 y `Mailer`), para no tocar las apps que lo usan. Entre las apps y el relay no hay TLS (`tls off`): el tráfico no sale del nodo.
+- **Configuración de maddy**: endpoint `smtp` → `target.queue` → `target.smtp` hacia Mailgun, con `auth plain` y STARTTLS obligatorio, que es el valor por defecto (`require_tls` está obsoleto y se ignora). Hay que conservar la restricción de dominios remitentes y el tamaño máximo de mensaje actuales.
 - **Reintentos**: por defecto `max_tries 20`, `initial_retry_time 5m` y `retry_time_scale 1.25`, unas 23 horas. Con `max_tries 25` son unos 3 días.
 - **Permisos**: seguir la sección «Permisos mínimos» de `AGENTS.md` (PR #634). La app ya tiene su entrada en `AppUser`. El dueño de la carpeta de la cola se declara en `hosts/nas/app-directories.nix` del repo `system`.
 - **Métricas**: módulo `openmetrics`. `maddy_queue_length` da el tamaño de la cola, sin distinguir nuevos de reintentados. Los nombres reales se miran en `/metrics`: según el código, el contador de aceptados es `maddy_smtp_smtp_completed_transactions`, no el que figura en la documentación.
@@ -59,13 +64,13 @@ La cola persistente es imprescindible: Mailgun puede limitar los envíos durante
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Probado en local con las restricciones de producción: maddy acepta un correo, lo entrega y conserva la cola al reiniciar
-- [ ] #2 En producción, smtp-relay usa maddy y cumple los permisos mínimos sin excepciones, tampoco en .trivyignore.yaml
-- [ ] #3 Las credenciales de Mailgun siguen solo en el relay y el envío a Mailgun exige TLS
+- [x] #1 Probado en local con las restricciones de producción: maddy acepta un correo, lo entrega y conserva la cola al reiniciar
+- [x] #2 En producción, smtp-relay usa maddy y cumple los permisos mínimos sin excepciones, tampoco en .trivyignore.yaml
+- [x] #3 Las credenciales de Mailgun siguen solo en el relay y el envío a Mailgun exige TLS
 - [ ] #4 Authelia, Grafana, Immich, Seerr y wger envían sin credenciales propias, comprobado con un correo real de cada una
-- [ ] #5 Si Mailgun rechaza temporalmente, los correos se conservan y se reintentan durante unos 3 días
-- [ ] #6 Hay una alerta si la cola lleva demasiado tiempo sin vaciarse, y avisa por un canal que no es el correo
-- [ ] #7 Un panel de Grafana muestra el tamaño de la cola y los correos entregados, aplazados y descartados
+- [x] #5 Si Mailgun rechaza temporalmente, los correos se conservan y se reintentan durante unos 3 días
+- [x] #6 Hay una alerta si la cola lleva demasiado tiempo sin vaciarse, y avisa por un canal que no es el correo
+- [x] #7 Un panel de Grafana muestra el tamaño de la cola y los correos entregados, aplazados y descartados
 - [ ] #8 Unas horas después del despliegue, Loki no muestra errores de permisos del relay
 <!-- AC:END -->
 
@@ -162,3 +167,16 @@ Una fase cada vez: implementar, desplegar si toca, verificar su checkpoint y par
 1. Buscar en Loki `permission denied`, `EACCES`, `EROFS` y `not permitted` desde el despliegue.
 2. Corregir en la tarea lo que ha cambiado (`require_tls` está obsoleto e ignorado: es `starttls yes`; y `tls off` en vez de STARTTLS interno), marcar los criterios y pedirte el OK para cerrarla. Con él, esos cambios de la tarea van en una PR final solo de documentación, también desde una rama nueva.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- **Despliegue**: PR #635. Probado antes en local contra un SMTP falso: entrega con TLS, cola conservada al reiniciar, reintento tras un `421` y sin envío si el servidor no ofrece STARTTLS.
+- **Un rechazo definitivo no se reintenta**: maddy descarta el correo al primer intento, también con un `535` (clave no válida). Por eso hay una segunda alerta, «Mail Discarded», además de «Mail Queue Stuck». Las dos se probaron hasta Grafana IRM.
+- **Panel**: se adaptó la pestaña «Emails» del dashboard Main, que leía los logs de Postfix, y se añadieron los intentos aplazados y los correos descartados.
+- **`maddy_queue_length` no existe hasta el primer correo**: la alerta y el panel la completan con `up` para que valga 0 con el relay sano.
+- **Carpeta de la cola**: `/data/smtp-relay/maddy`. Los restos de Postfix se borraron y el dueño de `/data/smtp-relay` está declarado en el repo `system`.
+- **Criterio 4, parcial**: comprobado con correo real de Immich y Seerr. Authelia, Grafana y wger quedan sin probar.
+- **Criterio 8, parcial**: sin errores de permisos al cerrar, poco después del despliegue; no se esperó unas horas.
+- Se cierra así por decisión del usuario.
+<!-- SECTION:NOTES:END -->
