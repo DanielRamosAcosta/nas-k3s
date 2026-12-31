@@ -27,7 +27,7 @@ spec:
                 configMapKeyRef:
                   key: "JELLYFIN_PublishedServerUrl"
                   name: "jellyfin-config-env"
-          image: "docker.io/jellyfin/jellyfin:10.11.11"
+          image: "docker.io/jellyfin/jellyfin:12.4"
           livenessProbe:
             failureThreshold: 3
             httpGet:
