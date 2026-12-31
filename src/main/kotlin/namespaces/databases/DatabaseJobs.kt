@@ -6,6 +6,7 @@ import dsl.networking.ServiceRef
 import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
 import platform.ScriptJob
+import platform.Tmp
 
 /**
  * One Job per user running the database's `create-user.sh`: idempotently creates the role and its
@@ -36,6 +37,7 @@ internal fun CreateUserJobs(
         Secret(password)
         Secret(admin)
       }
+      Mounts { Tmp() }
     }
   }
 }
@@ -58,5 +60,6 @@ internal fun CreateMonitoringUserJob(
       Secret(monitoring)
       Secret(admin)
     }
+    Mounts { Tmp() }
   }
 }

@@ -3,6 +3,7 @@ package namespaces.databases.mariadb
 import dsl.AppScope
 import dsl.config.get
 import dsl.networking.Service
+import dsl.pod.emptyDir
 import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.StatefulSet
@@ -18,6 +19,7 @@ import platform.NasApp
 import platform.Port
 import platform.StatefulProbes
 import platform.Timezone
+import platform.Tmp
 import versions.Images
 
 object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
@@ -34,13 +36,20 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
     val mariadb = StatefulSet {
       Container(Images.MARIADB) {
         Port("mariadb", 3306)
-        Env {
-          Value("PUID", 1000)
-          Value("PGID", 1000)
-          Secret(admin)
-          Timezone()
+        // The server itself: the image's supervisor only starts as root. It also created the first
+        // databases, so an empty data directory needs that done by hand.
+        Command(
+            "mariadbd",
+            "--defaults-extra-file=/config/custom.cnf",
+            "--datadir=/config/databases",
+            "--skip-networking=OFF",
+        )
+        Env { Timezone() }
+        Mounts {
+          AppData("data") at "/config"
+          emptyDir("run") at "/run/mysqld"
+          Tmp()
         }
-        Mounts { AppData("data") at "/config" }
         // A TCP probe opens and drops 3306 without a handshake every 10s; MariaDB counts each one
         // as a connection error and ends up blocking the node's own IP (max_connect_errors).
         StatefulProbes(exec("mariadb-admin", "ping", "--silent"))
