@@ -10,6 +10,7 @@ metadata:
 spec:
   template:
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - "/bin/bash"
@@ -31,13 +32,29 @@ spec:
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
           name: "create-user-immich"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
             - mountPath: "/mnt/scripts/create-user.sh"
               name: "postgres-create-user-sh"
               subPath: "create-user.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
+      securityContext:
+        runAsGroup: 40046
+        runAsNonRoot: true
+        runAsUser: 40046
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "postgres-create-user-sh"
           name: "postgres-create-user-sh"

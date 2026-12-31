@@ -16,6 +16,7 @@ spec:
           labels:
             name: "postgres-backup"
         spec:
+          automountServiceAccountToken: false
           containers:
             - command:
                 - "/bin/sh"
@@ -34,6 +35,12 @@ spec:
                       name: "postgres-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "backup"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -61,6 +68,12 @@ spec:
                   value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
               name: "dump"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -70,6 +83,12 @@ spec:
                   name: "postgres-dump-sh"
                   subPath: "dump.sh"
           restartPolicy: "Never"
+          securityContext:
+            runAsGroup: 40046
+            runAsNonRoot: true
+            runAsUser: 40046
+            seccompProfile:
+              type: "RuntimeDefault"
           volumes:
             - emptyDir: {}
               name: "dumps"

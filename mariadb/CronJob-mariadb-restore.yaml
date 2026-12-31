@@ -16,6 +16,7 @@ spec:
           labels:
             name: "mariadb-restore"
         spec:
+          automountServiceAccountToken: false
           containers:
             - command:
                 - "/bin/bash"
@@ -32,6 +33,12 @@ spec:
                   value: "/dumps"
               image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
               name: "restore"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -61,6 +68,12 @@ spec:
                   value: "/dumps"
               image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
               name: "pre-restore"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -86,6 +99,12 @@ spec:
                       name: "mariadb-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "fetch-dump"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -97,6 +116,12 @@ spec:
                   name: "mariadb-fetch-dump-sh"
                   subPath: "fetch-dump.sh"
           restartPolicy: "Never"
+          securityContext:
+            runAsGroup: 40045
+            runAsNonRoot: true
+            runAsUser: 40045
+            seccompProfile:
+              type: "RuntimeDefault"
           volumes:
             - emptyDir: {}
               name: "dumps"

@@ -17,6 +17,7 @@ spec:
       labels:
         name: "mariadb-exporter"
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - "--config.my-cnf=/etc/mysqld-exporter/my.cnf"
@@ -43,11 +44,23 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: "/etc/mysqld-exporter/my.cnf"
               name: "mariadb-exporter-my-cnf-sealed-secret"
               subPath: "my.cnf"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40045
+        runAsNonRoot: true
+        runAsUser: 40045
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - name: "mariadb-exporter-my-cnf-sealed-secret"
           secret:

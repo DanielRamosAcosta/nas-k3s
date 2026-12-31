@@ -16,6 +16,7 @@ spec:
           labels:
             name: "postgres-restore"
         spec:
+          automountServiceAccountToken: false
           containers:
             - command:
                 - "/bin/bash"
@@ -32,6 +33,12 @@ spec:
                   value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
               name: "restore"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -61,6 +68,12 @@ spec:
                   value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord0.4.3-pgvector0.8.1-pgvectors0.3.0"
               name: "pre-restore"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -86,6 +99,12 @@ spec:
                       name: "postgres-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "fetch-dump"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+                readOnlyRootFilesystem: true
               volumeMounts:
                 - mountPath: "/dumps"
                   name: "dumps"
@@ -97,6 +116,12 @@ spec:
                   name: "postgres-fetch-dump-sh"
                   subPath: "fetch-dump.sh"
           restartPolicy: "Never"
+          securityContext:
+            runAsGroup: 40046
+            runAsNonRoot: true
+            runAsUser: 40046
+            seccompProfile:
+              type: "RuntimeDefault"
           volumes:
             - emptyDir: {}
               name: "dumps"

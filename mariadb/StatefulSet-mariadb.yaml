@@ -17,17 +17,14 @@ spec:
       labels:
         name: "mariadb"
     spec:
+      automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "PUID"
-              value: "1000"
-            - name: "PGID"
-              value: "1000"
-            - name: "MYSQL_ROOT_PASSWORD"
-              valueFrom:
-                secretKeyRef:
-                  key: "MYSQL_ROOT_PASSWORD"
-                  name: "mariadb-sealed-secret"
+        - command:
+            - "mariadbd"
+            - "--defaults-extra-file=/config/custom.cnf"
+            - "--datadir=/config/databases"
+            - "--skip-networking=OFF"
+          env:
             - name: "TZ"
               value: "Atlantic/Canary"
           image: "lscr.io/linuxserver/mariadb:11.4.12-r0-ls224"
@@ -45,6 +42,12 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
           startupProbe:
             exec:
               command:
@@ -57,9 +60,23 @@ spec:
           volumeMounts:
             - mountPath: "/config"
               name: "config"
+            - mountPath: "/run/mysqld"
+              name: "run"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
+      securityContext:
+        runAsGroup: 40045
+        runAsNonRoot: true
+        runAsUser: 40045
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
         - hostPath:
             path: "/data/mariadb/data"
             type: "DirectoryOrCreate"
           name: "config"
+        - emptyDir: {}
+          name: "run"
+        - emptyDir: {}
+          name: "tmp"
