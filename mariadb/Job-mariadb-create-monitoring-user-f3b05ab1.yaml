@@ -1,11 +1,9 @@
 apiVersion: "batch/v1"
 kind: "Job"
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "mariadb"
-  name: "mariadb-create-monitoring-user"
+  name: "mariadb-create-monitoring-user-f3b05ab1"
   namespace: "databases"
 spec:
   template:

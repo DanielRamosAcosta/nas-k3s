@@ -1,11 +1,9 @@
 apiVersion: "batch/v1"
 kind: "Job"
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-dani"
+  name: "couchdb-create-user-dani-250cafa3"
   namespace: "databases"
 spec:
   template:
@@ -28,12 +26,15 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
-            - name: "DB_NAME"
-              value: "vault-dani"
-            - name: "MEMBERS"
-              value: "[\"dani\"]"
+            - name: "USER_NAME"
+              value: "dani"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "couchdb-create-user-dani-sealed-secret"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-vault-dani"
+          name: "create-user-dani"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

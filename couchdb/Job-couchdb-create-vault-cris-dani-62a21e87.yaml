@@ -1,11 +1,9 @@
 apiVersion: "batch/v1"
 kind: "Job"
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-cris"
+  name: "couchdb-create-vault-cris-dani-62a21e87"
   namespace: "databases"
 spec:
   template:
@@ -28,15 +26,12 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
-            - name: "USER_NAME"
-              value: "cris"
-            - name: "USER_PASSWORD"
-              valueFrom:
-                secretKeyRef:
-                  key: "USER_PASSWORD"
-                  name: "couchdb-create-user-cris-sealed-secret"
+            - name: "DB_NAME"
+              value: "vault-cris-dani"
+            - name: "MEMBERS"
+              value: "[\"cris\",\"dani\"]"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-user-cris"
+          name: "create-vault-cris-dani"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

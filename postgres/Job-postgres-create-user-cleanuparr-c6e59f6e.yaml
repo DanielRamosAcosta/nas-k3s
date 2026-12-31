@@ -1,11 +1,9 @@
 apiVersion: "batch/v1"
 kind: "Job"
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "postgres"
-  name: "postgres-create-user-sonarr"
+  name: "postgres-create-user-cleanuparr-c6e59f6e"
   namespace: "databases"
 spec:
   template:
@@ -17,23 +15,21 @@ spec:
             - "/mnt/scripts/create-user.sh"
           env:
             - name: "USER_NAME"
-              value: "sonarr"
-            - name: "DATABASES"
-              value: "sonarr sonarr_log"
+              value: "cleanuparr"
             - name: "POSTGRES_HOST"
               value: "postgres"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "postgres-create-user-sonarr-sealed-secret"
+                  name: "postgres-create-user-cleanuparr-sealed-secret"
             - name: "POSTGRES_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "POSTGRES_PASSWORD"
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
-          name: "create-user-sonarr"
+          name: "create-user-cleanuparr"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

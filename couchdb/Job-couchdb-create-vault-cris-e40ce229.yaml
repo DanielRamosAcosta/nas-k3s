@@ -1,11 +1,9 @@
 apiVersion: "batch/v1"
 kind: "Job"
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: "Replace=true,Force=true"
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-cris-dani"
+  name: "couchdb-create-vault-cris-e40ce229"
   namespace: "databases"
 spec:
   template:
@@ -29,11 +27,11 @@ spec:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
             - name: "DB_NAME"
-              value: "vault-cris-dani"
+              value: "vault-cris"
             - name: "MEMBERS"
-              value: "[\"cris\",\"dani\"]"
+              value: "[\"cris\"]"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-vault-cris-dani"
+          name: "create-vault-cris"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
