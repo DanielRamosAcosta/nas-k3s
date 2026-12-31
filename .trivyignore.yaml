@@ -33,8 +33,8 @@ misconfigurations:
     paths:
       - navidrome/ConfigMap-navidrome-config-env.yaml
 
-  - id: KSV-0017
-    statement: Opens the host's disks, which a container cannot do otherwise.
+  - id: KSV-0005
+    statement: The kernel asks for SYS_ADMIN to query the health of an NVMe disk.
     paths:
       - smartctl-exporter/DaemonSet-smartctl-exporter.yaml
   - id: KSV-0121
@@ -42,7 +42,6 @@ misconfigurations:
     paths:
       - generic-device-plugin/DaemonSet-generic-device-plugin.yaml
       - node-exporter/DaemonSet-node-exporter.yaml
-      - smartctl-exporter/DaemonSet-smartctl-exporter.yaml
   - id: KSV-0009
     statement: Report the host's network, as their job is.
     paths:
