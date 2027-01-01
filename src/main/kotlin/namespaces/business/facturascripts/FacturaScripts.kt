@@ -61,13 +61,18 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
   override fun AppScope.declare(cluster: Cluster) {
     val db = Postgres.login(PostgresUser.FACTURASCRIPTS)
     val dbPassword = SealedSecret(db.password())
+    val secrets = SealedSecret(FacturaScriptsSecret.entries)
     val config = ConfigMap("config.php", facturaScriptsConfig(db, DB_PASSWORD_VARIABLE))
     val startScript = Resource("start.sh")
     val backupScript = Resource("myfiles-backup.sh")
 
     val facturascripts = Deployment {
       Reaches(db, Internet.https, Internet.tcp(SMTPS_PORT))
-      val rendered = RenderTemplates(config) { DB_PASSWORD_VARIABLE from dbPassword }
+      val rendered =
+          RenderTemplates(config) {
+            DB_PASSWORD_VARIABLE from dbPassword
+            Secret(secrets)
+          }
       Container(Images.FACTURASCRIPTS) {
         Port(80)
         Command("bash", "-c", startScript)

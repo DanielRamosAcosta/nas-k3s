@@ -12,6 +12,7 @@ internal fun facturaScriptsConfig(database: DatabaseLogin, passwordVariable: Str
         "FS_DB_NAME" to database.name,
         "FS_DB_USER" to database.username,
         "FS_DB_PASS" to templateVar(passwordVariable),
+        "FS_APP_KEY" to templateVar(FacturaScriptsSecret.FS_APP_KEY),
         "FS_LANG" to "es_ES",
         "FS_TIMEZONE" to TIMEZONE,
         "FS_DEBUG" to false,
