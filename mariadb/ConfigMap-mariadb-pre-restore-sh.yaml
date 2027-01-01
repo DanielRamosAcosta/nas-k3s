@@ -46,6 +46,12 @@ data:
     MARIADB=(mariadb -h "$MYSQL_HOST" -u root)
     DUMP=(mariadb-dump -h "$MYSQL_HOST" -u root --single-transaction --routines --triggers --events)
 
+    # Un pod recién creado tarda unos segundos en tener abierta la conexión con el servidor.
+    for _ in {1..30}; do
+      mariadb-admin ping --silent -h "$MYSQL_HOST" -u root && break
+      sleep 1
+    done
+
     # --- Guardrail: abortar si hay conexiones externas al TARGET_DB. No se cuenta a
     # sí mismo (id <> CONNECTION_ID()). FORCE=yes salta. ---
     CONNS=$("${MARIADB[@]}" -N -e \

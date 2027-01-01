@@ -44,3 +44,5 @@ data:
         loki_address: "localhost:3100"
     frontend:
       encoding: "protobuf"
+    analytics:
+      reporting_enabled: false

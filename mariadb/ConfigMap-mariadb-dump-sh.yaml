@@ -25,6 +25,12 @@ data:
     # USE), así que restore.sh puede cargarlo en cualquier otra.
     DUMP=(mariadb-dump -h "$MYSQL_HOST" -u root --single-transaction --routines --triggers --events)
 
+    # Un pod recién creado tarda unos segundos en tener abierta la conexión con el servidor.
+    for _ in {1..30}; do
+      mariadb-admin ping --silent -h "$MYSQL_HOST" -u root && break
+      sleep 1
+    done
+
     # Descubrimiento dinámico: cualquier BBDD nueva entra sola. Se excluyen las de sistema.
     DBS=$(mariadb -h "$MYSQL_HOST" -u root -N -e \
       "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN ('information_schema', 'performance_schema', 'mysql', 'sys')")

@@ -1,0 +1,487 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "postgres"
+  name: "postgres"
+  namespace: "databases"
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-immich"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-authelia"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-sftpgo"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-grafana"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-invidious"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-facturascripts"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-crowdsec"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-wger"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-synapse"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-mautrixwhatsapp"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-seerr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-sonarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-radarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-lidarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-prowlarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-bazarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-cleanuparr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-securo"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-user-mas"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-create-monitoring-user"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-backup"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-restore"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres-exporter"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "system"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: "lapi"
+              app.kubernetes.io/instance: "crowdsec"
+              app.kubernetes.io/name: "crowdsec"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "auth"
+          podSelector:
+            matchLabels:
+              name: "authelia"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "seerr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "sftpgo"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "immich"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "invidious"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "radarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "sonarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "lidarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "prowlarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "bazarr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "cleanuparr"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "facturascripts"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-celery-worker"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-celery-beat"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-provision-oidc"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-backend"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-celery-worker"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-celery-beat"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "communications"
+          podSelector:
+            matchLabels:
+              name: "matrix-synapse"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "communications"
+          podSelector:
+            matchLabels:
+              name: "matrix-mas"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "communications"
+          podSelector:
+            matchLabels:
+              name: "matrix-mautrix-whatsapp"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "monitoring"
+          podSelector:
+            matchLabels:
+              name: "grafana"
+      ports:
+        - port: 5432
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      name: "postgres"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

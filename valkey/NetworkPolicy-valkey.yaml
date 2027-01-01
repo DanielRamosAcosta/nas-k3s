@@ -1,0 +1,137 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "valkey"
+  name: "valkey"
+  namespace: "databases"
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "valkey-exporter"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "argocd"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "argocd-repo-server"
+              app.kubernetes.io/instance: "argocd"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "argocd"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "argocd-application-controller"
+              app.kubernetes.io/instance: "argocd"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "immich"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "arr"
+          podSelector:
+            matchLabels:
+              name: "norznab"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-celery-worker"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-celery-beat"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger-provision-oidc"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-backend"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-celery-worker"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo-celery-beat"
+      ports:
+        - port: 6379
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      name: "valkey"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

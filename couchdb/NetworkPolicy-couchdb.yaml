@@ -1,0 +1,85 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "couchdb"
+  name: "couchdb"
+  namespace: "databases"
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "system"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "traefik"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-create-user-dani"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-create-user-cris"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-create-vault-dani"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-create-vault-cris"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-create-vault-cris-dani"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb-exporter"
+      ports:
+        - port: 5984
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      name: "couchdb"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

@@ -21,6 +21,12 @@ data:
     # Los volcados llevan hashes de contraseñas y tokens de las apps.
     umask 077
 
+    # Un pod recién creado tarda unos segundos en tener abierta la conexión con el servidor.
+    for _ in {1..30}; do
+      pg_isready -q -h "$PGHOST" -p "$PGPORT" && break
+      sleep 1
+    done
+
     # Descubrimiento dinámico: cualquier BBDD nueva del clúster entra sola, sin editar
     # el script. Se excluyen templates y la BBDD administrativa 'postgres'.
     DBS=$(psql -h "$PGHOST" -p "$PGPORT" -U postgres -Atc \

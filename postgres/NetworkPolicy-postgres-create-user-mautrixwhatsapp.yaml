@@ -1,0 +1,37 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "postgres"
+  name: "postgres-create-user-mautrixwhatsapp"
+  namespace: "databases"
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: "UDP"
+        - port: 53
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              k8s-app: "kube-dns"
+    - ports:
+        - port: 5432
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres"
+  podSelector:
+    matchLabels:
+      name: "postgres-create-user-mautrixwhatsapp"
+  policyTypes:
+    - "Ingress"
+    - "Egress"
