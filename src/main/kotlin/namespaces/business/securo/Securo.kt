@@ -4,7 +4,6 @@ import dsl.AppScope
 import dsl.config.SecretRef
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
@@ -30,6 +29,7 @@ import platform.AppData
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -62,8 +62,9 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
           )
       )
 
+  private const val NGINX_CONFIG_DIR = "/etc/nginx/conf.d"
+
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.SECURO)
     val secret = SealedSecret(SecuroSecret.entries)
     val dbPassword = SealedSecret(db.password())
@@ -78,7 +79,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
 
     val backend =
         Deployment("backend") {
-          Reaches(db, valkey)
+          Reaches(db, valkey, Internet.https)
           InitContainer("migrate", Images.SECURO_BACKEND) {
             Command("alembic", "upgrade", "head")
             Env(backendEnv)
@@ -96,7 +97,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     IngressRoute(web, at = host)
 
     Deployment("celery-worker") {
-      Reaches(db, valkey)
+      Reaches(db, valkey, Internet.https)
       WaitForSchema(backendEnv)
       Container(Images.SECURO_BACKEND) {
         Command("celery", "-A", "app.worker", "worker", "--loglevel=info", "--concurrency=2")
@@ -124,12 +125,21 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
   }
 
   private fun AppScope.Frontend() = Deployment {
-    Container(Images.SECURO_FRONTEND) {
-      Port(8080)
+    val config = emptyDir("nginx-config")
+    Reaches(api)
+    InitContainer("render-config", Images.SECURO_FRONTEND) {
+      Command("/docker-entrypoint.sh", "nginx", "-t")
       Env { Variables("BACKEND_URL" to api.url) }
       Mounts {
-        // The image writes its config here on start, and serves nginx's default page if it cannot.
-        emptyDir("nginx-config") at "/etc/nginx/conf.d"
+        config at NGINX_CONFIG_DIR
+        Tmp()
+      }
+    }
+    Container(Images.SECURO_FRONTEND) {
+      Port(8080)
+      Command("nginx", "-g", "daemon off;")
+      Mounts {
+        Mount(config, at = NGINX_CONFIG_DIR, readOnly = true)
         Tmp()
       }
       StandardProbes(http("/"))

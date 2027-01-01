@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -23,6 +22,7 @@ import platform.AppData
 import platform.Cluster
 import platform.ColdData
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -55,8 +55,10 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
           )
       )
 
+  /** Of Gmail, set in its own settings: the invoices leave from there and not from the relay. */
+  private const val SMTPS_PORT = 465
+
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.FACTURASCRIPTS)
     val dbPassword = SealedSecret(db.password())
     val config = ConfigMap("config.php", facturaScriptsConfig(db, DB_PASSWORD_VARIABLE))
@@ -64,7 +66,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
     val backupScript = Resource("myfiles-backup.sh")
 
     val facturascripts = Deployment {
-      Reaches(db)
+      Reaches(db, Internet.https, Internet.tcp(SMTPS_PORT))
       val rendered = RenderTemplates(config) { DB_PASSWORD_VARIABLE from dbPassword }
       Container(Images.FACTURASCRIPTS) {
         Port(80)

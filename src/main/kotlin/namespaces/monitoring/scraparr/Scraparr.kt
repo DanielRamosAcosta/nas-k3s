@@ -2,7 +2,6 @@ package namespaces.monitoring.scraparr
 
 import dsl.AppScope
 import dsl.networking.Reaches
-import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.http
@@ -23,7 +22,6 @@ object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = htt
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {
-    Unrestricted()
     val apiKeys =
         listOf(Radarr, Sonarr, Lidarr).map {
           "${it.name.uppercase()}_API_KEY" to SealedSecret(it.apiKey)

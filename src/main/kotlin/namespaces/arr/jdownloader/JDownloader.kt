@@ -1,14 +1,15 @@
 package namespaces.arr.jdownloader
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.AppUser
 import platform.Cluster
+import platform.Internet
 import platform.MEDIA_GROUP
 import platform.Namespace
 import platform.NasApp
@@ -23,10 +24,10 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
   private val api = service(5800)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val jdownloader = Deployment {
       strategy = DeploymentStrategy.RECREATE
       RunAsRoot()
+      Reaches(Internet.anyTcpPort)
       Container(Images.JDOWNLOADER) {
         Unprivileged(
             "CHOWN",

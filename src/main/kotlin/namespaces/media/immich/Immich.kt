@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.Gi
 import dsl.pod.cores
 import dsl.pod.http
@@ -34,6 +33,7 @@ import platform.ColdData
 import platform.Exporter
 import platform.GeoBlock
 import platform.IngressRoute
+import platform.Internet
 import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
@@ -69,7 +69,6 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
   override val oidcClients = listOf(oidcClient)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.IMMICH)
     val dbPassword = SealedSecret(db.password())
     val valkey = Valkey[ValkeyDatabase.IMMICH]
@@ -84,6 +83,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     val ml =
         Deployment("machine-learning") {
           strategy = DeploymentStrategy.RECREATE
+          Reaches(Internet.https)
           Container(Images.IMMICH_MACHINE_LEARNING) {
             Port(3003)
             Mounts {
@@ -98,7 +98,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     Service(machineLearning, exposing = ml)
 
     val immich = Deployment {
-      Reaches(db, valkey, SmtpRelay.mailer)
+      Reaches(db, valkey, machineLearning, SmtpRelay.mailer, Internet.https)
       strategy = DeploymentStrategy.RECREATE
       val rendered = RenderTemplates(config) { Secret(secrets) }
       Container(Images.IMMICH_SERVER) {
@@ -140,7 +140,12 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
       PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
     }
 
-    Exporter(Images.IMMICH_EXPORTER, port = 3000, probe = http("/metrics")) {
+    Exporter(
+        Images.IMMICH_EXPORTER,
+        port = 3000,
+        probe = http("/metrics"),
+        pod = { Reaches(api) },
+    ) {
       Env {
         Variables("IMMICH_HOST" to api.url)
         SealedSecret(ImmichExporterSecret.entries)

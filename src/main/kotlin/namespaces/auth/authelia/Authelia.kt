@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -14,6 +13,7 @@ import namespaces.databases.postgres.PostgresUser
 import namespaces.system.smtprelay.SmtpRelay
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
@@ -34,8 +34,10 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
   val provider = OidcProvider(host)
   private val api = service(9091)
 
+  /** It checks its clock on start: the one-time codes and the tokens depend on it. */
+  private const val NTP_PORT = 123
+
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.AUTHELIA)
     val dbPassword = SealedSecret(db.password())
     val clients = cluster.all<UsesSso>().flatMap { it.oidcClients }.sortedBy { it.clientName }
@@ -58,7 +60,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
     val users = ConfigMap("users_database.yml", usersDatabase().toYaml())
 
     val authelia = Deployment {
-      Reaches(db, SmtpRelay.mailer)
+      Reaches(db, SmtpRelay.mailer, Internet.udp(NTP_PORT))
       val rendered = RenderTemplates(users) { Secret(userPasswords) }
       Container(Images.AUTHELIA) {
         Port(9091)

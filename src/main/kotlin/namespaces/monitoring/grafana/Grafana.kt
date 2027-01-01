@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -27,6 +26,7 @@ import namespaces.monitoring.victoriametrics.VictoriaMetrics
 import namespaces.system.smtprelay.SmtpRelay
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -62,7 +62,6 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
   override val oidcClients = listOf(oidcClient)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.GRAFANA)
     val dbPassword = SealedSecret(db.password())
     val sso = Authelia.provider
@@ -95,7 +94,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
                 .toYaml(),
         )
     val grafana = Deployment {
-      Reaches(db, Loki.api, VictoriaMetrics.api, mail)
+      Reaches(db, Loki.api, VictoriaMetrics.api, mail, Internet.https)
       Container(Images.GRAFANA) {
         Port(3000)
         Scrape(3000)

@@ -3,8 +3,8 @@ package namespaces.media.beets
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
@@ -13,6 +13,7 @@ import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
 import platform.GroupWritableCommand
+import platform.Internet
 import platform.MediaLibrary
 import platform.Namespace
 import platform.NasApp
@@ -32,11 +33,11 @@ object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
   override val sqliteDatabase = SqliteDatabase("data", "library.db")
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
     val beets = Deployment {
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()
+      Reaches(Internet.https)
       Container(Images.BEETS) {
         Port(8337)
         GroupWritableCommand("beet web")

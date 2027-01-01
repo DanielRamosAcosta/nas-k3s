@@ -4,7 +4,6 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -18,6 +17,7 @@ import namespaces.databases.mariadb.MariaDbUser
 import platform.Cluster
 import platform.ColdData
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -53,12 +53,11 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = MariaDb.login(MariaDbUser.GRIMMORY)
     val dbPassword = SealedSecret(db.password())
     val logback = ConfigMap("logback-spring.xml")
     val grimmory = Deployment {
-      Reaches(db)
+      Reaches(db, Internet.https)
       Container(Images.GRIMMORY) {
         Port(6060)
         Command(

@@ -2,7 +2,6 @@ package namespaces.system.genericdeviceplugin
 
 import dsl.AppScope
 import dsl.config.toCompactJson
-import dsl.networking.Unrestricted
 import dsl.pod.HostPathType
 import dsl.workloads.DaemonSet
 import platform.Cluster
@@ -41,7 +40,6 @@ private val devices =
 
 object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     DaemonSet {
       TolerateNoSchedule()
       RunAsRoot()
