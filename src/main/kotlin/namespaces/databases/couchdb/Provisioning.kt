@@ -8,7 +8,6 @@ import dsl.pod.EnvScope
 import platform.ScriptJob
 import versions.Images
 
-/** Job `<app>-<purpose>` running `provision.sh` against [server] as the [admin], plus its [env]. */
 context(_: AppScope)
 internal fun ProvisionJob(
     purpose: String,

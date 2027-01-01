@@ -31,7 +31,6 @@ internal constructor(
   internal val containers = mutableListOf<ContainerScope>()
   internal val initContainers = mutableListOf<ContainerScope>()
 
-  /** State that extensions keep per pod (e.g. a shared helper container). */
   internal val extensions = mutableMapOf<Any, Any>()
 
   var hostPID: Boolean? = null
@@ -46,19 +45,11 @@ internal constructor(
   private var fsGroup: Long? = null
   private var supplementalGroups: List<Long>? = null
 
-  /**
-   * Shares the node's network namespace. [clusterDns] keeps resolving cluster services, which host
-   * networking otherwise loses.
-   */
   fun HostNetwork(clusterDns: Boolean = false) {
     hostNetwork = true
     if (clusterDns) dnsPolicy = "ClusterFirstWithHostNet"
   }
 
-  /**
-   * Resolver options of the pod. Kubernetes defaults to `ndots:5`, so a pod whose resolver cannot
-   * answer the cluster search domains waits out their timeouts before every external lookup.
-   */
   fun DnsOptions(ndots: Int) {
     dnsConfig =
         PodDNSConfigBuilder()
@@ -69,7 +60,6 @@ internal constructor(
             .build()
   }
 
-  /** Also schedules on nodes tainted NoSchedule, e.g. the control plane. */
   fun TolerateNoSchedule() {
     tolerations =
         listOf(TolerationBuilder().withOperator("Exists").withEffect("NoSchedule").build())
@@ -80,12 +70,10 @@ internal constructor(
     runAsGroup = group.toLong()
   }
 
-  /** For images that only work as root, whatever the user of the app. */
   fun RunAsRoot() {
     RunAs(user = 0, group = 0)
   }
 
-  /** How long the pod's containers may take to stop before they are killed. */
   fun TerminationGracePeriod(period: Duration) {
     terminationGracePeriod = period
   }
@@ -98,7 +86,6 @@ internal constructor(
     supplementalGroups = groups.map { it.toLong() }
   }
 
-  /** Container named after its workload; enough for the usual single-container pod. */
   fun Container(image: String, content: ContainerScope.() -> Unit = {}) =
       Container(defaultContainerName, image, content)
 
@@ -168,7 +155,6 @@ internal constructor(
               )
               .build()
 
-  /** Volumes come from the mounts; unnamed ones take the last segment of their first mount path. */
   private fun resolveVolumeNames(): Map<Volume, String> {
     val names = linkedMapOf<Volume, String>()
     (containers + initContainers)

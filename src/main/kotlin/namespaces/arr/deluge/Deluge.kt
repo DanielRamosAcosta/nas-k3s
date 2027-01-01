@@ -32,7 +32,6 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val deluge = Deployment {
-      // Two daemons sharing /config can overwrite each other's torrent list.
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()
       Container(Images.DELUGE) {
@@ -54,8 +53,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
         Mounts {
           AppData() at CONFIG_DIR
           Tmp()
-          // Only the downloads, never the library. Each *arr mounts its whole part of the library
-          // at /data/<part>, so its torrents sit at the same path in both: hardlinked imports.
+          // The same path as in each *arr, so that imports are hardlinks.
           MediaLibrary("torrents") at "/data/torrents"
           for (part in listOf("movies", "tv")) {
             MediaLibrary("$part/torrents", name = "$part-torrents") at "/data/$part/torrents"

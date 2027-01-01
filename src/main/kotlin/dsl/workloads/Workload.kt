@@ -17,7 +17,6 @@ import io.fabric8.kubernetes.api.model.apps.DeploymentStrategyBuilder
 import io.fabric8.kubernetes.api.model.apps.StatefulSetBuilder
 import io.fabric8.kubernetes.api.model.apps.StatefulSetSpecBuilder
 
-/** A long-running workload: what a Service needs to select and expose it. */
 class Workload
 internal constructor(
     val name: String,
@@ -36,7 +35,6 @@ class DeploymentScope internal constructor(app: AppScope, defaults: WorkloadDefa
   var strategy: DeploymentStrategy? = null
 }
 
-/** Named after the app, or `<app>-<purpose>`. */
 context(scope: AppScope)
 fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Workload {
   val defaults = scope.defaultsFor(WorkloadKind.DEPLOYMENT, workloadName(purpose))
@@ -66,13 +64,10 @@ fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Wo
 @K8sDsl
 class StatefulSetScope internal constructor(app: AppScope, defaults: WorkloadDefaults) :
     PodScope(app, defaults, defaults.name) {
-  /** Null when something else scales it, so that the sync does not fight it. */
   var replicas: Int? = 1
-  /** The Service exposing the set gives its pods their network identity. */
   var governedByItsService = false
 }
 
-/** Named after the app, or `<app>-<purpose>`. */
 context(scope: AppScope)
 fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): Workload {
   val defaults = scope.defaultsFor(WorkloadKind.STATEFUL_SET, workloadName(purpose))
@@ -95,7 +90,6 @@ fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): 
   return workload
 }
 
-/** One pod per node. Named after the app, or `<app>-<purpose>`. */
 context(scope: AppScope)
 fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
   val defaults = scope.defaultsFor(WorkloadKind.DAEMON_SET, workloadName(purpose))

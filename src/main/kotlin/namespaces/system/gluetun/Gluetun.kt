@@ -14,7 +14,6 @@ import platform.StandardProbes
 import platform.Variables
 import versions.Images
 
-/** An HTTP proxy whose traffic leaves the NAS through a ProtonVPN tunnel. */
 object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
   val api = service(8888)
 

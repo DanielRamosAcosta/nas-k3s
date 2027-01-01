@@ -27,16 +27,11 @@ class ClusterAccessScope internal constructor() {
             .build()
   }
 
-  /** Access to URLs of the API server that are no resource, like `/metrics`. */
   fun AllowUrls(urls: List<String>, vararg verbs: String) {
     rules += PolicyRuleBuilder().withNonResourceURLs(urls).withVerbs(verbs.toList()).build()
   }
 }
 
-/**
- * The pod runs as its own ServiceAccount, bound to a ClusterRole with [rules]; all three are named
- * after the workload.
- */
 fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
   val access = ClusterAccessScope().apply(rules)
   val name = workloadName

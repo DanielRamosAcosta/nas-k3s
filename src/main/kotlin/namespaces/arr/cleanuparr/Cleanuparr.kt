@@ -18,13 +18,6 @@ import platform.Tmp
 import platform.Variables
 import versions.Images
 
-/**
- * Takes the downloads that never finish out of Deluge and the *arr queues: it strikes the stalled,
- * slow and failed ones and, past the limit, removes them, blocklists the release and searches for
- * another. Its connections to the *arr apps and Deluge, and its rules, live in its Postgres
- * database, set through its UI or API: none of it can be declared here. Reference:
- * https://cleanuparr.github.io/docs
- */
 object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
   private val api = service(11011)
 

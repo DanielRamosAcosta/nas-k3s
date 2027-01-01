@@ -4,7 +4,6 @@ import namespaces.databases.DatabaseLogin
 import platform.TIMEZONE
 import platform.templateVar
 
-/** `config.php`: FacturaScripts reads its settings as PHP constants. */
 internal fun facturaScriptsConfig(database: DatabaseLogin, passwordVariable: String) =
     phpDefines(
         "FS_DB_TYPE" to "postgresql",

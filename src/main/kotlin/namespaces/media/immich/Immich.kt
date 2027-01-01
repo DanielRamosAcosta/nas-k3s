@@ -94,9 +94,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     Service(machineLearning, exposing = ml)
 
     val immich = Deployment {
-      // An old server must not keep writing while the new one migrates the database.
       strategy = DeploymentStrategy.RECREATE
-      // Fills the secrets of immich.json in an init container, so they never land in the ConfigMap.
       val rendered = RenderTemplates(config) { Secret(secrets) }
       Container(Images.IMMICH_SERVER) {
         Port(2283)
@@ -120,7 +118,6 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
           Tmp()
           rendered[config] at CONFIG_FILE
         }
-        // A major version can rewrite and reindex every embedding before it starts to listen.
         ProbesWithStartup(http("/api/server/ping"), startupTimeout = 30.minutes)
       }
     }
@@ -129,7 +126,6 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     val geoBlock = Middleware(GeoBlock("ES", "CU"))
     val bouncer = Middleware(Crowdsec.lapi.bouncer)
     val baseline = listOf(geoBlock, bouncer)
-    // Exposed without Cloudflare's WAF in front, so /api/auth needs its own brute-force guard.
     val authRateLimit =
         Middleware(
             RateLimit(average = 2, burst = 5, period = 1.seconds),

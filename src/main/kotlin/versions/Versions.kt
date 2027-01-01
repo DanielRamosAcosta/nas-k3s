@@ -2,7 +2,6 @@ package versions
 
 import dsl.helm.Chart
 
-/** Every image the NAS runs, `<image>:<tag>`, one per line for Renovate. */
 object Images {
   const val ALLOY = "docker.io/grafana/alloy:v1.23.0"
   const val AUTHELIA = "ghcr.io/authelia/authelia:4.39.28"
@@ -73,7 +72,6 @@ object Images {
   const val WGER = "docker.io/wger/server:2.7"
 }
 
-/** Every Helm chart the NAS renders, one per line for Renovate. */
 object Charts {
   val ARGO_CD = Chart("https://argoproj.github.io/argo-helm", "argo-cd", "10.20.15")
   val CROWDSEC = Chart("https://crowdsecurity.github.io/helm-charts", "crowdsec", "2.0.0-rc.1")

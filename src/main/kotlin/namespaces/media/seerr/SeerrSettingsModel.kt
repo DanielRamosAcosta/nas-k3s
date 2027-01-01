@@ -1,10 +1,5 @@
 package namespaces.media.seerr
 
-/**
- * The subset of Seerr's `settings.json` we set: Seerr merges it with its defaults and generates its
- * own keys. Reference:
- * https://github.com/seerr-team/seerr/blob/develop/server/lib/settings/index.ts
- */
 internal data class SeerrSettings(
     val main: Main,
     val jellyfin: JellyfinServer,
@@ -22,12 +17,10 @@ internal data class Main(
     val oidcLogin: Boolean,
     val discoverRegion: String,
     val streamingRegion: String,
-    /** 2 is Jellyfin. */
     val mediaServerType: Int,
     val locale: String,
 )
 
-/** [serverId] and the ids of the [libraries] are the ones Jellyfin gave them. */
 internal data class JellyfinServer(
     val name: String,
     val ip: String,
@@ -38,7 +31,6 @@ internal data class JellyfinServer(
     val apiKey: String,
 )
 
-/** [type]: `movie` or `show`. */
 internal data class Library(
     val id: String,
     val name: String,
@@ -48,7 +40,6 @@ internal data class Library(
 
 internal data class Oidc(val providers: List<OidcLogin>)
 
-/** [newUserLogin]: creates the user the first time someone logs in. */
 internal data class OidcLogin(
     val slug: String,
     val name: String,
@@ -60,10 +51,6 @@ internal data class OidcLogin(
     val newUserLogin: Boolean,
 )
 
-/**
- * A Radarr or Sonarr that takes the requests. Seerr has no defaults for the items of a list, so
- * every field is here; the ones only one of the two has are null in the other.
- */
 internal data class ServarrServer(
     val id: Int,
     val name: String,
@@ -73,7 +60,6 @@ internal data class ServarrServer(
     val activeProfileId: Int,
     val activeProfileName: String,
     val activeDirectory: String,
-    /** Where the links to the app point: it is only reachable through a port-forward. */
     val externalUrl: String,
     val useSsl: Boolean = false,
     val baseUrl: String = "",
@@ -92,7 +78,6 @@ internal data class ServarrServer(
     val monitorNewItems: String? = null,
 )
 
-/** [initialized]: skips the setup wizard. */
 internal data class Public(val initialized: Boolean)
 
 internal data class Notifications(val agents: Agents)

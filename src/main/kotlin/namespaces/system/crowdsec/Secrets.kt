@@ -2,8 +2,6 @@ package namespaces.system.crowdsec
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class CrowdsecLapiSecret(override val key: String, override val ciphertext: String) :
     SealedKey {
   CS_LAPI_SECRET(

@@ -7,10 +7,7 @@ internal const val SMTP_PORT = 587
 internal const val METRICS_PORT = 9749
 internal const val QUEUE_DIR = "/var/lib/maddy"
 
-/**
- * Takes mail from the cluster without TLS nor credentials, queues it on disk and hands it to
- * Mailgun, always over TLS. 25 tries keep a message for about three days, to outlast its limits.
- */
+/** 25 tries keep a message for about three days, to outlast the limits of Mailgun. */
 internal fun maddyConfig(password: SealedKey) =
     """
     state_dir $QUEUE_DIR

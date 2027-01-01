@@ -33,7 +33,6 @@ import versions.Images
 
 private const val DATASOURCES_DIR = "/etc/grafana/provisioning/datasources"
 
-/** Dashboards and alerts over the metrics of VictoriaMetrics and the logs of Loki. */
 object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
   private val host = PublicHost("grafana")
   private val scopes = listOf("openid", "profile", "email", "groups")
@@ -129,7 +128,6 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
         Mounts {
           lokiDatasource at DATASOURCES_DIR
           metricsDatasource at DATASOURCES_DIR
-          // The plugins, reinstalled on every start.
           emptyDir() at "/var/lib/grafana"
           emptyDir() at "/tmp"
         }

@@ -1,8 +1,8 @@
 package namespaces.databases.couchdb
 
 /**
- * An Obsidian vault: its own database, which only its [members] may use. The database is named
- * after them, so changing the members means a new database and a rebuild of the vault.
+ * The database is named after its [members]: changing them means a new one and rebuilding the
+ * vault.
  */
 enum class CouchDbVault(vararg val members: CouchDbUser) {
   DANI(CouchDbUser.DANI),

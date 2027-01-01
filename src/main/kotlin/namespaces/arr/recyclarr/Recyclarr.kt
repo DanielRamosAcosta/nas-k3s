@@ -15,10 +15,8 @@ import platform.NasApp
 import versions.Images
 
 /**
- * Keeps two quality profiles in Radarr and Sonarr: 1080p by default and 4K for hand-picked titles,
- * in Spanish, else Latino, else English, whatever the quality: all qualities rank as one, so that
- * the custom format scores decide. TRaSH's own profiles are not used: in Radarr they force language
- * "Original", which rejects Spanish-only releases. Reference: https://recyclarr.dev
+ * TRaSH's own profiles are not used: in Radarr they force language "Original", which rejects
+ * Spanish-only releases.
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
@@ -35,7 +33,6 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
         Args("recyclarr", "sync")
         Env { apiKeys.forEach { (variable, key) -> variable from key } }
         Mounts {
-          // State and the cloned guides are rebuilt on every run.
           emptyDir() at CONFIG_DIR
           config at CONFIG_DIR
           settings at CONFIG_DIR

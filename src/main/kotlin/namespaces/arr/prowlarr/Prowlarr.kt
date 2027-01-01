@@ -19,7 +19,6 @@ object Prowlarr :
   override fun AppScope.extra(): PodScope.() -> Unit {
     val definitions = ConfigMap("torrentio.yml")
     return {
-      // Custom indexer definitions live inside Prowlarr's config directory.
       InitContainer("install-definitions", Images.BUSYBOX) {
         Command(
             "sh",

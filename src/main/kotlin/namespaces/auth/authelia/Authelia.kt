@@ -27,7 +27,6 @@ private const val CONFIG_DIR = "/config"
 private const val USERS_FILE = "$CONFIG_DIR/users_database.yml"
 private const val JWKS_DIR = "$CONFIG_DIR/secrets/oidc/jwks"
 
-/** The NAS login: single sign-on for the apps, as their OpenID Connect provider. */
 object Authelia : NasApp("authelia", Namespace.AUTH) {
   val host = PublicHost("auth")
   val provider = OidcProvider(host)

@@ -24,17 +24,11 @@ import platform.Tmp
 import platform.Variables
 import versions.Images
 
-/**
- * Downloads the subtitles missing in what Radarr and Sonarr manage. Its settings live in
- * `config.yaml`, which it rewrites itself; Dynaconf lays `DYNACONF_<SECTION>__<KEY>` variables over
- * it on every start, so these are declared here. Languages profiles live in its database and are
- * set through its API. Reference: https://wiki.bazarr.media
- */
 object Bazarr : NasApp("bazarr", Namespace.ARR) {
   private val api = service(6767)
   private val servarrs = listOf(Radarr, Sonarr)
 
-  /** «Español», Spanish and English, created through the API: it lives in Bazarr's database. */
+  /** Created through the API: it lives in Bazarr's database, not in git. */
   private const val LANGUAGES_PROFILE_ID = 1
 
   override fun AppScope.declare(cluster: Cluster) {
@@ -82,7 +76,6 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
   private fun list(vararg items: String) =
       items.joinToString(prefix = "[", postfix = "]") { "'$it'" }
 
-  /** The languages profile given to what Radarr or Sonarr adds later. */
   private fun defaultProfile(kind: String) =
       arrayOf(
           "DYNACONF_GENERAL__${kind}_DEFAULT_ENABLED" to true,

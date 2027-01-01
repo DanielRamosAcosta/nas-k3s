@@ -15,7 +15,6 @@ import platform.ProbesWithStartup
 import platform.Tmp
 import versions.Images
 
-/** Stores the logs of the cluster and the NAS, for Grafana and CrowdSec to query. */
 object Loki : NasApp("loki", Namespace.MONITORING) {
   private const val PORT = 3100
   private const val DATA_DIR = "/var/lib/loki"

@@ -36,7 +36,6 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
         Env { Secret(admin) }
         Mounts {
           AppData("data") at "/var/lib/postgresql/data"
-          // The image writes its postgresql.conf when it starts.
           emptyDir("config") at "/etc/postgresql"
           emptyDir("run") at "/var/run/postgresql"
           Tmp()
@@ -49,7 +48,6 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
     Users(Images.POSTGRES, admin, api)
     ServerBackups(Images.POSTGRES) {
       Value("PGHOST", api.name)
-      // libpq reads `PGPASSWORD`; the admin secret stores it as `POSTGRES_PASSWORD`.
       "PGPASSWORD" from admin[PostgresAdminSecret.POSTGRES_PASSWORD]
     }
 

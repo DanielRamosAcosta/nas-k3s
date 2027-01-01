@@ -2,8 +2,6 @@ package namespaces.monitoring.victoriametrics
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class VictoriaMetricsLicense(
     override val key: String,
     override val ciphertext: String,

@@ -36,10 +36,6 @@ import versions.Images
 private const val PORT = 25565
 private const val PAUSED_MARKER = "/data/.paused"
 
-/**
- * A Paper server that sleeps when nobody plays: mc-router wakes it up on the first connection and
- * scales it down after an idle hour. Nightly restic backups and a squaremap web map.
- */
 object Minecraft : NasApp("minecraft", Namespace.GAMES) {
   private val minecraft = service(PORT)
   private val router = service(PORT, purpose = "router")
@@ -93,7 +89,6 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
     Service(
         minecraft,
         exposing = server,
-        // mc-router routes to this Service by default.
         annotations = mapOf("mc-router.itzg.me/defaultServer" to "true"),
     )
 

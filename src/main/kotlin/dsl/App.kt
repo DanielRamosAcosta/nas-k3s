@@ -16,14 +16,12 @@ internal constructor(
     internal val namespace: String,
     internal val labels: Map<String, String>,
 ) {
-  /** Classpath directory with the app's files: `<namespace>/<app>`. */
   internal val resourceDir = "$namespace/$name"
 
   internal val objects = mutableListOf<HasMetadata>()
 
   private val declared = mutableMapOf<Any, Any>()
 
-  /** Objects declared once per app even when several pieces ask for them. */
   @Suppress("UNCHECKED_CAST")
   internal fun <T : Any> once(key: Any, declare: () -> T): T = declared.getOrPut(key, declare) as T
 
@@ -35,10 +33,6 @@ internal constructor(
   }
 }
 
-/**
- * Writes every [App] declared in [content] into `dist/<app>/`, one `<Kind>-<name>.yaml` per object,
- * applying [policies] to all their workloads.
- */
 fun render(policies: List<WorkloadPolicy> = emptyList(), content: RootScope.() -> Unit) {
   val root = RootScope(policies).apply(content)
   val dist = File("dist")
@@ -53,7 +47,6 @@ fun render(policies: List<WorkloadPolicy> = emptyList(), content: RootScope.() -
   }
 }
 
-/** An app: its own namespace, and [labels] on every object it contains. */
 context(root: RootScope)
 fun <T> App(
     name: String,
@@ -67,7 +60,6 @@ fun <T> App(
   return app.content()
 }
 
-/** Kinds that live outside any namespace, which the app's namespace must not reach. */
 private val clusterScopedKinds =
     setOf(
         "APIService",
@@ -83,10 +75,6 @@ private val clusterScopedKinds =
         "ValidatingWebhookConfiguration",
     )
 
-/**
- * The app's namespace, unless the object is cluster-wide or names its own; the app's labels, over
- * the object's own (a chart's `app` label included), so that every object belongs to the app.
- */
 private fun AppScope.place(obj: HasMetadata) {
   val metadata = obj.metadata
   metadata.namespace = if (obj.kind in clusterScopedKinds) null else metadata.namespace ?: namespace

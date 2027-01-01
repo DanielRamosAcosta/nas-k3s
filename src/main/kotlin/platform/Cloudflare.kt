@@ -1,9 +1,5 @@
 package platform
 
-/**
- * Cloudflare's edge ranges (https://www.cloudflare.com/ips), where the requests of the proxied
- * hosts come from: rarely change.
- */
 val CLOUDFLARE_EDGES =
     listOf(
         "173.245.48.0/20",

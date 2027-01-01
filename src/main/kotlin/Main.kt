@@ -53,19 +53,16 @@ import platform.Nas
 
 fun main() =
     Nas(
-        // Cluster plumbing.
         SealedSecrets,
         Reloader,
         Cloudflare,
         ExternalDns,
         GenericDevicePlugin,
-        // Databases.
         Postgres,
         MariaDb,
         Valkey,
         CouchDb,
         Sqlite,
-        // Shared services: mail, logs, the edge, the VPN, the login and the deployments.
         SmtpRelay,
         Loki,
         Alloy,
@@ -74,7 +71,6 @@ fun main() =
         Gluetun,
         Authelia,
         ArgoCd,
-        // Media.
         Seerr,
         Sftpgo,
         Jellyfin,
@@ -83,7 +79,6 @@ fun main() =
         Invidious,
         Navidrome,
         Beets,
-        // The *arr apps.
         Radarr,
         Recyclarr,
         Sonarr,
@@ -96,13 +91,11 @@ fun main() =
         Slskd,
         LaligaProxy,
         Norznab,
-        // Business, communications and games.
         FacturaScripts,
         Wger,
         Securo,
         Matrix,
         Minecraft,
-        // Monitoring.
         NodeExporter,
         SmartctlExporter,
         NutExporter,

@@ -2,8 +2,6 @@ package namespaces.databases.couchdb
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class CouchDbAdminSecret(override val ciphertext: String) : SealedKey {
   COUCHDB_USER(
       "AgBeRrmtTSRKF8J/xgZlL8V69U/1anvfAD39bAe7H+cKgHUZMrw7GWLInzlhlwKk93eawVVsOde2tX803lRwSC2bOfUISK1E+g94Sm/BKajAP/kORo3MQ3UCfOdWARlnOZP8JovI5PAUPUgqHbAKH1HwO5vtCCbIhmNpK9UN6EQUZRr1tRx4d/+/sun9F6ILE4K8bOR6YJjFHcg3kvUKA6kyXr/ooisxBgEPrgNuYa5+w0LbWjrRdJCT9o3L822QWnAmCPuiZMhO3NhghM2wLHF9CwMfaA/csf3SWtRJqGY/c9qWndyzmK7w6+0dVPxz4cewvlsgUAfoaUFENR2U7H1eQpfSM8ue/P5MErdtn1reMKqSLiPrhVq0tB6s0Zo/DyLKkR0twZtUHLaoEF9UhEb2REeEQkPvBmeH3ysdJbY2NdVvHhp2BuldW2jvdmcCk45fdOHvF0Sj1JRPCb8/oh9wsHxwaP5f/T7yT96tIMTZicgmM9k6eVKt0alk7O3AJUTqHEpy0TOg1fKChWmDRgQVS9gDfclk+c+SvRDM9mjUCFvDwMPU6nZGR5gIcKNWfajsfd+IpMAhbhmi5kcuHItoMcIWFEjr9STXww+E7bcMQI6K44YaC5yHRP4hJnaV9ug6k60dobRj30c9Ubo+5uJLwfK9Cp/GQtWNoxruxXnlvV4JM1/y8JfZr5dnhH7rFj9wERcZWQ=="

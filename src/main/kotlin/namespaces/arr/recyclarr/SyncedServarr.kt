@@ -3,15 +3,10 @@ package namespaces.arr.recyclarr
 import dsl.config.Verbatim
 import namespaces.arr.MediaServarr
 
-/**
- * A Servarr app as Recyclarr keeps it: a 1080p and a 4K profile, reachable only by releases in a
- * [ReleaseLanguage] and upgrading first to a better language and then to a better resolution.
- */
 internal class SyncedServarr(
     val app: MediaServarr,
     languageId: (ReleaseLanguage) -> Int,
     junkId: (JunkFormat) -> String?,
-    /** The qualities a resolution comes in, besides HDTV. */
     sources: (String) -> List<String>,
     standardDefinition: List<String>,
 ) {

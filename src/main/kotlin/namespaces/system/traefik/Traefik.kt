@@ -19,7 +19,6 @@ import versions.Charts
 private const val ACME_RESOLVER = "letsencrypt"
 private const val ACME_DIR = "/acme"
 
-/** The NAS's entry point: terminates TLS and routes every public host to its Service. */
 object Traefik : NasApp("traefik", Namespace.SYSTEM) {
   private const val ACME_EMAIL = "danielramosacosta1@gmail.com"
 
@@ -42,7 +41,6 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
                         effect = "NoSchedule",
                     ),
                 ),
-            // Issues the wildcard of the default TLSStore through a DNS-01 challenge.
             certificatesResolvers =
                 mapOf(
                     ACME_RESOLVER to
@@ -83,10 +81,7 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
                 ),
             // The new pod cannot start until the old one frees the host ports.
             updateStrategy = UpdateStrategy(RollingUpdate(maxUnavailable = 1, maxSurge = 0)),
-            // The host ports are the only way in, and they keep the client IP. A LoadBalancer adds
-            // k3s's svclb, which replaces it with its own and hides it from GeoBlock and CrowdSec.
-            // Trusting Cloudflare's edges as proxies gives X-Forwarded-For the real client IP of
-            // the proxied hosts (logs, rate limits, CrowdSec).
+            // Not a LoadBalancer: its k3s svclb hides the client IP from GeoBlock and CrowdSec.
             ports =
                 Ports(
                     web =
@@ -104,7 +99,6 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
                             transport = Transport(RespondingTimeouts(readTimeout = "3600s")),
                         ),
                 ),
-            // In JSON, so the per-request fields stay parseable in Loki.
             accessLog = AccessLogs(enabled = true, format = "json"),
             service =
                 ChartService(ServiceSpec(type = "ClusterIP", ipFamilyPolicy = "PreferDualStack")),
@@ -112,13 +106,10 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM) {
 
     HelmChart(Charts.TRAEFIK, values = values.toValues()) {}
 
-    // The default store serves a Let's Encrypt wildcard, which both the Cloudflare-proxied hosts
-    // and the ones exposed directly accept.
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
 
-    // Cloudflare's Authenticated Origin Pulls: it presents a certificate only our zone has, which
-    // tells it from the rest of Cloudflare's network. It expires on 2031-12-29, and without a valid
-    // one no proxied host answers.
+    // Cloudflare's Authenticated Origin Pulls. The certificate expires on 2031-12-29: without a
+    // valid one, no proxied host answers.
     DefaultTlsOption(
         ClientAuth.REQUIRE,
         ca = SealedSecret(TraefikOriginPullCa.entries, purpose = "origin-pull-ca"),

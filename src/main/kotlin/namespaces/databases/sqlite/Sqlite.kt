@@ -8,7 +8,6 @@ import platform.Namespace
 import platform.NasApp
 import versions.Images
 
-/** Nightly backup of the SQLite database of every [UsesSqlite] app. */
 object Sqlite : NasApp("sqlite", Namespace.DATABASES) {
   private const val DATABASES_DIR = "/databases"
 

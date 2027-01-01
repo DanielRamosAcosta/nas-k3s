@@ -44,11 +44,9 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
         Deployment("companion") {
           Container(Images.INVIDIOUS_COMPANION) {
             Port(8282)
-            // Shared with Invidious, which owns it: both sides must hold the same key.
             Env { "SERVER_SECRET_KEY" from secret[InvidiousSecret.INVIDIOUS_COMPANION_KEY] }
             Mounts {
               AppData("companion-cache") at "/var/tmp/youtubei.js"
-              // Where it unpacks its workers.
               Tmp()
             }
             StandardProbes(tcp())

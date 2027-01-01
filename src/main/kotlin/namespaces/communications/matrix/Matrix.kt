@@ -37,9 +37,7 @@ private val host = PublicHost("matrix")
 private val scopes = listOf("openid", "profile", "email")
 private const val BRIDGE_PORT = 29318
 
-/** The Matrix homeserver, with a bridge to WhatsApp. */
 object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
-  // Synapse loads the bridge's registration and the bridge talks back to Synapse.
   private val synapse = service(8008, purpose = "synapse")
   private val mas = service(MAS_PORT, purpose = "mas")
   private val bridge = service(BRIDGE_PORT, purpose = "mautrix-whatsapp")
@@ -61,7 +59,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   override fun AppScope.declare(cluster: Cluster) {
     val synapseDb = Postgres.login(PostgresUser.SYNAPSE)
     val bridgeDb = Postgres.login(PostgresUser.MAUTRIXWHATSAPP)
-    // Owned by Synapse's side, but both sides must present the very same tokens.
     val tokens = SealedSecret(WhatsappAppserviceToken.entries, purpose = "whatsapp-appservice")
 
     val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
@@ -76,7 +73,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
     val synapseDeployment =
         Deployment("synapse") {
-          // Two main processes must not share a database.
           strategy = DeploymentStrategy.RECREATE
           val rendered = RenderTemplates(registration) { Secret(tokens) }
           Container(Images.SYNAPSE) {
@@ -99,7 +95,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
           }
         }
     Service(synapse, exposing = synapseDeployment)
-    // Clients without OAuth support log in through the endpoints Synapse no longer serves.
     IngressRoute(synapse, at = host) {
       PathRegexp("^/_matrix/client/[^/]+/(login|logout|refresh)", to = mas)
     }
@@ -150,7 +145,6 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
     val bridgeDeployment =
         Deployment("mautrix-whatsapp") {
-          // Two bridges would share the same WhatsApp session.
           strategy = DeploymentStrategy.RECREATE
           val rendered =
               RenderTemplates(bridgeConfigTemplate) {
@@ -159,9 +153,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
                 Secret(tokens)
               }
           Container(Images.MAUTRIX_WHATSAPP) {
-            // The image's entrypoint needs a writable /data/config.yaml and its own registration;
-            // Synapse renders the registration instead. -n keeps the config (and pickle_key) as
-            // is.
+            // Not the image's entrypoint, which needs a writable config. -n keeps the config as is.
             Command("/usr/bin/mautrix-whatsapp", "-n")
             Port("appservice", BRIDGE_PORT)
             Mounts { rendered[bridgeConfigTemplate] at "/data/config.yaml" }
@@ -212,8 +204,6 @@ private fun homeserverConfig(
         suppressKeyServerWarning = true,
         enableMetrics = true,
         appServiceConfigFiles = listOf(REGISTRATION_FILE),
-        // For mautrix's end-to-bridge encryption: to-device messages and device-list and OTK
-        // updates reach the appservices through transactions, since they can no longer /sync.
         experimentalFeatures =
             ExperimentalFeatures(
                 msc3202TransactionExtensions = true,

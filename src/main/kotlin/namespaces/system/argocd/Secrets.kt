@@ -2,8 +2,6 @@ package namespaces.system.argocd
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class ArgoCdServerSecret(override val key: String, override val ciphertext: String) :
     SealedKey {
   SERVER_SECRETKEY(
@@ -12,7 +10,6 @@ internal enum class ArgoCdServerSecret(override val key: String, override val ci
   ),
 }
 
-/** Argo CD reads its Valkey user from a Secret too, though it is no secret. */
 internal enum class ArgoCdValkeySecret(override val key: String, override val ciphertext: String) :
     SealedKey {
   USERNAME(

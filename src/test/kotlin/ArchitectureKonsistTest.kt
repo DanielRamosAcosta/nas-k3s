@@ -76,7 +76,6 @@ class ArchitectureKonsistTest {
     assertEquals(emptyList<String>(), missing)
   }
 
-  /** The name the app gives to its superclass. */
   private val KoObjectDeclaration.appName
     get() =
         Regex("""(?:${appClasses.joinToString("|")})\(\s*"([a-z0-9-]+)"""")

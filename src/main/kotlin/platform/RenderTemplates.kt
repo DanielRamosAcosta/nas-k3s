@@ -10,11 +10,6 @@ import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedKey
 import versions.Images
 
-/**
- * Renders [templates], ConfigMaps with `${VAR}` placeholders, filling them from [env] in the pod's
- * `render-config` init container, so the secrets never land in a ConfigMap. Mount each rendered
- * file through the result.
- */
 fun PodScope.RenderTemplates(
     vararg templates: ConfigMapRef,
     env: EnvScope.() -> Unit = {},
@@ -39,18 +34,14 @@ internal constructor(
 class RenderedFile
 internal constructor(internal val volume: EmptyDirVolume, internal val fileName: String)
 
-/** The rendered file, read-only, as the file [path]. */
 context(mounts: MountsScope)
 infix fun RenderedFile.at(path: String) =
     mounts.Mount(volume, at = path, readOnly = true, subPath = fileName)
 
-/** A placeholder the `render-config` init container fills from the template's env [variable]. */
 fun templateVar(variable: String) = "\${$variable}"
 
-/** The placeholder of a sealed [key], which the template's env gets from its SealedSecret. */
 fun templateVar(key: SealedKey) = templateVar(key.key)
 
-/** The pod's single `render-config` init container, rendering every template of the pod. */
 private class Renderer(val container: ContainerScope) {
   val output: EmptyDirVolume = emptyDir("rendered")
   private val templates = mutableListOf<String>()

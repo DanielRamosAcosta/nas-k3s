@@ -17,10 +17,6 @@ import platform.Namespace
 import platform.NasApp
 import versions.Charts
 
-/**
- * Detects attacks in Traefik's logs and bans their IPs: the agents read the logs, the LAPI keeps
- * the decisions and serves them to the bouncers.
- */
 object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private const val METRICS_PORT = 6060
 
@@ -69,8 +65,6 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                             passwordKey = dbPassword.key,
                         ),
                     onlineAPI = OnlineApi(existingSecret = CENTRAL_API_CREDENTIALS),
-                    // Every new Traefik pod IP registers a new bouncer; without this the old ones
-                    // pile up forever.
                     config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
                     env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
                     securityContext = withoutCapabilities,
@@ -107,18 +101,15 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
         )
 
     HelmChart(Charts.CROWDSEC, values = values.toValues()) {
-      // Only the chart's test pods talk to it; the agents' metrics are scraped from their pods.
       Without("Service", "crowdsec-agent")
       Renders(lapiService)
     }
   }
 }
 
-/** The Secret [key] as the variable [name]. */
 private fun secretEnv(name: String, key: SecretKey) =
     ChartEnvVar(name, valueFrom = ValueFrom(SecretKeyRef(key.secret.name, key.key)))
 
-/** Each definition as its own YAML file in [directory], as CrowdSec loads them. */
 private fun <T : Any> List<T>.filesIn(directory: String, fileName: (T) -> String) = associate {
   "$directory/${fileName(it)}" to it.toYaml()
 }

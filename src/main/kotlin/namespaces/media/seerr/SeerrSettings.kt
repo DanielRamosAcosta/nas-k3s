@@ -99,7 +99,6 @@ private fun email(mail: Mailer) =
             ),
     )
 
-/** [activeProfileId] is the id the app gave to the 1080p profile Recyclarr keeps. */
 private fun server(app: MediaServarr, name: String, activeProfileId: Int) =
     ServarrServer(
         id = 0,

@@ -2,8 +2,6 @@ package namespaces.media.navidrome
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class NavidromeSecret(override val ciphertext: String) : SealedKey {
   ND_LASTFM_APIKEY(
       "AgA98g35s9Kg07CJ0ODPNiVZir/uy/rRIJkXJSpDczsFCbe3+v4vPvT9K/KtjBVaU3PJxcPXviBNN0r6oDFKoV2eJPDI0FZ8NxNwzJl2gzhCO5bFFIaJ8Iv7MVkowQLS8mxT2MigVnNx/x+o4JzD9QF1wuKC0qIxTBF7i1yFyUIPy1K//GyajaIk0c7O5X7Lnn6N4hk3/tZlikrwtaBNCxfrE8urDgN8kY1phcaDMrRMlROGhXyLksy9+gyk3bLkQMO4+pwLWL1gOqjrve8KlPJZE/gKUuOTuAvH3oK61WVHgsGmJbQo1x1vzhiS+OFXYDPc9+BC+7KlVXGXgwqjAXw68uT/1ziu0qiJG1Z6B1m8jSA7g1T96AyU4wIKU1eoIIDRm8NOkJ4NLPIrk2p/i8gNKwPjY0MseHLniaGVU6quixohqxnymT4QvM4aYrZfs6dsRXqXr8oXyDT8PSENaGmW3DpOR9hueWGNNHmK7y7G92ywx+dAqc0nf+eDXo3PPuu9eQPcgeRw/jkh57mMktDIzcNybHoqireq4OMwMUu2tOkQCloR+oeRUAKyWcFRurDFXVQuQLOaVSCx1hKy7ngl1Ik+oKS/4jOnFPlY46CUp650/7BRLr3DZBfP/TDHUDS/VO563cgRwaQvoVuvqW0ptp5bI6rEYzkPXdeqV+JWIPpCDAH7B91kZndIH9wBey98sBGxbJrXvOOOgg+UEmoJeKlE1ox4Q0dbHXmhcLpokg=="

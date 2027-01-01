@@ -13,14 +13,8 @@ import platform.Namespace
 import platform.NasApp
 import versions.Charts
 
-/**
- * Syncs every app of the NAS from the `manifests` branch. Its API server, which could change
- * anything in the cluster, is not deployed: `scripts/argocd-ui.sh` runs the UI on demand, with the
- * access of whoever starts it.
- */
 object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
   override fun AppScope.declare(cluster: Cluster) {
-    // Argo CD only reads Secrets labelled part of it.
     val partOfArgoCd = mapOf("app.kubernetes.io/part-of" to "argocd")
     NamedSealedSecret("argocd-secret", ArgoCdServerSecret.entries, partOfArgoCd)
     val redis = Valkey[ValkeyDatabase.ARGOCD]

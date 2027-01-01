@@ -2,8 +2,6 @@ package namespaces.auth.authelia
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class AutheliaSecret(override val ciphertext: String) : SealedKey {
   AUTHELIA_STORAGE_ENCRYPTION_KEY(
       "AgCsXJcwIywRIKgW6Hq4/6FNS/yis4H5msIHf3nmNQnJRtGwH3nUyhw/vNEWeK44mJy2Qgn+hZhwhA6blZTmFQimnz5z8x0D3IEOW4OxWaV65ujyA/J8yU5sT9A6dvA2iKtXhooo+JqikFEznF7+Kpg2w8MvJvLtlk0iQgHfM1RcWSlWKpjlGKC0BRE92gupoICm+aSmAUHPeqThw1G3koW/y8EklYOArgZXnqiodCuYZAVB8gZSlO89Bwfe2z6xFRcKBpdxrMFiLAqoeypbg1tNR0Su5cuPz/CTZCiqoTgrSJbeXvQmpYR9eT79nnh112dp5QsFsoJ21BE3q+6Ayo+3oZ1AtGMvEUFLZZzF5Y0UU7X+WVRZM8X/IL8LPicQiCmgov9SfIxa79dxtKK0PD8HDE9B1SN1YiGsFnfUhneu3NbEkzuEHStKgSDrjJi2anZuqjiXkxXy6rleOWf4oYQqnL/ao/2P/Q56BtjuxqnwygQAyUPvsVZ6XipXAb0lGxs9veJHUFKH2uvIQE+HeXbFqN0dko4uuv+N4XPvXRbxuzjYGfcSZkNnLUPhZ6HvmTVMgjNG009Di6ucj/tqHiJIiqrXT2ejLTX0aoah+K5Gr7ijXtmxoQXRmr1eqVhjLW+krqXXFlJVpDX6UhFuLWv6KGeTL1G3b5dHb0hNHIUUYzOFbRadrJC9vuJJ314KPCpk6ROX5ouQLsS7/75M39WjvIDaXYGwNefVMPsHHoIZc9MEmvLU4otRopMpy/Yd09Po5ylohsnte5ZIWlLPv5Fxfw+Wx8v0q/D7KIYcP+28+SbMkMGdwR5NHN9zVxDq0c7qar6k9vWtD2NaUsI569TnBuK7ravEaa42ziztCGnGHw=="
@@ -13,10 +11,6 @@ internal enum class AutheliaSecret(override val ciphertext: String) : SealedKey 
   ),
 }
 
-/**
- * The secret digest of each confidential OIDC client, in Authelia's own SealedSecret as
- * `IDENTITY_PROVIDERS_OIDC_CLIENTS_<entry>`. Client ids are public slugs, never sealed.
- */
 enum class OidcClientCredential(override val ciphertext: String) : SealedKey {
   IMMICH_CLIENT_SECRET_DIGEST(
       "AgDFHAZavFaV4j5iw/mTLY5vC2N3TYRgFRePyVoY399G/+VonjwSV0eCyUBEYgFyxcWhrROht0cdJrd7SC3HVHjWNrO88M9sAXWtXVj//S5JgV61fGC000iRWol3fngM4k/egNx9Xh1fW+rqq5X1Qg7mYR6zdsWD9V3acwQW7CfJIUqU28eYH02oR3yUdBnct80BWAk/CtmfrG7oBx9FKn9+6nZ0hZ3iB3M2VtYUrCTHOa9RoztoXaZRKt9uppMIaW/5bFYrSkPC6RiyO+w4t7gtzc5MwHW38FHQCELM25KmuTu90UJ2mhnBt9pFTH+vdi13JMZIllGdGRBwLIhbNU1IN3VMUNlsGIlR7LgSUOJvPGqVp9tZ7p3f96Ihwy4HX7v+BCBw9YLj2RJuDRAGjGs9tWyScNHD43vqB8mlk3vxrfi6NHcpN2mqsvz5K3L9FekvVgAn6iNQp/n32V6MxxCSI3firl6wENjYQayVjV7LyaaYMqeMa2fbu08aI0gM9dPpntUVHqRuIT2ihAo6PQH0yYu7Q5NHDlPOgKNGlcbdOlULsum+y8AwB3/k6zlpjuyvINz+6QaCa+R2BoLOjVgrqwu+wGevrnRamAOviWCCwI/IqXl6zpkKgad+iM0Oq9hETXlC40HGQpIcG+T56JsF6Z8Ovv9r5TZdu+6QPYISxcacPmRKF51me5Ffy4eO3R33CkUKfCk0PrRDR5/C5Y9Zp9ZAFCYlAFaCoeCextvgZwsNtjRFe6mUEEmXbQG8kncjwBt8/l9MdfrBvRYvlKQQDBpEVaY88QL95ImBNOn5p+TJcXooyqxRqMmTO2Q/WUGDACwztNz/gBRls1whXK4bTfe/gTgDoMCqlxofqIBpOfEtZw=="

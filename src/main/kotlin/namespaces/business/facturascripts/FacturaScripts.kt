@@ -31,7 +31,6 @@ import platform.Tmp
 import platform.at
 import versions.Images
 
-/** Invoicing and accounting. */
 object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
   private const val DB_PASSWORD_VARIABLE = "FS_DB_PASS"
 
@@ -69,7 +68,6 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
           Timezone()
         }
         Mounts {
-          // The start script unpacks the application here, and builds more of it.
           emptyDir("html") at "/var/www/html"
           emptyDir("run") at "/run/apache2"
           emptyDir("lock") at "/run/lock/apache2"
@@ -85,7 +83,6 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
     Service(api, exposing = facturascripts)
     IngressRoute(api, at = host)
 
-    // A daily copy of the documents on the slow disk.
     CronJob("myfiles-backup", Schedule.daily(hour = 3)) {
       Container(Images.RSYNC) {
         Command("sh", "-c", backupScript)

@@ -45,7 +45,6 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
 
   override fun AppScope.declare(cluster: Cluster) {
     val navidrome = Deployment {
-      // An old server must not keep writing while the new one migrates the SQLite database.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.NAVIDROME) {
         Port(4533)

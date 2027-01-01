@@ -74,7 +74,6 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
         Mounts {
           ColdData("data") at "/srv/sftpgo"
           config at "/etc/sftpgo"
-          // Its working directory, where it leaves the host keys of an SFTP server nobody reaches.
           emptyDir("work") at "/var/lib/sftpgo"
           Tmp()
         }

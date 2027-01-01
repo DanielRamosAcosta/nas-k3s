@@ -15,7 +15,6 @@ class NamespaceAccessScope internal constructor() {
   fun ListWatch(apiGroup: String, vararg resources: String) =
       Allow(apiGroup, resources.toList(), "list", "watch")
 
-  /** [verbs] on [resources], or only on the objects named [names] when given. */
   fun Allow(
       apiGroup: String,
       resources: List<String>,
@@ -32,10 +31,6 @@ class NamespaceAccessScope internal constructor() {
   }
 }
 
-/**
- * The pod runs as its own ServiceAccount, bound to a Role of its namespace with [rules]; all three
- * are named after the workload.
- */
 fun PodScope.NamespaceAccess(rules: NamespaceAccessScope.() -> Unit) {
   val access = NamespaceAccessScope().apply(rules)
   val name = workloadName
