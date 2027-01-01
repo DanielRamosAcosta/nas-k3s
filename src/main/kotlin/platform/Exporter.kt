@@ -16,6 +16,7 @@ fun Exporter(
     image: String,
     port: Int,
     probe: ProbeAction = http("/"),
+    pod: PodScope.() -> Unit = {},
     content: ContainerScope.() -> Unit = {},
 ) {
   UndeclaredService(
@@ -26,7 +27,7 @@ fun Exporter(
           probe,
           scrape = true,
           daemonSet = false,
-          {},
+          pod,
           content,
       )
   )

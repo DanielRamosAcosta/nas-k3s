@@ -1,8 +1,8 @@
 package namespaces.arr.deluge
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.http
 import dsl.pod.tcp
@@ -13,6 +13,7 @@ import platform.AppData
 import platform.Cluster
 import platform.Exporter
 import platform.GroupWritableCommand
+import platform.Internet
 import platform.MediaLibrary
 import platform.Namespace
 import platform.NasApp
@@ -32,8 +33,9 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
   val api = service(8112)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val deluge = Deployment {
+      // Each peer and each tracker listens on a port of its choice.
+      Reaches(Internet.anyTcpPort, Internet.anyUdpPort)
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()
       Container(Images.DELUGE) {
@@ -66,7 +68,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
     }
     Service(api, exposing = deluge)
 
-    Exporter(Images.DELUGE_EXPORTER, port = 8011) {
+    Exporter(Images.DELUGE_EXPORTER, port = 8011, pod = { Reaches(api) }) {
       Env {
         Variables("DELUGE_URL" to api.url)
         SealedSecret(DelugeExporterSecret.entries)

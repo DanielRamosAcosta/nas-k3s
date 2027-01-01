@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -19,6 +18,7 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
+import namespaces.media.jellyfin.Jellyfin
 import namespaces.system.crowdsec.HttpStatus
 import namespaces.system.crowdsec.Meta
 import namespaces.system.crowdsec.WatchedByCrowdsec
@@ -29,6 +29,7 @@ import namespaces.system.smtprelay.SmtpRelay
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -86,7 +87,6 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.SEERR)
     val dbPassword = SealedSecret(db.password())
     val secrets = SealedSecret(SeerrSecret.entries)
@@ -98,7 +98,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
         )
 
     val seerr = Deployment {
-      Reaches(Radarr.api, Sonarr.api)
+      Reaches(db, Jellyfin.api, Radarr.api, Sonarr.api, SmtpRelay.mailer, Internet.https)
       val rendered =
           RenderTemplates(settings) {
             Secret(secrets)

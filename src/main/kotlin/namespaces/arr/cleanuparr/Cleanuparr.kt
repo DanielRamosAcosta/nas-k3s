@@ -3,10 +3,10 @@ package namespaces.arr.cleanuparr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
+import namespaces.arr.deluge.Deluge
 import namespaces.arr.lidarr.Lidarr
 import namespaces.arr.radarr.Radarr
 import namespaces.arr.sonarr.Sonarr
@@ -27,12 +27,12 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
   private val api = service(11011)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.CLEANUPARR)
     val dbPassword = SealedSecret(db.password())
     val cleanuparr = Deployment {
       // Added through its web: they live in its database.
-      Reaches(Radarr.api, Sonarr.api, Lidarr.api)
+      Reaches(Radarr.api, Sonarr.api, Lidarr.api, Deluge.api)
+      Reaches(db)
       Container(Images.CLEANUPARR) {
         Port(11011)
         Env {
