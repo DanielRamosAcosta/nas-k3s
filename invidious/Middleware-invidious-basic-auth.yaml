@@ -1,0 +1,11 @@
+apiVersion: "traefik.io/v1alpha1"
+kind: "Middleware"
+metadata:
+  labels:
+    app: "invidious"
+  name: "invidious-basic-auth"
+  namespace: "media"
+spec:
+  basicAuth:
+    secret: "invidious-basic-auth-sealed-secret"
+    removeHeader: true

@@ -18,6 +18,7 @@ spec:
           port: 3000
       middlewares:
         - name: "invidious-cloudflare-only"
+        - name: "invidious-basic-auth"
   tls:
     store:
       name: "default"
