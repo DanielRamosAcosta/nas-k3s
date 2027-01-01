@@ -7,7 +7,6 @@ import dsl.config.Resource
 import dsl.config.get
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
@@ -35,6 +34,7 @@ import platform.AppData
 import platform.Cluster
 import platform.ColdData
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.NginxScratch
@@ -68,7 +68,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.WGER)
     val mail = SmtpRelay.mailer
     val valkey = Valkey[ValkeyDatabase.WGER_CACHE]
@@ -138,7 +137,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     }
 
     val web = Deployment {
-      Reaches(db, valkey, mail)
+      Reaches(db, valkey, mail, Internet.https)
       val static = emptyDir("static")
       ReadImageHome()
       // First, so that the Service's first port is nginx's.
@@ -171,7 +170,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/prometheus/metrics"))
 
     Deployment("celery-worker") {
-      Reaches(db, valkey, mail)
+      Reaches(db, valkey, mail, Internet.https)
       ReadImageHome()
       Container(Images.WGER) {
         Command("/start-worker")

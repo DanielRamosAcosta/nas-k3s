@@ -5,7 +5,6 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -25,6 +24,7 @@ import namespaces.databases.postgres.PostgresUser
 import platform.Cluster
 import platform.ColdData
 import platform.IngressRoute
+import platform.Internet
 import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
@@ -60,14 +60,13 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
   override val oidcClients = listOf(oidcClient)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.SFTPGO)
     val dbPassword = SealedSecret(db.password())
     val settings = sftpgoConfig(db, host, Authelia.provider, oidcClient)
     val config = ConfigMap("sftpgo.json", settings.toJson())
 
     val sftpgo = Deployment {
-      Reaches(db)
+      Reaches(db, Internet.https)
       RunAsRoot()
       Container(Images.SFTPGO) {
         Port(8080)

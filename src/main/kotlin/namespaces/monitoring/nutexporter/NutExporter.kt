@@ -1,7 +1,6 @@
 package namespaces.monitoring.nutexporter
 
 import dsl.AppScope
-import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.tcp
@@ -24,7 +23,6 @@ object NutExporter :
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {
-    Unrestricted()
     return {}
   }
 }

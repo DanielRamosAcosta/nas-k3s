@@ -1,7 +1,6 @@
 package namespaces.monitoring.nodeexporter
 
 import dsl.AppScope
-import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.HostPathType
 import dsl.pod.PodScope
@@ -18,7 +17,6 @@ object NodeExporter :
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {
-    Unrestricted()
     return {
       Args(
           "--path.rootfs=/host",

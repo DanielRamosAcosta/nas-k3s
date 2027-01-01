@@ -62,7 +62,9 @@ fun NetworkPolicies(cluster: ClusterNetwork) {
   policies.checkEveryMentionIsDeclared()
   root.apps
       .filterNot { it.unrestricted }
-      .forEach { app -> app.pods.forEach { app.add(policies.policyOf(it)) } }
+      .forEach { app ->
+        app.pods.filterNot { it.hostNetwork }.forEach { app.add(policies.policyOf(it)) }
+      }
 }
 
 private class PolicyGenerator(

@@ -1,8 +1,8 @@
 package namespaces.media.navidrome
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
@@ -17,6 +17,7 @@ import namespaces.databases.sqlite.UsesSqlite
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.MediaLibrary
 import platform.Namespace
 import platform.NasApp
@@ -47,9 +48,9 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
   override val sqliteDatabase = SqliteDatabase("data", "navidrome.db")
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val navidrome = Deployment {
       strategy = DeploymentStrategy.RECREATE
+      Reaches(Internet.https)
       Container(Images.NAVIDROME) {
         Port(4533)
         Scrape(4533)

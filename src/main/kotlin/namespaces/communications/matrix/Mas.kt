@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.config.SecretRef
 import dsl.config.toYaml
 import dsl.networking.Reaches
+import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -12,6 +13,7 @@ import dsl.workloads.Workload
 import namespaces.auth.authelia.OidcProvider
 import namespaces.auth.authelia.SsoApp
 import namespaces.databases.DatabaseLogin
+import platform.Internet
 import platform.Port
 import platform.PublicHost
 import platform.StandardProbes
@@ -32,6 +34,7 @@ private const val DATABASE_SECRET_DIR = "/database"
 context(_: AppScope)
 internal fun MasDeployment(
     database: DatabaseLogin,
+    homeserver: ServiceRef,
     config: MasConfig,
     databasePassword: SecretRef,
     synapseSecret: SecretRef,
@@ -39,7 +42,7 @@ internal fun MasDeployment(
   val configFile = ConfigMap("mas.yaml", config.toYaml())
   val secrets = SealedSecret(MasSecret.entries, purpose = "mas")
   return Deployment("mas") {
-    Reaches(database)
+    Reaches(database, homeserver, Internet.https)
     Container(Images.MATRIX_AUTHENTICATION_SERVICE) {
       Args("server")
       Port(MAS_PORT)
