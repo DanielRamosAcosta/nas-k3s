@@ -19,7 +19,7 @@ object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = htt
   private const val INTERVAL_SECONDS = 300
 
   override fun PodScope.pod() {
-    Reaches(Radarr.api, Sonarr.api, Lidarr.api)
+    Reaches(Radarr.api, Sonarr.api, Lidarr.api, Jellyfin.api)
   }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {

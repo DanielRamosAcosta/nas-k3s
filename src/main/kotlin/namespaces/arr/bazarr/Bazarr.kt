@@ -3,7 +3,6 @@ package namespaces.arr.bazarr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -15,6 +14,7 @@ import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
 import platform.GroupWritableCommand
+import platform.Internet
 import platform.MediaLibrary
 import platform.Namespace
 import platform.NasApp
@@ -34,12 +34,11 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
   private const val LANGUAGES_PROFILE_ID = 1
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val apiKeys = servarrs.associateWith { SealedSecret(it.apiKey) }
     val db = Postgres.login(PostgresUser.BAZARR)
     val dbPassword = SealedSecret(db.password())
     val bazarr = Deployment {
-      Reaches(Radarr.api, Sonarr.api)
+      Reaches(Radarr.api, Sonarr.api, db, Internet.https)
       ShareMedia()
       Container(Images.BAZARR) {
         Port(6767)

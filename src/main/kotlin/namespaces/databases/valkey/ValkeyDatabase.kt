@@ -1,5 +1,6 @@
 package namespaces.databases.valkey
 
+import dsl.networking.Reachable
 import dsl.networking.ServiceRef
 import dsl.pod.EnvScope
 import dsl.sealedsecrets.SealedSecret
@@ -19,7 +20,8 @@ enum class ValkeyDatabase(val index: Int, internal val user: ValkeyUser) {
 private const val PASSWORD_KEY = "VALKEY_PASSWORD"
 
 class ValkeyConnection
-internal constructor(private val service: ServiceRef, private val database: ValkeyDatabase) {
+internal constructor(private val service: ServiceRef, private val database: ValkeyDatabase) :
+    Reachable by service {
   val host = service.host
   val index = database.index
   val username = database.user.username

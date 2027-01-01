@@ -5,13 +5,13 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.config.toYaml
 import dsl.networking.Reaches
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
 import dsl.workloads.Schedule
 import namespaces.arr.recyclarr.SyncedServarr.Companion.CONFIG_DIR
 import platform.Cluster
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import versions.Images
@@ -22,7 +22,6 @@ import versions.Images
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val config = ConfigMap("recyclarr.yml", recyclarrConfig.toYaml())
     val settings = ConfigMap("settings.yml", recyclarrSettings.toYaml())
     val apiKeys = syncedApps.map { it.app.apiKeyVariable to SealedSecret(it.app.apiKey) }
@@ -33,6 +32,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
     }
     CronJob("sync", Schedule.daily(hour = 5)) {
       syncedApps.forEach { Reaches(it.app.api) }
+      Reaches(Internet.https)
       Container(Images.RECYCLARR) {
         Args("recyclarr", "sync")
         Env { apiKeys.forEach { (variable, key) -> variable from key } }

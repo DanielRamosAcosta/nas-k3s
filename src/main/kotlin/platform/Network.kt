@@ -12,6 +12,7 @@ private val PRIVATE_RANGES =
 object Internet {
   val https = tcp(443)
   val anyTcpPort = outside(port = null)
+  val anyUdpPort = outside(port = null, udp = true)
 
   fun tcp(port: Int) = outside(port)
 
