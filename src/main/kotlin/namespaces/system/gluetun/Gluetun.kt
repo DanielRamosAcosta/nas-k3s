@@ -24,7 +24,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
       // The tunnel's DNS never answers the cluster search domains, so with the default ndots:5
       // every external lookup first waits out three 2s timeouts on *.cluster.local.
       DnsOptions(ndots = 1)
-      RunAsRoot(because = "it sets up the tunnel, its routes and its firewall")
+      RunAsRoot()
       Container(Images.GLUETUN) {
         Port("http-proxy", 8888)
         Env {
@@ -37,7 +37,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
         }
         Mounts { HostPath("/dev/net/tun", type = HostPathType.CHAR_DEVICE) at "/dev/net/tun" }
         Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER", "NET_ADMIN", "SETGID", "SETUID")
-        WritableRootFilesystem(because = "it rewrites its own /etc")
+        WritableRootFilesystem()
         StandardProbes(tcp())
       }
     }

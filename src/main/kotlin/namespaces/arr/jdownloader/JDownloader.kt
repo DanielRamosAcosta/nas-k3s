@@ -25,7 +25,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
     val jdownloader = Deployment {
       // Two instances would overwrite each other's config files.
       strategy = DeploymentStrategy.RECREATE
-      RunAsRoot(because = "its supervisor needs it; JDownloader itself runs as USER_ID")
+      RunAsRoot()
       Container(Images.JDOWNLOADER) {
         Unprivileged(
             "CHOWN",
@@ -36,7 +36,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
             "SETGID",
             "SETUID",
         )
-        WritableRootFilesystem(because = "its init scripts write all over the image")
+        WritableRootFilesystem()
         Port(5800)
         Port("myjd", 3129)
         Env {

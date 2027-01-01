@@ -81,8 +81,7 @@ internal constructor(
   }
 
   /** For images that only work as root, whatever the user of the app. */
-  fun RunAsRoot(because: String) {
-    require(because.isNotBlank())
+  fun RunAsRoot() {
     RunAs(user = 0, group = 0)
   }
 

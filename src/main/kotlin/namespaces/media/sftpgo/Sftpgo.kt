@@ -63,7 +63,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
     val config = ConfigMap("sftpgo.json", settings.toJson())
 
     val sftpgo = Deployment {
-      RunAsRoot(because = "it gives each upload to its host user, the ones the Samba shares force")
+      RunAsRoot()
       Container(Images.SFTPGO) {
         Port(8080)
         MetricsPort(settings.telemetry.bindPort)

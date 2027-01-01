@@ -112,8 +112,7 @@ internal constructor(
   }
 
   /** For images that write outside their volumes, in paths no volume can cover. */
-  fun WritableRootFilesystem(because: String) {
-    require(because.isNotBlank())
+  fun WritableRootFilesystem() {
     readOnlyRootFilesystem = null
   }
 

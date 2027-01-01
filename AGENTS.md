@@ -53,7 +53,7 @@ Un archivo de configuración con 10 líneas donde cada línea importa es mejor q
 
 ### Principios
 
-1. **Permisos mínimos en todos los contenedores:** sin root, `drop: ALL`, sin escalada, seccomp y raíz de solo lectura. También init containers, CronJobs, exporters y charts. Toda excepción se declara en el código con su motivo.
+1. **Permisos mínimos en todos los contenedores:** sin root, `drop: ALL`, sin escalada, seccomp y raíz de solo lectura. También init containers, CronJobs, exporters y charts. Toda excepción se declara en el código y su motivo se explica en el commit.
 2. **Un uid propio por app,** sin colisiones entre ellas ni con el host.
 3. **El usuario del NAS gestiona medios y descargas sin `sudo`,** con un grupo `media` solo para las apps que lo necesitan. Sin ACL.
 4. **Cada app ve solo sus datos,** en solo lectura si no escribe. Nada escribible por todos en el host.
@@ -66,7 +66,7 @@ Un archivo de configuración con 10 líneas donde cada línea importa es mejor q
 
 1. **Dale un uid en `AppUser`** (`platform/AppUser.kt`): el siguiente libre, sin reutilizar nunca el de una app retirada. Con esa entrada, el DSL aplica todas las restricciones. No uses el uid que trae la imagen: aunque su documentación indique uno, casi siempre funciona con otro.
 2. **Prueba la imagen en local con las mismas restricciones** (`docker run --user <uid>:<uid> --cap-drop ALL --security-opt no-new-privileges --read-only`). Si ya tiene datos, prueba con una copia de ellos: una carpeta vacía no enseña los mismos fallos.
-3. **Relaja solo lo que falle, y lo menos posible:** antes que nada, un `emptyDir` o `Tmp()` donde escriba; después `Unprivileged("CAP")`, `WritableRootFilesystem(because = "…")` y, como último recurso, `RunAsRoot(because = "…")`.
+3. **Relaja solo lo que falle, y lo menos posible:** antes que nada, un `emptyDir` o `Tmp()` donde escriba; después `Unprivileged("CAP")`, `WritableRootFilesystem()` y, como último recurso, `RunAsRoot()`.
 4. **Declara el dueño de sus carpetas** de `/data` y `/cold-data` en el repo `system` (`hosts/nas/app-directories.nix`) y actívalo. Esas reglas no son recursivas: si la carpeta ya tiene datos, haz además un `chown -R` a mano, con la app parada y una copia previa. No uses un init container root para eso.
 5. **Si comparte medios o descargas,** añade `ShareMedia()` y haz que cree los ficheros con umask `002` (`GroupWritableCommand` si la imagen no lo permite de otra forma).
 6. **Tras desplegar, usa una función real de la app** y busca en Loki `permission denied`, `EACCES`, `EROFS` y `not permitted`, también unas horas después: hay apps que solo escriben al usarlas.
@@ -76,6 +76,12 @@ Un archivo de configuración con 10 líneas donde cada línea importa es mejor q
 - **El contenedor sale con código 1 y sin logs:** muchas imágenes hacen `chown -R` al arrancar como root y, si dentro hay un montaje de solo lectura, abortan antes de escribir nada. Le pasaba a `apache/couchdb` con su `local.ini`; al correr con un uid sin privilegios se salta ese paso.
 - **`fsGroup` no afecta a los `hostPath`:** el kubelet no les cambia el dueño.
 - **Un uid desconocido para la imagen recibe `HOME=/`:** si la app depende de su carpeta personal, fija `HOME`.
+
+## Comentarios y commits
+
+1. **Por defecto, sin comentarios.** Antes de escribir uno, prueba con un nombre mejor, un tipo o un test.
+2. **Comenta solo lo que parece un error y no lo es, o lo que se rompería si alguien lo «limpia».** Una o dos líneas, junto al código afectado.
+3. **El porqué va en el commit:** el motivo del cambio, las alternativas descartadas y cómo se ha probado. El squash de la PR tiene que conservarlo. Para entender una decisión, mira `git log` y `git blame`.
 
 ## Observabilidad: logs
 
