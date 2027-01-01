@@ -2,6 +2,8 @@ import dsl.App
 import dsl.AppScope
 import dsl.RootScope
 import dsl.networking.ClusterNetwork
+import dsl.networking.DenyByDefault
+import dsl.networking.ForeignPods
 import dsl.networking.NetworkPolicies
 import dsl.networking.PodPort
 import dsl.networking.PodSelector
@@ -9,7 +11,6 @@ import dsl.networking.ReachableFromAnywhere
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.ServiceRef
-import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.PodScope
 import dsl.prometheus.Scrape
@@ -61,17 +62,30 @@ class NetworkPoliciesTest {
   }
 
   @Test
-  fun `an unrestricted client still has to be let in`() {
+  fun `every pod may ask the DNS, which k3s deploys`() {
     val root = synth {
-      App("client", "media") {
-        Unrestricted()
-        workload { Reaches(server) }
+      App("k3s", "kube-system") {
+        ForeignPods("coredns", cluster.dns) { UsesApiServer() }
+        DenyByDefault("media")
       }
-      App("server", "databases") { serve(server) }
     }
+    val dns = root.policy("coredns").spec.ingress.single()
 
-    assertEquals(listOf("media/client 5432/TCP"), root.policy("server").ingress())
-    assertTrue(root.policies().none { it.metadata.name == "client" })
+    assertEquals(emptyMap<String, String>(), dns.from.single().namespaceSelector.matchLabels)
+    assertEquals(listOf("53/UDP", "53/TCP"), dns.ports.map { "${it.port.intVal}/${it.protocol}" })
+  }
+
+  @Test
+  fun `denying by default selects every pod of the namespace and opens nothing`() {
+    val policy = synth {
+      App("k3s", "kube-system") { DenyByDefault("media") }
+    }
+        .policy("deny-by-default-media")
+
+    assertEquals("media", policy.metadata.namespace)
+    assertEquals(emptyMap<String, String>(), policy.spec.podSelector.matchLabels)
+    assertEquals(listOf("Ingress", "Egress"), policy.spec.policyTypes)
+    assertEquals(emptyList<String>(), policy.ingress() + policy.egress())
   }
 
   @Test
@@ -208,7 +222,6 @@ class NetworkPoliciesTest {
         assertThrows(IllegalStateException::class.java) {
           synth {
             App("client", "media") {
-              Unrestricted()
               workload { containers.single().Env { Value("DB_HOST", server.host) } }
             }
             App("server", "databases") { serve(server) }

@@ -47,34 +47,47 @@ internal class NetworkedPod(
 
 private data class Port(val number: Int?, val protocol: String = "TCP")
 
+private val dnsPorts = listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT))
+
 private data class Connection(val from: PodSelector, val to: PodSelector, val port: Port)
 
 private data class Endpoint(val pods: PodSelector, val port: Port)
 
-/** Leaves the app with no NetworkPolicy, and so open in both directions. */
+/** For the pods of the [namespace] with no policy of their own, whoever creates them. */
 context(scope: AppScope)
-fun Unrestricted() {
-  scope.unrestricted = true
+fun DenyByDefault(namespace: String) {
+  scope.add(
+      NetworkPolicyBuilder()
+          .withMetadata(objectMeta("deny-by-default-$namespace"))
+          .editMetadata()
+          .withNamespace(namespace)
+          .endMetadata()
+          .withNewSpec()
+          .withPodSelector(labelSelector(emptyMap()))
+          .withPolicyTypes("Ingress", "Egress")
+          .endSpec()
+          .build()
+  )
 }
 
 context(root: RootScope)
 fun NetworkPolicies(cluster: ClusterNetwork) {
   val policies = PolicyGenerator(root.apps, cluster)
   policies.checkEveryMentionIsDeclared()
-  root.apps
-      .filterNot { it.unrestricted }
-      .forEach { app ->
-        app.pods.filterNot { it.hostNetwork }.forEach { app.add(policies.policyOf(it)) }
-      }
+  root.apps.forEach { app ->
+    app.pods.filterNot { it.hostNetwork }.forEach { app.add(policies.policyOf(it)) }
+  }
 }
 
 private class PolicyGenerator(
     private val apps: List<AppScope>,
     private val cluster: ClusterNetwork,
 ) {
+  private val routed = apps.flatMap { it.routed }.map(::endpointOf)
+
   private val clients: Map<PodSelector, Map<PodSelector, List<Port>>> =
-      apps
-          .flatMap { app -> routesTo(app) + app.pods.flatMap(::connectionsOf) }
+      (routed.map { Connection(cluster.ingressController, it.pods, it.port) } +
+              apps.flatMap { it.pods }.flatMap(::connectionsOf))
           .distinct()
           .groupBy { it.to }
           .mapValues { (_, connections) -> connections.groupBy({ it.from }, { it.port }) }
@@ -82,15 +95,10 @@ private class PolicyGenerator(
   private val onHostNetwork =
       apps.flatMap { it.pods }.filter { it.hostNetwork }.map { it.selector }.toSet()
 
-  private val routed = apps.flatMap { it.routed }.map(::endpointOf)
-
   private val scraped =
       apps
           .flatMap { it.pods }
           .flatMap { pod -> pod.scrapedPorts.map { Endpoint(pod.selector, Port(it)) } }
-
-  private fun routesTo(app: AppScope) =
-      app.routed.map(::endpointOf).map { Connection(cluster.ingressController, it.pods, it.port) }
 
   private fun opensByRole(pod: NetworkedPod) =
       when (pod.selector) {
@@ -108,11 +116,15 @@ private class PolicyGenerator(
   fun policyOf(pod: NetworkedPod) =
       NetworkPolicyBuilder()
           .withMetadata(objectMeta(pod.name))
+          .editMetadata()
+          .withNamespace(pod.selector.namespace)
+          .endMetadata()
           .withNewSpec()
           .withPodSelector(labelSelector(pod.selector.labels))
           .withPolicyTypes("Ingress", "Egress")
           .withIngress(
-              fromAnywhere(pod) +
+              dnsClients(pod) +
+                  fromAnywhere(pod) +
                   clients[pod.selector].orEmpty().map { (pods, ports) ->
                     ingress(listOf(peer(pods)), ports)
                   }
@@ -120,6 +132,10 @@ private class PolicyGenerator(
           .withEgress(egressOf(pod))
           .endSpec()
           .build()
+
+  private fun dnsClients(pod: NetworkedPod) =
+      if (pod.selector == cluster.dns) listOf(ingress(listOf(everyPod()), dnsPorts))
+      else emptyList()
 
   private fun fromAnywhere(pod: NetworkedPod) =
       if (pod.publicPorts.isEmpty()) emptyList()
@@ -141,7 +157,7 @@ private class PolicyGenerator(
         val host = "${service.metadata.name}.${server.namespace}.svc.cluster.local"
         val mention = Regex("""(?<![\w.-])${Regex.escape(host)}""")
         apps
-            .filter { it != server && !(it.unrestricted && server.unrestricted) }
+            .filter { it != server }
             .filter { mention.containsMatchIn(manifests.getValue(it)) }
             .filterNot { it.reaches(service.metadata.name, server.namespace) }
             .map { "${it.name} -> $host" }
@@ -160,7 +176,7 @@ private class PolicyGenerator(
     val blocks = (pod.destinations + api).filterIsInstance<IpBlock>().distinct()
     val endpoints = pod.destinations.mapNotNull(::endpointOf) + opensByRole(pod)
     if (blocks.isEmpty() && endpoints.isEmpty()) return emptyList()
-    val dns = egress(listOf(peer(cluster.dns)), listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT)))
+    val dns = egress(listOf(peer(cluster.dns)), dnsPorts)
     return listOf(dns) +
         endpoints.distinct().map { egress(peersOf(it.pods), listOf(it.port)) } +
         blocks.map { egress(it.peers(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP"))) }
@@ -200,6 +216,9 @@ private fun ingress(from: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPo
 
 private fun egress(to: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyEgressRule =
     NetworkPolicyEgressRuleBuilder().withTo(to).withPorts(ports.map(::policyPort)).build()
+
+private fun everyPod(): NetworkPolicyPeer =
+    NetworkPolicyPeerBuilder().withNamespaceSelector(labelSelector(emptyMap())).build()
 
 private fun peer(pods: PodSelector): NetworkPolicyPeer =
     NetworkPolicyPeerBuilder()

@@ -23,7 +23,6 @@ internal constructor(
 
   internal val objects = mutableListOf<HasMetadata>()
 
-  internal var unrestricted = false
   internal val pods = mutableListOf<NetworkedPod>()
   internal val routed = mutableListOf<ServiceRef>()
   internal val chartServices = mutableListOf<Service>()
