@@ -3,6 +3,7 @@ package dsl
 import dsl.networking.NetworkedPod
 import dsl.networking.ServiceRef
 import io.fabric8.kubernetes.api.model.HasMetadata
+import io.fabric8.kubernetes.api.model.Service
 import java.io.File
 
 @K8sDsl
@@ -25,6 +26,7 @@ internal constructor(
   internal var unrestricted = false
   internal val pods = mutableListOf<NetworkedPod>()
   internal val routed = mutableListOf<ServiceRef>()
+  internal val chartServices = mutableListOf<Service>()
 
   private val declared = mutableMapOf<Any, Any>()
 

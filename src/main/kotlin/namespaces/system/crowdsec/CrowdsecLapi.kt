@@ -9,7 +9,7 @@ import platform.TraefikPlugin
 
 data class SecretFileMount(val secret: SecretRef, val directory: String)
 
-class CrowdsecLapi internal constructor(service: ServiceRef, bouncerKey: SealedSecretRef) {
+class CrowdsecLapi internal constructor(val service: ServiceRef, bouncerKey: SealedSecretRef) {
   val bouncerKeyMount = SecretFileMount(bouncerKey.secret, "/etc/crowdsec-bouncer")
 
   val bouncer =

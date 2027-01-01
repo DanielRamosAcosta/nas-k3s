@@ -5,6 +5,7 @@ import dsl.networking.ClusterNetwork
 import dsl.networking.NetworkPolicies
 import dsl.networking.PodPort
 import dsl.networking.PodSelector
+import dsl.networking.ReachableFromAnywhere
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.ServiceRef
@@ -28,7 +29,7 @@ private val cluster =
     ClusterNetwork(
         dns = PodSelector("kube-system", mapOf("k8s-app" to "kube-dns")),
         node = "192.0.2.1",
-        ingressController = PodSelector("system", mapOf("app" to "ingress")),
+        ingressController = PodSelector("system", mapOf("name" to "ingress")),
         metricsCollector = PodSelector("monitoring", mapOf("name" to "metrics")),
     )
 
@@ -100,6 +101,33 @@ class NetworkPoliciesTest {
         .policy("metrics")
 
     assertEquals(listOf(DNS, "kube-system 9153/TCP", "media/web 9090/TCP"), policy.egress())
+  }
+
+  @Test
+  fun `the ingress controller reaches only what has a route`() {
+    val web = ServiceRef("web", 80, "media")
+    val policy = synth {
+      App("ingress", "system") { workload() }
+      App("server", "databases") { serve(server) }
+      App("web", "media") {
+        serve(web)
+        IngressRoute(web, at = "web.example.com")
+      }
+    }
+        .policy("ingress")
+
+    assertEquals(listOf(DNS, "media/web 80/TCP"), policy.egress())
+  }
+
+  @Test
+  fun `a pod takes connections from outside only on the ports it says`() {
+    val policy = synth {
+      App("game", "games") { workload { ReachableFromAnywhere(25565) } }
+    }
+        .policy("game")
+
+    assertEquals(listOf("0.0.0.0/0 25565/TCP"), policy.ingress())
+    assertEquals(emptyList<String>(), policy.egress())
   }
 
   @Test

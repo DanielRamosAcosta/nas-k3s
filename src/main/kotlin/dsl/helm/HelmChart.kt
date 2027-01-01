@@ -12,6 +12,11 @@ import dsl.networking.Reachable
 import dsl.networking.ServiceRef
 import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
+import io.fabric8.kubernetes.api.model.IntOrString
+import io.fabric8.kubernetes.api.model.Service
+import io.fabric8.kubernetes.api.model.ServiceBuilder
+import io.fabric8.kubernetes.api.model.ServicePort
+import io.fabric8.kubernetes.api.model.ServicePortBuilder
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
@@ -55,9 +60,16 @@ internal constructor(
     private val rendered: List<GenericKubernetesResource>,
 ) {
   internal val destinations = mutableMapOf<String, List<Destination>>()
+  private val publicPorts = mutableMapOf<String, List<Int>>()
+
+  private val workloads = rendered.filter { it.kind in workloadKinds }
 
   fun Reaches(from: String, vararg targets: Reachable) {
     destinations[from] = destinations[from].orEmpty() + targets.map { it.destination }
+  }
+
+  fun ReachableFromAnywhere(workload: String, vararg ports: Int) {
+    publicPorts[workload] = publicPorts[workload].orEmpty() + ports.toList()
   }
 
   fun Renders(service: ServiceRef) {
@@ -77,11 +89,10 @@ internal constructor(
   }
 
   internal fun networkedPods(): List<NetworkedPod> {
-    val workloads = rendered.filter { it.kind in workloadKinds }
-    val unknown = destinations.keys - workloads.map { it.metadata.name }.toSet()
+    val unknown = destinations.keys + publicPorts.keys - workloads.map { it.metadata.name }.toSet()
     check(unknown.isEmpty()) { "Chart of '${scope.name}' renders no workload $unknown" }
     return workloads.map { workload ->
-      val labels = workload.strings("spec", "template", "metadata", "labels")
+      val labels = workload.labels()
       val podAnnotations = workload.strings("spec", "template", "metadata", "annotations")
       val serviceAnnotations =
           rendered
@@ -92,10 +103,40 @@ internal constructor(
           workload.metadata.name,
           PodSelector(scope.namespace, workload.strings("spec", "selector", "matchLabels")),
           destinations[workload.metadata.name].orEmpty(),
-          usesApiServer = false,
+          usesApiServer = workload.mountsToken(),
           (serviceAnnotations + podAnnotations).mapNotNull(::scrapedPort).distinct(),
+          publicPorts = publicPorts[workload.metadata.name].orEmpty(),
       )
     }
+  }
+
+  internal fun services(): List<Service> =
+      rendered
+          .filter { it.kind == "Service" }
+          .map { service ->
+            val selector = service.strings("spec", "selector")
+            val namedPorts =
+                workloads
+                    .filter { it.labels().entries.containsAll(selector.entries) }
+                    .flatMap { it.maps("spec", "template", "spec", "containers") }
+                    .flatMap { it.maps("ports") }
+                    .associate { it["name"] to it["containerPort"] as Int }
+            ServiceBuilder()
+                .withMetadata(service.metadata)
+                .withNewSpec()
+                .withSelector<String, String>(selector)
+                .withPorts(service.maps("spec", "ports").map { servicePort(it, namedPorts) })
+                .endSpec()
+                .build()
+          }
+
+  private fun servicePort(port: Map<String, Any?>, namedPorts: Map<Any?, Int>): ServicePort {
+    val target = port["targetPort"] ?: port["port"]
+    return ServicePortBuilder()
+        .withPort(port["port"] as Int)
+        .withTargetPort(IntOrString(target as? Int ?: namedPorts.getValue(target)))
+        .withProtocol(port["protocol"] as String?)
+        .build()
   }
 
   private fun find(kind: String, name: String): GenericKubernetesResource =
@@ -120,15 +161,29 @@ fun <T> HelmChart(
   val release = HelmChartScope(scope, rendered)
   val result = release.content()
   scope.pods += release.networkedPods()
+  scope.chartServices += release.services()
   return result
 }
 
+private fun GenericKubernetesResource.labels() = strings("spec", "template", "metadata", "labels")
+
+private fun GenericKubernetesResource.mountsToken() =
+    additionalProperties.at("spec", "template", "spec", "automountServiceAccountToken") != false
+
 @Suppress("UNCHECKED_CAST")
 private fun GenericKubernetesResource.strings(vararg path: String) =
-    (path.fold(additionalProperties as Any?) { value, key -> (value as? Map<*, *>)?.get(key) }
-            as? Map<String, Any?>)
-        .orEmpty()
-        .mapValues { it.value.toString() }
+    (additionalProperties.at(*path) as? Map<String, Any?>).orEmpty().mapValues {
+      it.value.toString()
+    }
+
+private fun GenericKubernetesResource.maps(vararg path: String) = additionalProperties.maps(*path)
+
+@Suppress("UNCHECKED_CAST")
+private fun Map<String, Any?>.maps(vararg path: String) =
+    (at(*path) as? List<Map<String, Any?>>).orEmpty()
+
+private fun Map<String, Any?>.at(vararg path: String) =
+    path.fold(this as Any?) { value, key -> (value as? Map<*, *>)?.get(key) }
 
 context(scope: AppScope)
 private fun helmTemplate(chart: Chart, values: Map<String, Any>): List<GenericKubernetesResource> {
