@@ -4,13 +4,15 @@ import dsl.WorkloadKind
 import dsl.WorkloadPolicy
 import dsl.reloader.ReloadOnConfigChange
 
+const val SELECTOR_LABEL = "name"
+
 /** Pods reach services through DNS; the legacy `<SVC>_PORT=tcp://…` variables only collide. */
 val NoServiceLinks = WorkloadPolicy { enableServiceLinks = false }
 
 /** A selector is immutable: changing this label means recreating every workload. */
 val NameAsSelectorLabel = WorkloadPolicy {
-  selectorLabel = "name"
-  if (kind == WorkloadKind.CRON_JOB) podLabels[selectorLabel] = name
+  selectorLabel = SELECTOR_LABEL
+  if (kind == WorkloadKind.CRON_JOB || kind == WorkloadKind.JOB) podLabels[selectorLabel] = name
 }
 
 val CronJobsOneAtATime = WorkloadPolicy {

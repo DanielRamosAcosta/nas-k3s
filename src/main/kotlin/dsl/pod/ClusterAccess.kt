@@ -46,4 +46,5 @@ fun PodScope.ClusterAccess(rules: ClusterAccessScope.() -> Unit) {
           .build()
   )
   serviceAccount = name
+  usesApiServer = true
 }

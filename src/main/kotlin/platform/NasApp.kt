@@ -2,6 +2,8 @@ package platform
 
 import dsl.AppScope
 import dsl.argocd.Applications
+import dsl.networking.NetworkPolicies
+import dsl.networking.PodSelector
 import dsl.networking.ServiceRef
 import dsl.render
 import dsl.sealedsecrets.SealedKey
@@ -33,6 +35,14 @@ class Cluster internal constructor(val apps: List<NasApp>) {
 
 interface AppOfApps
 
+interface IngressController {
+  val ingressPods: PodSelector
+}
+
+interface MetricsCollector {
+  val collectorPods: PodSelector
+}
+
 fun Nas(vararg apps: NasApp) =
     render(NasPolicies) {
       val cluster = Cluster(apps.toList())
@@ -53,6 +63,7 @@ fun Nas(vararg apps: NasApp) =
       val missing =
           apps.flatMap { it.declaredServices }.filterNot { (it.namespace to it.name) in emitted }
       check(missing.isEmpty()) { "Services declared but never emitted: ${missing.map { it.name }}" }
+      NetworkPolicies(nasNetwork(cluster))
       Applications(
           argocd = apps.single { it is AppOfApps }.name,
           repoUrl = "https://github.com/DanielRamosAcosta/nas-k3s.git",

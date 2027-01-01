@@ -2,6 +2,7 @@ package namespaces.arr.deluge
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.http
 import dsl.pod.tcp
@@ -31,6 +32,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
   val api = service(8112)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val deluge = Deployment {
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()

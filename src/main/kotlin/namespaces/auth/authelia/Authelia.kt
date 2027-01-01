@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -33,6 +34,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
   private val api = service(9091)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.AUTHELIA)
     val dbPassword = SealedSecret(db.password())
     val clients = cluster.all<UsesSso>().flatMap { it.oidcClients }.sortedBy { it.clientName }

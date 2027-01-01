@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -62,6 +63,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val synapseDb = Postgres.login(PostgresUser.SYNAPSE)
     val bridgeDb = Postgres.login(PostgresUser.MAUTRIXWHATSAPP)
     val tokens = SealedSecret(WhatsappAppserviceToken.entries, purpose = "whatsapp-appservice")

@@ -12,6 +12,7 @@ internal constructor(
     private val service: ServiceRef,
     private val guards: List<MiddlewareRef>,
 ) {
+  internal val services = mutableSetOf(service)
   internal val routes = mutableListOf<Map<String, Any>>()
 
   fun PathPrefix(prefix: String, middlewares: List<MiddlewareRef> = emptyList()) {
@@ -19,6 +20,7 @@ internal constructor(
   }
 
   fun PathRegexp(regex: String, to: ServiceRef) {
+    services += to
     routes += route("Host(`$host`) && PathRegexp(`$regex`)", emptyList(), to)
   }
 
@@ -52,6 +54,7 @@ fun IngressRoute(
   val routes = IngressRouteScope(at, service, guards)
   val hostRoutes = paths.conditions.map { routes.route("Host(`$at`)$it", middlewares) }
   routes.extraRoutes()
+  scope.routed += routes.services
 
   CustomResource(
       "traefik.io/v1alpha1",

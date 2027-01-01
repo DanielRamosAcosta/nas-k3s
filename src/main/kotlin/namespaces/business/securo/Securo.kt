@@ -3,6 +3,7 @@ package namespaces.business.securo
 import dsl.AppScope
 import dsl.config.SecretRef
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
@@ -59,6 +60,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.SECURO)
     val secret = SealedSecret(SecuroSecret.entries)
     val dbPassword = SealedSecret(db.password())

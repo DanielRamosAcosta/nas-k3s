@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.CustomResource
 import dsl.config.toValues
 import dsl.helm.HelmChart
+import dsl.networking.PodSelector
+import dsl.networking.Unrestricted
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.ClientAuth
 import dsl.traefik.DefaultTlsOption
@@ -11,6 +13,7 @@ import namespaces.system.crowdsec.Crowdsec
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
 import platform.DOMAIN
+import platform.IngressController
 import platform.Namespace
 import platform.NasApp
 import platform.TraefikPlugin
@@ -19,10 +22,14 @@ import versions.Charts
 private const val ACME_RESOLVER = "letsencrypt"
 private const val ACME_DIR = "/acme"
 
-object Traefik : NasApp("traefik", Namespace.SYSTEM) {
+object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
   private const val ACME_EMAIL = "danielramosacosta1@gmail.com"
 
+  override val ingressPods =
+      PodSelector(namespace.value, mapOf("app.kubernetes.io/name" to "traefik"))
+
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val cfToken = SealedSecret(TraefikCfDnsApiToken.entries, purpose = "cf-dns-api-token")
     val bouncerKey = Crowdsec.lapi.bouncerKeyMount
     val bouncerKeyVolume =

@@ -3,7 +3,9 @@ package namespaces.monitoring.victoriametrics
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.PodSelector
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -14,21 +16,26 @@ import namespaces.monitoring.kubestatemetrics.KubeStateMetrics
 import namespaces.monitoring.nutexporter.NutExporter
 import platform.AppData
 import platform.Cluster
+import platform.MetricsCollector
 import platform.Namespace
 import platform.NasApp
 import platform.Port
 import platform.ProbesWithStartup
+import platform.SELECTOR_LABEL
 import platform.Tmp
 import versions.Images
 
-object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING) {
+object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), MetricsCollector {
   private const val PORT = 8428
   private const val CONFIG_DIR = "/etc/victoriametrics"
   private const val LICENSE_DIR = "/etc/vm-license"
 
   val api = service(PORT)
 
+  override val collectorPods = PodSelector(namespace.value, mapOf(SELECTOR_LABEL to name))
+
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val license = SealedSecret(VictoriaMetricsLicense.entries, purpose = "license")
     val config =
         ConfigMap(

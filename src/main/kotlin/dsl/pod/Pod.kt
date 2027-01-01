@@ -3,7 +3,11 @@ package dsl.pod
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
+import dsl.networking.Destination
+import dsl.networking.NetworkedPod
+import dsl.networking.PodSelector
 import dsl.objectMeta
+import dsl.prometheus.SCRAPE_PORT
 import dsl.toDnsLabel
 import io.fabric8.kubernetes.api.model.PodDNSConfig
 import io.fabric8.kubernetes.api.model.PodDNSConfigBuilder
@@ -30,6 +34,9 @@ internal constructor(
 
   internal val containers = mutableListOf<ContainerScope>()
   internal val initContainers = mutableListOf<ContainerScope>()
+
+  internal val destinations = mutableListOf<Destination>()
+  internal var usesApiServer = false
 
   internal val extensions = mutableMapOf<Any, Any>()
 
@@ -134,6 +141,17 @@ internal constructor(
         .withSpec(buildSpec(restartPolicy))
         .build()
   }
+
+  internal fun networked() =
+      NetworkedPod(
+          defaults.name,
+          PodSelector(app.namespace, defaults.selector),
+          destinations,
+          usesApiServer,
+          (containers.map { it.serviceAnnotations } + defaults.podAnnotations)
+              .mapNotNull { it[SCRAPE_PORT]?.toInt() }
+              .distinct(),
+      )
 
   private fun buildSecurityContext(): PodSecurityContext? =
       if (

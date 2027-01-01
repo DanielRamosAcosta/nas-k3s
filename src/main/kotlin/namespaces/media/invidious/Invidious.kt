@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.config.toJson
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.BasicAuth
@@ -33,6 +34,7 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
   private val companion = service(8282, purpose = "companion")
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.INVIDIOUS)
     val dbPassword = SealedSecret(db.password())
     val secret = SealedSecret(InvidiousSecret.entries)

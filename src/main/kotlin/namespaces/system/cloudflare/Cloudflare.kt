@@ -1,6 +1,7 @@
 package namespaces.system.cloudflare
 
 import dsl.AppScope
+import dsl.networking.Unrestricted
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import platform.Cluster
@@ -12,6 +13,7 @@ import versions.Images
 
 object Cloudflare : NasApp("cloudflare", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     Deployment("ddns") {
       Container(Images.CLOUDFLARE_DDNS) {
         Env {

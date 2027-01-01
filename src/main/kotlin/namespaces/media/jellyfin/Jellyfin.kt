@@ -2,6 +2,7 @@ package namespaces.media.jellyfin
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
@@ -52,6 +53,7 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
   override val sqliteDatabase = SqliteDatabase("config/data", "jellyfin.db")
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val jellyfin = Deployment {
       strategy = DeploymentStrategy.RECREATE
       Container(Images.JELLYFIN) {

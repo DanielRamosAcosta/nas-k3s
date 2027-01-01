@@ -3,6 +3,7 @@ package namespaces.databases.valkey
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -26,6 +27,7 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
   operator fun get(database: ValkeyDatabase) = ValkeyConnection(api, database)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val passwords =
         SealedSecret(
             ValkeyUser.entries.associate { it.passwordVariable to it.sealedPassword },

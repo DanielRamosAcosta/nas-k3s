@@ -6,6 +6,7 @@ import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.config.get
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
@@ -65,6 +66,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.WGER)
     val mail = SmtpRelay.mailer
     val secret = SealedSecret(WgerSecret.entries)

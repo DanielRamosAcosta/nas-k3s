@@ -2,6 +2,7 @@ package namespaces.monitoring.alloy
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.HostPathType
 import dsl.pod.http
@@ -24,6 +25,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
   private const val STORAGE = "/data"
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val config = ConfigMap("config.alloy", alloyConfig(Loki.pushUrl))
     DaemonSet {
       TolerateNoSchedule()

@@ -7,6 +7,7 @@ import dsl.config.toValues
 import dsl.config.toYaml
 import dsl.helm.HelmChart
 import dsl.networking.ServiceRef
+import dsl.networking.Unrestricted
 import dsl.prometheus.podScrapeAnnotations
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.postgres.Postgres
@@ -35,6 +36,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private val withoutCapabilities = ContainerSecurity(Capabilities(drop = listOf("ALL")))
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.CROWDSEC)
     val watched = cluster.all<WatchedByCrowdsec>()
     val whitelists = watched.flatMap { it.whitelists }.sortedBy { it.name }

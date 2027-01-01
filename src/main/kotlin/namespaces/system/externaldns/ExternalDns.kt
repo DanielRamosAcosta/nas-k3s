@@ -1,6 +1,7 @@
 package namespaces.system.externaldns
 
 import dsl.AppScope
+import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -16,6 +17,7 @@ import versions.Images
 
 object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     Deployment {
       strategy = DeploymentStrategy.RECREATE
       ClusterAccess {

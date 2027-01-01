@@ -1,0 +1,185 @@
+package dsl.networking
+
+import dsl.AppScope
+import dsl.RootScope
+import dsl.objectMeta
+import dsl.toManifest
+import io.fabric8.kubernetes.api.model.IntOrString
+import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
+import io.fabric8.kubernetes.api.model.Service
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyBuilder
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyEgressRule
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyEgressRuleBuilder
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyIngressRule
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyIngressRuleBuilder
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPeer
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPeerBuilder
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPort
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPortBuilder
+
+private const val DNS_PORT = 53
+
+data class PodSelector(val namespace: String, val labels: Map<String, String>)
+
+/** What the permissions that no app spells out with [Reaches] lead to. */
+class ClusterNetwork(
+    val dns: PodSelector,
+    val apiServer: IpBlock,
+    val ingressController: PodSelector,
+    val metricsCollector: PodSelector,
+)
+
+internal class NetworkedPod(
+    val name: String,
+    val selector: PodSelector,
+    val destinations: List<Destination>,
+    val usesApiServer: Boolean,
+    val scrapedPorts: List<Int>,
+)
+
+private data class Port(val number: Int, val protocol: String = "TCP")
+
+private data class Connection(val from: PodSelector, val to: PodSelector, val port: Port)
+
+private class Endpoint(val pods: PodSelector, val port: Port)
+
+/** Leaves the app with no NetworkPolicy, and so open in both directions. */
+context(scope: AppScope)
+fun Unrestricted() {
+  scope.unrestricted = true
+}
+
+context(root: RootScope)
+fun NetworkPolicies(cluster: ClusterNetwork) {
+  val policies = PolicyGenerator(root.apps, cluster)
+  policies.checkEveryMentionIsDeclared()
+  root.apps
+      .filterNot { it.unrestricted }
+      .forEach { app -> app.pods.forEach { app.add(policies.policyOf(it)) } }
+}
+
+private class PolicyGenerator(
+    private val apps: List<AppScope>,
+    private val cluster: ClusterNetwork,
+) {
+  private val clients: Map<PodSelector, Map<PodSelector, List<Port>>> =
+      apps
+          .flatMap { app -> routesTo(app) + app.pods.flatMap(::connectionsOf) }
+          .distinct()
+          .groupBy { it.to }
+          .mapValues { (_, connections) -> connections.groupBy({ it.from }, { it.port }) }
+
+  private fun routesTo(app: AppScope) =
+      app.routed.map(::endpointOf).map { Connection(cluster.ingressController, it.pods, it.port) }
+
+  private fun connectionsOf(pod: NetworkedPod) =
+      pod.scrapedPorts.map { Connection(cluster.metricsCollector, pod.selector, Port(it)) } +
+          pod.destinations.filterIsInstance<ServiceRef>().map(::endpointOf).map {
+            Connection(pod.selector, it.pods, it.port)
+          }
+
+  fun policyOf(pod: NetworkedPod) =
+      NetworkPolicyBuilder()
+          .withMetadata(objectMeta(pod.name))
+          .withNewSpec()
+          .withPodSelector(labelSelector(pod.selector.labels))
+          .withPolicyTypes("Ingress", "Egress")
+          .withIngress(
+              clients[pod.selector].orEmpty().map { (peer, ports) -> ingress(peer, ports) }
+          )
+          .withEgress(egressOf(pod))
+          .endSpec()
+          .build()
+
+  /**
+   * Only full names are recognized, so a missing [Reaches] towards a short one, or inside the same
+   * app, is not caught here.
+   */
+  fun checkEveryMentionIsDeclared() {
+    val manifests = apps.associateWith { app ->
+      app.objects.joinToString("\n", transform = ::toManifest)
+    }
+    val undeclared = apps.flatMap { server ->
+      server.services().flatMap { service ->
+        val host = "${service.metadata.name}.${server.namespace}.svc.cluster.local"
+        val mention = Regex("""(?<![\w.-])${Regex.escape(host)}""")
+        apps
+            .filter { it != server && !(it.unrestricted && server.unrestricted) }
+            .filter { mention.containsMatchIn(manifests.getValue(it)) }
+            .filterNot { it.reaches(service.metadata.name, server.namespace) }
+            .map { "${it.name} -> $host" }
+      }
+    }
+    check(undeclared.isEmpty()) { "Connections used but not declared with Reaches: $undeclared" }
+  }
+
+  private fun AppScope.reaches(service: String, namespace: String) =
+      pods
+          .flatMap { it.destinations }
+          .any { it is ServiceRef && it.name == service && it.namespace == namespace }
+
+  private fun egressOf(pod: NetworkedPod): List<NetworkPolicyEgressRule> {
+    val api = if (pod.usesApiServer) listOf(cluster.apiServer) else emptyList()
+    val destinations = (pod.destinations + api).distinct()
+    if (destinations.isEmpty()) return emptyList()
+    val dns = egress(listOf(peer(cluster.dns)), listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT)))
+    return listOf(dns) +
+        destinations.map {
+          when (it) {
+            is ServiceRef ->
+                endpointOf(it).let { target ->
+                  egress(listOf(peer(target.pods)), listOf(target.port))
+                }
+            is IpBlock -> egress(it.peers(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP")))
+          }
+        }
+  }
+
+  private fun endpointOf(ref: ServiceRef): Endpoint {
+    val owner = apps.find { app ->
+      app.namespace == ref.namespace && app.services().any { it.metadata.name == ref.name }
+    }
+    checkNotNull(owner) { "No app emits the Service '${ref.name}' of '${ref.namespace}'" }
+    val spec = owner.services().single { it.metadata.name == ref.name }.spec
+    val port =
+        checkNotNull(spec.ports.find { it.port == ref.port }) {
+          "Service '${ref.name}' has no port ${ref.port}"
+        }
+    return Endpoint(
+        PodSelector(ref.namespace, spec.selector),
+        Port(port.targetPort.intVal, port.protocol ?: "TCP"),
+    )
+  }
+}
+
+private fun AppScope.services() = objects.filterIsInstance<Service>()
+
+private fun ingress(from: PodSelector, ports: Collection<Port>): NetworkPolicyIngressRule =
+    NetworkPolicyIngressRuleBuilder()
+        .withFrom(peer(from))
+        .withPorts(ports.map(::policyPort))
+        .build()
+
+private fun egress(to: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyEgressRule =
+    NetworkPolicyEgressRuleBuilder().withTo(to).withPorts(ports.map(::policyPort)).build()
+
+private fun peer(pods: PodSelector): NetworkPolicyPeer =
+    NetworkPolicyPeerBuilder()
+        .withNamespaceSelector(
+            labelSelector(mapOf("kubernetes.io/metadata.name" to pods.namespace))
+        )
+        .withPodSelector(labelSelector(pods.labels))
+        .build()
+
+private fun IpBlock.peers(): List<NetworkPolicyPeer> = ranges.map {
+  NetworkPolicyPeerBuilder().withNewIpBlock().withCidr(it).withExcept(except).endIpBlock().build()
+}
+
+private fun policyPort(port: Port): NetworkPolicyPort =
+    NetworkPolicyPortBuilder()
+        .withProtocol(port.protocol)
+        .withPort(IntOrString(port.number))
+        .build()
+
+private fun labelSelector(labels: Map<String, String>) =
+    LabelSelectorBuilder().addToMatchLabels(labels).build()

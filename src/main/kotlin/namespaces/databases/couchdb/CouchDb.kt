@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.config.toIni
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.pod.tcp
@@ -58,6 +59,7 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
   override val scenarios = listOf(authBruteForce)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val admin = SealedSecret(CouchDbAdminSecret.entries)
     val config = ConfigMap("config.ini", couchDbConfig.toIni())
 

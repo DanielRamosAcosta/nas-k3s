@@ -31,6 +31,7 @@ fun Job(
 ) {
   val defaults = scope.defaultsFor(WorkloadKind.JOB, workloadName(purpose))
   val pod = PodScope(scope, defaults, purpose).apply(content)
+  scope.pods += pod.networked()
 
   val spec =
       JobSpecBuilder().withTemplate(pod.buildTemplate(emptyMap(), restartPolicy.value)).build()
@@ -63,6 +64,7 @@ context(scope: AppScope)
 fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Unit) {
   val defaults = scope.defaultsFor(WorkloadKind.CRON_JOB, workloadName(purpose))
   val cron = CronJobScope(scope, defaults, purpose, schedule).apply(content)
+  scope.pods += cron.networked()
 
   scope.add(
       CronJobBuilder()

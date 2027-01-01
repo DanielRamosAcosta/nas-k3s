@@ -3,6 +3,7 @@ package namespaces.system.argocd
 import dsl.AppScope
 import dsl.config.toValues
 import dsl.helm.HelmChart
+import dsl.networking.Unrestricted
 import dsl.sealedsecrets.NamedSealedSecret
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.valkey.Valkey
@@ -15,6 +16,7 @@ import versions.Charts
 
 object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val partOfArgoCd = mapOf("app.kubernetes.io/part-of" to "argocd")
     NamedSealedSecret("argocd-secret", ArgoCdServerSecret.entries, partOfArgoCd)
     val redis = Valkey[ValkeyDatabase.ARGOCD]
