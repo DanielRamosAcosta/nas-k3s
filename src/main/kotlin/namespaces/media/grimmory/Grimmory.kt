@@ -6,6 +6,7 @@ import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.auth.authelia.ClaimsPolicy
@@ -89,6 +90,6 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
       }
     }
     Service(api, exposing = grimmory)
-    IngressRoute(api, at = host)
+    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/api/v1/auth/login"))
   }
 }
