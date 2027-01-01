@@ -1,9 +1,13 @@
 ---
 id: NASKS-209
 title: Quitar de nut-exporter las credenciales que no usa
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T17:05:09Z'
+updated_date: '2027-01-01T17:19:24Z'
+field_updated_at:
+  content: '2027-01-01T17:11:59.624Z'
+  status: '2027-01-01T17:19:24.780Z'
 labels: []
 dependencies: []
 references:
@@ -13,6 +17,11 @@ ordinal: 98000
 workflow_history:
   - at: '2027-01-01T17:05:09Z'
     status: In Progress
+  - at: '2027-01-01T17:11:59Z'
+    checked: {ac: [1, 2, 3]}
+  - at: '2027-01-01T17:19:24Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -36,7 +45,13 @@ Las credenciales solo hacen falta para dar órdenes al SAI, y el exporter solo l
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 nut-exporter arranca sin usuario ni contraseña de NUT
-- [ ] #2 VictoriaMetrics sigue recogiendo las métricas del SAI tras el despliegue
-- [ ] #3 El SealedSecret y el Secret de nut-exporter ya no existen en el clúster
+- [x] #1 nut-exporter arranca sin usuario ni contraseña de NUT
+- [x] #2 VictoriaMetrics sigue recogiendo las métricas del SAI tras el despliegue
+- [x] #3 El SealedSecret y el Secret de nut-exporter ya no existen en el clúster
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Desplegado en la PR #667. El pod nuevo arranca sin argumentos ni variables; VictoriaMetrics recoge las métricas del SAI después del cambio. Argo CD borró el SealedSecret y el Secret desapareció con él.
+<!-- SECTION:NOTES:END -->
