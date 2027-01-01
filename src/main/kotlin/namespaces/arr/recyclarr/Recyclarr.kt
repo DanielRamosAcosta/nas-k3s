@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
@@ -31,6 +32,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
       }
     }
     CronJob("sync", Schedule.daily(hour = 5)) {
+      syncedApps.forEach { Reaches(it.app.api) }
       Container(Images.RECYCLARR) {
         Args("recyclarr", "sync")
         Env { apiKeys.forEach { (variable, key) -> variable from key } }

@@ -2,8 +2,11 @@ package namespaces.arr.prowlarr
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
 import dsl.pod.PodScope
 import namespaces.arr.Servarr
+import namespaces.arr.radarr.Radarr
+import namespaces.arr.sonarr.Sonarr
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import versions.Images
@@ -19,6 +22,8 @@ object Prowlarr :
   override fun AppScope.extra(): PodScope.() -> Unit {
     val definitions = ConfigMap("torrentio.yml")
     return {
+      // It writes its indexers into both.
+      Reaches(Radarr.api, Sonarr.api)
       InitContainer("install-definitions", Images.BUSYBOX) {
         Command(
             "sh",
