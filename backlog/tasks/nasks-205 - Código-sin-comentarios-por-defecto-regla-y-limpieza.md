@@ -1,12 +1,12 @@
 ---
 id: NASKS-205
 title: 'Código sin comentarios por defecto: regla y limpieza'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T14:15:27Z'
-updated_date: '2027-01-01T14:18:25Z'
+updated_date: '2027-01-01T14:31:06Z'
 field_updated_at:
-  status: '2027-01-01T14:15:37.255Z'
+  status: '2027-01-01T14:31:06.905Z'
   content: '2027-01-01T14:18:25.192Z'
 labels:
   - docs
@@ -26,6 +26,9 @@ workflow_history:
     checked: {ac: [1, 2, 3]}
   - at: '2027-01-01T14:18:25Z'
     checked: {ac: [4, 5, 6]}
+  - at: '2027-01-01T14:31:06Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
