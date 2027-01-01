@@ -13,6 +13,7 @@ internal fun autheliaConfig(
     usersFile: String,
     jwksKeyFile: String,
     clients: List<OidcClient>,
+    grants: Map<String, Set<SsoApp>>,
 ): AutheliaConfig =
     AutheliaConfig(
         server = Server(disableHealthcheck = true),
@@ -80,6 +81,7 @@ internal fun autheliaConfig(
                                     ),
                             )
                         ),
+                    authorizationPolicies = authorizationPolicies(clients, grants),
                     claimsPolicies = claimsPolicies(clients),
                     scopes = customScopes(clients),
                     clients = clients.map { it.toDefinition() },
@@ -128,6 +130,7 @@ private fun OidcClient.toDefinition() =
         clientName = clientName,
         clientSecret = clientSecret,
         public = public,
+        authorizationPolicy = authorizationPolicy,
         claimsPolicy = claimsPolicy?.name,
         consentMode = consentMode,
         requirePkce = requirePkce,

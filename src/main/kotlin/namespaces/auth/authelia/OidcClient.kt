@@ -1,7 +1,7 @@
 package namespaces.auth.authelia
 
 class OidcClient(
-    val clientId: String,
+    val app: SsoApp,
     val clientName: String,
     val clientSecret: String? = null,
     val public: Boolean? = null,
@@ -16,6 +16,7 @@ class OidcClient(
     val tokenEndpointAuthMethod: String? = null,
     val userinfoSignedResponseAlg: String? = null,
 ) {
+  val clientId = app.clientId
   val grantedScopes = scopes + customScopes.map { it.name }
 }
 

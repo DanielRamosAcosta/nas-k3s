@@ -14,6 +14,7 @@ import namespaces.auth.authelia.CustomClaim
 import namespaces.auth.authelia.CustomScope
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UserAttribute
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
@@ -39,7 +40,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
 
   private val oidcClient =
       OidcClient(
-          clientId = "sftpgo",
+          app = SsoApp.SFTPGO,
           clientName = "SFTPGo",
           clientSecret = sealed(OidcClientCredential.SFTPGO_CLIENT_SECRET_DIGEST),
           claimsPolicy =

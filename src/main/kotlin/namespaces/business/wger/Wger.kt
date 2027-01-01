@@ -19,6 +19,7 @@ import dsl.workloads.Job
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
@@ -45,7 +46,6 @@ import versions.Images
 private const val IMAGE_GROUP = 1000
 
 object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
-  private const val CLIENT_ID = "wger"
 
   private val host = PublicHost("gym")
   private val api = service(80)
@@ -53,7 +53,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = CLIENT_ID,
+              app = SsoApp.WGER,
               clientName = "wger",
               clientSecret = sealed(OidcClientCredential.WGER_CLIENT_SECRET_DIGEST),
               consentMode = "implicit",
@@ -102,7 +102,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           "SYNC_EXERCISES_CELERY" to "True",
           "EXPOSE_PROMETHEUS_METRICS" to "True",
           "WGER_SOCIAL_PROVIDERS" to "openid_connect",
-          "OIDC_CLIENT_ID" to CLIENT_ID,
+          "OIDC_CLIENT_ID" to SsoApp.WGER.clientId,
           "OIDC_SERVER_URL" to Authelia.provider.issuerUrl,
           // Opens only the social sign-up; the local one stays closed.
           "DJANGO_SETTINGS_MODULE" to "settings.custom",

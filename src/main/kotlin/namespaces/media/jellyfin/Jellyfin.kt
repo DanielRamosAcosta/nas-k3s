@@ -7,6 +7,7 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.sqlite.SqliteDatabase
@@ -32,7 +33,7 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = "jellyfin",
+              app = SsoApp.JELLYFIN,
               clientName = "Jellyfin",
               clientSecret = sealed(OidcClientCredential.JELLYFIN_CLIENT_SECRET_DIGEST),
               consentMode = "implicit",

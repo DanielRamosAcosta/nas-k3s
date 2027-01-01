@@ -12,6 +12,7 @@ import namespaces.arr.sonarr.Sonarr
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
@@ -45,7 +46,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
 
   private val oidcClient =
       OidcClient(
-          clientId = "seerr",
+          app = SsoApp.SEERR,
           clientName = "Seerr",
           clientSecret = sealed(OidcClientCredential.SEERR_CLIENT_SECRET_DIGEST),
           consentMode = "implicit",

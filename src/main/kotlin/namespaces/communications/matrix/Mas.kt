@@ -9,6 +9,7 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.Workload
 import namespaces.auth.authelia.OidcProvider
+import namespaces.auth.authelia.SsoApp
 import namespaces.databases.DatabaseLogin
 import platform.Port
 import platform.PublicHost
@@ -16,7 +17,6 @@ import platform.StandardProbes
 import versions.Images
 
 internal const val MAS_PORT = 8080
-internal const val MAS_CLIENT_ID = "matrix-authentication-service"
 // Not a secret, but it can never change: it is part of the redirect URI.
 private const val AUTHELIA_PROVIDER_ID = "01MB0QH1RWZYHH4V09NZKVPAQN" // gitleaks:allow
 
@@ -94,7 +94,7 @@ internal fun masConfig(
                         synapseIdpId = "oidc-authelia",
                         humanName = "Authelia",
                         issuer = sso.issuerUrl,
-                        clientId = MAS_CLIENT_ID,
+                        clientId = SsoApp.MATRIX.clientId,
                         clientSecretFile = "$SECRETS_DIR/${MasSecret.OIDC_CLIENT_SECRET.key}",
                         tokenEndpointAuthMethod = "client_secret_basic",
                         scope = scopes.joinToString(" "),

@@ -15,6 +15,7 @@ import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
@@ -41,7 +42,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
 
   private val oidcClient =
       OidcClient(
-          clientId = "grafana",
+          app = SsoApp.GRAFANA,
           clientName = "Grafana",
           clientSecret = sealed(OidcClientCredential.GRAFANA_CLIENT_SECRET_DIGEST),
           claimsPolicy =

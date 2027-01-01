@@ -77,6 +77,7 @@ internal data class IdentityProviders(val oidc: Oidc)
 internal data class Oidc(
     val cors: Cors,
     val jwks: List<Jwk>,
+    val authorizationPolicies: Map<String, AuthorizationPolicyDefinition>,
     val claimsPolicies: Map<String, ClaimsPolicyDefinition>,
     val scopes: Map<String, ScopeDefinition>,
     val clients: List<ClientDefinition>,
@@ -92,6 +93,13 @@ internal data class Jwk(
     val key: Verbatim,
 )
 
+internal data class AuthorizationPolicyDefinition(
+    val defaultPolicy: String,
+    val rules: List<AuthorizationRule>,
+)
+
+internal data class AuthorizationRule(val policy: String, val subject: List<List<String>>)
+
 internal data class ClaimsPolicyDefinition(
     val idToken: List<String>,
     val customClaims: Map<String, CustomClaimDefinition>?,
@@ -106,6 +114,7 @@ internal data class ClientDefinition(
     val clientName: String,
     val clientSecret: String?,
     val public: Boolean?,
+    val authorizationPolicy: String,
     val claimsPolicy: String?,
     val consentMode: String,
     val requirePkce: Boolean?,
