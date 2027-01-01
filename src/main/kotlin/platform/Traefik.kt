@@ -8,6 +8,7 @@ import dsl.traefik.IpAllowList
 import dsl.traefik.Middleware
 import dsl.traefik.MiddlewareRef
 import dsl.traefik.Plugin
+import dsl.traefik.PublishedPaths
 import dsl.traefik.TlsOption
 
 enum class TraefikPlugin(val moduleName: String, val version: String) {
@@ -26,11 +27,21 @@ fun IngressRoute(
     service: ServiceRef,
     at: PublicHost,
     middlewares: List<MiddlewareRef> = emptyList(),
+    paths: PublishedPaths = PublishedPaths.All,
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val guards = if (at.proxied) listOf(scope.cloudflareOnly()) else emptyList()
   val tlsOption = if (at.proxied) null else TlsOption("no-client-cert")
-  IngressRoute(service, at.name, middlewares, guards, tlsOption, at.dnsAnnotations(), extraRoutes)
+  IngressRoute(
+      service,
+      at.name,
+      middlewares,
+      guards,
+      tlsOption,
+      at.dnsAnnotations(),
+      paths,
+      extraRoutes,
+  )
 }
 
 private fun AppScope.cloudflareOnly() =

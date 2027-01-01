@@ -7,6 +7,7 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.Authelia
@@ -36,6 +37,9 @@ import versions.Images
 private val host = PublicHost("matrix")
 private val scopes = listOf("openid", "profile", "email")
 private const val BRIDGE_PORT = 29318
+
+/** Synapse also serves its admin API and the one MAS calls, which stay inside the cluster. */
+private val clientPaths = PublishedPaths.only("/_matrix", "/_synapse/client", "/.well-known/matrix")
 
 object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   private val synapse = service(8008, purpose = "synapse")
@@ -95,7 +99,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
           }
         }
     Service(synapse, exposing = synapseDeployment)
-    IngressRoute(synapse, at = host) {
+    IngressRoute(synapse, at = host, paths = clientPaths) {
       PathRegexp("^/_matrix/client/[^/]+/(login|logout|refresh)", to = mas)
     }
 
