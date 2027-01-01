@@ -1,14 +1,32 @@
 package namespaces.arr.recyclarr
 
+private const val FOREIGN =
+    "rus|russian|jap|jpn|japanese|kor|korean|chi|chinese|fre|french|ger|german|ita|italian"
+
+/** [onlySubtitles] finds the titles whose subtitles Radarr and Sonarr take for the audio. */
 internal enum class ReleaseLanguage(
     val displayName: String,
     val radarrId: Int,
     val sonarrId: Int,
     val score: Int,
+    val onlySubtitles: String? = null,
 ) {
-  SPANISH("Spanish", radarrId = 3, sonarrId = 3, score = 2000),
+  SPANISH(
+      "Spanish",
+      radarrId = 3,
+      sonarrId = 3,
+      score = 2000,
+      onlySubtitles =
+          """\bVOSE\b|\bsub(s|t|titulad[oa]s?|t[ií]tulos)?[ ._-]+(esp|español|spa|spanish|castellano)\b""",
+  ),
   SPANISH_LATINO("Spanish (Latino)", radarrId = 37, sonarrId = 34, score = 1000),
-  ENGLISH("English", radarrId = 1, sonarrId = 1, score = 500),
+  ENGLISH(
+      "English",
+      radarrId = 1,
+      sonarrId = 1,
+      score = 500,
+      onlySubtitles = """\b($FOREIGN)\W*[(\[]eng(lish)?[ ._-]+subs?\b""",
+  ),
 }
 
 internal enum class ReleaseResolution(val lines: Int, val score: Int) {
