@@ -7,6 +7,8 @@ import dsl.config.toJson
 import dsl.networking.Service
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.BasicAuth
+import dsl.traefik.Middleware
 import dsl.workloads.Deployment
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
@@ -67,6 +69,8 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
       }
     }
     Service(api, exposing = invidious)
-    IngressRoute(api, at = host)
+    val basicAuth =
+        Middleware(BasicAuth(SealedSecret(InvidiousBasicAuth.entries, purpose = "basic-auth")))
+    IngressRoute(api, at = host, middlewares = listOf(basicAuth))
   }
 }

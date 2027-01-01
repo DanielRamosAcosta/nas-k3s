@@ -2,6 +2,7 @@ package dsl.traefik
 
 import dsl.AppScope
 import dsl.CustomResource
+import dsl.config.SecretRef
 import kotlin.time.Duration
 
 class MiddlewareRef internal constructor(val name: String)
@@ -30,6 +31,13 @@ fun RateLimit(average: Int, burst: Int, period: Duration) =
 
 fun IpAllowList(purpose: String, ranges: List<String>) =
     MiddlewareSpec(purpose, mapOf("ipAllowList" to mapOf("sourceRange" to ranges)))
+
+/** [users] holds a single key, in htpasswd format. The app behind never sees the credentials. */
+fun BasicAuth(users: SecretRef) =
+    MiddlewareSpec(
+        "basic-auth",
+        mapOf("basicAuth" to mapOf("secret" to users.name, "removeHeader" to true)),
+    )
 
 fun Plugin(purpose: String, plugin: String, config: Map<String, Any>) =
     MiddlewareSpec(purpose, mapOf("plugin" to mapOf(plugin to config)))
