@@ -3,6 +3,7 @@ package namespaces.media.seerr
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.http
@@ -97,6 +98,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
         )
 
     val seerr = Deployment {
+      Reaches(Radarr.api, Sonarr.api)
       val rendered =
           RenderTemplates(settings) {
             Secret(secrets)

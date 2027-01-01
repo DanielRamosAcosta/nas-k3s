@@ -1,8 +1,10 @@
 package namespaces.monitoring.scraparr
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
+import dsl.pod.PodScope
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import namespaces.arr.lidarr.Lidarr
@@ -15,6 +17,10 @@ import versions.Images
 
 object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = http("/metrics")) {
   private const val INTERVAL_SECONDS = 300
+
+  override fun PodScope.pod() {
+    Reaches(Radarr.api, Sonarr.api, Lidarr.api)
+  }
 
   override fun AppScope.configure(): ContainerScope.() -> Unit {
     Unrestricted()

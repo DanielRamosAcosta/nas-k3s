@@ -1,6 +1,7 @@
 package namespaces.arr.bazarr
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.http
@@ -38,6 +39,7 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
     val db = Postgres.login(PostgresUser.BAZARR)
     val dbPassword = SealedSecret(db.password())
     val bazarr = Deployment {
+      Reaches(Radarr.api, Sonarr.api)
       ShareMedia()
       Container(Images.BAZARR) {
         Port(6767)

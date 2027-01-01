@@ -20,7 +20,7 @@ import platform.Variables
 import versions.Images
 
 object Norznab : NasApp("norznab", Namespace.ARR) {
-  private val api = service(3000)
+  val api = service(3000)
 
   override fun AppScope.declare(cluster: Cluster) {
     Unrestricted()
