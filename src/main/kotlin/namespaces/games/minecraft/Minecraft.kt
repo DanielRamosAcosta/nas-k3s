@@ -24,6 +24,7 @@ import platform.ColdData
 import platform.Exporter
 import platform.IngressRoute
 import platform.Internet
+import platform.LoadBalancerPod
 import platform.Namespace
 import platform.NasApp
 import platform.NginxScratch
@@ -128,6 +129,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
           }
         }
     Service(router, exposing = routerDeployment, type = ServiceType.LOAD_BALANCER)
+    LoadBalancerPod(router)
 
     Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp(), pod = { Reaches(minecraft) }) {
       Args("export-for-prometheus", "--servers=${minecraft.host}")

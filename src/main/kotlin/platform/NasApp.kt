@@ -63,6 +63,7 @@ fun Nas(vararg apps: NasApp) =
       val missing =
           apps.flatMap { it.declaredServices }.filterNot { (it.namespace to it.name) in emitted }
       check(missing.isEmpty()) { "Services declared but never emitted: ${missing.map { it.name }}" }
+      K3sNetwork()
       NetworkPolicies(nasNetwork(cluster))
       Applications(
           argocd = apps.single { it is AppOfApps }.name,

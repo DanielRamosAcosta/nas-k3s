@@ -207,7 +207,10 @@ val seerr = Deployment {
 - Si un manifiesto nombra el Service de otra app (`….svc.cluster.local`) sin su `Reaches`, `synth` falla. No detecta los nombres cortos ni las conexiones dentro de la misma app.
 - No se puede filtrar por dominio: `Internet.https` es todo internet por el 443, sin los rangos privados.
 - No afectan a los pods con `HostNetwork`.
-- `Unrestricted()` deja una app sin políticas. Es temporal, para las que faltan por migrar (NASKS-210): una app nueva no debe usarlo.
+- `ReachableFromAnywhere(puerto)` acepta conexiones de fuera del clúster. Solo lo usan Traefik y el router de Minecraft.
+- Ninguna app puede quedarse sin políticas, y cada namespace bloquea por defecto: un pod creado a mano (`kubectl run`) no tiene red ni DNS.
+- Los pods que pone k3s (CoreDNS, metrics-server…) declaran sus conexiones en `platform/K3sNetwork.kt`. Un namespace nuevo queda bloqueado al añadirlo a `Namespace`.
+- Un pod nuevo tarda un par de segundos en entrar en las políticas: si conecta nada más arrancar, el primer intento puede fallar.
 
 ### Almacenamiento
 - Todos los volúmenes usan **hostPath** directamente (sin PV/PVC) — más simple para un homelab NAS de un solo nodo

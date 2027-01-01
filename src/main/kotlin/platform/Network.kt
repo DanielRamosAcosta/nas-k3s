@@ -3,9 +3,8 @@ package platform
 import dsl.networking.ClusterNetwork
 import dsl.networking.IpBlock
 import dsl.networking.PodPort
-import dsl.networking.PodSelector
 
-private const val NODE = "192.168.1.200"
+internal const val NODE = "192.168.1.200"
 
 private val PRIVATE_RANGES =
     listOf("10.0.0.0/8", "100.64.0.0/10", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16")
@@ -25,7 +24,7 @@ object Internet {
 
 /** k3s deploys it, and annotates it to be scraped. */
 object CoreDns {
-  internal val pods = PodSelector(Namespace.KUBE_SYSTEM.value, mapOf("k8s-app" to "kube-dns"))
+  internal val pods = k3sPods("k8s-app" to "kube-dns")
   val metrics = PodPort(pods, 9153)
 }
 
