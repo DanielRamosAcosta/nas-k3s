@@ -1,0 +1,33 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "k3s-network"
+  name: "local-path-provisioner"
+  namespace: "kube-system"
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: "UDP"
+        - port: 53
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              k8s-app: "kube-dns"
+    - ports:
+        - port: 6443
+          protocol: "TCP"
+      to:
+        - ipBlock:
+            cidr: "192.168.1.200/32"
+  podSelector:
+    matchLabels:
+      app: "local-path-provisioner"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

@@ -1,0 +1,12 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "k3s-network"
+  name: "deny-by-default-communications"
+  namespace: "communications"
+spec:
+  podSelector: {}
+  policyTypes:
+    - "Ingress"
+    - "Egress"

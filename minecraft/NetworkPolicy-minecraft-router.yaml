@@ -42,6 +42,17 @@ spec:
       ports:
         - port: 25565
           protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              svccontroller.k3s.cattle.io/svcname: "minecraft-router"
+              svccontroller.k3s.cattle.io/svcnamespace: "games"
+      ports:
+        - port: 25565
+          protocol: "TCP"
   podSelector:
     matchLabels:
       name: "minecraft-router"
