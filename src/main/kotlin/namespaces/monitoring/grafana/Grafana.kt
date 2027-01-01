@@ -8,6 +8,7 @@ import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import namespaces.auth.authelia.ADMINS_GROUP
 import namespaces.auth.authelia.Authelia
@@ -135,7 +136,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
       }
     }
     Service(api, exposing = grafana)
-    IngressRoute(api, at = host)
+    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/metrics"))
   }
 }
 

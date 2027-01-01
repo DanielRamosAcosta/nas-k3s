@@ -46,10 +46,11 @@ fun IngressRoute(
     guards: List<MiddlewareRef> = emptyList(),
     tlsOption: TlsOptionRef? = null,
     annotations: Map<String, String> = emptyMap(),
+    paths: PublishedPaths = PublishedPaths.All,
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val routes = IngressRouteScope(at, service, guards)
-  val hostRoute = routes.route("Host(`$at`)", middlewares)
+  val hostRoutes = paths.conditions.map { routes.route("Host(`$at`)$it", middlewares) }
   routes.extraRoutes()
 
   CustomResource(
@@ -58,7 +59,7 @@ fun IngressRoute(
       "${service.name}-ingressroute",
       mapOf(
           "entryPoints" to listOf(TLS_ENTRY_POINT),
-          "routes" to listOf(hostRoute) + routes.routes,
+          "routes" to hostRoutes + routes.routes,
           "tls" to
               buildMap {
                 put("store", mapOf("name" to TLS_STORE))
