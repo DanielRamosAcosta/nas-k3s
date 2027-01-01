@@ -22,7 +22,5 @@ object NutExporter :
     TolerateNoSchedule()
   }
 
-  override fun AppScope.configure(): ContainerScope.() -> Unit {
-    return {}
-  }
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {}
 }

@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.networking.Reaches
 import dsl.pod.ClusterAccess
 import dsl.pod.HostPathType
+import dsl.pod.RunAsRoot
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.workloads.DaemonSet

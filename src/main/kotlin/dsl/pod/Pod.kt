@@ -3,21 +3,17 @@ package dsl.pod
 import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadDefaults
-import dsl.networking.Destination
 import dsl.networking.NetworkedPod
+import dsl.networking.PodNetwork
 import dsl.networking.PodSelector
 import dsl.objectMeta
-import dsl.prometheus.SCRAPE_PORT
-import dsl.toDnsLabel
+import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.PodDNSConfig
 import io.fabric8.kubernetes.api.model.PodDNSConfigBuilder
-import io.fabric8.kubernetes.api.model.PodSecurityContext
-import io.fabric8.kubernetes.api.model.PodSecurityContextBuilder
 import io.fabric8.kubernetes.api.model.PodSpec
 import io.fabric8.kubernetes.api.model.PodSpecBuilder
 import io.fabric8.kubernetes.api.model.PodTemplateSpec
 import io.fabric8.kubernetes.api.model.PodTemplateSpecBuilder
-import io.fabric8.kubernetes.api.model.SeccompProfileBuilder
 import io.fabric8.kubernetes.api.model.Toleration
 import io.fabric8.kubernetes.api.model.TolerationBuilder
 import kotlin.time.Duration
@@ -28,16 +24,12 @@ internal constructor(
     internal val app: AppScope,
     internal val defaults: WorkloadDefaults,
     private val defaultContainerName: String,
-) {
+) : PodNetwork() {
   internal val workloadName
     get() = defaults.name
 
   internal val containers = mutableListOf<ContainerScope>()
   internal val initContainers = mutableListOf<ContainerScope>()
-
-  internal val destinations = mutableListOf<Destination>()
-  internal var usesApiServer = false
-  internal val publicPorts = mutableListOf<Int>()
 
   internal val extensions = mutableMapOf<Any, Any>()
 
@@ -48,10 +40,8 @@ internal constructor(
   private var tolerations: List<Toleration>? = null
   internal var serviceAccount: String? = null
   private var terminationGracePeriod: Duration? = null
-  private var runAsUser: Long? = defaults.user?.toLong()
-  private var runAsGroup: Long? = defaults.user?.toLong()
-  private var fsGroup: Long? = null
-  private var supplementalGroups: List<Long>? = null
+
+  internal val security = PodSecurity(defaults.user, defaults.restricted)
 
   fun HostNetwork(clusterDns: Boolean = false) {
     hostNetwork = true
@@ -73,25 +63,8 @@ internal constructor(
         listOf(TolerationBuilder().withOperator("Exists").withEffect("NoSchedule").build())
   }
 
-  fun RunAs(user: Int, group: Int) {
-    runAsUser = user.toLong()
-    runAsGroup = group.toLong()
-  }
-
-  fun RunAsRoot() {
-    RunAs(user = 0, group = 0)
-  }
-
   fun TerminationGracePeriod(period: Duration) {
     terminationGracePeriod = period
-  }
-
-  fun FsGroup(group: Int) {
-    fsGroup = group.toLong()
-  }
-
-  fun SupplementalGroups(vararg groups: Int) {
-    supplementalGroups = groups.map { it.toLong() }
   }
 
   fun Container(image: String, content: ContainerScope.() -> Unit = {}) =
@@ -107,13 +80,13 @@ internal constructor(
   }
 
   internal fun buildSpec(restartPolicy: String? = null): PodSpec {
-    val volumeNames = resolveVolumeNames()
+    val volumeNames = volumeNames(containers + initContainers)
     return PodSpecBuilder()
         .withContainers(containers.map { it.build(volumeNames::getValue) })
         .withInitContainers(initContainers.map { it.build(volumeNames::getValue) })
         .withVolumes(volumeNames.map { (volume, name) -> volume.build(name) })
         .withRestartPolicy(restartPolicy)
-        .withSecurityContext(buildSecurityContext())
+        .withSecurityContext(security.build())
         .withHostNetwork(hostNetwork)
         .withHostPID(hostPID)
         .withDnsPolicy(dnsPolicy)
@@ -147,51 +120,10 @@ internal constructor(
       NetworkedPod(
           defaults.name,
           PodSelector(app.namespace, defaults.selector),
-          destinations,
-          usesApiServer,
+          network = this,
           (containers.map { it.serviceAnnotations } + defaults.podAnnotations)
-              .mapNotNull { it[SCRAPE_PORT]?.toInt() }
+              .mapNotNull(::scrapedPort)
               .distinct(),
           hostNetwork == true,
-          publicPorts,
       )
-
-  private fun buildSecurityContext(): PodSecurityContext? =
-      if (
-          !defaults.restricted &&
-              listOf(runAsUser, runAsGroup, fsGroup, supplementalGroups).all { it == null }
-      )
-          null
-      else
-          PodSecurityContextBuilder()
-              .withRunAsUser(runAsUser)
-              .withRunAsGroup(runAsGroup)
-              .withFsGroup(fsGroup)
-              .withSupplementalGroups(supplementalGroups)
-              .withRunAsNonRoot(if (defaults.restricted && runAsUser != 0L) true else null)
-              .withSeccompProfile(
-                  if (defaults.restricted)
-                      SeccompProfileBuilder().withType("RuntimeDefault").build()
-                  else null
-              )
-              .build()
-
-  private fun resolveVolumeNames(): Map<Volume, String> {
-    val names = linkedMapOf<Volume, String>()
-    (containers + initContainers)
-        .flatMap { it.mounts }
-        .forEach { mount ->
-          names.getOrPut(mount.volume) { mount.volume.name ?: nameAfterMountPath(mount.path) }
-        }
-    names.values
-        .groupingBy { it }
-        .eachCount()
-        .filterValues { it > 1 }
-        .keys
-        .forEach { error("Several volumes resolve to the name '$it': name them explicitly") }
-    return names
-  }
-
-  private fun nameAfterMountPath(path: String) =
-      toDnsLabel(path.trimEnd('/').substringAfterLast('/'))
 }

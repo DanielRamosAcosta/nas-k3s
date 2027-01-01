@@ -55,38 +55,39 @@ internal fun autheliaConfig(
                 )
             ),
         definitions = userAttributes(clients).takeIf { it.isNotEmpty() }?.let(::Definitions),
-        identityProviders =
-            IdentityProviders(
-                Oidc(
-                    cors =
-                        Cors(
-                            endpoints =
-                                listOf(
-                                    "authorization",
-                                    "pushed-authorization-request",
-                                    "token",
-                                    "revocation",
-                                    "introspection",
-                                    "userinfo",
-                                ),
-                            allowedOriginsFromClientRedirectUris = true,
-                        ),
-                    jwks =
-                        listOf(
-                            Jwk(
-                                keyId = "main",
-                                key =
-                                    Verbatim(
-                                        """{{ secret "$jwksKeyFile" | mindent 10 "|" | msquote }}"""
-                                    ),
-                            )
-                        ),
-                    authorizationPolicies = authorizationPolicies(clients, grants),
-                    claimsPolicies = claimsPolicies(clients),
-                    scopes = customScopes(clients),
-                    clients = clients.map { it.toDefinition() },
+        identityProviders = IdentityProviders(oidcProvider(jwksKeyFile, clients, grants)),
+    )
+
+private fun oidcProvider(
+    jwksKeyFile: String,
+    clients: List<OidcClient>,
+    grants: Map<String, Set<SsoApp>>,
+) =
+    Oidc(
+        cors =
+            Cors(
+                endpoints =
+                    listOf(
+                        "authorization",
+                        "pushed-authorization-request",
+                        "token",
+                        "revocation",
+                        "introspection",
+                        "userinfo",
+                    ),
+                allowedOriginsFromClientRedirectUris = true,
+            ),
+        jwks =
+            listOf(
+                Jwk(
+                    keyId = "main",
+                    key = Verbatim("""{{ secret "$jwksKeyFile" | mindent 10 "|" | msquote }}"""),
                 )
             ),
+        authorizationPolicies = authorizationPolicies(clients, grants),
+        claimsPolicies = claimsPolicies(clients),
+        scopes = customScopes(clients),
+        clients = clients.map { it.toDefinition() },
     )
 
 private fun claimsPolicies(clients: List<OidcClient>) =

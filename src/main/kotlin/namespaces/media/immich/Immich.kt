@@ -6,6 +6,8 @@ import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.Gi
+import dsl.pod.Limits
+import dsl.pod.Requests
 import dsl.pod.cores
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -80,22 +82,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
             immichConfig(host, Authelia.provider, SmtpRelay.mailer, oidcClient.clientId).toJson(),
         )
 
-    val ml =
-        Deployment("machine-learning") {
-          strategy = DeploymentStrategy.RECREATE
-          Reaches(Internet.https)
-          Container(Images.IMMICH_MACHINE_LEARNING) {
-            Port(3003)
-            Mounts {
-              AppData("ml-cache") at "/cache"
-              Tmp()
-            }
-            Requests(cpu = 1.cores, memory = 2.Gi)
-            Limits(cpu = 4.cores, memory = 6.Gi)
-            ProbesWithStartup(http("/ping"))
-          }
-        }
-    Service(machineLearning, exposing = ml)
+    MachineLearning()
 
     val immich = Deployment {
       Reaches(db, valkey, machineLearning, SmtpRelay.mailer, Internet.https)
@@ -127,18 +114,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
       }
     }
     Service(api, exposing = immich)
-
-    val geoBlock = Middleware(GeoBlock("ES", "CU"))
-    val bouncer = Middleware(Crowdsec.lapi.bouncer)
-    val baseline = listOf(geoBlock, bouncer)
-    val authRateLimit =
-        Middleware(
-            RateLimit(average = 2, burst = 5, period = 1.seconds),
-            purpose = "auth-ratelimit",
-        )
-    IngressRoute(api, at = host, middlewares = baseline) {
-      PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
-    }
+    PublicRoute()
 
     Exporter(
         Images.IMMICH_EXPORTER,
@@ -150,6 +126,39 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
         Variables("IMMICH_HOST" to api.url)
         SealedSecret(ImmichExporterSecret.entries)
       }
+    }
+  }
+
+  private fun AppScope.MachineLearning() {
+    val ml =
+        Deployment("machine-learning") {
+          strategy = DeploymentStrategy.RECREATE
+          Reaches(Internet.https)
+          Container(Images.IMMICH_MACHINE_LEARNING) {
+            Port(3003)
+            Mounts {
+              AppData("ml-cache") at "/cache"
+              Tmp()
+            }
+            Requests(cpu = 1.cores, memory = 2.Gi)
+            Limits(cpu = 4.cores, memory = 6.Gi)
+            ProbesWithStartup(http("/ping"))
+          }
+        }
+    Service(machineLearning, exposing = ml)
+  }
+
+  private fun AppScope.PublicRoute() {
+    val geoBlock = Middleware(GeoBlock("ES", "CU"))
+    val bouncer = Middleware(Crowdsec.lapi.bouncer)
+    val baseline = listOf(geoBlock, bouncer)
+    val authRateLimit =
+        Middleware(
+            RateLimit(average = 2, burst = 5, period = 1.seconds),
+            purpose = "auth-ratelimit",
+        )
+    IngressRoute(api, at = host, middlewares = baseline) {
+      PathPrefix("/api/auth", middlewares = baseline + authRateLimit)
     }
   }
 }

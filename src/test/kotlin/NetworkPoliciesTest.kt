@@ -1,6 +1,7 @@
 import dsl.App
 import dsl.AppScope
 import dsl.RootScope
+import dsl.networking.ApiServer
 import dsl.networking.ClusterNetwork
 import dsl.networking.DenyByDefault
 import dsl.networking.ForeignPods
@@ -65,7 +66,7 @@ class NetworkPoliciesTest {
   fun `every pod may ask the DNS, which k3s deploys`() {
     val root = synth {
       App("k3s", "kube-system") {
-        ForeignPods("coredns", cluster.dns) { UsesApiServer() }
+        ForeignPods("coredns", cluster.dns) { Reaches(ApiServer) }
         DenyByDefault("media")
       }
     }

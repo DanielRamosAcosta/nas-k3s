@@ -5,7 +5,6 @@ import dsl.pod.ClusterAccess
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.http
-import dsl.pod.probe
 import platform.Exporter
 import versions.Images
 
@@ -66,11 +65,9 @@ object KubeStateMetrics :
     }
   }
 
-  override fun AppScope.configure(): ContainerScope.() -> Unit {
-    return {
-      // /metrics only answers callers whose token the API server authorizes for it (TokenReview
-      // and SubjectAccessReview, hence the two Create rules).
-      Args("--auth-filter")
-    }
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {
+    // /metrics only answers callers whose token the API server authorizes for it (TokenReview
+    // and SubjectAccessReview, hence the two Create rules).
+    Args("--auth-filter")
   }
 }

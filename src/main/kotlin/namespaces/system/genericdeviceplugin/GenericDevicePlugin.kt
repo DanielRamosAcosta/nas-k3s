@@ -3,6 +3,7 @@ package namespaces.system.genericdeviceplugin
 import dsl.AppScope
 import dsl.config.toCompactJson
 import dsl.pod.HostPathType
+import dsl.pod.RunAsRoot
 import dsl.workloads.DaemonSet
 import platform.Cluster
 import platform.DEVICE_DOMAIN

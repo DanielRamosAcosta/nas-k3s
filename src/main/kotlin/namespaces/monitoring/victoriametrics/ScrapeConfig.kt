@@ -15,96 +15,11 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                 // No kubernetes-apiservers job: on k3s every component shares one metrics registry,
                 // so it would scrape exactly the same series as kubernetes-nodes.
                 nodesThroughApiServer("kubernetes-nodes", "metrics"),
-                ScrapeJob(
-                    jobName = "kubernetes-pods",
-                    kubernetesSdConfigs = listOf(KubernetesSdConfig(role = "pod")),
-                    relabelConfigs =
-                        listOf(
-                            keepAnnotated("pod"),
-                            Relabel(
-                                sourceLabels =
-                                    listOf("__meta_kubernetes_pod_annotation_prometheus_io_path"),
-                                targetLabel = "__metrics_path__",
-                                regex = "(.+)",
-                            ),
-                            annotatedPort("pod"),
-                            Relabel(
-                                action = "labelmap",
-                                regex = "__meta_kubernetes_pod_label_(.+)",
-                            ),
-                            Relabel(
-                                sourceLabels = listOf("__meta_kubernetes_namespace"),
-                                targetLabel = "kubernetes_namespace",
-                            ),
-                            Relabel(
-                                sourceLabels = listOf("__meta_kubernetes_pod_name"),
-                                targetLabel = "kubernetes_pod_name",
-                            ),
-                        ),
-                ),
+                annotatedPods(),
                 nodesThroughApiServer("kubernetes-cadvisor", "metrics/cadvisor"),
-                ScrapeJob(
-                    jobName = "kube-state-metrics",
-                    kubernetesSdConfigs =
-                        listOf(
-                            KubernetesSdConfig(
-                                role = "endpoints",
-                                namespaces = Namespaces(listOf(kubeStateMetrics.namespace)),
-                            )
-                        ),
-                    bearerTokenFile = TOKEN,
-                    relabelConfigs =
-                        listOf(
-                            Relabel(
-                                sourceLabels =
-                                    listOf(
-                                        "__meta_kubernetes_service_name",
-                                        "__meta_kubernetes_endpoint_port_name",
-                                    ),
-                                action = "keep",
-                                regex = "${kubeStateMetrics.name};metrics",
-                            ),
-                            *serviceLabels(),
-                        ),
-                ),
-                ScrapeJob(
-                    jobName = "kubernetes-service-endpoints",
-                    kubernetesSdConfigs = listOf(KubernetesSdConfig(role = "endpoints")),
-                    relabelConfigs =
-                        listOf(
-                            keepAnnotated("service"),
-                            Relabel(
-                                sourceLabels =
-                                    listOf(
-                                        "__meta_kubernetes_service_annotation_prometheus_io_scheme"
-                                    ),
-                                targetLabel = "__scheme__",
-                                regex = "(https?)",
-                            ),
-                            Relabel(
-                                sourceLabels =
-                                    listOf(
-                                        "__meta_kubernetes_service_annotation_prometheus_io_path"
-                                    ),
-                                targetLabel = "__metrics_path__",
-                                regex = "(.+)",
-                            ),
-                            annotatedPort("service"),
-                            *serviceLabels(),
-                        ),
-                ),
-                ScrapeJob(
-                    jobName = "nut-salicru",
-                    metricsPath = "/ups_metrics",
-                    staticConfigs =
-                        listOf(
-                            StaticConfig(
-                                targets = listOf(nut.endpoint),
-                                labels = mapOf("ups" to "salicru"),
-                            )
-                        ),
-                    params = mapOf("ups" to listOf("salicru")),
-                ),
+                clusterState(kubeStateMetrics),
+                annotatedServices(),
+                ups(nut),
                 probedThrough(
                     blackbox,
                     jobName = "blackbox-http",
@@ -123,6 +38,98 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                     targets = listOf("1.1.1.1:53"),
                 ),
             ),
+    )
+
+private fun annotatedPods() =
+    ScrapeJob(
+        jobName = "kubernetes-pods",
+        kubernetesSdConfigs = listOf(KubernetesSdConfig(role = "pod")),
+        relabelConfigs =
+            listOf(
+                keepAnnotated("pod"),
+                Relabel(
+                    sourceLabels = listOf("__meta_kubernetes_pod_annotation_prometheus_io_path"),
+                    targetLabel = "__metrics_path__",
+                    regex = "(.+)",
+                ),
+                annotatedPort("pod"),
+                Relabel(
+                    action = "labelmap",
+                    regex = "__meta_kubernetes_pod_label_(.+)",
+                ),
+                Relabel(
+                    sourceLabels = listOf("__meta_kubernetes_namespace"),
+                    targetLabel = "kubernetes_namespace",
+                ),
+                Relabel(
+                    sourceLabels = listOf("__meta_kubernetes_pod_name"),
+                    targetLabel = "kubernetes_pod_name",
+                ),
+            ),
+    )
+
+private fun clusterState(kubeStateMetrics: ServiceRef) =
+    ScrapeJob(
+        jobName = "kube-state-metrics",
+        kubernetesSdConfigs =
+            listOf(
+                KubernetesSdConfig(
+                    role = "endpoints",
+                    namespaces = Namespaces(listOf(kubeStateMetrics.namespace)),
+                )
+            ),
+        bearerTokenFile = TOKEN,
+        relabelConfigs =
+            listOf(
+                Relabel(
+                    sourceLabels =
+                        listOf(
+                            "__meta_kubernetes_service_name",
+                            "__meta_kubernetes_endpoint_port_name",
+                        ),
+                    action = "keep",
+                    regex = "${kubeStateMetrics.name};metrics",
+                ),
+                *serviceLabels(),
+            ),
+    )
+
+private fun annotatedServices() =
+    ScrapeJob(
+        jobName = "kubernetes-service-endpoints",
+        kubernetesSdConfigs = listOf(KubernetesSdConfig(role = "endpoints")),
+        relabelConfigs =
+            listOf(
+                keepAnnotated("service"),
+                Relabel(
+                    sourceLabels =
+                        listOf("__meta_kubernetes_service_annotation_prometheus_io_scheme"),
+                    targetLabel = "__scheme__",
+                    regex = "(https?)",
+                ),
+                Relabel(
+                    sourceLabels =
+                        listOf("__meta_kubernetes_service_annotation_prometheus_io_path"),
+                    targetLabel = "__metrics_path__",
+                    regex = "(.+)",
+                ),
+                annotatedPort("service"),
+                *serviceLabels(),
+            ),
+    )
+
+private fun ups(nut: ServiceRef) =
+    ScrapeJob(
+        jobName = "nut-salicru",
+        metricsPath = "/ups_metrics",
+        staticConfigs =
+            listOf(
+                StaticConfig(
+                    targets = listOf(nut.endpoint),
+                    labels = mapOf("ups" to "salicru"),
+                )
+            ),
+        params = mapOf("ups" to listOf("salicru")),
     )
 
 private fun nodesThroughApiServer(jobName: String, path: String) =

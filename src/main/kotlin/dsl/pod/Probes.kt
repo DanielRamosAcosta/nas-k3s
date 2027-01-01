@@ -38,11 +38,31 @@ data class ProbeTiming(
     val failureThreshold: Int? = null,
 )
 
-internal fun probe(action: ProbeAction, timing: ProbeTiming, mainPort: () -> Int): Probe =
-    action
-        .applyTo(ProbeBuilder(), mainPort)
-        .withInitialDelaySeconds(timing.initialDelay?.inWholeSeconds?.toInt())
-        .withPeriodSeconds(timing.period?.inWholeSeconds?.toInt())
-        .withTimeoutSeconds(timing.timeout?.inWholeSeconds?.toInt())
-        .withFailureThreshold(timing.failureThreshold)
-        .build()
+internal class ContainerProbe(private val action: ProbeAction, private val timing: ProbeTiming) {
+  fun build(mainPort: () -> Int): Probe =
+      action
+          .applyTo(ProbeBuilder(), mainPort)
+          .withInitialDelaySeconds(timing.initialDelay?.inWholeSeconds?.toInt())
+          .withPeriodSeconds(timing.period?.inWholeSeconds?.toInt())
+          .withTimeoutSeconds(timing.timeout?.inWholeSeconds?.toInt())
+          .withFailureThreshold(timing.failureThreshold)
+          .build()
+}
+
+internal class ContainerProbes {
+  var readiness: ContainerProbe? = null
+  var liveness: ContainerProbe? = null
+  var startup: ContainerProbe? = null
+}
+
+fun ContainerScope.Readiness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+  probes.readiness = ContainerProbe(action, timing)
+}
+
+fun ContainerScope.Liveness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+  probes.liveness = ContainerProbe(action, timing)
+}
+
+fun ContainerScope.Startup(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
+  probes.startup = ContainerProbe(action, timing)
+}

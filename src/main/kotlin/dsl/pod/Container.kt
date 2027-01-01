@@ -2,21 +2,10 @@ package dsl.pod
 
 import dsl.AppScope
 import dsl.K8sDsl
-import io.fabric8.kubernetes.api.model.CapabilitiesBuilder
 import io.fabric8.kubernetes.api.model.Container
 import io.fabric8.kubernetes.api.model.ContainerBuilder
 import io.fabric8.kubernetes.api.model.ContainerPortBuilder
 import io.fabric8.kubernetes.api.model.EnvVar
-import io.fabric8.kubernetes.api.model.ExecActionBuilder
-import io.fabric8.kubernetes.api.model.Lifecycle
-import io.fabric8.kubernetes.api.model.LifecycleBuilder
-import io.fabric8.kubernetes.api.model.LifecycleHandlerBuilder
-import io.fabric8.kubernetes.api.model.Probe
-import io.fabric8.kubernetes.api.model.Quantity
-import io.fabric8.kubernetes.api.model.ResourceRequirementsBuilder
-import io.fabric8.kubernetes.api.model.SeccompProfileBuilder
-import io.fabric8.kubernetes.api.model.SecurityContext
-import io.fabric8.kubernetes.api.model.SecurityContextBuilder
 import io.fabric8.kubernetes.api.model.VolumeMountBuilder
 
 data class NamedPort(val name: String, val number: Int, val udp: Boolean = false)
@@ -37,21 +26,12 @@ internal constructor(
 
   private var command: List<String>? = null
   private var args: List<String>? = null
-  private val restricted = pod.defaults.restricted
-  private var allowPrivilegeEscalation: Boolean? = if (restricted) false else null
-  private var keptCapabilities: List<String>? = if (restricted) emptyList() else null
-  private var runtimeDefaultSeccomp = false
-  private var privileged: Boolean? = null
-  private var readOnlyRootFilesystem: Boolean? = if (restricted) true else null
-  private var nonRoot: Boolean? = null
   private var terminationMessagePath: String? = null
-  private var postStart: List<String>? = null
-  private var preStop: List<String>? = null
-  private val requests = mutableMapOf<String, Quantity>()
-  private val limits = mutableMapOf<String, Quantity>()
-  private var readiness: ((() -> Int) -> Probe)? = null
-  private var liveness: ((() -> Int) -> Probe)? = null
-  private var startup: ((() -> Int) -> Probe)? = null
+
+  internal val security = ContainerSecurity(pod.defaults.restricted)
+  internal val lifecycle = ContainerLifecycle()
+  internal val resources = ContainerResources()
+  internal val probes = ContainerProbes()
 
   fun Command(vararg command: String) {
     this.command = command.toList()
@@ -73,69 +53,8 @@ internal constructor(
     MountsScope(this).content()
   }
 
-  fun Requests(cpu: Quantity? = null, memory: Quantity? = null) {
-    cpu?.let { requests["cpu"] = it }
-    memory?.let { requests["memory"] = it }
-  }
-
-  fun Limits(cpu: Quantity? = null, memory: Quantity? = null) {
-    cpu?.let { limits["cpu"] = it }
-    memory?.let { limits["memory"] = it }
-  }
-
-  fun Limit(resource: String, quantity: Any) {
-    limits[resource] = Quantity(quantity.toString())
-  }
-
-  fun Unprivileged(vararg keep: String) {
-    allowPrivilegeEscalation = false
-    keptCapabilities = keep.toList()
-  }
-
-  fun RuntimeDefaultSeccomp() {
-    runtimeDefaultSeccomp = true
-  }
-
-  fun Privileged() {
-    privileged = true
-    allowPrivilegeEscalation = null
-    keptCapabilities = null
-  }
-
-  fun ReadOnlyRootFilesystem() {
-    readOnlyRootFilesystem = true
-  }
-
-  fun WritableRootFilesystem() {
-    readOnlyRootFilesystem = null
-  }
-
-  fun NonRoot() {
-    nonRoot = true
-  }
-
   fun TerminationMessagePath(path: String) {
     terminationMessagePath = path
-  }
-
-  fun PostStart(vararg command: String) {
-    postStart = command.toList()
-  }
-
-  fun PreStop(vararg command: String) {
-    preStop = command.toList()
-  }
-
-  fun Readiness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
-    readiness = { mainPort -> probe(action, timing, mainPort) }
-  }
-
-  fun Liveness(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
-    liveness = { mainPort -> probe(action, timing, mainPort) }
-  }
-
-  fun Startup(action: ProbeAction, timing: ProbeTiming = ProbeTiming()) {
-    startup = { mainPort -> probe(action, timing, mainPort) }
   }
 
   internal fun build(volumeName: (Volume) -> String): Container =
@@ -164,58 +83,14 @@ internal constructor(
                     .build()
               }
           )
-          .withSecurityContext(buildSecurityContext())
-          .withLifecycle(buildLifecycle())
+          .withSecurityContext(security.build())
+          .withLifecycle(lifecycle.build())
           .withTerminationMessagePath(terminationMessagePath)
-          .withResources(
-              if (requests.isEmpty() && limits.isEmpty()) null
-              else ResourceRequirementsBuilder().addToRequests(requests).addToLimits(limits).build()
-          )
-          .withReadinessProbe(readiness?.invoke(::mainPort))
-          .withLivenessProbe(liveness?.invoke(::mainPort))
-          .withStartupProbe(startup?.invoke(::mainPort))
+          .withResources(resources.build())
+          .withReadinessProbe(probes.readiness?.build(::mainPort))
+          .withLivenessProbe(probes.liveness?.build(::mainPort))
+          .withStartupProbe(probes.startup?.build(::mainPort))
           .build()
-
-  private fun buildSecurityContext(): SecurityContext? =
-      if (
-          listOf(
-                  allowPrivilegeEscalation,
-                  privileged,
-                  readOnlyRootFilesystem,
-                  keptCapabilities,
-                  nonRoot,
-              )
-              .all { it == null } && !runtimeDefaultSeccomp
-      )
-          null
-      else
-          SecurityContextBuilder()
-              .withAllowPrivilegeEscalation(allowPrivilegeEscalation)
-              .withCapabilities(
-                  keptCapabilities?.let {
-                    CapabilitiesBuilder().withDrop("ALL").withAdd(it).build()
-                  }
-              )
-              .withSeccompProfile(
-                  if (runtimeDefaultSeccomp)
-                      SeccompProfileBuilder().withType("RuntimeDefault").build()
-                  else null
-              )
-              .withPrivileged(privileged)
-              .withReadOnlyRootFilesystem(readOnlyRootFilesystem)
-              .withRunAsNonRoot(nonRoot)
-              .build()
-
-  private fun buildLifecycle(): Lifecycle? =
-      if (postStart == null && preStop == null) null
-      else
-          LifecycleBuilder()
-              .withPostStart(postStart?.let(::execHandler))
-              .withPreStop(preStop?.let(::execHandler))
-              .build()
-
-  private fun execHandler(command: List<String>) =
-      LifecycleHandlerBuilder().withExec(ExecActionBuilder().withCommand(command).build()).build()
 
   private fun mainPort(): Int =
       checkNotNull(ports.firstOrNull()) { "Container '$name' has no port for its probes" }.number

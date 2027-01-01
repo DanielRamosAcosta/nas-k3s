@@ -2,13 +2,18 @@ package namespaces.games.minecraft
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.config.SecretRef
 import dsl.config.get
 import dsl.networking.ReachableFromAnywhere
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.ServiceType
 import dsl.pod.Gi
+import dsl.pod.Limits
 import dsl.pod.NamespaceAccess
+import dsl.pod.PostStart
+import dsl.pod.PreStop
+import dsl.pod.Requests
 import dsl.pod.cores
 import dsl.pod.http
 import dsl.pod.tcp
@@ -17,6 +22,7 @@ import dsl.workloads.CronJob
 import dsl.workloads.Deployment
 import dsl.workloads.Schedule
 import dsl.workloads.StatefulSet
+import dsl.workloads.Workload
 import kotlin.time.Duration.Companion.seconds
 import platform.AppData
 import platform.Cluster
@@ -48,10 +54,17 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val rcon = SealedSecret(MinecraftRconSecret.entries, purpose = "rcon")
-    val whitelist = SealedSecret(MinecraftWhitelistSecret.entries, purpose = "whitelist")
-    val restic = SealedSecret(MinecraftResticSecret.entries, purpose = "restic")
-    val nginxConfig = ConfigMap("default.conf")
+    val server = Server(rcon)
+    Router(server)
+    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp(), pod = { Reaches(minecraft) }) {
+      Args("export-for-prometheus", "--servers=${minecraft.host}")
+    }
+    Backup(rcon)
+    WorldMap()
+  }
 
+  private fun AppScope.Server(rcon: SecretRef): Workload {
+    val whitelist = SealedSecret(MinecraftWhitelistSecret.entries, purpose = "whitelist")
     val server = StatefulSet {
       // mc-router scales it between zero and one.
       replicas = null
@@ -97,7 +110,10 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         exposing = server,
         annotations = mapOf("mc-router.itzg.me/defaultServer" to "true"),
     )
+    return server
+  }
 
+  private fun AppScope.Router(server: Workload) {
     val routerDeployment =
         Deployment("router") {
           ReachableFromAnywhere(PORT)
@@ -130,11 +146,10 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         }
     Service(router, exposing = routerDeployment, type = ServiceType.LOAD_BALANCER)
     LoadBalancerPod(router)
+  }
 
-    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp(), pod = { Reaches(minecraft) }) {
-      Args("export-for-prometheus", "--servers=${minecraft.host}")
-    }
-
+  private fun AppScope.Backup(rcon: SecretRef) {
+    val restic = SealedSecret(MinecraftResticSecret.entries, purpose = "restic")
     CronJob("backup", Schedule.daily(hour = 5)) {
       Reaches(rconsole)
       Container(Images.MINECRAFT_BACKUP) {
@@ -158,7 +173,10 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         }
       }
     }
+  }
 
+  private fun AppScope.WorldMap() {
+    val nginxConfig = ConfigMap("default.conf")
     val mapDeployment =
         Deployment("squaremap") {
           Container("nginx", Images.NGINX) {

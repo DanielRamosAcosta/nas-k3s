@@ -2,11 +2,11 @@ package dsl.networking
 
 import dsl.AppScope
 import dsl.RootScope
-import dsl.objectMeta
+import dsl.labelSelector
 import dsl.toManifest
 import io.fabric8.kubernetes.api.model.IntOrString
-import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
 import io.fabric8.kubernetes.api.model.Service
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicy
 import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyBuilder
 import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyEgressRule
 import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyEgressRuleBuilder
@@ -20,16 +20,18 @@ import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPortBuilder
 private const val DNS_PORT = 53
 private const val API_SERVER_PORT = 6443
 
+private val serviceHost = Regex("""(?<![\w.-])[\w-]+\.[\w-]+\.svc\.cluster\.local""")
+
 data class PodSelector(val namespace: String, val labels: Map<String, String>)
 
 /** What the permissions that no app spells out with [Reaches] lead to. */
 class ClusterNetwork(
     val dns: PodSelector,
-    val node: String,
+    node: String,
     val ingressController: PodSelector,
     val metricsCollector: PodSelector,
 ) {
-  internal val nodeAddress = listOf("$node/32")
+  internal val nodeAddress = "$node/32"
 
   // Policies are evaluated once kube-proxy has replaced the address of the Service.
   internal val apiServer = IpBlock(nodeAddress, port = API_SERVER_PORT)
@@ -38,36 +40,23 @@ class ClusterNetwork(
 internal class NetworkedPod(
     val name: String,
     val selector: PodSelector,
-    val destinations: List<Destination>,
-    val usesApiServer: Boolean,
+    val network: PodNetwork,
     val scrapedPorts: List<Int>,
     val hostNetwork: Boolean = false,
-    val publicPorts: List<Int> = emptyList(),
 )
 
 private data class Port(val number: Int?, val protocol: String = "TCP")
 
 private val dnsPorts = listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT))
 
-private data class Connection(val from: PodSelector, val to: PodSelector, val port: Port)
-
 private data class Endpoint(val pods: PodSelector, val port: Port)
+
+private data class Connection(val from: PodSelector, val to: Endpoint)
 
 /** For the pods of the [namespace] with no policy of their own, whoever creates them. */
 context(scope: AppScope)
 fun DenyByDefault(namespace: String) {
-  scope.add(
-      NetworkPolicyBuilder()
-          .withMetadata(objectMeta("deny-by-default-$namespace"))
-          .editMetadata()
-          .withNamespace(namespace)
-          .endMetadata()
-          .withNewSpec()
-          .withPodSelector(labelSelector(emptyMap()))
-          .withPolicyTypes("Ingress", "Egress")
-          .endSpec()
-          .build()
-  )
+  scope.add(networkPolicy("deny-by-default-$namespace", PodSelector(namespace, emptyMap())))
 }
 
 context(root: RootScope)
@@ -83,138 +72,140 @@ private class PolicyGenerator(
     private val apps: List<AppScope>,
     private val cluster: ClusterNetwork,
 ) {
-  private val routed = apps.flatMap { it.routed }.map(::endpointOf)
+  private val pods = apps.flatMap { it.pods }
 
-  private val clients: Map<PodSelector, Map<PodSelector, List<Port>>> =
-      (routed.map { Connection(cluster.ingressController, it.pods, it.port) } +
-              apps.flatMap { it.pods }.flatMap(::connectionsOf))
+  private val services = apps.flatMap { it.servicesByHost().entries }.associate { it.toPair() }
+
+  private val onHostNetwork = pods.filter { it.hostNetwork }.map { it.selector }.toSet()
+
+  private val connections =
+      (apps.flatMap { it.routed }.map { Connection(cluster.ingressController, endpointOf(it)) } +
+              pods.flatMap(::connectionsOf))
           .distinct()
-          .groupBy { it.to }
-          .mapValues { (_, connections) -> connections.groupBy({ it.from }, { it.port }) }
-
-  private val onHostNetwork =
-      apps.flatMap { it.pods }.filter { it.hostNetwork }.map { it.selector }.toSet()
-
-  private val scraped =
-      apps
-          .flatMap { it.pods }
-          .flatMap { pod -> pod.scrapedPorts.map { Endpoint(pod.selector, Port(it)) } }
-
-  private fun opensByRole(pod: NetworkedPod) =
-      when (pod.selector) {
-        cluster.metricsCollector -> scraped
-        cluster.ingressController -> routed
-        else -> emptyList()
-      }
 
   private fun connectionsOf(pod: NetworkedPod) =
-      pod.scrapedPorts.map { Connection(cluster.metricsCollector, pod.selector, Port(it)) } +
-          pod.destinations.mapNotNull(::endpointOf).map {
-            Connection(pod.selector, it.pods, it.port)
-          }
+      pod.scrapedPorts.map {
+        Connection(cluster.metricsCollector, Endpoint(pod.selector, Port(it)))
+      } + pod.network.destinations.mapNotNull(::endpointOf).map { Connection(pod.selector, it) }
 
   fun policyOf(pod: NetworkedPod) =
-      NetworkPolicyBuilder()
-          .withMetadata(objectMeta(pod.name))
-          .editMetadata()
-          .withNamespace(pod.selector.namespace)
-          .endMetadata()
-          .withNewSpec()
-          .withPodSelector(labelSelector(pod.selector.labels))
-          .withPolicyTypes("Ingress", "Egress")
-          .withIngress(
-              dnsClients(pod) +
-                  fromAnywhere(pod) +
-                  clients[pod.selector].orEmpty().map { (pods, ports) ->
-                    ingress(listOf(peer(pods)), ports)
-                  }
-          )
-          .withEgress(egressOf(pod))
-          .endSpec()
-          .build()
+      networkPolicy(
+          pod.name,
+          pod.selector,
+          ingress = dnsClients(pod) + fromAnywhere(pod) + fromClients(pod),
+          egress = egressOf(pod),
+      )
 
   private fun dnsClients(pod: NetworkedPod) =
-      if (pod.selector == cluster.dns) listOf(ingress(listOf(everyPod()), dnsPorts))
-      else emptyList()
+      if (pod.selector == cluster.dns) listOf(ingress(everyPod(), dnsPorts)) else emptyList()
 
-  private fun fromAnywhere(pod: NetworkedPod) =
-      if (pod.publicPorts.isEmpty()) emptyList()
-      else listOf(ingress(IpBlock(listOf("0.0.0.0/0")).peers(), pod.publicPorts.map { Port(it) }))
+  private fun fromAnywhere(pod: NetworkedPod): List<NetworkPolicyIngressRule> {
+    val ports = pod.network.publicPorts.map { Port(it) }
+    return if (ports.isEmpty()) emptyList() else listOf(ingress(IpBlock("0.0.0.0/0").peer(), ports))
+  }
+
+  private fun fromClients(pod: NetworkedPod) =
+      connections
+          .filter { it.to.pods == pod.selector }
+          .groupBy({ it.from }, { it.to.port })
+          .map { (client, ports) -> ingress(peer(client), ports) }
 
   /**
    * Only full names are recognized, so a missing [Reaches] towards a short one, or inside the same
    * app, is not caught here.
    */
   fun checkEveryMentionIsDeclared() {
-    val manifests = apps.associateWith { app ->
-      // Traefik is who follows the names in its own resources.
-      app.objects
-          .filterNot { it.apiVersion.startsWith("traefik.io/") }
-          .joinToString("\n", transform = ::toManifest)
-    }
-    val undeclared = apps.flatMap { server ->
-      server.services().flatMap { service ->
-        val host = "${service.metadata.name}.${server.namespace}.svc.cluster.local"
-        val mention = Regex("""(?<![\w.-])${Regex.escape(host)}""")
-        apps
-            .filter { it != server }
-            .filter { mention.containsMatchIn(manifests.getValue(it)) }
-            .filterNot { it.reaches(service.metadata.name, server.namespace) }
-            .map { "${it.name} -> $host" }
-      }
+    val undeclared = apps.flatMap { app ->
+      val declared =
+          app.pods
+              .flatMap { it.network.destinations }
+              .filterIsInstance<ServiceRef>()
+              .map { it.host }
+      val ofOtherApps = services.keys - app.servicesByHost().keys
+      (app.mentionedHosts() intersect ofOtherApps).minus(declared).map { "${app.name} -> $it" }
     }
     check(undeclared.isEmpty()) { "Connections used but not declared with Reaches: $undeclared" }
   }
 
-  private fun AppScope.reaches(service: String, namespace: String) =
-      pods
-          .flatMap { it.destinations }
-          .any { it is ServiceRef && it.name == service && it.namespace == namespace }
-
   private fun egressOf(pod: NetworkedPod): List<NetworkPolicyEgressRule> {
-    val api = if (pod.usesApiServer) listOf(cluster.apiServer) else emptyList()
-    val blocks = (pod.destinations + api).filterIsInstance<IpBlock>().distinct()
-    val endpoints = pod.destinations.mapNotNull(::endpointOf) + opensByRole(pod)
-    if (blocks.isEmpty() && endpoints.isEmpty()) return emptyList()
-    val dns = egress(listOf(peer(cluster.dns)), dnsPorts)
-    return listOf(dns) +
-        endpoints.distinct().map { egress(peersOf(it.pods), listOf(it.port)) } +
-        blocks.map { egress(it.peers(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP"))) }
+    val servers = connections.filter { it.from == pod.selector }.map { it.to }
+    val blocks = pod.network.destinations.mapNotNull(::blockOf).distinct()
+    if (blocks.isEmpty() && servers.isEmpty()) return emptyList()
+    return listOf(egress(peer(cluster.dns), dnsPorts)) +
+        servers.map { egress(serverPeer(it.pods), listOf(it.port)) } +
+        blocks.map { egress(it.peer(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP"))) }
   }
 
-  private fun peersOf(pods: PodSelector) =
-      if (pods in onHostNetwork) IpBlock(cluster.nodeAddress).peers() else listOf(peer(pods))
+  private fun serverPeer(pods: PodSelector) =
+      if (pods in onHostNetwork) IpBlock(cluster.nodeAddress).peer() else peer(pods)
+
+  private fun blockOf(destination: Destination): IpBlock? =
+      when (destination) {
+        is IpBlock -> destination
+        is ApiServer -> cluster.apiServer
+        is ServiceRef,
+        is PodPort -> null
+      }
 
   private fun endpointOf(destination: Destination): Endpoint? =
       when (destination) {
         is ServiceRef -> endpointOf(destination)
         is PodPort -> Endpoint(destination.pods, Port(destination.port))
-        is IpBlock -> null
+        is IpBlock,
+        is ApiServer -> null
       }
 
   private fun endpointOf(ref: ServiceRef): Endpoint {
-    val owner = apps.find { app ->
-      app.namespace == ref.namespace && app.services().any { it.metadata.name == ref.name }
-    }
-    checkNotNull(owner) { "No app emits the Service '${ref.name}' of '${ref.namespace}'" }
-    val spec = owner.services().single { it.metadata.name == ref.name }.spec
+    val service =
+        checkNotNull(services[ref.host]) {
+          "No app emits the Service '${ref.name}' of '${ref.namespace}'"
+        }
     val port =
-        checkNotNull(spec.ports.find { it.port == ref.port }) {
+        checkNotNull(service.spec.ports.find { it.port == ref.port }) {
           "Service '${ref.name}' has no port ${ref.port}"
         }
     return Endpoint(
-        PodSelector(ref.namespace, spec.selector),
+        PodSelector(ref.namespace, service.spec.selector),
         Port(port.targetPort.intVal, port.protocol ?: "TCP"),
     )
   }
 }
 
-private fun AppScope.services() = objects.filterIsInstance<Service>() + chartServices
+private fun AppScope.servicesByHost() =
+    (objects.filterIsInstance<Service>() + chartServices).associateBy {
+      "${it.metadata.name}.$namespace.svc.cluster.local"
+    }
 
-private fun ingress(from: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyIngressRule =
+private fun AppScope.mentionedHosts() =
+    objects
+        // Traefik is who follows the names in its own resources.
+        .filterNot { it.apiVersion.startsWith("traefik.io/") }
+        .flatMap { obj -> serviceHost.findAll(toManifest(obj)).map { it.value } }
+        .toSet()
+
+private fun networkPolicy(
+    name: String,
+    pods: PodSelector,
+    ingress: List<NetworkPolicyIngressRule> = emptyList(),
+    egress: List<NetworkPolicyEgressRule> = emptyList(),
+): NetworkPolicy =
+    NetworkPolicyBuilder()
+        .withNewMetadata()
+        .withName(name)
+        .withNamespace(pods.namespace)
+        .endMetadata()
+        .withNewSpec()
+        .withPodSelector(labelSelector(pods.labels))
+        .withPolicyTypes("Ingress", "Egress")
+        .withIngress(ingress)
+        .withEgress(egress)
+        .endSpec()
+        .build()
+
+private fun ingress(from: NetworkPolicyPeer, ports: List<Port>): NetworkPolicyIngressRule =
     NetworkPolicyIngressRuleBuilder().withFrom(from).withPorts(ports.map(::policyPort)).build()
 
-private fun egress(to: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyEgressRule =
+private fun egress(to: NetworkPolicyPeer, ports: List<Port>): NetworkPolicyEgressRule =
     NetworkPolicyEgressRuleBuilder().withTo(to).withPorts(ports.map(::policyPort)).build()
 
 private fun everyPod(): NetworkPolicyPeer =
@@ -228,15 +219,16 @@ private fun peer(pods: PodSelector): NetworkPolicyPeer =
         .withPodSelector(labelSelector(pods.labels))
         .build()
 
-private fun IpBlock.peers(): List<NetworkPolicyPeer> = ranges.map {
-  NetworkPolicyPeerBuilder().withNewIpBlock().withCidr(it).withExcept(except).endIpBlock().build()
-}
+private fun IpBlock.peer(): NetworkPolicyPeer =
+    NetworkPolicyPeerBuilder()
+        .withNewIpBlock()
+        .withCidr(cidr)
+        .withExcept(except)
+        .endIpBlock()
+        .build()
 
 private fun policyPort(port: Port): NetworkPolicyPort =
     NetworkPolicyPortBuilder()
         .withProtocol(port.protocol)
         .withPort(port.number?.let(::IntOrString))
         .build()
-
-private fun labelSelector(labels: Map<String, String>) =
-    LabelSelectorBuilder().addToMatchLabels(labels).build()

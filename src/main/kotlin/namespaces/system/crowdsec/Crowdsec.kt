@@ -6,7 +6,7 @@ import dsl.config.single
 import dsl.config.toValues
 import dsl.config.toYaml
 import dsl.helm.HelmChart
-import dsl.networking.ServiceRef
+import dsl.networking.Reaches
 import dsl.prometheus.podScrapeAnnotations
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.postgres.Postgres
@@ -27,7 +27,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
    */
   private const val CENTRAL_API_CREDENTIALS = "crowdsec-capi-credentials"
 
-  private val lapiService = ServiceRef("crowdsec-lapi", 8080, namespace.value)
+  private val lapiService = service(8080, purpose = "lapi")
   private val bouncerKey = sealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
   val lapi = CrowdsecLapi(lapiService, bouncerKey)
 
@@ -37,9 +37,6 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
 
   override fun AppScope.declare(cluster: Cluster) {
     val db = Postgres.login(PostgresUser.CROWDSEC)
-    val watched = cluster.all<WatchedByCrowdsec>()
-    val whitelists = watched.flatMap { it.whitelists }.sortedBy { it.name }
-    val scenarios = watched.flatMap { it.scenarios }.sortedBy { it.name }
     // Without it the chart renders the LAPI secrets with random values on every synth (its lookup
     // of the live Secret cannot reach the cluster), publishing them and restarting the LAPI.
     val lapiSecret = SealedSecret(CrowdsecLapiSecret.entries, purpose = "lapi")
@@ -79,38 +76,43 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                             limits = Quantities(cpu = "500m", memory = "500Mi"),
                         ),
                 ),
-            agent =
-                Agent(
-                    hub = Hub(listOf("crowdsecurity/traefik", "crowdsecurity/http-cve")),
-                    acquisition =
-                        listOf(
-                            Acquisition(
-                                source = "loki",
-                                url = "${Loki.api.url}/",
-                                query = """{namespace="system",pod=~"traefik-.*"}""",
-                                labels = mapOf("type" to "traefik"),
-                            )
-                        ),
-                    files =
-                        whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
-                            scenarios.filesIn("scenarios") { it.fileName },
-                    podSpec = inItsOwnUserNamespace,
-                    securityContext = withoutCapabilities,
-                    podAnnotations = podScrapeAnnotations(METRICS_PORT),
-                    resources =
-                        Resources(
-                            requests = Quantities(cpu = "100m", memory = "150Mi"),
-                            limits = Quantities(cpu = "500m", memory = "300Mi"),
-                        ),
-                ),
+            agent = agent(cluster.all<WatchedByCrowdsec>()),
         )
 
     HelmChart(Charts.CROWDSEC, values = values.toValues()) {
       Without("Service", "crowdsec-agent")
       Renders(lapiService)
-      Reaches(from = "crowdsec-lapi", db, Internet.https)
-      Reaches(from = "crowdsec-agent", lapiService, Loki.api, Internet.https)
+      PodsOf("crowdsec-lapi") { Reaches(db, Internet.https) }
+      PodsOf("crowdsec-agent") { Reaches(lapi, Loki.api, Internet.https) }
     }
+  }
+
+  private fun agent(watched: List<WatchedByCrowdsec>): Agent {
+    val whitelists = watched.flatMap { it.whitelists }.sortedBy { it.name }
+    val scenarios = watched.flatMap { it.scenarios }.sortedBy { it.name }
+    return Agent(
+        hub = Hub(listOf("crowdsecurity/traefik", "crowdsecurity/http-cve")),
+        acquisition =
+            listOf(
+                Acquisition(
+                    source = "loki",
+                    url = "${Loki.api.url}/",
+                    query = """{namespace="system",pod=~"traefik-.*"}""",
+                    labels = mapOf("type" to "traefik"),
+                )
+            ),
+        files =
+            whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
+                scenarios.filesIn("scenarios") { it.fileName },
+        podSpec = inItsOwnUserNamespace,
+        securityContext = withoutCapabilities,
+        podAnnotations = podScrapeAnnotations(METRICS_PORT),
+        resources =
+            Resources(
+                requests = Quantities(cpu = "100m", memory = "150Mi"),
+                limits = Quantities(cpu = "500m", memory = "300Mi"),
+            ),
+    )
   }
 }
 

@@ -4,6 +4,9 @@ import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.HostPathType
+import dsl.pod.RunAsRoot
+import dsl.pod.Unprivileged
+import dsl.pod.WritableRootFilesystem
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment

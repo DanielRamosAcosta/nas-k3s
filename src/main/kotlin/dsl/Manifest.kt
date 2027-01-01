@@ -2,6 +2,8 @@ package dsl
 
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.HasMetadata
+import io.fabric8.kubernetes.api.model.LabelSelector
+import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
 import io.fabric8.kubernetes.api.model.ObjectMeta
 import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
 import java.security.MessageDigest
@@ -41,6 +43,9 @@ internal fun objectMeta(
     annotations: Map<String, String> = emptyMap(),
 ): ObjectMeta =
     ObjectMetaBuilder().withName(name).addToLabels(labels).addToAnnotations(annotations).build()
+
+internal fun labelSelector(labels: Map<String, String>): LabelSelector =
+    LabelSelectorBuilder().addToMatchLabels(labels).build()
 
 internal fun customResource(
     apiVersion: String,

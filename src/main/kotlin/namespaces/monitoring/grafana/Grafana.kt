@@ -66,33 +66,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
     val dbPassword = SealedSecret(db.password())
     val sso = Authelia.provider
     val mail = SmtpRelay.mailer
-    val lokiDatasource =
-        ConfigMap(
-            "loki.yaml",
-            datasources(
-                    Datasource(
-                        name = "Loki",
-                        type = "loki",
-                        url = Loki.api.url,
-                        isDefault = true,
-                        jsonData = JsonData(timeout = 60),
-                    )
-                )
-                .toYaml(),
-        )
-    val metricsDatasource =
-        ConfigMap(
-            "victoriametrics.yaml",
-            datasources(
-                    Datasource(
-                        name = "VictoriaMetrics",
-                        type = "victoriametrics-metrics-datasource",
-                        url = VictoriaMetrics.api.url,
-                        jsonData = JsonData(timeout = 60),
-                    )
-                )
-                .toYaml(),
-        )
+    val datasources = DatasourceFiles()
     val grafana = Deployment {
       Reaches(db, Loki.api, VictoriaMetrics.api, mail, Internet.https)
       Container(Images.GRAFANA) {
@@ -131,8 +105,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
           "GF_DATABASE_PASSWORD" from dbPassword
         }
         Mounts {
-          lokiDatasource at DATASOURCES_DIR
-          metricsDatasource at DATASOURCES_DIR
+          datasources.forEach { it at DATASOURCES_DIR }
           emptyDir() at "/var/lib/grafana"
           emptyDir() at "/tmp"
         }
@@ -143,6 +116,36 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
     IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/metrics"))
   }
 }
+
+context(_: AppScope)
+private fun DatasourceFiles() =
+    listOf(
+        ConfigMap(
+            "loki.yaml",
+            datasources(
+                    Datasource(
+                        name = "Loki",
+                        type = "loki",
+                        url = Loki.api.url,
+                        isDefault = true,
+                        jsonData = JsonData(timeout = 60),
+                    )
+                )
+                .toYaml(),
+        ),
+        ConfigMap(
+            "victoriametrics.yaml",
+            datasources(
+                    Datasource(
+                        name = "VictoriaMetrics",
+                        type = "victoriametrics-metrics-datasource",
+                        url = VictoriaMetrics.api.url,
+                        jsonData = JsonData(timeout = 60),
+                    )
+                )
+                .toYaml(),
+        ),
+    )
 
 private fun datasources(datasource: Datasource) =
     Datasources(apiVersion = 1, prune = true, datasources = listOf(datasource))

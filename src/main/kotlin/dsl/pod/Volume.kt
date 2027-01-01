@@ -2,6 +2,7 @@ package dsl.pod
 
 import dsl.config.ConfigMapRef
 import dsl.config.SecretRef
+import dsl.toDnsLabel
 import io.fabric8.kubernetes.api.model.ConfigMapVolumeSourceBuilder
 import io.fabric8.kubernetes.api.model.EmptyDirVolumeSource
 import io.fabric8.kubernetes.api.model.HostPathVolumeSourceBuilder
@@ -67,3 +68,21 @@ fun hostPath(path: String, name: String? = null, type: HostPathType? = null) =
 fun emptyDir(name: String? = null) = EmptyDirVolume(name)
 
 fun ConfigMapRef.asVolume(name: String? = null) = ConfigMapVolume(this, name)
+
+internal fun volumeNames(containers: List<ContainerScope>): Map<Volume, String> {
+  val names = linkedMapOf<Volume, String>()
+  containers
+      .flatMap { it.mounts }
+      .forEach { mount ->
+        names.getOrPut(mount.volume) { mount.volume.name ?: nameAfterMountPath(mount.path) }
+      }
+  names.values
+      .groupingBy { it }
+      .eachCount()
+      .filterValues { it > 1 }
+      .keys
+      .forEach { error("Several volumes resolve to the name '$it': name them explicitly") }
+  return names
+}
+
+private fun nameAfterMountPath(path: String) = toDnsLabel(path.trimEnd('/').substringAfterLast('/'))
