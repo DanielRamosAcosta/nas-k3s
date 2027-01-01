@@ -1,0 +1,37 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "minecraft"
+  name: "minecraft-backup"
+  namespace: "games"
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: "UDP"
+        - port: 53
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              k8s-app: "kube-dns"
+    - ports:
+        - port: 25575
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "games"
+          podSelector:
+            matchLabels:
+              name: "minecraft"
+  podSelector:
+    matchLabels:
+      name: "minecraft-backup"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

@@ -1,0 +1,261 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "traefik"
+  name: "traefik"
+  namespace: "system"
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: "UDP"
+        - port: 53
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              k8s-app: "kube-dns"
+    - ports:
+        - port: 8080
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "system"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "crowdsec"
+              app.kubernetes.io/instance: "crowdsec"
+              app.kubernetes.io/component: "lapi"
+    - ports:
+        - port: 5984
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "couchdb"
+    - ports:
+        - port: 9091
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "auth"
+          podSelector:
+            matchLabels:
+              name: "authelia"
+    - ports:
+        - port: 5055
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "seerr"
+    - ports:
+        - port: 8080
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "sftpgo"
+    - ports:
+        - port: 8096
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "jellyfin"
+    - ports:
+        - port: 6060
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "grimmory"
+    - ports:
+        - port: 2283
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "immich"
+    - ports:
+        - port: 3000
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "invidious"
+    - ports:
+        - port: 4533
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "media"
+          podSelector:
+            matchLabels:
+              name: "navidrome"
+    - ports:
+        - port: 80
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "facturascripts"
+    - ports:
+        - port: 80
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "wger"
+    - ports:
+        - port: 8080
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "business"
+          podSelector:
+            matchLabels:
+              name: "securo"
+    - ports:
+        - port: 8008
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "communications"
+          podSelector:
+            matchLabels:
+              name: "matrix-synapse"
+    - ports:
+        - port: 8080
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "communications"
+          podSelector:
+            matchLabels:
+              name: "matrix-mas"
+    - ports:
+        - port: 80
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "games"
+          podSelector:
+            matchLabels:
+              name: "minecraft-squaremap"
+    - ports:
+        - port: 3000
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "monitoring"
+          podSelector:
+            matchLabels:
+              name: "grafana"
+    - ports:
+        - port: 443
+          protocol: "TCP"
+      to:
+        - ipBlock:
+            cidr: "0.0.0.0/0"
+            except:
+              - "10.0.0.0/8"
+              - "100.64.0.0/10"
+              - "169.254.0.0/16"
+              - "172.16.0.0/12"
+              - "192.168.0.0/16"
+    - ports:
+        - port: 53
+          protocol: "UDP"
+      to:
+        - ipBlock:
+            cidr: "0.0.0.0/0"
+            except:
+              - "10.0.0.0/8"
+              - "100.64.0.0/10"
+              - "169.254.0.0/16"
+              - "172.16.0.0/12"
+              - "192.168.0.0/16"
+    - ports:
+        - port: 53
+          protocol: "TCP"
+      to:
+        - ipBlock:
+            cidr: "0.0.0.0/0"
+            except:
+              - "10.0.0.0/8"
+              - "100.64.0.0/10"
+              - "169.254.0.0/16"
+              - "172.16.0.0/12"
+              - "192.168.0.0/16"
+    - ports:
+        - port: 6443
+          protocol: "TCP"
+      to:
+        - ipBlock:
+            cidr: "192.168.1.200/32"
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: "0.0.0.0/0"
+      ports:
+        - port: 8000
+          protocol: "TCP"
+        - port: 8443
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "monitoring"
+          podSelector:
+            matchLabels:
+              name: "victoriametrics"
+      ports:
+        - port: 9100
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: "traefik"
+      app.kubernetes.io/instance: "traefik-system"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

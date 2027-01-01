@@ -1,0 +1,85 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "crowdsec"
+  name: "crowdsec-lapi"
+  namespace: "system"
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: "UDP"
+        - port: 53
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+          podSelector:
+            matchLabels:
+              k8s-app: "kube-dns"
+    - ports:
+        - port: 5432
+          protocol: "TCP"
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "databases"
+          podSelector:
+            matchLabels:
+              name: "postgres"
+    - ports:
+        - port: 443
+          protocol: "TCP"
+      to:
+        - ipBlock:
+            cidr: "0.0.0.0/0"
+            except:
+              - "10.0.0.0/8"
+              - "100.64.0.0/10"
+              - "169.254.0.0/16"
+              - "172.16.0.0/12"
+              - "192.168.0.0/16"
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "system"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: "agent"
+              app.kubernetes.io/instance: "crowdsec"
+              app.kubernetes.io/name: "crowdsec"
+      ports:
+        - port: 8080
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "monitoring"
+          podSelector:
+            matchLabels:
+              name: "victoriametrics"
+      ports:
+        - port: 6060
+          protocol: "TCP"
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "system"
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "traefik"
+              app.kubernetes.io/instance: "traefik-system"
+      ports:
+        - port: 8080
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: "lapi"
+      app.kubernetes.io/instance: "crowdsec"
+      app.kubernetes.io/name: "crowdsec"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

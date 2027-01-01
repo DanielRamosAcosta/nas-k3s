@@ -49,6 +49,7 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: "traefik"
+              app.kubernetes.io/instance: "traefik-system"
       ports:
         - port: 8096
           protocol: "TCP"
