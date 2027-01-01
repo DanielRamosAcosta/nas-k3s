@@ -77,6 +77,18 @@ internal enum class AutheliaUser(
       picture =
           "https://2.gravatar.com/avatar/f7454bbabbe58703669567dfe8bdeb80cfc79ffef303ca8f8ba12fc6238521c7?size=512&d=initials",
       zoneinfo = "Atlantic/Canary",
+  ),
+  HECTOR(
+      displayname = "Héctor",
+      email = "hector.castro.g13@gmail.com",
+      familyName = "Castro Galván",
+      givenName = "Héctor",
+      groups = listOf(),
+      locale = "es-ES",
+      password = AutheliaUserPassword.USER_HECTOR_PASSWORD,
+      picture =
+          "https://2.gravatar.com/avatar/5953705abd2657a7571c6e10ad64f68d853ae26812e0baa66a48c1a4f6152b50?size=512&d=initials",
+      zoneinfo = "Atlantic/Canary",
   );
 
   val username = name.lowercase()
