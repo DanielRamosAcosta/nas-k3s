@@ -1,13 +1,13 @@
 ---
 id: NASKS-208
 title: Acceso por app y usuario en Authelia, denegado por defecto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T15:16:30Z'
-updated_date: '2027-01-01T15:16:57Z'
+updated_date: '2027-01-01T15:37:04Z'
 field_updated_at:
-  status: '2027-01-01T15:16:57.141Z'
-  content: '2027-01-01T15:16:57.141Z'
+  status: '2027-01-01T15:37:04.332Z'
+  content: '2027-01-01T15:37:04.332Z'
 labels:
   - authelia
   - security
@@ -24,6 +24,12 @@ workflow_history:
   - at: '2027-01-01T15:16:57Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T15:29:34Z'
+    checked: {ac: [1, 3, 5]}
+  - at: '2027-01-01T15:37:04Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [2, 4]}
 ---
 
 ## Description
@@ -49,11 +55,11 @@ Jellyfin conservaba un segundo acceso con contraseña, con el formulario oculto 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un usuario sin apps asignadas no puede entrar en ninguna app con SSO
-- [ ] #2 Cada usuario entra solo en las apps que tiene declaradas
-- [ ] #3 Una app con SSO nueva no compila o nace cerrada si nadie tiene permiso
-- [ ] #4 Jellyfin rechaza desde fuera cualquier login con contraseña y sigue aceptando Authelia y el acceso rápido
-- [ ] #5 La guía de alta de usuario explica cómo dar y retirar accesos
+- [x] #1 Un usuario sin apps asignadas no puede entrar en ninguna app con SSO
+- [x] #2 Cada usuario entra solo en las apps que tiene declaradas
+- [x] #3 Una app con SSO nueva no compila o nace cerrada si nadie tiene permiso
+- [x] #4 Jellyfin rechaza desde fuera cualquier login con contraseña y sigue aceptando Authelia y el acceso rápido
+- [x] #5 La guía de alta de usuario explica cómo dar y retirar accesos
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -102,3 +108,17 @@ Jellyfin conservaba un segundo acceso con contraseña, con el formulario oculto 
 - Lo que no usa Authelia: Invidious, CouchDB y el mapa de Minecraft.
 - La contraseña local de Navidrome: la usan los clientes Subsonic. Se queda como está y a Héctor no se le da ninguna.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+PR #663: cada usuario declara sus `apps` y el DSL genera una política por cliente, con `deny` por defecto. Probado con un Authelia local y las mismas políticas (con `one_factor`): cada usuario entra solo en sus apps, y uno sin apps recibe `access_denied` en todas.
+
+PR #664: Traefik deja de publicar las rutas de contraseña de Jellyfin y responde 404, también con mayúsculas, barras repetidas o finales y letras codificadas. Comprobado en producción; las rutas de Authelia y del acceso rápido siguen llegando a Jellyfin.
+
+Pendiente: crear la cuenta de Héctor en SFTPGo (carpeta vacía) y en Grimmory, y probar con inicios de sesión reales.
+
+Cuenta de Héctor creada en SFTPGo (carpeta propia vacía, sin contraseña). En Grimmory no hace falta: se crea sola en el primer login, solo con la biblioteca Compartida. Dani ha iniciado sesión con las políticas nuevas en SFTPGo y Grimmory. Pendiente: login de Dani en Jellyfin y prueba de Héctor.
+
+Dani confirma que en Jellyfin funcionan Authelia y el acceso rápido. Se cierra con su visto bueno; la prueba de Héctor con su propia cuenta queda para después.
+<!-- SECTION:NOTES:END -->
