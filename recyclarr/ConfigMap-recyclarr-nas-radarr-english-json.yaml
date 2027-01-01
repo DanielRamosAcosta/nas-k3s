@@ -34,6 +34,14 @@ data:
         },
         "negate" : false,
         "required" : true
+      }, {
+        "name" : "Only subtitles",
+        "implementation" : "ReleaseTitleSpecification",
+        "fields" : {
+          "value" : "\\b(rus|russian|jap|jpn|japanese|kor|korean|chi|chinese|fre|french|ger|german|ita|italian)\\W*[(\\[]eng(lish)?[ ._-]+subs?\\b"
+        },
+        "negate" : true,
+        "required" : true
       } ],
       "includeCustomFormatWhenRenaming" : false
     }

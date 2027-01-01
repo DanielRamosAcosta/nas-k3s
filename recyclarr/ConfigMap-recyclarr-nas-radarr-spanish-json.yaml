@@ -18,6 +18,14 @@ data:
         },
         "negate" : false,
         "required" : true
+      }, {
+        "name" : "Only subtitles",
+        "implementation" : "ReleaseTitleSpecification",
+        "fields" : {
+          "value" : "\\bVOSE\\b|\\bsub(s|t|titulad[oa]s?|t[ií]tulos)?[ ._-]+(esp|español|spa|spanish|castellano)\\b"
+        },
+        "negate" : true,
+        "required" : true
       } ],
       "includeCustomFormatWhenRenaming" : false
     }
