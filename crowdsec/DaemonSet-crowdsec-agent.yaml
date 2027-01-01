@@ -139,6 +139,7 @@ spec:
             - mountPath: "/run/crowdsec"
               name: "run"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "/bin/sh"
