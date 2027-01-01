@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - "websecure"
   routes:
-    - match: "Host(`media.danielramos.me`)"
+    - match: "Host(`media.danielramos.me`) && !PathRegexp(`(?i)^/+Users/+([^/]+/+)?Authenticate(ByName)?/*$`)"
       kind: "Rule"
       services:
         - name: "jellyfin"
