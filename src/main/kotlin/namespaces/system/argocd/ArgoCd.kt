@@ -3,20 +3,22 @@ package namespaces.system.argocd
 import dsl.AppScope
 import dsl.config.toValues
 import dsl.helm.HelmChart
-import dsl.networking.Unrestricted
+import dsl.networking.ServiceRef
 import dsl.sealedsecrets.NamedSealedSecret
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
 import platform.AppOfApps
 import platform.Cluster
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import versions.Charts
 
 object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
+  private val repoServer = ServiceRef("argocd-repo-server", 8081, namespace.value)
+
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val partOfArgoCd = mapOf("app.kubernetes.io/part-of" to "argocd")
     NamedSealedSecret("argocd-secret", ArgoCdServerSecret.entries, partOfArgoCd)
     val redis = Valkey[ValkeyDatabase.ARGOCD]
@@ -33,6 +35,7 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
 
     val values =
         ArgoCdValues(
+            global = Global(networkPolicy = NetworkPolicyValues(create = false)),
             server = Toggle(false),
             dex = Toggle(false),
             redis = Toggle(false),
@@ -47,8 +50,9 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
         )
 
     HelmChart(Charts.ARGO_CD, values = values.toValues()) {
-      Reaches(from = "argocd-application-controller", redis)
-      Reaches(from = "argocd-repo-server", redis)
+      Renders(repoServer)
+      Reaches(from = "argocd-application-controller", redis, repoServer)
+      Reaches(from = "argocd-repo-server", redis, Internet.https)
     }
   }
 }

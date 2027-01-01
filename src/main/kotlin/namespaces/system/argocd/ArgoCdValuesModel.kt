@@ -3,6 +3,7 @@ package namespaces.system.argocd
 import com.fasterxml.jackson.annotation.JsonProperty
 
 internal data class ArgoCdValues(
+    val global: Global,
     val server: Toggle,
     val dex: Toggle,
     val redis: Toggle,
@@ -10,6 +11,10 @@ internal data class ArgoCdValues(
     val externalRedis: ExternalRedis,
     val configs: Configs,
 )
+
+internal data class Global(val networkPolicy: NetworkPolicyValues)
+
+internal data class NetworkPolicyValues(val create: Boolean)
 
 internal data class Toggle(val enabled: Boolean)
 

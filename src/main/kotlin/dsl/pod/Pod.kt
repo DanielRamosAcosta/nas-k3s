@@ -37,6 +37,7 @@ internal constructor(
 
   internal val destinations = mutableListOf<Destination>()
   internal var usesApiServer = false
+  internal val publicPorts = mutableListOf<Int>()
 
   internal val extensions = mutableMapOf<Any, Any>()
 
@@ -152,6 +153,7 @@ internal constructor(
               .mapNotNull { it[SCRAPE_PORT]?.toInt() }
               .distinct(),
           hostNetwork == true,
+          publicPorts,
       )
 
   private fun buildSecurityContext(): PodSecurityContext? =

@@ -42,6 +42,7 @@ internal class NetworkedPod(
     val usesApiServer: Boolean,
     val scrapedPorts: List<Int>,
     val hostNetwork: Boolean = false,
+    val publicPorts: List<Int> = emptyList(),
 )
 
 private data class Port(val number: Int?, val protocol: String = "TCP")
@@ -81,6 +82,8 @@ private class PolicyGenerator(
   private val onHostNetwork =
       apps.flatMap { it.pods }.filter { it.hostNetwork }.map { it.selector }.toSet()
 
+  private val routed = apps.flatMap { it.routed }.map(::endpointOf)
+
   private val scraped =
       apps
           .flatMap { it.pods }
@@ -88,6 +91,13 @@ private class PolicyGenerator(
 
   private fun routesTo(app: AppScope) =
       app.routed.map(::endpointOf).map { Connection(cluster.ingressController, it.pods, it.port) }
+
+  private fun opensByRole(pod: NetworkedPod) =
+      when (pod.selector) {
+        cluster.metricsCollector -> scraped
+        cluster.ingressController -> routed
+        else -> emptyList()
+      }
 
   private fun connectionsOf(pod: NetworkedPod) =
       pod.scrapedPorts.map { Connection(cluster.metricsCollector, pod.selector, Port(it)) } +
@@ -102,11 +112,18 @@ private class PolicyGenerator(
           .withPodSelector(labelSelector(pod.selector.labels))
           .withPolicyTypes("Ingress", "Egress")
           .withIngress(
-              clients[pod.selector].orEmpty().map { (peer, ports) -> ingress(peer, ports) }
+              fromAnywhere(pod) +
+                  clients[pod.selector].orEmpty().map { (pods, ports) ->
+                    ingress(listOf(peer(pods)), ports)
+                  }
           )
           .withEgress(egressOf(pod))
           .endSpec()
           .build()
+
+  private fun fromAnywhere(pod: NetworkedPod) =
+      if (pod.publicPorts.isEmpty()) emptyList()
+      else listOf(ingress(IpBlock(listOf("0.0.0.0/0")).peers(), pod.publicPorts.map { Port(it) }))
 
   /**
    * Only full names are recognized, so a missing [Reaches] towards a short one, or inside the same
@@ -114,7 +131,10 @@ private class PolicyGenerator(
    */
   fun checkEveryMentionIsDeclared() {
     val manifests = apps.associateWith { app ->
-      app.objects.joinToString("\n", transform = ::toManifest)
+      // Traefik is who follows the names in its own resources.
+      app.objects
+          .filterNot { it.apiVersion.startsWith("traefik.io/") }
+          .joinToString("\n", transform = ::toManifest)
     }
     val undeclared = apps.flatMap { server ->
       server.services().flatMap { service ->
@@ -138,9 +158,7 @@ private class PolicyGenerator(
   private fun egressOf(pod: NetworkedPod): List<NetworkPolicyEgressRule> {
     val api = if (pod.usesApiServer) listOf(cluster.apiServer) else emptyList()
     val blocks = (pod.destinations + api).filterIsInstance<IpBlock>().distinct()
-    val endpoints =
-        pod.destinations.mapNotNull(::endpointOf) +
-            if (pod.selector == cluster.metricsCollector) scraped else emptyList()
+    val endpoints = pod.destinations.mapNotNull(::endpointOf) + opensByRole(pod)
     if (blocks.isEmpty() && endpoints.isEmpty()) return emptyList()
     val dns = egress(listOf(peer(cluster.dns)), listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT)))
     return listOf(dns) +
@@ -175,13 +193,10 @@ private class PolicyGenerator(
   }
 }
 
-private fun AppScope.services() = objects.filterIsInstance<Service>()
+private fun AppScope.services() = objects.filterIsInstance<Service>() + chartServices
 
-private fun ingress(from: PodSelector, ports: Collection<Port>): NetworkPolicyIngressRule =
-    NetworkPolicyIngressRuleBuilder()
-        .withFrom(peer(from))
-        .withPorts(ports.map(::policyPort))
-        .build()
+private fun ingress(from: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyIngressRule =
+    NetworkPolicyIngressRuleBuilder().withFrom(from).withPorts(ports.map(::policyPort)).build()
 
 private fun egress(to: List<NetworkPolicyPeer>, ports: List<Port>): NetworkPolicyEgressRule =
     NetworkPolicyEgressRuleBuilder().withTo(to).withPorts(ports.map(::policyPort)).build()

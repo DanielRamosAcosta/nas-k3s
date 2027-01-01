@@ -3,9 +3,10 @@ package namespaces.games.minecraft
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.get
+import dsl.networking.ReachableFromAnywhere
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.ServiceType
-import dsl.networking.Unrestricted
 import dsl.pod.Gi
 import dsl.pod.NamespaceAccess
 import dsl.pod.cores
@@ -22,6 +23,7 @@ import platform.Cluster
 import platform.ColdData
 import platform.Exporter
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.NginxScratch
@@ -39,11 +41,11 @@ private const val PAUSED_MARKER = "/data/.paused"
 
 object Minecraft : NasApp("minecraft", Namespace.GAMES) {
   private val minecraft = service(PORT)
+  private val rconsole = minecraft.onPort(25575)
   private val router = service(PORT, purpose = "router")
   private val map = service(80, purpose = "squaremap")
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val rcon = SealedSecret(MinecraftRconSecret.entries, purpose = "rcon")
     val whitelist = SealedSecret(MinecraftWhitelistSecret.entries, purpose = "whitelist")
     val restic = SealedSecret(MinecraftResticSecret.entries, purpose = "restic")
@@ -54,9 +56,10 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
       replicas = null
       governedByItsService = true
       TerminationGracePeriod(90.seconds)
+      Reaches(Internet.https)
       Container(Images.MINECRAFT) {
         Port("minecraft", PORT)
-        Port("rcon", 25575)
+        Port("rcon", rconsole.port)
         Env {
           Variables(
               "EULA" to "TRUE",
@@ -96,6 +99,8 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
 
     val routerDeployment =
         Deployment("router") {
+          ReachableFromAnywhere(PORT)
+          Reaches(minecraft)
           NamespaceAccess {
             ListWatch("", "services")
             ListWatch("apps", "statefulsets")
@@ -124,11 +129,12 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
         }
     Service(router, exposing = routerDeployment, type = ServiceType.LOAD_BALANCER)
 
-    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp()) {
+    Exporter(Images.MINECRAFT_EXPORTER, port = 8080, probe = tcp(), pod = { Reaches(minecraft) }) {
       Args("export-for-prometheus", "--servers=${minecraft.host}")
     }
 
     CronJob("backup", Schedule.daily(hour = 5)) {
+      Reaches(rconsole)
       Container(Images.MINECRAFT_BACKUP) {
         Args("now")
         Env {

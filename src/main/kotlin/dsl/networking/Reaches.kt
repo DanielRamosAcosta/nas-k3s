@@ -25,6 +25,11 @@ class PodPort(val pods: PodSelector, val port: Int) : Reachable, Destination {
     get() = this
 }
 
+/** Lets in the internet, the local network and every pod. */
+fun PodScope.ReachableFromAnywhere(port: Int) {
+  publicPorts += port
+}
+
 /** Opens both ends: the egress of this pod and the ingress of the one it connects to. */
 fun PodScope.Reaches(vararg targets: Reachable) {
   destinations += targets.map { it.destination }

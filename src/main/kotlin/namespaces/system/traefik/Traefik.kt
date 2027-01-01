@@ -5,7 +5,6 @@ import dsl.CustomResource
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.networking.PodSelector
-import dsl.networking.Unrestricted
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.ClientAuth
 import dsl.traefik.DefaultTlsOption
@@ -14,6 +13,7 @@ import platform.CLOUDFLARE_EDGES
 import platform.Cluster
 import platform.DOMAIN
 import platform.IngressController
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.TraefikPlugin
@@ -22,14 +22,24 @@ import versions.Charts
 private const val ACME_RESOLVER = "letsencrypt"
 private const val ACME_DIR = "/acme"
 
+/** Of the container: the chart maps 80 and 443 of the host to them. */
+private const val HTTP_PORT = 8000
+private const val HTTPS_PORT = 8443
+private const val DNS_PORT = 53
+
 object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
   private const val ACME_EMAIL = "danielramosacosta1@gmail.com"
 
   override val ingressPods =
-      PodSelector(namespace.value, mapOf("app.kubernetes.io/name" to "traefik"))
+      PodSelector(
+          namespace.value,
+          mapOf(
+              "app.kubernetes.io/name" to "traefik",
+              "app.kubernetes.io/instance" to "traefik-system",
+          ),
+      )
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val cfToken = SealedSecret(TraefikCfDnsApiToken.entries, purpose = "cf-dns-api-token")
     val bouncerKey = Crowdsec.lapi.bouncerKeyMount
     val bouncerKeyVolume =
@@ -111,7 +121,12 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
                 ChartService(ServiceSpec(type = "ClusterIP", ipFamilyPolicy = "PreferDualStack")),
         )
 
-    HelmChart(Charts.TRAEFIK, values = values.toValues()) {}
+    HelmChart(Charts.TRAEFIK, values = values.toValues()) {
+      ReachableFromAnywhere("traefik", HTTP_PORT, HTTPS_PORT)
+      Reaches(from = "traefik", Crowdsec.lapi.service, Internet.https)
+      // Before it renews the certificate, it asks the name servers of the domain directly.
+      Reaches(from = "traefik", Internet.udp(DNS_PORT), Internet.tcp(DNS_PORT))
+    }
 
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
 
