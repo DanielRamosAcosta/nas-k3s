@@ -54,6 +54,8 @@ spec:
               name: "rendered"
               readOnly: true
               subPath: "config.yaml"
+            - mountPath: "/tmp"
+              name: "tmp"
       enableServiceLinks: false
       initContainers:
         - command:
@@ -104,6 +106,8 @@ spec:
       volumes:
         - emptyDir: {}
           name: "rendered"
+        - emptyDir: {}
+          name: "tmp"
         - configMap:
             name: "matrix-config-yaml"
           name: "matrix-config-yaml"
