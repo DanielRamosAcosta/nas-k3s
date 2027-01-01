@@ -167,7 +167,10 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
             // Not the image's entrypoint, which needs a writable config. -n keeps the config as is.
             Command("/usr/bin/mautrix-whatsapp", "-n")
             Port("appservice", BRIDGE_PORT)
-            Mounts { rendered[bridgeConfigTemplate] at "/data/config.yaml" }
+            Mounts {
+              rendered[bridgeConfigTemplate] at "/data/config.yaml"
+              Tmp()
+            }
             StandardProbes(tcp())
           }
         }

@@ -8,6 +8,7 @@ import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
+import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -126,7 +127,11 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     Container(Images.SECURO_FRONTEND) {
       Port(8080)
       Env { Variables("BACKEND_URL" to api.url) }
-      Mounts { Tmp() }
+      Mounts {
+        // The image writes its config here on start, and serves nginx's default page if it cannot.
+        emptyDir("nginx-config") at "/etc/nginx/conf.d"
+        Tmp()
+      }
       StandardProbes(http("/"))
     }
   }
