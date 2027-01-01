@@ -37,6 +37,11 @@ spec:
                 secretKeyRef:
                   key: "SLSKD_API_KEY"
                   name: "slskd-sealed-secret"
+            - name: "SLSKD_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "SLSKD_PASSWORD"
+                  name: "slskd-sealed-secret"
             - name: "SLSKD_SLSK_PASSWORD"
               valueFrom:
                 secretKeyRef:
@@ -46,6 +51,11 @@ spec:
               valueFrom:
                 secretKeyRef:
                   key: "SLSKD_SLSK_USERNAME"
+                  name: "slskd-sealed-secret"
+            - name: "SLSKD_USERNAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "SLSKD_USERNAME"
                   name: "slskd-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
