@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.SecretRef
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -30,6 +31,7 @@ private const val DATABASE_SECRET_DIR = "/database"
 
 context(_: AppScope)
 internal fun MasDeployment(
+    database: DatabaseLogin,
     config: MasConfig,
     databasePassword: SecretRef,
     synapseSecret: SecretRef,
@@ -37,6 +39,7 @@ internal fun MasDeployment(
   val configFile = ConfigMap("mas.yaml", config.toYaml())
   val secrets = SealedSecret(MasSecret.entries, purpose = "mas")
   return Deployment("mas") {
+    Reaches(database)
     Container(Images.MATRIX_AUTHENTICATION_SERVICE) {
       Args("server")
       Port(MAS_PORT)

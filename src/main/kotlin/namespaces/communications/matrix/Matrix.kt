@@ -3,6 +3,7 @@ package namespaces.communications.matrix
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.http
@@ -80,6 +81,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
     val synapseDeployment =
         Deployment("synapse") {
+          Reaches(synapseDb)
           strategy = DeploymentStrategy.RECREATE
           val rendered = RenderTemplates(registration) { Secret(tokens) }
           Container(Images.SYNAPSE) {
@@ -109,6 +111,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val masDb = Postgres.login(PostgresUser.MAS)
     val masDeployment =
         MasDeployment(
+            masDb,
             masConfig(masDb, Authelia.provider, serverName = host.name, synapse.url, scopes),
             databasePassword = SealedSecret(masDb.password(purpose = "mas-shared")),
             synapseSecret = masSecret,
@@ -152,6 +155,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
     val bridgeDeployment =
         Deployment("mautrix-whatsapp") {
+          Reaches(bridgeDb)
           strategy = DeploymentStrategy.RECREATE
           val rendered =
               RenderTemplates(bridgeConfigTemplate) {

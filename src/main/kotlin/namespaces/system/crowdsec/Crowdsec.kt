@@ -109,6 +109,8 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
     HelmChart(Charts.CROWDSEC, values = values.toValues()) {
       Without("Service", "crowdsec-agent")
       Renders(lapiService)
+      Reaches(from = "crowdsec-lapi", db)
+      Reaches(from = "crowdsec-agent", Loki.api)
     }
   }
 }

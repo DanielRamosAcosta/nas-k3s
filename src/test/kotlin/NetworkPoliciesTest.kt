@@ -2,8 +2,8 @@ import dsl.App
 import dsl.AppScope
 import dsl.RootScope
 import dsl.networking.ClusterNetwork
-import dsl.networking.IpBlock
 import dsl.networking.NetworkPolicies
+import dsl.networking.PodPort
 import dsl.networking.PodSelector
 import dsl.networking.Reaches
 import dsl.networking.Service
@@ -27,9 +27,9 @@ import platform.NasPolicies
 private val cluster =
     ClusterNetwork(
         dns = PodSelector("kube-system", mapOf("k8s-app" to "kube-dns")),
-        apiServer = IpBlock(listOf("192.0.2.1/32"), port = 6443),
+        node = "192.0.2.1",
         ingressController = PodSelector("system", mapOf("app" to "ingress")),
-        metricsCollector = PodSelector("monitoring", mapOf("app" to "metrics")),
+        metricsCollector = PodSelector("monitoring", mapOf("name" to "metrics")),
     )
 
 private val server = ServiceRef("server", 5432, "databases")
@@ -89,6 +89,28 @@ class NetworkPoliciesTest {
 
     assertEquals(listOf("system/ingress 80/TCP", "monitoring/metrics 9090/TCP"), policy.ingress())
     assertEquals(listOf(DNS, "192.0.2.1/32 6443/TCP"), policy.egress())
+  }
+
+  @Test
+  fun `the metrics collector reaches everything that is scraped`() {
+    val policy = synth {
+      App("metrics", "monitoring") { workload { Reaches(PodPort(cluster.dns, 9153)) } }
+      App("web", "media") { workload { containers.single().Scrape(9090) } }
+    }
+        .policy("metrics")
+
+    assertEquals(listOf(DNS, "kube-system 9153/TCP", "media/web 9090/TCP"), policy.egress())
+  }
+
+  @Test
+  fun `a pod on the network of the host is reached at the address of the node`() {
+    val policy = synth {
+      App("client", "media") { workload { Reaches(server) } }
+      App("server", "databases") { serve(server) { HostNetwork() } }
+    }
+        .policy("client")
+
+    assertEquals(listOf(DNS, "192.0.2.1/32 5432/TCP"), policy.egress())
   }
 
   @Test

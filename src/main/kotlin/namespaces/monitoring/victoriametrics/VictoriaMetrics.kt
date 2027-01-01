@@ -6,7 +6,6 @@ import dsl.config.toYaml
 import dsl.networking.PodSelector
 import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -17,6 +16,7 @@ import namespaces.monitoring.kubestatemetrics.KubeStateMetrics
 import namespaces.monitoring.nutexporter.NutExporter
 import platform.AppData
 import platform.Cluster
+import platform.CoreDns
 import platform.MetricsCollector
 import platform.Namespace
 import platform.NasApp
@@ -36,7 +36,6 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), Metric
   override val collectorPods = PodSelector(namespace.value, mapOf(SELECTOR_LABEL to name))
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val license = SealedSecret(VictoriaMetricsLicense.entries, purpose = "license")
     val config =
         ConfigMap(
@@ -44,7 +43,7 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), Metric
             scrapeConfig(NutExporter.api, BlackboxExporter.api, KubeStateMetrics.api).toYaml(),
         )
     val victoriametrics = StatefulSet {
-      Reaches(BlackboxExporter.api)
+      Reaches(BlackboxExporter.api, KubeStateMetrics.api, NutExporter.api, CoreDns.metrics)
       ClusterAccess {
         Allow(
             "",

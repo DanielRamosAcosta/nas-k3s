@@ -5,6 +5,7 @@ import dsl.argocd.PostSyncHook
 import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.config.get
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
@@ -26,6 +27,7 @@ import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
+import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
 import namespaces.databases.valkey.ValkeyUrls
 import namespaces.system.smtprelay.SmtpRelay
@@ -69,6 +71,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     Unrestricted()
     val db = Postgres.login(PostgresUser.WGER)
     val mail = SmtpRelay.mailer
+    val valkey = Valkey[ValkeyDatabase.WGER_CACHE]
     val secret = SealedSecret(WgerSecret.entries)
     val dbPassword = SealedSecret(db.password())
     val nginxConfig = ConfigMap("default.conf")
@@ -135,6 +138,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     }
 
     val web = Deployment {
+      Reaches(db, valkey, mail)
       val static = emptyDir("static")
       ReadImageHome()
       // First, so that the Service's first port is nginx's.
@@ -167,6 +171,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/prometheus/metrics"))
 
     Deployment("celery-worker") {
+      Reaches(db, valkey, mail)
       ReadImageHome()
       Container(Images.WGER) {
         Command("/start-worker")
@@ -179,6 +184,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
+      Reaches(db, valkey)
       strategy = DeploymentStrategy.RECREATE
       ReadImageHome()
       Container(Images.WGER) {
@@ -194,6 +200,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
 
     Job("provision-oidc") {
       PostSyncHook()
+      Reaches(db, valkey)
       ReadImageHome()
       Container(Images.WGER) {
         Command("python3", "manage.py", "shell", "-c", provisionOidc)

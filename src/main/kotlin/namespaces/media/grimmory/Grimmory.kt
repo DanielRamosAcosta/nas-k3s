@@ -2,6 +2,7 @@ package namespaces.media.grimmory
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.http
@@ -57,6 +58,7 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
     val dbPassword = SealedSecret(db.password())
     val logback = ConfigMap("logback-spring.xml")
     val grimmory = Deployment {
+      Reaches(db)
       Container(Images.GRIMMORY) {
         Port(6060)
         Command(

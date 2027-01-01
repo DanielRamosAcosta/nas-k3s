@@ -2,6 +2,7 @@ package namespaces.business.securo
 
 import dsl.AppScope
 import dsl.config.SecretRef
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.EnvScope
@@ -21,6 +22,7 @@ import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
+import namespaces.databases.valkey.Valkey
 import namespaces.databases.valkey.ValkeyDatabase
 import namespaces.databases.valkey.ValkeyUrls
 import platform.AppData
@@ -64,6 +66,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     val db = Postgres.login(PostgresUser.SECURO)
     val secret = SealedSecret(SecuroSecret.entries)
     val dbPassword = SealedSecret(db.password())
+    val valkey = Valkey[ValkeyDatabase.SECURO]
 
     val backendEnv: EnvScope.() -> Unit = { BackendEnv(db, secret, dbPassword) }
     val backendData: MountsScope.() -> Unit = {
@@ -71,14 +74,10 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       AppData("backups") at "/app/data/backups"
       Tmp()
     }
-    fun PodScope.WaitForSchema() =
-        InitContainer("wait-for-schema", Images.SECURO_BACKEND) {
-          Command("sh", "-c", "until alembic current --check-heads; do sleep 5; done")
-          Env(backendEnv)
-        }
 
     val backend =
         Deployment("backend") {
+          Reaches(db, valkey)
           InitContainer("migrate", Images.SECURO_BACKEND) {
             Command("alembic", "upgrade", "head")
             Env(backendEnv)
@@ -92,19 +91,12 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         }
     Service(api, exposing = backend)
 
-    val frontend = Deployment {
-      Container(Images.SECURO_FRONTEND) {
-        Port(8080)
-        Env { Variables("BACKEND_URL" to api.url) }
-        Mounts { Tmp() }
-        StandardProbes(http("/"))
-      }
-    }
-    Service(web, exposing = frontend)
+    Service(web, exposing = Frontend())
     IngressRoute(web, at = host)
 
     Deployment("celery-worker") {
-      WaitForSchema()
+      Reaches(db, valkey)
+      WaitForSchema(backendEnv)
       Container(Images.SECURO_BACKEND) {
         Command("celery", "-A", "app.worker", "worker", "--loglevel=info", "--concurrency=2")
         Env(backendEnv)
@@ -112,8 +104,9 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
+      Reaches(db, valkey)
       strategy = DeploymentStrategy.RECREATE
-      WaitForSchema()
+      WaitForSchema(backendEnv)
       Container(Images.SECURO_BACKEND) {
         Command(
             "celery",
@@ -128,6 +121,21 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       }
     }
   }
+
+  private fun AppScope.Frontend() = Deployment {
+    Container(Images.SECURO_FRONTEND) {
+      Port(8080)
+      Env { Variables("BACKEND_URL" to api.url) }
+      Mounts { Tmp() }
+      StandardProbes(http("/"))
+    }
+  }
+
+  private fun PodScope.WaitForSchema(env: EnvScope.() -> Unit) =
+      InitContainer("wait-for-schema", Images.SECURO_BACKEND) {
+        Command("sh", "-c", "until alembic current --check-heads; do sleep 5; done")
+        Env(env)
+      }
 
   private fun EnvScope.BackendEnv(db: DatabaseLogin, secret: SecretRef, dbPassword: SecretRef) {
     ConfigMap(

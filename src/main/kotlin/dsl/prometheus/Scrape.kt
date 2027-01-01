@@ -14,6 +14,8 @@ fun ContainerScope.Scrape(port: Int, path: String = "/metrics") {
 fun HelmChartScope.Scrape(service: String, port: Int, path: String = "/metrics") =
     Annotate("Service", service, serviceScrapeAnnotations(port, path))
 
+internal fun scrapedPort(annotations: Map<String, String>) = annotations[SCRAPE_PORT]?.toInt()
+
 private fun serviceScrapeAnnotations(port: Int, path: String) =
     mapOf(
         "prometheus.io/scrape" to "true",

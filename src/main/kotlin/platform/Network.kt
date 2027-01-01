@@ -2,6 +2,7 @@ package platform
 
 import dsl.networking.ClusterNetwork
 import dsl.networking.IpBlock
+import dsl.networking.PodPort
 import dsl.networking.PodSelector
 
 private const val NODE = "192.168.1.200"
@@ -22,11 +23,16 @@ object Internet {
       IpBlock(listOf("0.0.0.0/0"), except = PRIVATE_RANGES, port, udp)
 }
 
+/** k3s deploys it, and annotates it to be scraped. */
+object CoreDns {
+  internal val pods = PodSelector(Namespace.KUBE_SYSTEM.value, mapOf("k8s-app" to "kube-dns"))
+  val metrics = PodPort(pods, 9153)
+}
+
 internal fun nasNetwork(cluster: Cluster) =
     ClusterNetwork(
-        dns = PodSelector(Namespace.KUBE_SYSTEM.value, mapOf("k8s-app" to "kube-dns")),
-        // Policies are evaluated once kube-proxy has replaced the address of the Service.
-        apiServer = IpBlock(listOf("$NODE/32"), port = 6443),
+        dns = CoreDns.pods,
+        node = NODE,
         ingressController = cluster.all<IngressController>().single().ingressPods,
         metricsCollector = cluster.all<MetricsCollector>().single().collectorPods,
     )

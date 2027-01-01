@@ -151,6 +151,7 @@ internal constructor(
           (containers.map { it.serviceAnnotations } + defaults.podAnnotations)
               .mapNotNull { it[SCRAPE_PORT]?.toInt() }
               .distinct(),
+          hostNetwork == true,
       )
 
   private fun buildSecurityContext(): PodSecurityContext? =

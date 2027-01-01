@@ -18,16 +18,22 @@ import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPort
 import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPortBuilder
 
 private const val DNS_PORT = 53
+private const val API_SERVER_PORT = 6443
 
 data class PodSelector(val namespace: String, val labels: Map<String, String>)
 
 /** What the permissions that no app spells out with [Reaches] lead to. */
 class ClusterNetwork(
     val dns: PodSelector,
-    val apiServer: IpBlock,
+    val node: String,
     val ingressController: PodSelector,
     val metricsCollector: PodSelector,
-)
+) {
+  internal val nodeAddress = listOf("$node/32")
+
+  // Policies are evaluated once kube-proxy has replaced the address of the Service.
+  internal val apiServer = IpBlock(nodeAddress, port = API_SERVER_PORT)
+}
 
 internal class NetworkedPod(
     val name: String,
@@ -35,13 +41,14 @@ internal class NetworkedPod(
     val destinations: List<Destination>,
     val usesApiServer: Boolean,
     val scrapedPorts: List<Int>,
+    val hostNetwork: Boolean = false,
 )
 
 private data class Port(val number: Int?, val protocol: String = "TCP")
 
 private data class Connection(val from: PodSelector, val to: PodSelector, val port: Port)
 
-private class Endpoint(val pods: PodSelector, val port: Port)
+private data class Endpoint(val pods: PodSelector, val port: Port)
 
 /** Leaves the app with no NetworkPolicy, and so open in both directions. */
 context(scope: AppScope)
@@ -69,12 +76,20 @@ private class PolicyGenerator(
           .groupBy { it.to }
           .mapValues { (_, connections) -> connections.groupBy({ it.from }, { it.port }) }
 
+  private val onHostNetwork =
+      apps.flatMap { it.pods }.filter { it.hostNetwork }.map { it.selector }.toSet()
+
+  private val scraped =
+      apps
+          .flatMap { it.pods }
+          .flatMap { pod -> pod.scrapedPorts.map { Endpoint(pod.selector, Port(it)) } }
+
   private fun routesTo(app: AppScope) =
       app.routed.map(::endpointOf).map { Connection(cluster.ingressController, it.pods, it.port) }
 
   private fun connectionsOf(pod: NetworkedPod) =
       pod.scrapedPorts.map { Connection(cluster.metricsCollector, pod.selector, Port(it)) } +
-          pod.destinations.filterIsInstance<ServiceRef>().map(::endpointOf).map {
+          pod.destinations.mapNotNull(::endpointOf).map {
             Connection(pod.selector, it.pods, it.port)
           }
 
@@ -120,20 +135,26 @@ private class PolicyGenerator(
 
   private fun egressOf(pod: NetworkedPod): List<NetworkPolicyEgressRule> {
     val api = if (pod.usesApiServer) listOf(cluster.apiServer) else emptyList()
-    val destinations = (pod.destinations + api).distinct()
-    if (destinations.isEmpty()) return emptyList()
+    val blocks = (pod.destinations + api).filterIsInstance<IpBlock>().distinct()
+    val endpoints =
+        pod.destinations.mapNotNull(::endpointOf) +
+            if (pod.selector == cluster.metricsCollector) scraped else emptyList()
+    if (blocks.isEmpty() && endpoints.isEmpty()) return emptyList()
     val dns = egress(listOf(peer(cluster.dns)), listOf(Port(DNS_PORT, "UDP"), Port(DNS_PORT)))
     return listOf(dns) +
-        destinations.map {
-          when (it) {
-            is ServiceRef ->
-                endpointOf(it).let { target ->
-                  egress(listOf(peer(target.pods)), listOf(target.port))
-                }
-            is IpBlock -> egress(it.peers(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP")))
-          }
-        }
+        endpoints.distinct().map { egress(peersOf(it.pods), listOf(it.port)) } +
+        blocks.map { egress(it.peers(), listOf(Port(it.port, if (it.udp) "UDP" else "TCP"))) }
   }
+
+  private fun peersOf(pods: PodSelector) =
+      if (pods in onHostNetwork) IpBlock(cluster.nodeAddress).peers() else listOf(peer(pods))
+
+  private fun endpointOf(destination: Destination): Endpoint? =
+      when (destination) {
+        is ServiceRef -> endpointOf(destination)
+        is PodPort -> Endpoint(destination.pods, Port(destination.port))
+        is IpBlock -> null
+      }
 
   private fun endpointOf(ref: ServiceRef): Endpoint {
     val owner = apps.find { app ->

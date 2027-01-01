@@ -2,8 +2,8 @@ package namespaces.databases.mariadb
 
 import dsl.AppScope
 import dsl.config.get
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
@@ -32,7 +32,6 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
   fun login(user: MariaDbUser) = server.login(user)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val admin = SealedSecret(MariaDbAdminSecret.entries, clusterWide = true)
 
     val mariadb = StatefulSet {
@@ -68,13 +67,13 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
         api,
     )
 
-    ServerBackups(Images.MARIADB) {
+    ServerBackups(Images.MARIADB, api) {
       Value("MYSQL_HOST", api.name)
       "MYSQL_PWD" from admin[MariaDbAdminSecret.MYSQL_ROOT_PASSWORD]
     }
 
     val myCnf = SealedSecret(MariaDbExporterMyCnf.entries, purpose = "exporter-my-cnf")
-    Exporter(Images.MARIADB_EXPORTER, port = 9104) {
+    Exporter(Images.MARIADB_EXPORTER, port = 9104, pod = { Reaches(api) }) {
       Args("--config.my-cnf=$EXPORTER_DIR/my.cnf")
       Mounts { myCnf at EXPORTER_DIR }
     }

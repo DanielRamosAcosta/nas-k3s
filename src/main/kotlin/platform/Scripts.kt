@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.ConfigMapRef
 import dsl.pod.ContainerScope
+import dsl.pod.PodScope
 import dsl.workloads.CronJob
 import dsl.workloads.Job
 import dsl.workloads.Schedule
@@ -19,10 +20,14 @@ fun ScriptJob(
     image: String,
     script: String = "$purpose.sh",
     shell: String = "/bin/bash",
+    pod: PodScope.() -> Unit = {},
     content: ContainerScope.() -> Unit = {},
 ) {
   val configMap = ConfigMap(script)
-  Job(purpose) { Container(image) { runningScript(configMap, shell, content) } }
+  Job(purpose) {
+    pod()
+    Container(image) { runningScript(configMap, shell, content) }
+  }
 }
 
 context(scope: AppScope)

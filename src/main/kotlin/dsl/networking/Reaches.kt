@@ -19,6 +19,12 @@ class IpBlock(
     get() = this
 }
 
+/** For pods that no app of this repository emits. */
+class PodPort(val pods: PodSelector, val port: Int) : Reachable, Destination {
+  override val destination
+    get() = this
+}
+
 /** Opens both ends: the egress of this pod and the ingress of the one it connects to. */
 fun PodScope.Reaches(vararg targets: Reachable) {
   destinations += targets.map { it.destination }

@@ -1,7 +1,6 @@
 package namespaces.databases.sqlite
 
 import dsl.AppScope
-import dsl.networking.Unrestricted
 import namespaces.databases.NightlyBackup
 import platform.AppData
 import platform.Cluster
@@ -13,7 +12,6 @@ object Sqlite : NasApp("sqlite", Namespace.DATABASES) {
   private const val DATABASES_DIR = "/databases"
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val databases =
         cluster.apps
             .mapNotNull { app -> (app as? UsesSqlite)?.let { app to it.sqliteDatabase } }

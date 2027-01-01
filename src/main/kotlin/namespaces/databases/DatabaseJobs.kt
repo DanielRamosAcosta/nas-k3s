@@ -2,6 +2,7 @@ package namespaces.databases
 
 import dsl.AppScope
 import dsl.config.SecretRef
+import dsl.networking.Reaches
 import dsl.networking.ServiceRef
 import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
@@ -23,7 +24,12 @@ internal fun CreateUserJobs(
             purpose = "create-user-${user.role}",
             clusterWide = true,
         )
-    ScriptJob("create-user-${user.role}", image, script = "create-user.sh") {
+    ScriptJob(
+        "create-user-${user.role}",
+        image,
+        script = "create-user.sh",
+        pod = { Reaches(server) },
+    ) {
       Env {
         Value("USER_NAME", user.role)
         if (user.databases != listOf(user.role)) {
@@ -49,7 +55,7 @@ internal fun CreateMonitoringUserJob(
     server: ServiceRef,
 ) {
   val monitoring = SealedSecret(sealedPassword, purpose = "monitoring")
-  ScriptJob("create-monitoring-user", image) {
+  ScriptJob("create-monitoring-user", image, pod = { Reaches(server) }) {
     Env {
       Value(hostVariable, server.name)
       Secret(monitoring)

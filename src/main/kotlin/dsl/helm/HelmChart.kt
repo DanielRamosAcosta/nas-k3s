@@ -5,7 +5,12 @@ import dsl.K8sDsl
 import dsl.WorkloadKind
 import dsl.config.toCompactJson
 import dsl.defaultsFor
+import dsl.networking.Destination
+import dsl.networking.NetworkedPod
+import dsl.networking.PodSelector
+import dsl.networking.Reachable
 import dsl.networking.ServiceRef
+import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
@@ -49,6 +54,12 @@ internal constructor(
     private val scope: AppScope,
     private val rendered: List<GenericKubernetesResource>,
 ) {
+  internal val destinations = mutableMapOf<String, List<Destination>>()
+
+  fun Reaches(from: String, vararg targets: Reachable) {
+    destinations[from] = destinations[from].orEmpty() + targets.map { it.destination }
+  }
+
   fun Renders(service: ServiceRef) {
     check(service.namespace == scope.namespace) {
       "Service '${service.name}' is declared in '${service.namespace}', not in '${scope.namespace}'"
@@ -63,6 +74,28 @@ internal constructor(
 
   fun Without(kind: String, name: String) {
     scope.objects.remove(find(kind, name))
+  }
+
+  internal fun networkedPods(): List<NetworkedPod> {
+    val workloads = rendered.filter { it.kind in workloadKinds }
+    val unknown = destinations.keys - workloads.map { it.metadata.name }.toSet()
+    check(unknown.isEmpty()) { "Chart of '${scope.name}' renders no workload $unknown" }
+    return workloads.map { workload ->
+      val labels = workload.strings("spec", "template", "metadata", "labels")
+      val podAnnotations = workload.strings("spec", "template", "metadata", "annotations")
+      val serviceAnnotations =
+          rendered
+              .filter { it.kind == "Service" }
+              .filter { labels.entries.containsAll(it.strings("spec", "selector").entries) }
+              .map { it.metadata.annotations.orEmpty() }
+      NetworkedPod(
+          workload.metadata.name,
+          PodSelector(scope.namespace, workload.strings("spec", "selector", "matchLabels")),
+          destinations[workload.metadata.name].orEmpty(),
+          usesApiServer = false,
+          (serviceAnnotations + podAnnotations).mapNotNull(::scrapedPort).distinct(),
+      )
+    }
   }
 
   private fun find(kind: String, name: String): GenericKubernetesResource =
@@ -84,8 +117,18 @@ fun <T> HelmChart(
     obj.addPolicyPodAnnotations()
     scope.add(obj)
   }
-  return HelmChartScope(scope, rendered).content()
+  val release = HelmChartScope(scope, rendered)
+  val result = release.content()
+  scope.pods += release.networkedPods()
+  return result
 }
+
+@Suppress("UNCHECKED_CAST")
+private fun GenericKubernetesResource.strings(vararg path: String) =
+    (path.fold(additionalProperties as Any?) { value, key -> (value as? Map<*, *>)?.get(key) }
+            as? Map<String, Any?>)
+        .orEmpty()
+        .mapValues { it.value.toString() }
 
 context(scope: AppScope)
 private fun helmTemplate(chart: Chart, values: Map<String, Any>): List<GenericKubernetesResource> {
