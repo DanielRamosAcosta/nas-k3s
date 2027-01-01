@@ -159,6 +159,11 @@ spec:
                 secretKeyRef:
                   key: "USER_GABRIEL_PASSWORD"
                   name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_HECTOR_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_HECTOR_PASSWORD"
+                  name: "authelia-user-passwords-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
           securityContext:
