@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - "websecure"
   routes:
-    - match: "Host(`books.danielramos.me`)"
+    - match: "Host(`books.danielramos.me`) && !PathPrefix(`/api/v1/auth/login`)"
       kind: "Rule"
       services:
         - name: "grimmory"
