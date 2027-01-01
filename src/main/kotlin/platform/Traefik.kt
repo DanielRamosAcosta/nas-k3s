@@ -52,6 +52,9 @@ private fun PublicHost.dnsAnnotations() = buildMap {
   if (!proxied) put("external-dns.kubernetes.io/cloudflare-proxied", "false")
 }
 
+private const val GEOBLOCK_TIMEOUT_MS = 500
+private const val GEOBLOCK_CACHED_IPS = 1024
+
 fun GeoBlock(vararg countries: String) =
     Plugin(
         "geoblock-${countries.joinToString("-") { it.lowercase() }}",
@@ -63,8 +66,8 @@ fun GeoBlock(vararg countries: String) =
             "logAllowedRequests" to false,
             "logApiRequests" to false,
             "api" to "https://get.geojs.io/v1/ip/country/{ip}",
-            "apiTimeoutMs" to 500,
-            "cacheSize" to 1024,
+            "apiTimeoutMs" to GEOBLOCK_TIMEOUT_MS,
+            "cacheSize" to GEOBLOCK_CACHED_IPS,
             "forceMonthlyUpdate" to true,
             "allowUnknownCountries" to false,
             "unknownCountryApiResponse" to "nil",

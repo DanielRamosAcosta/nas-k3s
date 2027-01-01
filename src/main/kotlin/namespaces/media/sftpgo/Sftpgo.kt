@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.RunAsRoot
+import dsl.pod.Unprivileged
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret

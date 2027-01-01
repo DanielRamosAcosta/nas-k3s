@@ -5,10 +5,10 @@ import dsl.K8sDsl
 import dsl.WorkloadDefaults
 import dsl.WorkloadKind
 import dsl.defaultsFor
+import dsl.labelSelector
 import dsl.objectMeta
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
-import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
 import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
 import io.fabric8.kubernetes.api.model.apps.DaemonSetSpecBuilder
 import io.fabric8.kubernetes.api.model.apps.DeploymentBuilder
@@ -53,7 +53,7 @@ fun Deployment(purpose: String? = null, content: DeploymentScope.() -> Unit): Wo
                         DeploymentStrategyBuilder().withType(it.value).build()
                       }
                   )
-                  .withSelector(selectorOf(workload))
+                  .withSelector(labelSelector(workload.selector))
                   .withTemplate(deployment.buildTemplate(workload.selector))
                   .build()
           )
@@ -83,7 +83,7 @@ fun StatefulSet(purpose: String? = null, content: StatefulSetScope.() -> Unit): 
               StatefulSetSpecBuilder()
                   .withServiceName(if (pod.governedByItsService) workload.name else null)
                   .withReplicas(pod.replicas)
-                  .withSelector(selectorOf(workload))
+                  .withSelector(labelSelector(workload.selector))
                   .withTemplate(pod.buildTemplate(workload.selector))
                   .build()
           )
@@ -104,7 +104,7 @@ fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
           .withMetadata(objectMeta(workload.name))
           .withSpec(
               DaemonSetSpecBuilder()
-                  .withSelector(selectorOf(workload))
+                  .withSelector(labelSelector(workload.selector))
                   .withTemplate(pod.buildTemplate(workload.selector))
                   .build()
           )
@@ -112,9 +112,6 @@ fun DaemonSet(purpose: String? = null, content: PodScope.() -> Unit): Workload {
   )
   return workload
 }
-
-private fun selectorOf(workload: Workload) =
-    LabelSelectorBuilder().addToMatchLabels(workload.selector).build()
 
 private fun workloadOf(defaults: WorkloadDefaults, pod: PodScope) =
     Workload(defaults.name, defaults.selector, pod.containers)

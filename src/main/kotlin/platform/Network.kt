@@ -19,7 +19,7 @@ object Internet {
   fun udp(port: Int) = outside(port, udp = true)
 
   private fun outside(port: Int?, udp: Boolean = false) =
-      IpBlock(listOf("0.0.0.0/0"), except = PRIVATE_RANGES, port, udp)
+      IpBlock("0.0.0.0/0", except = PRIVATE_RANGES, port, udp)
 }
 
 /** k3s deploys it, and annotates it to be scraped. */

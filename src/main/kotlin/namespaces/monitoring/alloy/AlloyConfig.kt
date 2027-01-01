@@ -1,8 +1,11 @@
 package namespaces.monitoring.alloy
 
 internal fun alloyConfig(lokiPushUrl: String) =
-    """
-discovery.kubernetes "pods" {
+    listOf(POD_LOGS, JOURNAL_LOGS, SAMBA_LOGS, sentTo(lokiPushUrl))
+        .joinToString("\n\n", postfix = "\n")
+
+private const val POD_LOGS =
+    """discovery.kubernetes "pods" {
 	role = "pod"
 }
 
@@ -79,9 +82,10 @@ loki.process "pods" {
 	stage.labels {
 		values = {level = ""}
 	}
-}
+}"""
 
-loki.relabel "journal" {
+private const val JOURNAL_LOGS =
+    """loki.relabel "journal" {
 	forward_to = []
 
 	rule {
@@ -130,9 +134,10 @@ loki.source.journal "journal" {
 	labels        = {job = "systemd-journal"}
 	relabel_rules = loki.relabel.journal.rules
 	forward_to    = [loki.write.default.receiver]
-}
+}"""
 
-loki.source.file "samba" {
+private const val SAMBA_LOGS =
+    """loki.source.file "samba" {
 	targets = [{
 		__path__ = "/host/var/log/samba/log.*",
 		job      = "samba",
@@ -144,9 +149,10 @@ loki.source.file "samba" {
 	file_match {
 		enabled = true
 	}
-}
+}"""
 
-loki.write "default" {
+private fun sentTo(lokiPushUrl: String) =
+    """loki.write "default" {
 	endpoint {
 		url                 = "$lokiPushUrl"
 		batch_wait          = "200ms"
@@ -155,6 +161,4 @@ loki.write "default" {
 		max_backoff_period  = "5s"
 		max_backoff_retries = 20
 	}
-}
-"""
-        .trimIndent() + "\n"
+}"""

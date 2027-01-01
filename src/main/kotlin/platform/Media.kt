@@ -2,6 +2,7 @@ package platform
 
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
+import dsl.pod.SupplementalGroups
 
 const val MEDIA_GROUP = 40000
 

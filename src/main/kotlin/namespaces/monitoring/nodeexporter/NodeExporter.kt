@@ -16,18 +16,16 @@ object NodeExporter :
     TolerateNoSchedule()
   }
 
-  override fun AppScope.configure(): ContainerScope.() -> Unit {
-    return {
-      Args(
-          "--path.rootfs=/host",
-          "--path.procfs=/host/proc",
-          "--path.sysfs=/host/sys",
-      )
-      Mounts {
-        Mount(HostPath("/", type = HostPathType.DIRECTORY), at = "/host", readOnly = true)
-        Mount(HostPath("/proc", type = HostPathType.DIRECTORY), at = "/host/proc", readOnly = true)
-        Mount(HostPath("/sys", type = HostPathType.DIRECTORY), at = "/host/sys", readOnly = true)
-      }
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {
+    Args(
+        "--path.rootfs=/host",
+        "--path.procfs=/host/proc",
+        "--path.sysfs=/host/sys",
+    )
+    Mounts {
+      Mount(HostPath("/", type = HostPathType.DIRECTORY), at = "/host", readOnly = true)
+      Mount(HostPath("/proc", type = HostPathType.DIRECTORY), at = "/host/proc", readOnly = true)
+      Mount(HostPath("/sys", type = HostPathType.DIRECTORY), at = "/host/sys", readOnly = true)
     }
   }
 }

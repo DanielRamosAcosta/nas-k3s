@@ -2,9 +2,11 @@ package namespaces.communications.matrix
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.config.SecretRef
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.networking.ServiceRef
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -64,48 +66,10 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
-    val synapseDb = Postgres.login(PostgresUser.SYNAPSE)
-    val bridgeDb = Postgres.login(PostgresUser.MAUTRIXWHATSAPP)
     val tokens = SealedSecret(WhatsappAppserviceToken.entries, purpose = "whatsapp-appservice")
-
-    val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
-    val signingKey = SealedSecret(SynapseSigningKey.entries, purpose = "signing-key")
-    val synapseDbPassword = SealedSecret(synapseDb.password(purpose = "synapse-shared"))
     val masSecret = SealedSecret(MasSynapseSecret.entries, purpose = "mas-synapse")
-    val homeserver =
-        ConfigMap(
-            "homeserver.yaml",
-            homeserverConfig(synapseDb, mas.url, secretsDir = "/secrets").toYaml(),
-        )
-    val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
-    val synapseDeployment =
-        Deployment("synapse") {
-          Reaches(synapseDb, mas, bridge, Internet.https)
-          strategy = DeploymentStrategy.RECREATE
-          val rendered = RenderTemplates(registration) { Secret(tokens) }
-          Container(Images.SYNAPSE) {
-            Port(8008)
-            MetricsPort(9090)
-            Env {
-              Value("SYNAPSE_CONFIG_PATH", "/config/homeserver.yaml")
-              "PGPASSWORD" from synapseDbPassword
-            }
-            Mounts {
-              homeserver at "/config"
-              secretFiles at "/secrets"
-              signingKey at "/keys"
-              masSecret at MAS_SECRET_DIR
-              rendered[registration] at REGISTRATION_FILE
-              ColdData("media") at "/media"
-              Tmp()
-            }
-            ProbesWithStartup(http("/_matrix/client/versions"))
-          }
-        }
-    Service(synapse, exposing = synapseDeployment)
-    IngressRoute(synapse, at = host, paths = clientPaths) {
-      PathRegexp("^/_matrix/client/[^/]+/(login|logout|refresh)", to = mas)
-    }
+
+    Synapse(tokens, masSecret)
 
     val masDb = Postgres.login(PostgresUser.MAS)
     val masDeployment =
@@ -119,48 +83,63 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
     Service(mas, exposing = masDeployment)
     IngressRoute(mas, at = masHost)
 
-    val bridgeSecret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
-    val bridgeDbPasswordVariable = "DB_PASSWORD"
-    val bridgeDbPassword = SealedSecret(bridgeDb.password(purpose = "mautrix-whatsapp-shared"))
-    val bridgeConfig =
-        BridgeConfig(
-            homeserver = BridgeHomeserver(address = synapse.url, domain = host.name),
-            appservice =
-                BridgeAppservice(
-                    address = bridge.url,
-                    hostname = "0.0.0.0",
-                    asToken = templateVar(WhatsappAppserviceToken.AS_TOKEN),
-                    hsToken = templateVar(WhatsappAppserviceToken.HS_TOKEN),
-                ),
-            database =
-                BridgeDatabase(
-                    "postgres://${bridgeDb.username}:${templateVar(bridgeDbPasswordVariable)}@" +
-                        "${bridgeDb.host}/${bridgeDb.name}?sslmode=disable"
-                ),
-            bridge = BridgeSettings(permissions = mapOf("@dani:${host.name}" to "admin")),
-            backfill =
-                Backfill(enabled = true, maxInitialMessages = 10000, maxCatchupMessages = 10000),
-            encryption =
-                Encryption(
-                    allow = true,
-                    default = true,
-                    appservice = true,
-                    msc4190 = true,
-                    pickleKey = templateVar(MautrixWhatsappSecret.PICKLE_KEY),
-                ),
-            network =
-                Network(HistorySync(requestFullSync = true, fullSyncConfig = FullSyncConfig(3650))),
-            logging = Logging(listOf(LogWriter(type = "stdout", format = "pretty-colored"))),
+    WhatsappBridge(tokens)
+  }
+
+  private fun AppScope.Synapse(tokens: SecretRef, masSecret: SecretRef) {
+    val db = Postgres.login(PostgresUser.SYNAPSE)
+    val secretFiles = SealedSecret(SynapseSecret.entries, purpose = "synapse")
+    val signingKey = SealedSecret(SynapseSigningKey.entries, purpose = "signing-key")
+    val dbPassword = SealedSecret(db.password(purpose = "synapse-shared"))
+    val homeserver =
+        ConfigMap(
+            "homeserver.yaml",
+            homeserverConfig(db, mas.url, secretsDir = "/secrets").toYaml(),
         )
-    val bridgeConfigTemplate = ConfigMap("config.yaml", bridgeConfig.toYaml())
-    val bridgeDeployment =
+    val registration = ConfigMap("registration.yaml", registration(bridge.url).toYaml())
+    val deployment =
+        Deployment("synapse") {
+          Reaches(db, mas, bridge, Internet.https)
+          strategy = DeploymentStrategy.RECREATE
+          val rendered = RenderTemplates(registration) { Secret(tokens) }
+          Container(Images.SYNAPSE) {
+            Port(8008)
+            MetricsPort(9090)
+            Env {
+              Value("SYNAPSE_CONFIG_PATH", "/config/homeserver.yaml")
+              "PGPASSWORD" from dbPassword
+            }
+            Mounts {
+              homeserver at "/config"
+              secretFiles at "/secrets"
+              signingKey at "/keys"
+              masSecret at MAS_SECRET_DIR
+              rendered[registration] at REGISTRATION_FILE
+              ColdData("media") at "/media"
+              Tmp()
+            }
+            ProbesWithStartup(http("/_matrix/client/versions"))
+          }
+        }
+    Service(synapse, exposing = deployment)
+    IngressRoute(synapse, at = host, paths = clientPaths) {
+      PathRegexp("^/_matrix/client/[^/]+/(login|logout|refresh)", to = mas)
+    }
+  }
+
+  private fun AppScope.WhatsappBridge(tokens: SecretRef) {
+    val db = Postgres.login(PostgresUser.MAUTRIXWHATSAPP)
+    val secret = SealedSecret(MautrixWhatsappSecret.entries, purpose = "mautrix-whatsapp")
+    val dbPassword = SealedSecret(db.password(purpose = "mautrix-whatsapp-shared"))
+    val config = ConfigMap("config.yaml", bridgeConfig(db, synapse, bridge).toYaml())
+    val deployment =
         Deployment("mautrix-whatsapp") {
-          Reaches(bridgeDb, synapse, Internet.https)
+          Reaches(db, synapse, Internet.https)
           strategy = DeploymentStrategy.RECREATE
           val rendered =
-              RenderTemplates(bridgeConfigTemplate) {
-                Secret(bridgeSecret)
-                bridgeDbPasswordVariable from bridgeDbPassword
+              RenderTemplates(config) {
+                Secret(secret)
+                BRIDGE_DB_PASSWORD from dbPassword
                 Secret(tokens)
               }
           Container(Images.MAUTRIX_WHATSAPP) {
@@ -168,15 +147,47 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
             Command("/usr/bin/mautrix-whatsapp", "-n")
             Port("appservice", BRIDGE_PORT)
             Mounts {
-              rendered[bridgeConfigTemplate] at "/data/config.yaml"
+              rendered[config] at "/data/config.yaml"
               Tmp()
             }
             StandardProbes(tcp())
           }
         }
-    Service(bridge, exposing = bridgeDeployment)
+    Service(bridge, exposing = deployment)
   }
 }
+
+private const val BRIDGE_DB_PASSWORD = "DB_PASSWORD"
+
+private fun bridgeConfig(database: DatabaseLogin, synapse: ServiceRef, bridge: ServiceRef) =
+    BridgeConfig(
+        homeserver = BridgeHomeserver(address = synapse.url, domain = host.name),
+        appservice =
+            BridgeAppservice(
+                address = bridge.url,
+                hostname = "0.0.0.0",
+                asToken = templateVar(WhatsappAppserviceToken.AS_TOKEN),
+                hsToken = templateVar(WhatsappAppserviceToken.HS_TOKEN),
+            ),
+        database =
+            BridgeDatabase(
+                "postgres://${database.username}:${templateVar(BRIDGE_DB_PASSWORD)}@" +
+                    "${database.host}/${database.name}?sslmode=disable"
+            ),
+        bridge = BridgeSettings(permissions = mapOf("@dani:${host.name}" to "admin")),
+        backfill = Backfill(enabled = true, maxInitialMessages = 10000, maxCatchupMessages = 10000),
+        encryption =
+            Encryption(
+                allow = true,
+                default = true,
+                appservice = true,
+                msc4190 = true,
+                pickleKey = templateVar(MautrixWhatsappSecret.PICKLE_KEY),
+            ),
+        network =
+            Network(HistorySync(requestFullSync = true, fullSyncConfig = FullSyncConfig(3650))),
+        logging = Logging(listOf(LogWriter(type = "stdout", format = "pretty-colored"))),
+    )
 
 private const val MAS_SECRET_DIR = "/mas"
 private const val REGISTRATION_FILE = "/appservice/registration.yaml"

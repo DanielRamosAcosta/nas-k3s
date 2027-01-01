@@ -1,6 +1,8 @@
 package dsl.pod
 
 import dsl.K8sDsl
+import dsl.networking.ApiServer
+import dsl.networking.Reaches
 import dsl.objectMeta
 import io.fabric8.kubernetes.api.model.ServiceAccountBuilder
 import io.fabric8.kubernetes.api.model.rbac.PolicyRule
@@ -45,5 +47,5 @@ fun PodScope.NamespaceAccess(rules: NamespaceAccessScope.() -> Unit) {
           .build()
   )
   serviceAccount = name
-  usesApiServer = true
+  Reaches(ApiServer)
 }

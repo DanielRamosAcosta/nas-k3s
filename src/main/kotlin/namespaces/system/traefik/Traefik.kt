@@ -5,6 +5,8 @@ import dsl.CustomResource
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.networking.PodSelector
+import dsl.networking.ReachableFromAnywhere
+import dsl.networking.Reaches
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.ClientAuth
 import dsl.traefik.DefaultTlsOption
@@ -39,6 +41,46 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
           ),
       )
 
+  private val onTheControlPlane =
+      listOf(
+          Toleration(key = "CriticalAddonsOnly", operator = "Exists"),
+          Toleration(
+              key = "node-role.kubernetes.io/control-plane",
+              operator = "Exists",
+              effect = "NoSchedule",
+          ),
+      )
+
+  private val acmeResolver =
+      mapOf(
+          ACME_RESOLVER to
+              CertificatesResolver(
+                  Acme(
+                      email = ACME_EMAIL,
+                      storage = "$ACME_DIR/acme.json",
+                      dnsChallenge = DnsChallenge(provider = "cloudflare"),
+                  )
+              )
+      )
+
+  private val entryPoints =
+      Ports(
+          web =
+              EntryPoint(
+                  hostPort = 80,
+                  http = PortHttp(Redirections(RedirectionTarget("websecure", "https"))),
+                  forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
+              ),
+          websecure =
+              EntryPoint(
+                  hostPort = 443,
+                  forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
+                  // The default 60s kills any upload slower than a minute (large Immich
+                  // videos).
+                  transport = Transport(RespondingTimeouts(readTimeout = "3600s")),
+              ),
+      )
+
   override fun AppScope.declare(cluster: Cluster) {
     val cfToken = SealedSecret(TraefikCfDnsApiToken.entries, purpose = "cf-dns-api-token")
     val bouncerKey = Crowdsec.lapi.bouncerKeyMount
@@ -49,26 +91,8 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
     val values =
         TraefikValues(
             priorityClassName = "system-cluster-critical",
-            tolerations =
-                listOf(
-                    Toleration(key = "CriticalAddonsOnly", operator = "Exists"),
-                    Toleration(
-                        key = "node-role.kubernetes.io/control-plane",
-                        operator = "Exists",
-                        effect = "NoSchedule",
-                    ),
-                ),
-            certificatesResolvers =
-                mapOf(
-                    ACME_RESOLVER to
-                        CertificatesResolver(
-                            Acme(
-                                email = ACME_EMAIL,
-                                storage = "$ACME_DIR/acme.json",
-                                dnsChallenge = DnsChallenge(provider = "cloudflare"),
-                            )
-                        )
-                ),
+            tolerations = onTheControlPlane,
+            certificatesResolvers = acmeResolver,
             experimental =
                 Experimental(
                     TraefikPlugin.entries.associate {
@@ -99,33 +123,19 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
             // The new pod cannot start until the old one frees the host ports.
             updateStrategy = UpdateStrategy(RollingUpdate(maxUnavailable = 1, maxSurge = 0)),
             // Not a LoadBalancer: its k3s svclb hides the client IP from GeoBlock and CrowdSec.
-            ports =
-                Ports(
-                    web =
-                        EntryPoint(
-                            hostPort = 80,
-                            http = PortHttp(Redirections(RedirectionTarget("websecure", "https"))),
-                            forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
-                        ),
-                    websecure =
-                        EntryPoint(
-                            hostPort = 443,
-                            forwardedHeaders = ForwardedHeaders(CLOUDFLARE_EDGES),
-                            // The default 60s kills any upload slower than a minute (large Immich
-                            // videos).
-                            transport = Transport(RespondingTimeouts(readTimeout = "3600s")),
-                        ),
-                ),
+            ports = entryPoints,
             accessLog = AccessLogs(enabled = true, format = "json"),
             service =
                 ChartService(ServiceSpec(type = "ClusterIP", ipFamilyPolicy = "PreferDualStack")),
         )
 
     HelmChart(Charts.TRAEFIK, values = values.toValues()) {
-      ReachableFromAnywhere("traefik", HTTP_PORT, HTTPS_PORT)
-      Reaches(from = "traefik", Crowdsec.lapi.service, Internet.https)
-      // Before it renews the certificate, it asks the name servers of the domain directly.
-      Reaches(from = "traefik", Internet.udp(DNS_PORT), Internet.tcp(DNS_PORT))
+      PodsOf("traefik") {
+        ReachableFromAnywhere(HTTP_PORT, HTTPS_PORT)
+        Reaches(Crowdsec.lapi, Internet.https)
+        // Before it renews the certificate, it asks the name servers of the domain directly.
+        Reaches(Internet.udp(DNS_PORT), Internet.tcp(DNS_PORT))
+      }
     }
 
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))

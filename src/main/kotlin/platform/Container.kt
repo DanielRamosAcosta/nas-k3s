@@ -2,8 +2,12 @@ package platform
 
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
+import dsl.pod.Limit
+import dsl.pod.Liveness
 import dsl.pod.ProbeAction
 import dsl.pod.ProbeTiming
+import dsl.pod.Readiness
+import dsl.pod.Startup
 import dsl.prometheus.Scrape
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

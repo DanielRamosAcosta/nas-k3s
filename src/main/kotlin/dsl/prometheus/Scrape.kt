@@ -4,7 +4,7 @@ import dsl.helm.HelmChartScope
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 
-internal const val SCRAPE_PORT = "prometheus.io/port"
+private const val SCRAPE_PORT = "prometheus.io/port"
 
 fun ContainerScope.Scrape(port: Int, path: String = "/metrics") {
   check(SCRAPE_PORT !in serviceAnnotations) { "Container '$name' scrapes several ports" }

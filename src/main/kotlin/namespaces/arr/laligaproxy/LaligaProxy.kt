@@ -3,7 +3,9 @@ package namespaces.arr.laligaproxy
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Limits
 import dsl.pod.Mi
+import dsl.pod.Requests
 import dsl.pod.http
 import dsl.pod.m
 import dsl.workloads.Deployment

@@ -3,6 +3,9 @@ package namespaces.arr.jdownloader
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.RunAsRoot
+import dsl.pod.Unprivileged
+import dsl.pod.WritableRootFilesystem
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy

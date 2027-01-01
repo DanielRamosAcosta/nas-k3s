@@ -1,6 +1,8 @@
 package namespaces.databases.sqlite
 
 import dsl.AppScope
+import dsl.pod.RunAsRoot
+import dsl.pod.Unprivileged
 import namespaces.databases.NightlyBackup
 import platform.AppData
 import platform.Cluster

@@ -39,7 +39,6 @@ tasks.test { useJUnitPlatform() }
 detekt {
   buildUponDefaultConfig = true
   config.setFrom("config/detekt.yml")
-  baseline = file("config/detekt-baseline.xml")
 }
 
 tasks.register("synth") {

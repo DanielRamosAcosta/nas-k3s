@@ -1,5 +1,4 @@
-# Only the deviations from detekt's defaults (buildUponDefaultConfig). Existing findings that still
-# apply live in detekt-baseline.xml, to be paid down rather than repeated by new code.
+# Only the deviations from detekt's defaults (buildUponDefaultConfig).
 config:
   validation: true
 

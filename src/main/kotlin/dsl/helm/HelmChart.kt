@@ -5,10 +5,11 @@ import dsl.K8sDsl
 import dsl.WorkloadKind
 import dsl.config.toCompactJson
 import dsl.defaultsFor
-import dsl.networking.Destination
+import dsl.networking.ApiServer
 import dsl.networking.NetworkedPod
+import dsl.networking.PodNetwork
 import dsl.networking.PodSelector
-import dsl.networking.Reachable
+import dsl.networking.Reaches
 import dsl.networking.ServiceRef
 import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
@@ -59,17 +60,17 @@ internal constructor(
     private val scope: AppScope,
     private val rendered: List<GenericKubernetesResource>,
 ) {
-  internal val destinations = mutableMapOf<String, List<Destination>>()
-  private val publicPorts = mutableMapOf<String, List<Int>>()
-
   private val workloads = rendered.filter { it.kind in workloadKinds }
 
-  fun Reaches(from: String, vararg targets: Reachable) {
-    destinations[from] = destinations[from].orEmpty() + targets.map { it.destination }
+  private val networks = workloads.associate { workload ->
+    workload.metadata.name to PodNetwork().apply { if (workload.mountsToken()) Reaches(ApiServer) }
   }
 
-  fun ReachableFromAnywhere(workload: String, vararg ports: Int) {
-    publicPorts[workload] = publicPorts[workload].orEmpty() + ports.toList()
+  fun PodsOf(workload: String, content: PodNetwork.() -> Unit) {
+    checkNotNull(networks[workload]) {
+          "Chart of '${scope.name}' renders no workload '$workload'"
+        }
+        .content()
   }
 
   fun Renders(service: ServiceRef) {
@@ -88,26 +89,20 @@ internal constructor(
     scope.objects.remove(find(kind, name))
   }
 
-  internal fun networkedPods(): List<NetworkedPod> {
-    val unknown = destinations.keys + publicPorts.keys - workloads.map { it.metadata.name }.toSet()
-    check(unknown.isEmpty()) { "Chart of '${scope.name}' renders no workload $unknown" }
-    return workloads.map { workload ->
-      val labels = workload.labels()
-      val podAnnotations = workload.strings("spec", "template", "metadata", "annotations")
-      val serviceAnnotations =
-          rendered
-              .filter { it.kind == "Service" }
-              .filter { labels.entries.containsAll(it.strings("spec", "selector").entries) }
-              .map { it.metadata.annotations.orEmpty() }
-      NetworkedPod(
-          workload.metadata.name,
-          PodSelector(scope.namespace, workload.strings("spec", "selector", "matchLabels")),
-          destinations[workload.metadata.name].orEmpty(),
-          usesApiServer = workload.mountsToken(),
-          (serviceAnnotations + podAnnotations).mapNotNull(::scrapedPort).distinct(),
-          publicPorts = publicPorts[workload.metadata.name].orEmpty(),
-      )
-    }
+  internal fun networkedPods(): List<NetworkedPod> = workloads.map { workload ->
+    val labels = workload.labels()
+    val podAnnotations = workload.strings("spec", "template", "metadata", "annotations")
+    val serviceAnnotations =
+        rendered
+            .filter { it.kind == "Service" }
+            .filter { labels.entries.containsAll(it.strings("spec", "selector").entries) }
+            .map { it.metadata.annotations.orEmpty() }
+    NetworkedPod(
+        workload.metadata.name,
+        PodSelector(scope.namespace, workload.strings("spec", "selector", "matchLabels")),
+        networks.getValue(workload.metadata.name),
+        (serviceAnnotations + podAnnotations).mapNotNull(::scrapedPort).distinct(),
+    )
   }
 
   internal fun services(): List<Service> =

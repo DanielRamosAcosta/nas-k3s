@@ -2,30 +2,31 @@ package platform
 
 import dsl.AppScope
 import dsl.RootScope
+import dsl.networking.ApiServer
 import dsl.networking.DenyByDefault
 import dsl.networking.ForeignPods
 import dsl.networking.IpBlock
 import dsl.networking.PodSelector
+import dsl.networking.ReachableFromAnywhere
+import dsl.networking.Reaches
 import dsl.networking.ServiceRef
 
 private const val DNS_PORT = 53
 
-private val kubelet = IpBlock(listOf("$NODE/32"), port = 10250)
+private val kubelet = IpBlock("$NODE/32", port = 10250)
 
 /** The network of the pods that k3s deploys by itself, and of those that nobody declares. */
 context(_: RootScope)
 internal fun K3sNetwork() {
   App("k3s-network", Namespace.KUBE_SYSTEM) {
     ForeignPods("coredns", CoreDns.pods) {
-      UsesApiServer()
-      Reaches(Internet.udp(DNS_PORT), Internet.tcp(DNS_PORT))
+      Reaches(ApiServer, Internet.udp(DNS_PORT), Internet.tcp(DNS_PORT))
     }
     ForeignPods("metrics-server", k3sPods("k8s-app" to "metrics-server")) {
-      UsesApiServer()
-      Reaches(kubelet)
+      Reaches(ApiServer, kubelet)
     }
     ForeignPods("local-path-provisioner", k3sPods("app" to "local-path-provisioner")) {
-      UsesApiServer()
+      Reaches(ApiServer)
     }
     (Namespace.entries.map { it.value } + "default").forEach { DenyByDefault(it) }
   }
