@@ -96,8 +96,6 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
-              add:
-                - "DAC_OVERRIDE"
               drop:
                 - "ALL"
             privileged: false
@@ -177,9 +175,9 @@ spec:
               drop:
                 - "ALL"
             readOnlyRootFilesystem: true
-            runAsGroup: 65534
-            runAsNonRoot: true
-            runAsUser: 65534
+            runAsGroup: 0
+            runAsNonRoot: false
+            runAsUser: 0
             seccompProfile:
               type: "RuntimeDefault"
           volumeMounts:
