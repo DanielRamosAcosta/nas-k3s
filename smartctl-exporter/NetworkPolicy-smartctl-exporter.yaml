@@ -1,0 +1,25 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "smartctl-exporter"
+  name: "smartctl-exporter"
+  namespace: "monitoring"
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "monitoring"
+          podSelector:
+            matchLabels:
+              name: "victoriametrics"
+      ports:
+        - port: 9633
+          protocol: "TCP"
+  podSelector:
+    matchLabels:
+      name: "smartctl-exporter"
+  policyTypes:
+    - "Ingress"
+    - "Egress"

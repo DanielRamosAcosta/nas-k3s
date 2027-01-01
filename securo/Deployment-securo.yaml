@@ -19,12 +19,10 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - env:
-            - name: "BACKEND_URL"
-              valueFrom:
-                configMapKeyRef:
-                  key: "BACKEND_URL"
-                  name: "securo-config-env"
+        - command:
+            - "nginx"
+            - "-g"
+            - "daemon off;"
           image: "ghcr.io/securo-finance/securo-frontend:0.29.0"
           livenessProbe:
             failureThreshold: 3
@@ -57,9 +55,34 @@ spec:
           volumeMounts:
             - mountPath: "/etc/nginx/conf.d"
               name: "nginx-config"
+              readOnly: true
             - mountPath: "/tmp"
               name: "tmp"
       enableServiceLinks: false
+      initContainers:
+        - command:
+            - "/docker-entrypoint.sh"
+            - "nginx"
+            - "-t"
+          env:
+            - name: "BACKEND_URL"
+              valueFrom:
+                configMapKeyRef:
+                  key: "BACKEND_URL"
+                  name: "securo-config-env"
+          image: "ghcr.io/securo-finance/securo-frontend:0.29.0"
+          name: "render-config"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/etc/nginx/conf.d"
+              name: "nginx-config"
+            - mountPath: "/tmp"
+              name: "tmp"
       securityContext:
         runAsGroup: 40032
         runAsNonRoot: true

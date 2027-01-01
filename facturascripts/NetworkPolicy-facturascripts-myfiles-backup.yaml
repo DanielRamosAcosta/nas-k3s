@@ -1,0 +1,14 @@
+apiVersion: "networking.k8s.io/v1"
+kind: "NetworkPolicy"
+metadata:
+  labels:
+    app: "facturascripts"
+  name: "facturascripts-myfiles-backup"
+  namespace: "business"
+spec:
+  podSelector:
+    matchLabels:
+      name: "facturascripts-myfiles-backup"
+  policyTypes:
+    - "Ingress"
+    - "Egress"
