@@ -11,7 +11,21 @@ spec:
   entryPoints:
     - "websecure"
   routes:
-    - match: "Host(`matrix.danielramos.me`)"
+    - match: "Host(`matrix.danielramos.me`) && PathPrefix(`/_matrix`)"
+      kind: "Rule"
+      services:
+        - name: "matrix-synapse"
+          port: 8008
+      middlewares:
+        - name: "matrix-cloudflare-only"
+    - match: "Host(`matrix.danielramos.me`) && PathPrefix(`/_synapse/client`)"
+      kind: "Rule"
+      services:
+        - name: "matrix-synapse"
+          port: 8008
+      middlewares:
+        - name: "matrix-cloudflare-only"
+    - match: "Host(`matrix.danielramos.me`) && PathPrefix(`/.well-known/matrix`)"
       kind: "Rule"
       services:
         - name: "matrix-synapse"
