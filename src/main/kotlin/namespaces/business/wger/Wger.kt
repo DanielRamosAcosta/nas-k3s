@@ -13,6 +13,7 @@ import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import dsl.workloads.Job
@@ -161,7 +162,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       }
     }
     Service(api, exposing = web)
-    IngressRoute(api, at = host)
+    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/prometheus/metrics"))
 
     Deployment("celery-worker") {
       ReadImageHome()
