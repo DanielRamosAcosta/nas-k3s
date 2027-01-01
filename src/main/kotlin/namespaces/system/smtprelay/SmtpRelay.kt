@@ -16,7 +16,6 @@ import platform.StandardProbes
 import platform.Tmp
 import versions.Images
 
-/** The only service holding the Mailgun credentials; every app sends its mail through it. */
 object SmtpRelay : NasApp("smtp-relay", Namespace.SYSTEM) {
   private val api = service(SMTP_PORT)
   val mailer = Mailer(api)

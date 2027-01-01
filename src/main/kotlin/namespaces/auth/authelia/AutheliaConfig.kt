@@ -107,7 +107,6 @@ private fun customScopes(clients: List<OidcClient>) =
         .uniqueByName { it.name }
         .mapValues { (_, scope) -> ScopeDefinition(scope.claims.map { it.name }) }
 
-/** The attributes the custom claims are filled from, except Authelia's own. */
 private fun userAttributes(clients: List<OidcClient>) =
     clients
         .flatMap { client ->
@@ -118,7 +117,6 @@ private fun userAttributes(clients: List<OidcClient>) =
         .uniqueByName { it.name }
         .mapValues { (_, attribute) -> UserAttributeDefinition(attribute.expression!!) }
 
-/** Several clients may bring the same definition, but never two different ones with one name. */
 private fun <T> List<T>.uniqueByName(name: (T) -> String): Map<String, T> =
     distinct().groupBy(name).mapValues { (key, definitions) ->
       checkNotNull(definitions.singleOrNull()) { "Two different OIDC definitions named '$key'" }

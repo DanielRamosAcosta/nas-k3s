@@ -25,7 +25,6 @@ internal fun beetsConfig(musicDir: String, configDir: String) =
                 "singleton" to "$albumartist/Single/$album ($year)/$track",
                 "comp" to "$albumartist/$albumtype/$album ($year)/$track",
             ),
-        // Characters some file systems or clients reject, and the accents of the Latin-1 vowels.
         replace =
             mapOf(
                 """[<>:"\?\*\|]""" to "_",
@@ -46,7 +45,6 @@ internal fun beetsConfig(musicDir: String, configDir: String) =
         web = Web(host = "0.0.0.0"),
     )
 
-/** A beets template field, `$name`. */
 private fun field(name: String) = "$$name"
 
 private val albumartist = field("albumartist")
@@ -54,5 +52,4 @@ private val albumtype = field("albumtype")
 private val album = field("album")
 private val year = field("year")
 
-/** The file name of a track. */
 private val track = "$albumartist - $album - ${field("track")} - ${field("title")}"

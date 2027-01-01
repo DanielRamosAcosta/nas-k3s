@@ -21,7 +21,6 @@ import platform.ProbesWithStartup
 import platform.Tmp
 import versions.Images
 
-/** Scrapes and stores the cluster's metrics, downsampled as they age, for Grafana to query. */
 object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING) {
   private const val PORT = 8428
   private const val CONFIG_DIR = "/etc/victoriametrics"

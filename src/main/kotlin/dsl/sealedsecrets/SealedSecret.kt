@@ -6,11 +6,6 @@ import dsl.customResource
 import dsl.objectMeta
 import dsl.pod.EnvScope
 
-/**
- * Bitnami SealedSecret `<app>[-<purpose>]-sealed-secret`, unsealed in-cluster into a Secret of the
- * same name. [clusterWide] ciphertexts unseal under any name and namespace, so the same value can
- * be shared between apps.
- */
 context(scope: AppScope)
 fun SealedSecret(
     encryptedData: Map<String, String>,
@@ -22,7 +17,6 @@ fun SealedSecret(
 internal fun sealedSecretName(app: String, purpose: String?) =
     listOfNotNull(app, purpose, "sealed-secret").joinToString("-")
 
-/** Like the map variant, for the keys of a sealed-secret enum (`XSecret.entries`). */
 context(_: AppScope)
 fun SealedSecret(
     keys: Collection<SealedKey>,
@@ -32,11 +26,6 @@ fun SealedSecret(
 
 private fun Collection<SealedKey>.encryptedData() = associate { it.key to it.ciphertext }
 
-/**
- * A single sealed value one app shares with another, e.g. a database password: whoever emits it
- * gets its own copy, `<app>-<purpose>-sealed-secret`, since a Secret is only readable from its own
- * namespace.
- */
 class SharedSealedEntry
 internal constructor(
     val key: String,
@@ -45,18 +34,10 @@ internal constructor(
     val clusterWide: Boolean,
 )
 
-/**
- * Emits [entry] as SealedSecret `<app>-<purpose>-sealed-secret`. The app the entry belongs to can
- * shorten the [purpose], which otherwise repeats its name.
- */
 context(_: AppScope)
 fun SealedSecret(entry: SharedSealedEntry, purpose: String = entry.purpose): SecretRef =
     SealedSecret(mapOf(entry.key to entry.ciphertext), purpose, entry.clusterWide)
 
-/**
- * A SealedSecret of app [app] known before it renders, for another app that mounts it by name.
- * [SealedSecret] emits it.
- */
 class SealedSecretRef
 internal constructor(
     internal val app: String,
@@ -65,7 +46,6 @@ internal constructor(
     internal val clusterWide: Boolean,
 ) {
   internal val encryptedData = keys.encryptedData()
-  /** The Secret it unseals into. */
   val secret = SecretRef(sealedSecretName(app, purpose), encryptedData.keys.sorted())
 }
 
@@ -75,10 +55,6 @@ fun SealedSecret(ref: SealedSecretRef): SecretRef {
   return declareSealedSecret(ref.secret.name, ref.encryptedData, ref.clusterWide)
 }
 
-/**
- * SealedSecret [name], for a consumer that only reads a Secret of that exact name; [labels] go on
- * the unsealed Secret too, for consumers that look their Secrets up by label.
- */
 context(_: AppScope)
 fun NamedSealedSecret(
     name: String,
@@ -120,13 +96,11 @@ private fun declareSealedSecret(
   return ref
 }
 
-/** Declares SealedSecret `<workload>-sealed-secret` and injects all its keys as variables. */
 fun EnvScope.SealedSecret(encryptedData: Map<String, String>, clusterWide: Boolean = false) {
   val name = "$workloadName-sealed-secret"
   val secret = with(app) { declareSealedSecret(name, encryptedData, clusterWide) }
   Secret(secret)
 }
 
-/** Like the map variant, for the keys of a sealed-secret enum (`XSecret.entries`). */
 fun EnvScope.SealedSecret(keys: Collection<SealedKey>, clusterWide: Boolean = false) =
     SealedSecret(keys.encryptedData(), clusterWide)

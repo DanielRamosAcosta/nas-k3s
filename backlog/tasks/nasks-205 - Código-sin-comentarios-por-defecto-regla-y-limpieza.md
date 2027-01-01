@@ -1,13 +1,13 @@
 ---
 id: NASKS-205
 title: 'Código sin comentarios por defecto: regla y limpieza'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T14:15:27Z'
-updated_date: '2027-01-01T14:16:05Z'
+updated_date: '2027-01-01T14:31:06Z'
 field_updated_at:
-  status: '2027-01-01T14:15:37.255Z'
-  content: '2027-01-01T14:16:05.980Z'
+  status: '2027-01-01T14:31:06.905Z'
+  content: '2027-01-01T14:18:25.192Z'
 labels:
   - docs
   - refactor
@@ -24,6 +24,11 @@ workflow_history:
     status: In Progress
   - at: '2027-01-01T14:16:05Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2027-01-01T14:18:25Z'
+    checked: {ac: [4, 5, 6]}
+  - at: '2027-01-01T14:31:06Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -54,9 +59,9 @@ Fuera de alcance: los comentarios de los scripts, porque muchos se publican en C
 - [x] #1 AGENTS.md recoge la regla de comentarios y ya no pide declarar los motivos en el código
 - [x] #2 RunAsRoot y WritableRootFilesystem no tienen el parámetro because
 - [x] #3 La skill deploy conserva la explicación en el commit del squash
-- [ ] #4 En Kotlin solo quedan comentarios que avisan de algo que parece un error o que se rompería al limpiarlo
-- [ ] #5 Los motivos eliminados que no estaban en git quedan en el mensaje del commit
-- [ ] #6 Los manifiestos generados son idénticos antes y después
+- [x] #4 En Kotlin solo quedan comentarios que avisan de algo que parece un error o que se rompería al limpiarlo
+- [x] #5 Los motivos eliminados que no estaban en git quedan en el mensaje del commit
+- [x] #6 Los manifiestos generados son idénticos antes y después
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -70,4 +75,6 @@ Fuera de alcance: los comentarios de los scripts, porque muchos se publican en C
 
 <!-- SECTION:NOTES:BEGIN -->
 PR 1: regla en AGENTS.md, /deploy escribe el cuerpo del squash y because eliminado; los 9 motivos están en el commit.
+
+PR 2: 568 de 659 comentarios de Kotlin eliminados; los motivos relevantes están en el commit. Manifiestos idénticos.
 <!-- SECTION:NOTES:END -->

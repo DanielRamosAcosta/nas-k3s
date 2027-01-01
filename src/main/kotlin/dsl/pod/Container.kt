@@ -33,7 +33,6 @@ internal constructor(
   internal val env = mutableListOf<EnvVar>()
   internal val mounts = mutableListOf<MountPoint>()
 
-  /** Annotations this container asks its Service to carry (e.g. a scraping integration's). */
   internal val serviceAnnotations = mutableMapOf<String, String>()
 
   private var command: List<String>? = null
@@ -84,23 +83,19 @@ internal constructor(
     memory?.let { limits["memory"] = it }
   }
 
-  /** Limit on any resource, extended ones included (devices exposed by a device plugin…). */
   fun Limit(resource: String, quantity: Any) {
     limits[resource] = Quantity(quantity.toString())
   }
 
-  /** No privilege escalation and no Linux capabilities, except the ones it must [keep]. */
   fun Unprivileged(vararg keep: String) {
     allowPrivilegeEscalation = false
     keptCapabilities = keep.toList()
   }
 
-  /** The container runtime's default seccomp profile, which blocks the riskiest syscalls. */
   fun RuntimeDefaultSeccomp() {
     runtimeDefaultSeccomp = true
   }
 
-  /** Full access to the host; it leaves nothing else to restrict but the root filesystem. */
   fun Privileged() {
     privileged = true
     allowPrivilegeEscalation = null
@@ -111,27 +106,22 @@ internal constructor(
     readOnlyRootFilesystem = true
   }
 
-  /** For images that write outside their volumes, in paths no volume can cover. */
   fun WritableRootFilesystem() {
     readOnlyRootFilesystem = null
   }
 
-  /** Refuses to start if the image would run as root. */
   fun NonRoot() {
     nonRoot = true
   }
 
-  /** Where the kubelet mounts the file for the last words of the container, by default in /dev. */
   fun TerminationMessagePath(path: String) {
     terminationMessagePath = path
   }
 
-  /** Runs [command] in the container right after it starts. */
   fun PostStart(vararg command: String) {
     postStart = command.toList()
   }
 
-  /** Runs [command] in the container before it is stopped. */
   fun PreStop(vararg command: String) {
     preStop = command.toList()
   }

@@ -10,7 +10,6 @@ import platform.NasApp
 import platform.Variables
 import versions.Images
 
-/** Keeps the NAS's DNS record pointing at its current public IP, behind Cloudflare's proxy. */
 object Cloudflare : NasApp("cloudflare", Namespace.SYSTEM) {
   override fun AppScope.declare(cluster: Cluster) {
     Deployment("ddns") {

@@ -17,7 +17,6 @@ enum class Namespace(val value: String) {
   SYSTEM("system"),
 }
 
-/** An app of the NAS: ArgoCD manages each one as its own Application, keyed by the `app` label. */
 context(_: RootScope)
 internal fun <T> App(name: String, namespace: Namespace, content: AppScope.() -> T): T =
     dsl.App(name, namespace.value, labels = mapOf("app" to name), content = content)

@@ -52,7 +52,6 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                                 namespaces = Namespaces(listOf(kubeStateMetrics.namespace)),
                             )
                         ),
-                    // Its /metrics only answers callers the API server authorizes.
                     bearerTokenFile = TOKEN,
                     relabelConfigs =
                         listOf(
@@ -106,24 +105,17 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
                         ),
                     params = mapOf("ups" to listOf("salicru")),
                 ),
-                // HTTP probe through blackbox-exporter, from the NAS: detects the ISP's blocks
-                // (RST or timeout by SNI-DPI, the LaLiga case).
                 probedThrough(
                     blackbox,
                     jobName = "blackbox-http",
                     module = BlackboxModule.HTTP_REACHABLE,
                     targets =
                         listOf(
-                            // The LaLiga case: Cloudflare range 188.114.96.0/24.
                             "https://api.radarr.video",
-                            // Same Cloudflare range, another SNI.
                             "https://whisparr.servarr.com",
-                            // Healthy control: never blocked.
                             "https://www.google.com",
                         ),
                 ),
-                // DNS probe through blackbox-exporter: detects the gateway hijacking or blocking
-                // DNS resolvers (DoH to 1.1.1.1).
                 probedThrough(
                     blackbox,
                     "blackbox-dns",
@@ -133,7 +125,6 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
             ),
     )
 
-/** Each node's [path], through the API server's proxy, which needs the pod's token. */
 private fun nodesThroughApiServer(jobName: String, path: String) =
     ScrapeJob(
         jobName = jobName,
@@ -154,7 +145,6 @@ private fun nodesThroughApiServer(jobName: String, path: String) =
             ),
     )
 
-/** Keeps the [kind]s annotated `prometheus.io/scrape: "true"`. */
 private fun keepAnnotated(kind: String) =
     Relabel(
         sourceLabels = listOf("__meta_kubernetes_${kind}_annotation_prometheus_io_scrape"),
@@ -162,10 +152,6 @@ private fun keepAnnotated(kind: String) =
         regex = "true",
     )
 
-/**
- * Keeps, of the targets discovered for each port a pod declares, the one the [kind]'s
- * `prometheus.io/port` annotation names. An undeclared port is never scraped.
- */
 private fun annotatedPort(kind: String) =
     Relabel(
         sourceLabels =
@@ -189,10 +175,6 @@ private fun serviceLabels() =
         ),
     )
 
-/**
- * The multi-target pattern: each target goes to [blackbox] as `?target=`, which probes it with
- * [module], and is relabelled back as the `instance`.
- */
 private fun probedThrough(
     blackbox: ServiceRef,
     jobName: String,

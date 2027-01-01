@@ -2,15 +2,10 @@ package namespaces.monitoring.blackboxexporter
 
 import dsl.config.SnakeCase
 
-/**
- * The probes the exporter offers, by [key]: a scrape job picks one with `?module=`. Reference:
- * https://github.com/prometheus/blackbox_exporter/blob/master/CONFIGURATION.md
- */
 enum class BlackboxModule(val key: String, internal val module: Module) {
   /**
-   * Reachability, to detect the ISP's blocks (SNI-DPI, the LaLiga case): any HTTP answer counts as
-   * reachable, a 404 included, and only an RST or a timeout fails. It measures the direct answer,
-   * without following redirects.
+   * To detect the ISP's blocks: any HTTP answer counts as reachable, a 404 included, and only an
+   * RST or a timeout fails.
    */
   HTTP_REACHABLE(
       "http_reachable",
@@ -27,7 +22,6 @@ enum class BlackboxModule(val key: String, internal val module: Module) {
               ),
       ),
   ),
-  /** An A query against the target resolver, which fails if the ISP intercepts it (DoH 1.1.1.1). */
   DNS(
       "dns",
       Module(

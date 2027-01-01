@@ -17,7 +17,6 @@ import platform.StandardProbes
 import platform.Tmp
 import versions.Images
 
-/** Ships the logs of every node to Loki. */
 object Alloy : NasApp("alloy", Namespace.MONITORING) {
   private const val PORT = 12345
 

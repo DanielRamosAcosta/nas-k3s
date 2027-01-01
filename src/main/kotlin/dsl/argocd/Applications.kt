@@ -4,11 +4,6 @@ import dsl.RootScope
 import dsl.customResource
 import dsl.objectMeta
 
-/**
- * One Argo CD Application per app of the render, declared in the app [argocd] (app of apps): each
- * syncs its own directory of [repoUrl] at [revision] into the app's namespace, pruning what is no
- * longer declared and undoing changes made by hand.
- */
 fun RootScope.Applications(argocd: String, repoUrl: String, revision: String) {
   val target = checkNotNull(apps.singleOrNull { it.name == argocd }) { "No app '$argocd'" }
   apps.forEach { app ->

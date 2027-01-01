@@ -4,7 +4,6 @@ import platform.templateVar
 
 internal const val EXPORTER_USER = "exporter"
 
-/** What the exporter reads: figures about the server, never a key. */
 private val EXPORTER_COMMANDS =
     listOf(
         "client|setname",
@@ -20,10 +19,6 @@ private val EXPORTER_COMMANDS =
         "slowlog|len",
     )
 
-/**
- * Valkey's users, one per line; the format takes no comments. An app does anything within its own
- * databases, but nothing that administers the server.
- */
 internal fun valkeyAcl(): String {
   val apps =
       ValkeyUser.entries.map { user ->
@@ -40,6 +35,5 @@ internal fun valkeyAcl(): String {
   return (apps + exporter + default).joinToString("\n", postfix = "\n")
 }
 
-/** The variable that fills the user's password into the ACL file. */
 internal val ValkeyUser.passwordVariable
   get() = "${name}_PASSWORD"

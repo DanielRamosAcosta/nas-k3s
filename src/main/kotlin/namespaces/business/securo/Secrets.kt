@@ -2,8 +2,6 @@ package namespaces.business.securo
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class SecuroSecret(override val ciphertext: String) : SealedKey {
   /** Encrypts the stored bank credentials: changing it loses them. */
   SECRET_KEY(

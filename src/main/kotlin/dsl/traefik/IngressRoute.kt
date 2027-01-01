@@ -18,7 +18,6 @@ internal constructor(
     routes += route("Host(`$host`) && PathPrefix(`$prefix`)", middlewares)
   }
 
-  /** Sends the paths matching [regex] to another service, [to]. */
   fun PathRegexp(regex: String, to: ServiceRef) {
     routes += route("Host(`$host`) && PathRegexp(`$regex`)", emptyList(), to)
   }
@@ -36,17 +35,9 @@ internal constructor(
   }
 }
 
-/** Traefik's TLS entry point; the plain one only redirects here. */
 private const val TLS_ENTRY_POINT = "websecure"
-/** The TLS store Traefik fills with the wildcard certificate of the public domain. */
 private const val TLS_STORE = "default"
 
-/**
- * Traefik IngressRoute `<service>-ingressroute` publishing [service] at the host [at] over TLS,
- * plus any [extraRoutes] (more specific matches on the same host). The [guards] run first on every
- * route, the extra ones included; the [middlewares], only on the host's. Without [tlsOption], the
- * host takes the cluster-wide default one.
- */
 context(scope: AppScope)
 fun IngressRoute(
     service: ServiceRef,

@@ -4,10 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import dsl.config.SnakeCase
 import dsl.config.Verbatim
 
-/**
- * The subset of `recyclarr.yml` we set, one instance per app. Reference:
- * https://recyclarr.dev/reference/configuration/
- */
 internal data class RecyclarrConfig(
     val radarr: Map<String, Instance>,
     val sonarr: Map<String, Instance>,
@@ -49,7 +45,6 @@ internal data class Upgrade(
 
 internal data class Toggle(val enabled: Boolean)
 
-/** A quality, or a group of [qualities] ranked as one. */
 internal data class Quality(val name: String, val qualities: List<String>? = null)
 
 internal data class CustomFormatScores(
@@ -59,7 +54,6 @@ internal data class CustomFormatScores(
 
 internal data class ProfileScore(val name: String, val score: Int)
 
-/** `settings.yml`: where our own custom formats are. */
 internal data class RecyclarrSettings(val resourceProviders: List<ResourceProvider>) : SnakeCase
 
 internal data class ResourceProvider(val service: String, val path: String) {
@@ -67,7 +61,6 @@ internal data class ResourceProvider(val service: String, val path: String) {
   val type = "custom-formats"
 }
 
-/** A custom format in the TRaSH guides' JSON, which keeps Radarr's camelCase but for its id. */
 internal data class CustomFormat(
     @get:JsonProperty("trash_id") val trashId: String,
     val name: String,

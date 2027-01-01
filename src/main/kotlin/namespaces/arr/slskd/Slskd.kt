@@ -22,13 +22,8 @@ import platform.Tmp
 import platform.Variables
 import versions.Images
 
-/**
- * The subset of slskd's `slskd.yml` we set. Reference:
- * https://github.com/slskd/slskd/blob/master/docs/config.md
- */
 private data class SlskdConfig(val directories: Directories)
 
-/** Where finished downloads go, and where they are written while in progress. */
 private data class Directories(val downloads: String, val incomplete: String)
 
 object Slskd : NasApp("slskd", Namespace.ARR) {
@@ -42,7 +37,6 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {
-      // Two instances would share the SQLite databases and the Soulseek login.
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()
       Container(Images.SLSKD) {
@@ -57,7 +51,6 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
         Mounts {
           AppData() at "/app"
           Tmp()
-          // Where the image unpacks its single-file executable.
           emptyDir("bundle") at "/.net"
           MediaLibrary("music/library/all") at SHARED_DIR
           MediaLibrary("music/downloads") at DOWNLOADS_DIR

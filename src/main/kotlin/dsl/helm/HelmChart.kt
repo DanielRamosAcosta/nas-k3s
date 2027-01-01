@@ -17,9 +17,8 @@ import org.yaml.snakeyaml.resolver.Resolver
 import tools.jackson.databind.json.JsonMapper
 
 /**
- * Kubernetes reads manifests as YAML 1.1, where `yes` and `on` are booleans and `0644` is octal, so
- * the chart's output is read the same way, not as Jackson's YAML 1.2. Timestamps stay strings, as
- * they reach the API server.
+ * YAML 1.1, as Kubernetes reads the chart's output: Jackson's YAML 1.2 takes `yes` and `0644` for
+ * something else.
  */
 private object KubernetesYamlResolver : Resolver() {
   override fun addImplicitResolvers() {
@@ -50,7 +49,6 @@ internal constructor(
     private val scope: AppScope,
     private val rendered: List<GenericKubernetesResource>,
 ) {
-  /** Checks the chart renders the Service [service] declares, which other apps talk to. */
   fun Renders(service: ServiceRef) {
     check(service.namespace == scope.namespace) {
       "Service '${service.name}' is declared in '${service.namespace}', not in '${scope.namespace}'"
@@ -58,13 +56,11 @@ internal constructor(
     find("Service", service.name)
   }
 
-  /** Adds [annotations] to a resource the chart renders. */
   fun Annotate(kind: String, name: String, annotations: Map<String, String>) {
     val metadata = find(kind, name).metadata
     metadata.annotations = metadata.annotations.orEmpty() + annotations
   }
 
-  /** Leaves out a resource the chart renders but the app does not want. */
   fun Without(kind: String, name: String) {
     scope.objects.remove(find(kind, name))
   }
@@ -75,14 +71,8 @@ internal constructor(
       }
 }
 
-/** Chart [name] at [version] of the Helm repository [repo], like an image with its tag. */
 data class Chart(val repo: String, val name: String, val version: String)
 
-/**
- * The manifests of [chart], rendered with [values] by `helm template` (with its CRDs, without its
- * test pods), released as the app. The chart owns the shape of its workloads; of the render's
- * policies, they only get the pod annotations.
- */
 context(scope: AppScope)
 fun <T> HelmChart(
     chart: Chart,
@@ -132,7 +122,6 @@ private fun helmTemplate(chart: Chart, values: Map<String, Any>): List<GenericKu
           helmOutputLimits,
           KubernetesYamlResolver,
       )
-  // Templates that render nothing still leave their empty document behind.
   return yaml.loadAll(output).filterIsInstance<Map<*, *>>().map {
     helmOutputMapper.convertValue(it, GenericKubernetesResource::class.java)
   }

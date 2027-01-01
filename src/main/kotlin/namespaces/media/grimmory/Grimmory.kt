@@ -56,7 +56,6 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
     val grimmory = Deployment {
       Container(Images.GRIMMORY) {
         Port(6060)
-        // The image's own command: its entrypoint only creates a user and drops root.
         Command(
             "java",
             "--enable-native-access=ALL-UNNAMED",

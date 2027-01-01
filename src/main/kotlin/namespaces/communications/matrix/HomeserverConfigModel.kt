@@ -3,11 +3,6 @@ package namespaces.communications.matrix
 import com.fasterxml.jackson.annotation.JsonProperty
 import dsl.config.SnakeCase
 
-/**
- * The subset of Synapse's `homeserver.yaml` we set; every other option keeps Synapse's default.
- * Reference:
- * https://element-hq.github.io/synapse/latest/usage/configuration/config_documentation.html
- */
 internal data class HomeserverConfig(
     /** The domain of the Matrix IDs, `@user:<serverName>`: it can never change. */
     val serverName: String,
@@ -18,7 +13,6 @@ internal data class HomeserverConfig(
     val database: Database,
     val macaroonSecretKeyPath: String,
     val reportStats: Boolean,
-    /** Silences the warning about trusting matrix.org as the only key server. */
     val suppressKeyServerWarning: Boolean,
     val enableMetrics: Boolean,
     val appServiceConfigFiles: List<String>,
@@ -33,7 +27,6 @@ internal data class HomeserverConfig(
 internal data class Listener(
     val port: Int,
     val type: String,
-    /** Trusts X-Forwarded-For, as it sits behind Traefik. */
     @get:JsonProperty("x_forwarded") val xForwarded: Boolean? = null,
     val bindAddresses: List<String>? = null,
     val resources: List<ListenerResources>? = null,
@@ -41,7 +34,6 @@ internal data class Listener(
 
 internal data class ListenerResources(val names: List<String>)
 
-/** The password comes from the libpq `PGPASSWORD` variable. */
 internal data class Database(val name: String, val txnLimit: Int, val args: DatabaseArgs)
 
 internal data class DatabaseArgs(val user: String, val host: String, val database: String)
@@ -57,13 +49,10 @@ internal data class InviteLimits(val perRoom: RateLimit, val perUser: RateLimit)
 
 internal data class RateLimit(val perSecond: Int, val burstCount: Int)
 
-/** Off: users log in through MAS only. */
 internal data class PasswordConfig(val enabled: Boolean)
 
-/** Delegates the login, and the management of sessions, to Matrix Authentication Service. */
 internal data class MasIntegration(
     val enabled: Boolean,
     val endpoint: String,
-    /** The secret both present to each other. */
     val secretPath: String,
 )

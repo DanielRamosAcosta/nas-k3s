@@ -3,10 +3,8 @@ package namespaces.auth.authelia
 import dsl.config.SnakeCase
 import platform.templateVar
 
-/** Members of Authelia's `admins` group are admins in the apps that map it (Grafana). */
 const val ADMINS_GROUP = "admins"
 
-/** The NAS users; Authelia reads their hashed passwords from the sealed [AutheliaUserPassword]. */
 internal enum class AutheliaUser(
     val displayname: String,
     val email: String,
@@ -94,10 +92,6 @@ internal enum class AutheliaUser(
   val username = name.lowercase()
 }
 
-/**
- * Authelia's file authentication backend. Reference:
- * https://www.authelia.com/reference/guides/passwords/#yaml-format
- */
 internal data class UsersDatabase(val users: Map<String, UserEntry>) : SnakeCase
 
 internal data class UserEntry(
@@ -107,7 +101,6 @@ internal data class UserEntry(
     val givenName: String,
     val groups: List<String>,
     val locale: String,
-    /** The password's hash, filled in by the render-config init container. */
     val password: String,
     val picture: String,
     val zoneinfo: String,

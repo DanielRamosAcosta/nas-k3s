@@ -20,7 +20,6 @@ enum class HostPathType(internal val value: String) {
   CHAR_DEVICE("CharDevice"),
 }
 
-/** Mounts of the same host path, in any container of the pod, share one volume. */
 class HostPathVolume
 internal constructor(private val path: String, name: String?, private val type: HostPathType?) :
     Volume(name) {

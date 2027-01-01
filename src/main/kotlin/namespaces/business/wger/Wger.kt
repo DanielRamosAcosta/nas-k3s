@@ -42,11 +42,9 @@ import platform.Timezone
 import platform.Tmp
 import versions.Images
 
-/** Workout and nutrition tracker, with single sign-on through Authelia only. */
 private const val IMAGE_GROUP = 1000
 
 object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
-  /** Readable on purpose: an OIDC client id is no secret. */
   private const val CLIENT_ID = "wger"
 
   private val host = PublicHost("gym")
@@ -76,7 +74,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     val ssoAdapter = ConfigMap("wger_sso_adapter.py")
     val provisionOidc = Resource("provision-oidc.py")
 
-    // Every container running Django with these settings, the provisioning Job included.
     val djangoEnv: EnvScope.() -> Unit = {
       ConfigMap(
           "wger-config-env",
@@ -107,10 +104,8 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           "WGER_SOCIAL_PROVIDERS" to "openid_connect",
           "OIDC_CLIENT_ID" to CLIENT_ID,
           "OIDC_SERVER_URL" to Authelia.provider.issuerUrl,
-          // settings.custom opens only the social sign-up, so any Authelia user gets an
-          // account on their first login; the local sign-up stays closed.
+          // Opens only the social sign-up; the local one stays closed.
           "DJANGO_SETTINGS_MODULE" to "settings.custom",
-          // The Authelia user the provisioning Job makes superuser.
           "OIDC_ADMIN_USERNAME" to "dani",
           "ENABLE_EMAIL" to "True",
           "EMAIL_HOST" to mail.host,
@@ -131,10 +126,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       )
       Timezone()
     }
-    // Every container running Django loads settings.custom, which opens the sign-up to social
-    // logins only (the local one stays closed through ALLOW_REGISTRATION) and links a login to
-    // the local account with the same verified email instead of duplicating it. Its adapter is
-    // a module of its own: settings cannot import it while they load.
     val djangoSettings: MountsScope.() -> Unit = {
       customSettings at "/home/wger/src/settings"
       ssoAdapter at "/home/wger/src"
@@ -163,7 +154,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           emptyDir("gunicorn") at "/home/wger/.gunicorn"
           Tmp()
           ColdData("media") at "/home/wger/media"
-          // The SSO-only login page, over the image's own.
           loginPage at "/home/wger/src/wger/core/templates/account"
           djangoSettings()
         }
@@ -186,7 +176,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
-      // Two schedulers would launch every task twice.
       strategy = DeploymentStrategy.RECREATE
       ReadImageHome()
       Container(Images.WGER) {
@@ -200,11 +189,6 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
       }
     }
 
-    // The allauth SocialApp lives in Postgres, out of git: this idempotent script rebuilds it.
-    // It also makes every local password unusable, which kills the local login and Django's
-    // password reset, and promotes OIDC_ADMIN_USERNAME once that account exists (it is created
-    // on its first OIDC login). The mounted files are published in the public manifests branch,
-    // so these reasons live here and not in them.
     Job("provision-oidc") {
       PostSyncHook()
       ReadImageHome()
@@ -222,8 +206,5 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
     }
   }
 
-  /**
-   * The code lives in the home of the image's user, which only that user and its group can enter.
-   */
   private fun PodScope.ReadImageHome() = SupplementalGroups(IMAGE_GROUP)
 }

@@ -38,11 +38,7 @@ import platform.Variables
 import platform.at
 import versions.Images
 
-/**
- * Requests for movies and series. Its settings are edited in its UI and live in `settings.json`,
- * which it rewrites itself: the ones declared here only seed that file when it is missing, to
- * recover the app from the repo and its database.
- */
+/** These settings only seed `settings.json` when it is missing: Seerr rewrites it from its UI. */
 object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
   private val host = PublicHost("seerr")
   private val api = service(5055)

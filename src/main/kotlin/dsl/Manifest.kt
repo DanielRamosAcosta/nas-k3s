@@ -11,9 +11,8 @@ import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.dataformat.yaml.YAMLWriteFeature
 
 /**
- * Every string quoted, multi-line ones as literal blocks: Kubernetes parses YAML 1.1, whose
- * implicit types would turn a bare `100`, `on` or `1970-01-01T00:00:00Z` into a number, a boolean
- * or a date.
+ * Every string quoted: Kubernetes parses YAML 1.1, where a bare `100`, `on` or
+ * `1970-01-01T00:00:00Z` is a number, a boolean or a date.
  */
 private val manifestYaml: ObjectMapper =
     YAMLMapper.builder(
@@ -30,7 +29,6 @@ internal fun toManifest(obj: HasMetadata): String = manifestYaml.writeValueAsStr
 
 private const val HASH_LENGTH = 8
 
-/** Short hash of what [content] renders to. */
 internal fun contentHash(content: Any): String =
     MessageDigest.getInstance("SHA-256")
         .digest(manifestYaml.writeValueAsBytes(content))
@@ -44,7 +42,6 @@ internal fun objectMeta(
 ): ObjectMeta =
     ObjectMetaBuilder().withName(name).addToLabels(labels).addToAnnotations(annotations).build()
 
-/** An object of a kind outside the Kubernetes API (a CRD's), with its [spec] as plain maps. */
 internal fun customResource(
     apiVersion: String,
     kind: String,
@@ -58,7 +55,6 @@ internal fun customResource(
       additionalProperties["spec"] = spec
     }
 
-/** [kind] object [name] of a CRD's API [apiVersion], with its [spec] as plain maps. */
 context(scope: AppScope)
 fun CustomResource(
     apiVersion: String,

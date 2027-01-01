@@ -11,7 +11,6 @@ import dsl.workloads.DaemonSet
 import dsl.workloads.Deployment
 import dsl.workloads.Workload
 
-/** `<app>-exporter`: the exporter of the app it lives in. */
 context(_: AppScope)
 fun Exporter(
     image: String,
@@ -33,11 +32,6 @@ fun Exporter(
   )
 }
 
-/**
- * A standalone exporter, its own app [name] in the monitoring namespace. [scrape] = false when
- * VictoriaMetrics reaches it through a dedicated job instead of the Service annotations.
- * [daemonSet] when it measures each node.
- */
 abstract class Exporter(
     name: String,
     private val image: String,
@@ -50,7 +44,6 @@ abstract class Exporter(
 
   protected open fun PodScope.pod() {}
 
-  /** The exporter's container; declared in the app, for the objects it mounts. */
   protected abstract fun AppScope.configure(): ContainerScope.() -> Unit
 
   final override fun AppScope.declare(cluster: Cluster) {

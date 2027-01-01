@@ -23,15 +23,6 @@ import platform.Timezone
 import platform.Tmp
 import platform.Variables
 
-/**
- * Radarr, Sonarr, Lidarr, Prowlarr…: the *arr apps built on the shared Servarr codebase. [library]
- * is the part of the media library the app manages (`movies`, `tv`…), mounted at `/data/<library>`;
- * none for the ones that never touch the media (Prowlarr). Its data lives in Postgres, as the
- * [database] user: the main database, plus the log one Servarr keeps apart. What its `config.xml`
- * sets beyond the defaults is declared here: the environment wins over the file. Its API key is
- * sealed cluster-wide once: each app that calls the API emits its own copy. Reference:
- * https://wiki.servarr.com/useful-tools#using-environment-variables-for-config
- */
 abstract class Servarr(
     name: String,
     private val image: String,
@@ -49,11 +40,9 @@ abstract class Servarr(
           clusterWide = true,
       )
 
-  /** Every name the Service answers to inside the cluster. */
   private val allowedHosts =
       with(api) { listOf(name, "$name.$namespace", "$name.$namespace.svc", host).joinToString(",") }
 
-  /** More of the pod; declared in the app, for the objects it mounts. */
   protected open fun AppScope.extra(): PodScope.() -> Unit = {}
 
   final override fun AppScope.declare(cluster: Cluster) {

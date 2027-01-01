@@ -9,10 +9,7 @@ value class Schedule private constructor(val expression: String) {
       return Schedule("$minute $hour * * *")
     }
 
-    /**
-     * Never fires on its own (February 31st): a suspended template triggered by hand with `kubectl
-     * create job --from=cronjob/<name>`. Its runs are watched by someone, so they are not retried.
-     */
+    /** Never fires on its own (February 31st): it is launched by hand. */
     val manual = Schedule("0 0 31 2 *")
   }
 }

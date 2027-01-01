@@ -1,18 +1,12 @@
 package namespaces.databases.valkey
 
-/**
- * An app's user, which only reaches the app's own databases. Its password is sealed cluster-wide,
- * so the very same ciphertext unseals both in Valkey and in the app: a single place to rotate it.
- * Passwords go inside URLs, so they are hexadecimal.
- */
+/** Passwords go inside URLs, so they are hexadecimal. */
 enum class ValkeyUser(
     internal val sealedPassword: String,
-    /** What it runs besides the commands every app can. */
     internal val adminCommands: List<String> = emptyList(),
 ) {
   IMMICH(
       "AgCbrmkf6D723I2ccqrXwkXgAsG7V3UoH8oVu8LBckVJ25YPemgRBfkNIAhRMhXdqxWceGBaqjlUVNCLESNtO7XDKZedK5h774VzErM8uymSXuU/+GE/nim7ZfF8maPkoPGzAQU6Ziu/8b6PJsSu7nvAKO2tKDgCiqpglY1qozbOwj2C3opli5aZU39TeV3ntX3WuFEJBBW6jUSHzdD1xyvCwwtRHs06vhoxavR2h3dkX/WKRHhOBXGcm4TF//X4bmKtHB6F04k8ivvyEjvuYUNVa/abTXP3eUpbz2yhfOb6vYWIWCIRCvVLSK/wSimbLi8iWxU8iEDY/Ntt0mcsS8oWOdUd53HtrpP+VnueOEbbqMBx76xXtXPyt3bUQhGGhz5wmqePR8VrBMGFuguf55Z4QRYeVR47lPNdlIXh+LnOsmcxspVNqwh6RYI+wOOUPisHKD0Pb6lpQv2Oji7VKOy3/GaQo/rgOhf3QJB2WDIjSZ3wedveyoVYNt5LLWJVAvzD6XCyplCwOhxqvYESo4yhe2id1Bz4WPDEnlAjPpaCAZc+bcMVPhX4IUABOLULEW1i0J3LTspvNm9BRbZX9LWi0asUe7ihE1uuK01sESm6PN55XrpzuXbllPK5ccBa8L4Y6Wo9b+Vg8TCa0Wy8kYlsMMMRAjDRESCQClCOwfSNkgPAOWc7dvBA901hvvO3tWPGz2go0AobCoAwDDOCDFybIltPeVk1nrhiz0h+Akk4Zsmbp8h3kxgC/ZPkJI4dwfhwcmCxYZW7dB5Vqbq/iAaB",
-      // Looks for its microservices worker among the clients.
       listOf("client|list"),
   ),
   ARGOCD(

@@ -36,7 +36,6 @@ import platform.Tmp
 import platform.Variables
 import versions.Images
 
-/** Personal finance manager, with single sign-on through Authelia only. */
 object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
   private const val CLIENT_ID = "securo"
   private val scopes = listOf("openid", "profile", "email", "groups")
@@ -111,7 +110,6 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       }
     }
     Deployment("celery-beat") {
-      // Two schedulers would launch every task twice.
       strategy = DeploymentStrategy.RECREATE
       WaitForSchema()
       Container(Images.SECURO_BACKEND) {
@@ -129,7 +127,6 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
     }
   }
 
-  /** Of every container running the backend image, the migrations included. */
   private fun EnvScope.BackendEnv(db: DatabaseLogin, secret: SecretRef, dbPassword: SecretRef) {
     ConfigMap(
         "securo-backend-config-env",

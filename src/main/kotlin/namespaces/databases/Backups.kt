@@ -16,17 +16,11 @@ import platform.RunScript
 import platform.Tmp
 import versions.Images
 
-/** Where the containers of a job hand the dumps over to each other. */
 private const val DUMPS_DIR = "/dumps"
 private val dumps = emptyDir("dumps")
 
 private const val DATA_DIR = "/data"
 
-/**
- * Nightly backup and manual restore of every database of a server, one by one: its `dump.sh`,
- * `pre-restore.sh` and `restore.sh`, which run on its own [image]. [connection] gives them its host
- * and admin password.
- */
 context(_: AppScope)
 internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
   NightlyBackup(image) { Env(connection) }
@@ -34,8 +28,8 @@ internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
   val preRestore = ConfigMap("pre-restore.sh")
   val fetch = ConfigMap("fetch-dump.sh")
   val restore = ConfigMap("restore.sh")
-  // The target database and dump are parsed from the job (pod) name:
-  // kubectl -n databases create job restore-<db>-<latest|YYYYMMDD> --from=cronjob/<app>-restore
+  // restore.sh reads what to restore from the job's name: kubectl -n databases create job
+  // restore-<db>-<latest|YYYYMMDD> --from=cronjob/<app>-restore
   CronJob("restore", Schedule.manual) {
     retries = 0
     InitContainer("pre-restore", image) {
@@ -59,10 +53,6 @@ internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
   }
 }
 
-/**
- * CronJob `<app>-backup`: the app's `dump.sh` leaves a dump per database, which restic saves in
- * `/cold-data/<app>/restic`.
- */
 context(_: AppScope)
 internal fun NightlyBackup(
     image: String,
@@ -74,7 +64,6 @@ internal fun NightlyBackup(
   val backup = ConfigMap("backup.sh")
 
   CronJob("backup", Schedule.daily(hour = 1)) {
-    // A retry would save again the databases that did not fail.
     restartPolicy = RestartPolicy.NEVER
     retries = 0
     pod()
@@ -91,10 +80,7 @@ internal fun NightlyBackup(
   }
 }
 
-/**
- * CronJob `<app>-backup`: restic saves `/data/<app>` as it is in `/cold-data/<app>/restic`. Only
- * for apps whose files can be copied while they run.
- */
+/** Only for apps whose files can be copied while they run. */
 context(_: AppScope)
 internal fun DirectoryBackup() {
   val backup = ConfigMap("backup.sh")

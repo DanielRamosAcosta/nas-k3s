@@ -44,7 +44,6 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
       Container(Images.VALKEY) {
         Args("--aclfile", ACL_FILE)
         Port("valkey", 6379)
-        // Its snapshots: unable to save them, it would refuse every write.
         Mounts {
           emptyDir() at "/data"
           rendered[acl] at ACL_FILE

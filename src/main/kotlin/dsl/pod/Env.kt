@@ -22,7 +22,6 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
   private val vars
     get() = container.env
 
-  /** Declares ConfigMap [name] with [values] and injects one variable per key. */
   fun ConfigMap(name: String, vararg values: Pair<String, Any>) {
     val keys = with(app) { ValuesConfigMap(name, values.toMap()) }
     vars += keys.map { key ->
@@ -36,12 +35,10 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
     vars += EnvVarBuilder().withName(name).withValue(value.toString()).build()
   }
 
-  /** One variable per key of [secret], named after the key. */
   fun Secret(secret: SecretRef) {
     vars += secret.keys.map { key -> secretVar(key, secret, key) }
   }
 
-  /** One variable per key of [secret] in [keys], named after the key. */
   fun Secret(secret: SecretRef, keys: Collection<String>) {
     require(secret.keys.containsAll(keys)) {
       "Secret '${secret.name}' has no keys ${keys - secret.keys}"
@@ -49,15 +46,12 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
     vars += keys.sorted().map { key -> secretVar(key, secret, key) }
   }
 
-  /** The variable [this] from that Secret key. */
   infix fun String.from(key: SecretKey) {
     vars += secretVar(this, key.secret, key.key)
   }
 
-  /** The variable [this] from the single key of [secret]. */
   infix fun String.from(secret: SecretRef) = this from secret.single
 
-  /** [name] with the pod's own namespace (downward API). */
   fun PodNamespace(name: String) {
     vars +=
         valueFrom(name) {
@@ -65,7 +59,6 @@ class EnvScope internal constructor(internal val container: ContainerScope) {
         }
   }
 
-  /** `POD_NAME` with the pod's own name (downward API). */
   fun PodName() {
     vars +=
         valueFrom("POD_NAME") {

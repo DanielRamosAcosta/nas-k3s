@@ -32,15 +32,11 @@ import platform.Tmp
 import platform.Variables
 import versions.Images
 
-/**
- * The document database of Obsidian LiveSync. Published without Authelia, which would break the
- * plugin's basic auth: CouchDB checks the credentials and CrowdSec bans the brute-force attempts.
- */
+/** Published without Authelia, which would break the basic auth of Obsidian's plugin. */
 object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
   private val host = PublicHost("couchdb")
   val api = service(5984)
 
-  /** Its own 401s are the only sign of an attack, since it uses basic auth and not Authelia. */
   private val authBruteForce =
       LeakyScenario(
           name = "nas-k3s/couchdb-http-auth-bf",
@@ -62,8 +58,6 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
   override val scenarios = listOf(authBruteForce)
 
   override fun AppScope.declare(cluster: Cluster) {
-    // COUCHDB_USER and COUCHDB_PASSWORD bootstrap the admin; COUCHDB_SECRET signs the session
-    // cookies, so they survive restarts.
     val admin = SealedSecret(CouchDbAdminSecret.entries)
     val config = ConfigMap("config.ini", couchDbConfig.toIni())
 
@@ -74,7 +68,6 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
         Mounts {
           AppData() at "/opt/couchdb/data"
           Tmp()
-          // Where the image generates its docker.ini, next to our file.
           emptyDir("local-d") at "/opt/couchdb/etc/local.d"
           config at "/opt/couchdb/etc/local.d"
         }

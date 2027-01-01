@@ -20,9 +20,8 @@ enum class RestartPolicy(val value: String) {
 }
 
 /**
- * Job `<app>-<purpose>-<hash>`; its container is named after the [purpose]. A Job cannot be
- * modified, so its name changes with its content: Argo CD creates the new one, which runs, and
- * prunes the old one. Only for what is safe to run again.
+ * A Job cannot be modified, so its name changes with its content and Argo CD runs the new one. Only
+ * for what is safe to run again.
  */
 context(scope: AppScope)
 fun Job(
@@ -57,11 +56,9 @@ internal constructor(
   var restartPolicy = if (manual) RestartPolicy.NEVER else RestartPolicy.ON_FAILURE
   var suspend: Boolean? = if (manual) true else null
   var failedHistoryLimit: Int? = defaults.failedJobsHistoryLimit
-  /** How many times a failed run is retried; Kubernetes' default is 6. */
   var retries: Int? = null
 }
 
-/** CronJob `<app>-<purpose>`; its container is named after the [purpose]. */
 context(scope: AppScope)
 fun CronJob(purpose: String, schedule: Schedule, content: CronJobScope.() -> Unit) {
   val defaults = scope.defaultsFor(WorkloadKind.CRON_JOB, workloadName(purpose))

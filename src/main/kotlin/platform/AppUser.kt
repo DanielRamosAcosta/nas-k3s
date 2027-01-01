@@ -1,12 +1,7 @@
 package platform
 
-/**
- * The user, and group of the same number, that each app runs as: one per app, so that none can
- * touch the files of another. They exist only as numbers; the range is free on the NAS, whose users
- * start at 1000 and whose subordinate ids start at 100000. Never reuse the number of a removed app:
- * its files may still be there.
- */
-@Suppress("MagicNumber") // A registry of numbers.
+/** Never reuse the number of a removed app: its files may still be there. */
+@Suppress("MagicNumber")
 enum class AppUser(val uid: Int) {
   AUTHELIA(40001),
   BLACKBOX_EXPORTER(40002),

@@ -2,8 +2,6 @@ package namespaces.communications.matrix
 
 import dsl.sealedsecrets.SealedKey
 
-// Values sealed with kubeseal: ciphertext, safe to commit.
-
 internal enum class SynapseSecret(override val key: String, override val ciphertext: String) :
     SealedKey {
   MACAROON_SECRET_KEY(
@@ -51,7 +49,6 @@ internal enum class MasSecret(override val key: String, override val ciphertext:
   ),
 }
 
-/** What Synapse and MAS authenticate to each other with. */
 internal enum class MasSynapseSecret(override val key: String, override val ciphertext: String) :
     SealedKey {
   MAS_SHARED_SECRET(

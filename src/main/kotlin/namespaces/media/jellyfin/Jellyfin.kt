@@ -48,7 +48,6 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
 
   override fun AppScope.declare(cluster: Cluster) {
     val jellyfin = Deployment {
-      // An old server must not keep writing while the new one migrates the SQLite database.
       strategy = DeploymentStrategy.RECREATE
       Container(Images.JELLYFIN) {
         Port(8096)
@@ -57,7 +56,6 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
           AppData("config") at "/config"
           AppData("cache") at "/cache"
           Tmp()
-          // Only the libraries, never the torrents; each at the path its Jellyfin library expects.
           for (part in listOf("movies", "tv")) {
             Mount(MediaLibrary("$part/library"), at = "/media/$part", readOnly = true)
           }

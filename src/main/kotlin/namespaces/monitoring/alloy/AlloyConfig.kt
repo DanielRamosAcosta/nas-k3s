@@ -1,10 +1,5 @@
 package namespaces.monitoring.alloy
 
-/**
- * Alloy's pipeline, in its own configuration language: pod logs, the systemd journal and Samba's
- * logs (Samba runs on the host), labelled and pushed to [lokiPushUrl]. Reference:
- * https://grafana.com/docs/alloy/latest/reference/components/
- */
 internal fun alloyConfig(lokiPushUrl: String) =
     """
 discovery.kubernetes "pods" {

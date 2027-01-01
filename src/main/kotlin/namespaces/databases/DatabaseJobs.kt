@@ -8,10 +8,6 @@ import dsl.sealedsecrets.SealedSecret
 import platform.ScriptJob
 import platform.Tmp
 
-/**
- * One Job per user running the database's `create-user.sh`: idempotently creates the role and its
- * databases in [server], which the script reaches through the variable [hostVariable].
- */
 context(scope: AppScope)
 internal fun CreateUserJobs(
     users: List<DatabaseUser>,
@@ -44,7 +40,6 @@ internal fun CreateUserJobs(
 
 internal const val MONITORING_ROLE = "monitoring"
 
-/** The [MONITORING_ROLE], whose password the database's exporter reuses. */
 context(_: AppScope)
 internal fun CreateMonitoringUserJob(
     image: String,

@@ -16,10 +16,6 @@ import tools.jackson.dataformat.yaml.YAMLWriteFeature
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 import tools.jackson.module.kotlin.kotlinModule
 
-/**
- * A configuration model written in snake_case, nested objects included: implemented by its root
- * class, so that the serializers below pick the naming from the model itself.
- */
 interface SnakeCase
 
 private val namings = listOf(null, PropertyNamingStrategies.SNAKE_CASE)
@@ -49,16 +45,9 @@ private val Any.naming: PropertyNamingStrategy?
 private val Any.json
   get() = jsonMappers.getValue(naming)
 
-/**
- * A configuration object as plain maps and lists, e.g. a Helm chart's values; nulls are left out.
- */
 fun Any.toValues(): Map<String, Any> =
     json.convertValue(this, object : TypeReference<Map<String, Any>>() {})
 
-/**
- * A configuration object as an INI file: each property is a `[section]` whose own properties are
- * its keys. Lists are written comma-separated; null properties are left out.
- */
 fun Any.toIni(): String =
     toValues().entries.joinToString("\n") { (section, keys) ->
       val lines =
@@ -68,17 +57,11 @@ fun Any.toIni(): String =
       (listOf("[$section]") + lines).joinToString("\n", postfix = "\n")
     }
 
-/** A configuration object as a JSON file; null properties are left out. */
 fun Any.toJson(): String = json.writeValueAsString(this) + "\n"
 
-/** A configuration object as a single line of JSON, e.g. for a command-line argument. */
 fun Any.toCompactJson(): String =
     json.writer().without(SerializationFeature.INDENT_OUTPUT).writeValueAsString(this)
 
-/**
- * A YAML value written as is, without the quotes every string gets: for a template expression that
- * must expand into YAML syntax itself, like a multi-line block.
- */
 @JsonSerialize(using = VerbatimSerializer::class) class Verbatim(val text: String)
 
 private const val VERBATIM_MARK = "verbatim:"
@@ -90,7 +73,6 @@ private class VerbatimSerializer : StdSerializer<Verbatim>(Verbatim::class.java)
   }
 }
 
-/** A configuration object as a YAML file; null properties are left out. */
 fun Any.toYaml(): String =
     yamlMappers.getValue(naming).writeValueAsString(this).replace(verbatimPlaceholder) {
       String(Base64.getDecoder().decode(it.groupValues[1]))

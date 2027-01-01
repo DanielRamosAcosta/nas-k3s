@@ -17,10 +17,9 @@ import versions.Images
 
 internal const val MAS_PORT = 8080
 internal const val MAS_CLIENT_ID = "matrix-authentication-service"
-// Not a secret: it travels in the redirect URI.
+// Not a secret, but it can never change: it is part of the redirect URI.
 private const val AUTHELIA_PROVIDER_ID = "01MB0QH1RWZYHH4V09NZKVPAQN" // gitleaks:allow
 
-/** Where Matrix users log in: Matrix Authentication Service, which delegates to Authelia. */
 internal val masHost = PublicHost("matrix-auth")
 internal val masRedirectUris = masHost.urls("/upstream/callback/$AUTHELIA_PROVIDER_ID")
 
@@ -29,7 +28,6 @@ private const val SECRETS_DIR = "/secrets"
 private const val SYNAPSE_SECRET_DIR = "/synapse"
 private const val DATABASE_SECRET_DIR = "/database"
 
-/** It serves the login pages and the OAuth endpoints, and tells Synapse who each token is. */
 context(_: AppScope)
 internal fun MasDeployment(
     config: MasConfig,
