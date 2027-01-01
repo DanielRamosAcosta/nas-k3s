@@ -2,6 +2,7 @@ package namespaces.arr.laligaproxy
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.Mi
 import dsl.pod.http
 import dsl.pod.m
@@ -28,6 +29,7 @@ object LaligaProxy : NasApp("laliga-proxy", Namespace.ARR) {
   val bypass = LaligaBypass(api.host)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val proxy = Deployment {
       strategy = DeploymentStrategy.RECREATE
       Container(Images.LALIGA_PROXY) {

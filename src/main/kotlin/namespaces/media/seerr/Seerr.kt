@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -84,6 +85,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.SEERR)
     val dbPassword = SealedSecret(db.password())
     val secrets = SealedSecret(SeerrSecret.entries)

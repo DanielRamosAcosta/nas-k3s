@@ -191,6 +191,24 @@ El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van
 - **Authelia** proporciona OIDC/forward-auth; cada app declara sus clientes OIDC implementando `UsesSso`
 - Los servicios se comunican internamente vía DNS de Kubernetes (`svc.cluster.local`)
 
+### Conexiones entre apps (NetworkPolicies)
+
+Un pod solo tiene la red que declara: sin nada declarado no tiene entrada, ni salida, ni DNS. Cada conexión se escribe una vez, en el pod que la inicia, y el DSL genera las políticas de los dos lados:
+
+```kotlin
+val seerr = Deployment {
+  Reaches(Radarr.api, Jellyfin.api)
+  Reaches(Internet.https)
+  …
+}
+```
+
+- `IngressRoute`, `MetricsPort`/`Scrape` y `ClusterAccess`/`NamespaceAccess` ya abren lo suyo: no hace falta `Reaches`.
+- Si un manifiesto nombra el Service de otra app (`….svc.cluster.local`) sin su `Reaches`, `synth` falla. No detecta los nombres cortos ni las conexiones dentro de la misma app.
+- No se puede filtrar por dominio: `Internet.https` es todo internet por el 443, sin los rangos privados.
+- No afectan a los pods con `HostNetwork`.
+- `Unrestricted()` deja una app sin políticas. Es temporal, para las que faltan por migrar (NASKS-210): una app nueva no debe usarlo.
+
 ### Almacenamiento
 - Todos los volúmenes usan **hostPath** directamente (sin PV/PVC) — más simple para un homelab NAS de un solo nodo
 - Rutas de datos: `/data/*` (SSD, estado de apps) y `/cold-data/*` (HDD, medios/backups)

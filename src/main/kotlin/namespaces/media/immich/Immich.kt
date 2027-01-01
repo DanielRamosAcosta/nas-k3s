@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.Gi
 import dsl.pod.cores
 import dsl.pod.http
@@ -67,6 +68,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
   override val oidcClients = listOf(oidcClient)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.IMMICH)
     val dbPassword = SealedSecret(db.password())
     val valkey = Valkey[ValkeyDatabase.IMMICH]

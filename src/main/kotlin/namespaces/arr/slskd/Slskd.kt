@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -34,6 +35,7 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
   private val api = service(5030)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {

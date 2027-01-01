@@ -8,7 +8,10 @@ import io.fabric8.kubernetes.api.model.ServiceBuilder
 import io.fabric8.kubernetes.api.model.ServicePortBuilder
 import io.fabric8.kubernetes.api.model.ServiceSpecBuilder
 
-class ServiceRef(val name: String, val port: Int, val namespace: String) {
+class ServiceRef(val name: String, val port: Int, val namespace: String) : Reachable, Destination {
+  override val destination
+    get() = this
+
   val host = "$name.$namespace.svc.cluster.local"
   val endpoint = "$host:$port"
   val url = url("http")

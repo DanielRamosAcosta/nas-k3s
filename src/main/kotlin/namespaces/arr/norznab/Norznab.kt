@@ -2,6 +2,7 @@ package namespaces.arr.norznab
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -21,6 +22,7 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
   private val api = service(3000)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val laliga = LaligaProxy.bypass
     val norznab = Deployment {
       strategy = DeploymentStrategy.RECREATE

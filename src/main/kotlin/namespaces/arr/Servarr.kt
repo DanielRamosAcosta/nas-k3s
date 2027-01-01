@@ -2,6 +2,7 @@ package namespaces.arr
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.PodScope
 import dsl.pod.http
 import dsl.sealedsecrets.SealedKey
@@ -46,6 +47,7 @@ abstract class Servarr(
   protected open fun AppScope.extra(): PodScope.() -> Unit = {}
 
   final override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val extra = extra()
     val prefix = name.uppercase()
     val ownApiKey = SealedSecret(apiKey, purpose = "api-key")

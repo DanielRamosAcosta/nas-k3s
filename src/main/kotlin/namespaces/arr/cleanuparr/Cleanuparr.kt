@@ -2,6 +2,7 @@ package namespaces.arr.cleanuparr
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -22,6 +23,7 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
   private val api = service(11011)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.CLEANUPARR)
     val dbPassword = SealedSecret(db.password())
     val cleanuparr = Deployment {

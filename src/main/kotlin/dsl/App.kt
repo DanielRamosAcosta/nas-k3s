@@ -1,5 +1,7 @@
 package dsl
 
+import dsl.networking.NetworkedPod
+import dsl.networking.ServiceRef
 import io.fabric8.kubernetes.api.model.HasMetadata
 import java.io.File
 
@@ -19,6 +21,10 @@ internal constructor(
   internal val resourceDir = "$namespace/$name"
 
   internal val objects = mutableListOf<HasMetadata>()
+
+  internal var unrestricted = false
+  internal val pods = mutableListOf<NetworkedPod>()
+  internal val routed = mutableListOf<ServiceRef>()
 
   private val declared = mutableMapOf<Any, Any>()
 

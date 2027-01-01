@@ -1,0 +1,191 @@
+import dsl.App
+import dsl.AppScope
+import dsl.RootScope
+import dsl.networking.ClusterNetwork
+import dsl.networking.IpBlock
+import dsl.networking.NetworkPolicies
+import dsl.networking.PodSelector
+import dsl.networking.Reaches
+import dsl.networking.Service
+import dsl.networking.ServiceRef
+import dsl.networking.Unrestricted
+import dsl.pod.ClusterAccess
+import dsl.pod.PodScope
+import dsl.prometheus.Scrape
+import dsl.traefik.IngressRoute
+import dsl.workloads.Deployment
+import dsl.workloads.Job
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicy
+import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicyPeer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import platform.Internet
+import platform.NasPolicies
+
+private val cluster =
+    ClusterNetwork(
+        dns = PodSelector("kube-system", mapOf("k8s-app" to "kube-dns")),
+        apiServer = IpBlock(listOf("192.0.2.1/32"), port = 6443),
+        ingressController = PodSelector("system", mapOf("app" to "ingress")),
+        metricsCollector = PodSelector("monitoring", mapOf("app" to "metrics")),
+    )
+
+private val server = ServiceRef("server", 5432, "databases")
+private const val DNS = "kube-system 53/UDP 53/TCP"
+
+class NetworkPoliciesTest {
+  @Test
+  fun `a pod that declares nothing is closed in both directions`() {
+    val policy = synth { App("lonely", "media") { workload() } }.policy("lonely")
+
+    assertEquals(listOf("Ingress", "Egress"), policy.spec.policyTypes)
+    assertEquals(mapOf("name" to "lonely"), policy.spec.podSelector.matchLabels)
+    assertEquals(emptyList<String>(), policy.ingress())
+    assertEquals(emptyList<String>(), policy.egress())
+  }
+
+  @Test
+  fun `a connection declared by the client opens both ends, and DNS`() {
+    val root = synth {
+      App("client", "media") { workload { Reaches(server) } }
+      App("server", "databases") { serve(server) }
+    }
+
+    assertEquals(listOf(DNS, "databases/server 5432/TCP"), root.policy("client").egress())
+    assertEquals(emptyList<String>(), root.policy("client").ingress())
+    assertEquals(listOf("media/client 5432/TCP"), root.policy("server").ingress())
+    assertEquals(emptyList<String>(), root.policy("server").egress())
+  }
+
+  @Test
+  fun `an unrestricted client still has to be let in`() {
+    val root = synth {
+      App("client", "media") {
+        Unrestricted()
+        workload { Reaches(server) }
+      }
+      App("server", "databases") { serve(server) }
+    }
+
+    assertEquals(listOf("media/client 5432/TCP"), root.policy("server").ingress())
+    assertTrue(root.policies().none { it.metadata.name == "client" })
+  }
+
+  @Test
+  fun `routes, scrapes and API access need nothing else`() {
+    val web = ServiceRef("web", 80, "media")
+    val policy = synth {
+      App("web", "media") {
+        serve(web) {
+          ClusterAccess { ListWatch("", "pods") }
+          containers.single().Scrape(9090)
+        }
+        IngressRoute(web, at = "web.example.com")
+      }
+    }
+        .policy("web")
+
+    assertEquals(listOf("system/ingress 80/TCP", "monitoring/metrics 9090/TCP"), policy.ingress())
+    assertEquals(listOf(DNS, "192.0.2.1/32 6443/TCP"), policy.egress())
+  }
+
+  @Test
+  fun `a job is selected by a name that does not change with its content`() {
+    val root = synth {
+      App("server", "databases") {
+        serve(server)
+        Job("create-user") {
+          Reaches(server)
+          Container("image")
+        }
+      }
+    }
+
+    assertEquals(listOf("databases/server-create-user 5432/TCP"), root.policy("server").ingress())
+    val job = root.apps.single().objects.single { it.kind == "Job" }
+    val labels = (job as io.fabric8.kubernetes.api.model.batch.v1.Job).spec.template.metadata.labels
+    assertEquals(root.policy("server-create-user").spec.podSelector.matchLabels, labels)
+  }
+
+  @Test
+  fun `the internet never includes the private ranges`() {
+    val policy = synth {
+      App("browser", "media") { workload { Reaches(Internet.https) } }
+    }
+        .policy("browser")
+    val block = policy.spec.egress.last().to.single().ipBlock
+
+    assertEquals("0.0.0.0/0", block.cidr)
+    assertTrue(block.except.containsAll(listOf("10.0.0.0/8", "192.168.0.0/16", "100.64.0.0/10")))
+  }
+
+  @Test
+  fun `naming the service of another app without declaring it fails`() {
+    val error =
+        assertThrows(IllegalStateException::class.java) {
+          synth {
+            App("client", "media") {
+              Unrestricted()
+              workload { containers.single().Env { Value("DB_HOST", server.host) } }
+            }
+            App("server", "databases") { serve(server) }
+          }
+        }
+
+    assertTrue("client -> server.databases.svc.cluster.local" in error.message.orEmpty())
+  }
+
+  @Test
+  fun `reaching a service nobody emits fails`() {
+    assertThrows(IllegalStateException::class.java) {
+      synth { App("client", "media") { workload { Reaches(server) } } }
+    }
+  }
+}
+
+private fun synth(content: RootScope.() -> Unit) =
+    RootScope(NasPolicies).apply {
+      content()
+      NetworkPolicies(cluster)
+    }
+
+private fun AppScope.workload(content: PodScope.() -> Unit = {}) = Deployment {
+  Container("image")
+  content()
+}
+
+private fun AppScope.serve(service: ServiceRef, content: PodScope.() -> Unit = {}) {
+  val pod = Deployment {
+    Container("image") { Port("main", service.port) }
+    content()
+  }
+  Service(service, exposing = pod)
+}
+
+private fun RootScope.policies() = apps.flatMap { it.objects }.filterIsInstance<NetworkPolicy>()
+
+private fun RootScope.policy(name: String) = policies().single { it.metadata.name == name }
+
+private fun NetworkPolicy.ingress() =
+    spec.ingress.map { rule ->
+      describe(rule.from, rule.ports.map { "${it.port.intVal}/${it.protocol}" })
+    }
+
+private fun NetworkPolicy.egress() =
+    spec.egress.map { rule ->
+      describe(rule.to, rule.ports.map { "${it.port.intVal}/${it.protocol}" })
+    }
+
+private fun describe(peers: List<NetworkPolicyPeer>, ports: List<String>): String {
+  val peer = peers.single()
+  val name =
+      peer.ipBlock?.cidr
+          ?: run {
+            val namespace = peer.namespaceSelector.matchLabels.values.single()
+            val pods = peer.podSelector.matchLabels
+            if ("k8s-app" in pods) namespace else "$namespace/${pods.values.single()}"
+          }
+  return (listOf(name) + ports).joinToString(" ")
+}

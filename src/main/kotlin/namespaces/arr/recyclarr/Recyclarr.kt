@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.config.toYaml
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
@@ -20,6 +21,7 @@ import versions.Images
  */
 object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val config = ConfigMap("recyclarr.yml", recyclarrConfig.toYaml())
     val settings = ConfigMap("settings.yml", recyclarrSettings.toYaml())
     val apiKeys = syncedApps.map { it.app.apiKeyVariable to SealedSecret(it.app.apiKey) }

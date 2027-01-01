@@ -3,6 +3,7 @@ package namespaces.databases.mariadb
 import dsl.AppScope
 import dsl.config.get
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
@@ -31,6 +32,7 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
   fun login(user: MariaDbUser) = server.login(user)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val admin = SealedSecret(MariaDbAdminSecret.entries, clusterWide = true)
 
     val mariadb = StatefulSet {

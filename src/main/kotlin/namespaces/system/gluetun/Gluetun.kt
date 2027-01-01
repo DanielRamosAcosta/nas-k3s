@@ -2,6 +2,7 @@ package namespaces.system.gluetun
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.HostPathType
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -18,6 +19,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
   val api = service(8888)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val gluetun = Deployment {
       strategy = DeploymentStrategy.RECREATE
       // The tunnel's DNS never answers the cluster search domains, so with the default ndots:5

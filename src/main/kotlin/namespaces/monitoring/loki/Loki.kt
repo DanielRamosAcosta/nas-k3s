@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.workloads.StatefulSet
@@ -23,6 +24,7 @@ object Loki : NasApp("loki", Namespace.MONITORING) {
   val pushUrl = "${api.url}/loki/api/v1/push"
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val config = ConfigMap("local-config.yaml", lokiConfig(DATA_DIR, PORT).toYaml())
     val loki = StatefulSet {
       Container(Images.LOKI) {

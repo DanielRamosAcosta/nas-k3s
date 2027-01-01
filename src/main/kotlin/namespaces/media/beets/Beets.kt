@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
@@ -31,6 +32,7 @@ object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
   override val sqliteDatabase = SqliteDatabase("data", "library.db")
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val config = ConfigMap("config.yaml", beetsConfig(MUSIC_DIR, CONFIG_DIR).toYaml())
     val beets = Deployment {
       strategy = DeploymentStrategy.RECREATE

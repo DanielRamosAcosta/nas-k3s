@@ -45,4 +45,5 @@ fun PodScope.NamespaceAccess(rules: NamespaceAccessScope.() -> Unit) {
           .build()
   )
   serviceAccount = name
+  usesApiServer = true
 }

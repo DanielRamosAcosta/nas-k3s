@@ -2,6 +2,7 @@ package namespaces.arr.jdownloader
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
@@ -22,6 +23,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
   private val api = service(5800)
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val jdownloader = Deployment {
       strategy = DeploymentStrategy.RECREATE
       RunAsRoot()

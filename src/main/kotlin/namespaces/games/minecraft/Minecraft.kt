@@ -5,6 +5,7 @@ import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.networking.Service
 import dsl.networking.ServiceType
+import dsl.networking.Unrestricted
 import dsl.pod.Gi
 import dsl.pod.NamespaceAccess
 import dsl.pod.cores
@@ -42,6 +43,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
   private val map = service(80, purpose = "squaremap")
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val rcon = SealedSecret(MinecraftRconSecret.entries, purpose = "rcon")
     val whitelist = SealedSecret(MinecraftWhitelistSecret.entries, purpose = "whitelist")
     val restic = SealedSecret(MinecraftResticSecret.entries, purpose = "restic")

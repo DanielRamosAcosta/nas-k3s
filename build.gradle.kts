@@ -14,6 +14,7 @@ dependencies {
   implementation("io.fabric8:kubernetes-model-core")
   implementation("io.fabric8:kubernetes-model-apps")
   implementation("io.fabric8:kubernetes-model-batch")
+  implementation("io.fabric8:kubernetes-model-networking")
   implementation("io.fabric8:kubernetes-model-rbac")
   implementation("tools.jackson.module:jackson-module-kotlin:3.3.1")
   implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.3.1")

@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -54,6 +55,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
       )
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val db = Postgres.login(PostgresUser.FACTURASCRIPTS)
     val dbPassword = SealedSecret(db.password())
     val config = ConfigMap("config.php", facturaScriptsConfig(db, DB_PASSWORD_VARIABLE))

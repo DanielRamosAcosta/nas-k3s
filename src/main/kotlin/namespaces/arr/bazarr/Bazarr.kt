@@ -2,6 +2,7 @@ package namespaces.arr.bazarr
 
 import dsl.AppScope
 import dsl.networking.Service
+import dsl.networking.Unrestricted
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -32,6 +33,7 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
   private const val LANGUAGES_PROFILE_ID = 1
 
   override fun AppScope.declare(cluster: Cluster) {
+    Unrestricted()
     val apiKeys = servarrs.associateWith { SealedSecret(it.apiKey) }
     val db = Postgres.login(PostgresUser.BAZARR)
     val dbPassword = SealedSecret(db.password())
