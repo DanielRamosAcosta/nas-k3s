@@ -3,6 +3,7 @@ package namespaces.media.immich
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.Gi
@@ -97,6 +98,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
     Service(machineLearning, exposing = ml)
 
     val immich = Deployment {
+      Reaches(db, valkey, SmtpRelay.mailer)
       strategy = DeploymentStrategy.RECREATE
       val rendered = RenderTemplates(config) { Secret(secrets) }
       Container(Images.IMMICH_SERVER) {

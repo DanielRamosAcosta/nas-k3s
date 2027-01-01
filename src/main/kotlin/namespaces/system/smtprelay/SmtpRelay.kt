@@ -2,14 +2,15 @@ package namespaces.system.smtprelay
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
+import platform.Internet
 import platform.MetricsPort
 import platform.Namespace
 import platform.NasApp
@@ -22,10 +23,10 @@ object SmtpRelay : NasApp("smtp-relay", Namespace.SYSTEM) {
   val mailer = Mailer(api)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val config = ConfigMap("maddy.conf", maddyConfig(SmtpRelaySecret.RELAYHOST_PASSWORD))
     val relay = Deployment {
       strategy = DeploymentStrategy.RECREATE
+      Reaches(Internet.tcp(587))
       Container(Images.SMTP_RELAY) {
         Port("smtp", SMTP_PORT)
         MetricsPort(METRICS_PORT)

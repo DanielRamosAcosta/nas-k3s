@@ -2,8 +2,8 @@ package namespaces.databases.valkey
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -27,7 +27,6 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
   operator fun get(database: ValkeyDatabase) = ValkeyConnection(api, database)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val passwords =
         SealedSecret(
             ValkeyUser.entries.associate { it.passwordVariable to it.sealedPassword },
@@ -55,7 +54,7 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
     }
     Service(api, exposing = valkey)
 
-    Exporter(Images.VALKEY_EXPORTER, port = 9121) {
+    Exporter(Images.VALKEY_EXPORTER, port = 9121, pod = { Reaches(api) }) {
       Env {
         Variables("REDIS_ADDR" to api.url("redis"), "REDIS_USER" to EXPORTER_USER)
         Secret(exporterPassword)

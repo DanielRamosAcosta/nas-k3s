@@ -4,8 +4,8 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.config.toIni
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.pod.tcp
@@ -59,7 +59,6 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
   override val scenarios = listOf(authBruteForce)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val admin = SealedSecret(CouchDbAdminSecret.entries)
     val config = ConfigMap("config.ini", couchDbConfig.toIni())
 
@@ -97,7 +96,12 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
       }
     }
 
-    Exporter(Images.COUCHDB_EXPORTER, port = 9984, probe = http("/metrics")) {
+    Exporter(
+        Images.COUCHDB_EXPORTER,
+        port = 9984,
+        probe = http("/metrics"),
+        pod = { Reaches(api) },
+    ) {
       Env {
         Variables("COUCHDB_URI" to api.url)
         // /_node/_stats needs a server admin and CouchDB has no read-only role, so the exporter

@@ -3,6 +3,7 @@ package namespaces.monitoring.grafana
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
@@ -94,6 +95,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
                 .toYaml(),
         )
     val grafana = Deployment {
+      Reaches(db, Loki.api, VictoriaMetrics.api, mail)
       Container(Images.GRAFANA) {
         Port(3000)
         Scrape(3000)

@@ -39,4 +39,5 @@ internal fun lokiConfig(dataDir: String, port: Int) =
                 metricAggregation = MetricAggregation(lokiAddress = "localhost:$port"),
             ),
         frontend = Frontend(encoding = "protobuf"),
+        analytics = Analytics(reportingEnabled = false),
     )

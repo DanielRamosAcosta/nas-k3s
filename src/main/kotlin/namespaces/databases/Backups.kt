@@ -2,6 +2,8 @@ package namespaces.databases
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
+import dsl.networking.ServiceRef
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
 import dsl.pod.PodScope
@@ -22,8 +24,8 @@ private val dumps = emptyDir("dumps")
 private const val DATA_DIR = "/data"
 
 context(_: AppScope)
-internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
-  NightlyBackup(image) { Env(connection) }
+internal fun ServerBackups(image: String, server: ServiceRef, connection: EnvScope.() -> Unit) {
+  NightlyBackup(image, pod = { Reaches(server) }) { Env(connection) }
 
   val preRestore = ConfigMap("pre-restore.sh")
   val fetch = ConfigMap("fetch-dump.sh")
@@ -32,6 +34,7 @@ internal fun ServerBackups(image: String, connection: EnvScope.() -> Unit) {
   // restore-<db>-<latest|YYYYMMDD> --from=cronjob/<app>-restore
   CronJob("restore", Schedule.manual) {
     retries = 0
+    Reaches(server)
     InitContainer("pre-restore", image) {
       Env {
         connection()

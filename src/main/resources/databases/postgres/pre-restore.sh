@@ -38,6 +38,12 @@ echo "==> Restore: TARGET_DB=$TARGET_DB SOURCE_DB=$SOURCE_DB DUMP_SEL=$DUMP_SEL"
 
 PSQL=(psql -h "$PGHOST" -p "$PGPORT" -U postgres)
 
+# Un pod recién creado tarda unos segundos en tener abierta la conexión con el servidor.
+for _ in {1..30}; do
+  pg_isready -q -h "$PGHOST" -p "$PGPORT" && break
+  sleep 1
+done
+
 # --- Guardrail: abortar si hay conexiones externas al TARGET_DB (antes del
 # pre-restore dump). No se cuenta a sí mismo (pid <> pg_backend_pid) y solo
 # mira client backends (las apps dejan application_name vacío). FORCE=yes salta.

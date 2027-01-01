@@ -3,6 +3,7 @@ package namespaces.business.facturascripts
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.Resource
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
@@ -63,6 +64,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
     val backupScript = Resource("myfiles-backup.sh")
 
     val facturascripts = Deployment {
+      Reaches(db)
       val rendered = RenderTemplates(config) { DB_PASSWORD_VARIABLE from dbPassword }
       Container(Images.FACTURASCRIPTS) {
         Port(80)

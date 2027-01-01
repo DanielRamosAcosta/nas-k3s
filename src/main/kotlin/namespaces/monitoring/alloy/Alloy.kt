@@ -2,6 +2,7 @@ package namespaces.monitoring.alloy
 
 import dsl.AppScope
 import dsl.config.ConfigMap
+import dsl.networking.Reaches
 import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
 import dsl.pod.HostPathType
@@ -30,6 +31,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
     DaemonSet {
       TolerateNoSchedule()
       RunAsRoot()
+      Reaches(Loki.api)
       Scrape(PORT)
       ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
       Container(Images.ALLOY) {

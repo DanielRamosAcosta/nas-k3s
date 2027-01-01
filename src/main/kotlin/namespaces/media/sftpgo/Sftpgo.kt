@@ -3,6 +3,7 @@ package namespaces.media.sftpgo
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toJson
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
@@ -66,6 +67,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
     val config = ConfigMap("sftpgo.json", settings.toJson())
 
     val sftpgo = Deployment {
+      Reaches(db)
       RunAsRoot()
       Container(Images.SFTPGO) {
         Port(8080)

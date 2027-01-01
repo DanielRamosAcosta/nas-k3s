@@ -3,6 +3,7 @@ package namespaces.auth.authelia
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.http
@@ -57,6 +58,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
     val users = ConfigMap("users_database.yml", usersDatabase().toYaml())
 
     val authelia = Deployment {
+      Reaches(db, SmtpRelay.mailer)
       val rendered = RenderTemplates(users) { Secret(userPasswords) }
       Container(Images.AUTHELIA) {
         Port(9091)

@@ -11,6 +11,7 @@ internal data class LokiConfig(
     val schemaConfig: SchemaConfig,
     val patternIngester: PatternIngester,
     val frontend: Frontend,
+    val analytics: Analytics,
 ) : SnakeCase
 
 internal data class Server(
@@ -62,3 +63,5 @@ internal data class PatternIngester(val enabled: Boolean, val metricAggregation:
 internal data class MetricAggregation(val lokiAddress: String)
 
 internal data class Frontend(val encoding: String)
+
+internal data class Analytics(val reportingEnabled: Boolean)

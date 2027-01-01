@@ -2,8 +2,8 @@ package namespaces.databases.postgres
 
 import dsl.AppScope
 import dsl.config.get
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -29,7 +29,6 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
   fun login(user: PostgresUser) = server.login(user)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val admin = SealedSecret(PostgresAdminSecret.entries, clusterWide = true)
 
     val postgres = StatefulSet {
@@ -48,12 +47,12 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
     Service(api, exposing = postgres)
 
     Users(Images.POSTGRES, admin, api)
-    ServerBackups(Images.POSTGRES) {
+    ServerBackups(Images.POSTGRES, api) {
       Value("PGHOST", api.name)
       "PGPASSWORD" from admin[PostgresAdminSecret.POSTGRES_PASSWORD]
     }
 
-    Exporter(Images.POSTGRES_EXPORTER, port = 9187) {
+    Exporter(Images.POSTGRES_EXPORTER, port = 9187, pod = { Reaches(api) }) {
       Env {
         Variables(
             "DATA_SOURCE_URI" to "${api.endpoint}/$MONITORING_ROLE?sslmode=disable",

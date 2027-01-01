@@ -46,6 +46,9 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
                 ),
         )
 
-    HelmChart(Charts.ARGO_CD, values = values.toValues()) {}
+    HelmChart(Charts.ARGO_CD, values = values.toValues()) {
+      Reaches(from = "argocd-application-controller", redis)
+      Reaches(from = "argocd-repo-server", redis)
+    }
   }
 }
