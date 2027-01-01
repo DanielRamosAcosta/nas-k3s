@@ -2,7 +2,7 @@
 id: doc-4
 title: Guía Alta de usuario en el NAS
 created_date: '2026-04-04T20:59:00Z'
-updated_date: '2027-01-01T15:18:13Z'
+updated_date: '2027-01-01T15:33:35Z'
 ---
 ## Requisitos previos
 
@@ -81,8 +81,8 @@ Una vez creado el usuario en Authelia, el comportamiento en cada servicio que te
 | **Immich** (photos) | Sí | `autoRegister: true` — el usuario se crea al hacer login por primera vez |
 | **Grafana** | Sí | Auto-provisiona y asigna rol según groups: `admins` → Admin, si no → Viewer |
 | **Jellyfin** (media) | No | Crear usuario manualmente desde la UI de Jellyfin |
-| **SFTPGo** (cloud) | No | Crear usuario manualmente desde la UI de SFTPGo. El rol (admin/user) viene de Authelia automáticamente |
-| **Booklore** (books) | No | Crear usuario manualmente desde la UI |
+| **SFTPGo** (cloud) | No | Crear usuario en `/web/admin`, sin contraseña: grupo principal `default`, carpeta `/srv/sftpgo/<usuario>`, el siguiente UID libre y GID 100 |
+| **Grimmory** (books) | Sí | Se crea en el primer login, con los permisos por defecto de Settings → OIDC y acceso solo a la biblioteca Compartida |
 | **ArgoCD** | Sí | Pero solo usuarios del grupo `admins` deberían tener acceso |
 
 ## Dar o retirar el acceso a una app
