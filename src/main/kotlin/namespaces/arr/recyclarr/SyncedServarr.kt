@@ -26,7 +26,17 @@ internal class SyncedServarr(
                       mapOf("value" to languageId(it)),
                       negate = it != language,
                   )
-                },
+                } +
+                listOfNotNull(
+                    language.onlySubtitles?.let {
+                      Specification(
+                          "Only subtitles",
+                          "ReleaseTitleSpecification",
+                          mapOf("value" to it),
+                          negate = true,
+                      )
+                    }
+                ),
         )
       }
 
