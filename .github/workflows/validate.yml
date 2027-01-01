@@ -20,7 +20,7 @@ env:
   # renovate: datasource=github-releases depName=FairwindsOps/pluto
   PLUTO_VERSION: v5.24.7
   # renovate: datasource=github-releases depName=homeport/dyff
-  DYFF_VERSION: v1.12.0
+  DYFF_VERSION: v1.14.0
   # renovate: datasource=github-releases depName=gitleaks/gitleaks
   GITLEAKS_VERSION: v8.30.1
   # The cluster's Kubernetes version, for the schemas and the deprecated APIs.
