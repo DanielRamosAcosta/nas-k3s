@@ -11,6 +11,9 @@ import platform.AppUser
 private val appUsers = 40001..49999
 private val appClasses = listOf("NasApp", "Exporter", "Servarr", "MediaServarr")
 
+private const val FIREWALL_NODE_EXPORTER = 40008
+private const val FIREWALL_NUT_EXPORTER = 40010
+
 class ArchitectureKonsistTest {
   private val production = Konsist.scopeFromProduction()
   private val apps = production.objects().withParentNamed("NasApp")
@@ -62,6 +65,18 @@ class ArchitectureKonsistTest {
     assertEquals(uids.distinct(), uids)
     assertEquals(emptyList<Int>(), uids.filter { it !in appUsers })
     assertEquals(emptyList<AppUser>(), AppUser.entries.filter { it.app !in names })
+  }
+
+  @Test
+  fun `the firewall of the NAS knows the users of the apps on its network`() {
+    assertEquals(
+        mapOf(
+            AppUser.NODE_EXPORTER to FIREWALL_NODE_EXPORTER,
+            AppUser.NUT_EXPORTER to FIREWALL_NUT_EXPORTER,
+        ),
+        listOf(AppUser.NODE_EXPORTER, AppUser.NUT_EXPORTER).associateWith { it.uid },
+        "The firewall picks them by number: change hosts/nas/app-users.nix of the system repo too",
+    )
   }
 
   @Test
