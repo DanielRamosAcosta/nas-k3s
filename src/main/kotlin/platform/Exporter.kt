@@ -3,7 +3,6 @@ package platform
 import dsl.AppScope
 import dsl.networking.Service
 import dsl.networking.UndeclaredService
-import dsl.networking.Unrestricted
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.ProbeAction
@@ -48,7 +47,6 @@ abstract class Exporter(
   protected abstract fun AppScope.configure(): ContainerScope.() -> Unit
 
   final override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val exporter =
         exporterWorkload(null, image, port, probe, scrape, daemonSet, { pod() }, configure())
     Service(api, exposing = exporter)

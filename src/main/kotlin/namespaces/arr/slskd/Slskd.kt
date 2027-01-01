@@ -3,8 +3,8 @@ package namespaces.arr.slskd
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -12,6 +12,7 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import platform.AppData
 import platform.Cluster
+import platform.Internet
 import platform.MediaLibrary
 import platform.Namespace
 import platform.NasApp
@@ -35,10 +36,11 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
   private val api = service(5030)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val config =
         ConfigMap("slskd.yml", SlskdConfig(Directories(DOWNLOADS_DIR, INCOMPLETE_DIR)).toYaml())
     val slskd = Deployment {
+      // Each peer listens on a port of its choice.
+      Reaches(Internet.anyTcpPort)
       strategy = DeploymentStrategy.RECREATE
       ShareMedia()
       Container(Images.SLSKD) {

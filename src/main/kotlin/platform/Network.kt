@@ -11,8 +11,14 @@ private val PRIVATE_RANGES =
 
 object Internet {
   val https = tcp(443)
+  val anyTcpPort = outside(port = null)
 
-  fun tcp(port: Int) = IpBlock(listOf("0.0.0.0/0"), except = PRIVATE_RANGES, port)
+  fun tcp(port: Int) = outside(port)
+
+  fun udp(port: Int) = outside(port, udp = true)
+
+  private fun outside(port: Int?, udp: Boolean = false) =
+      IpBlock(listOf("0.0.0.0/0"), except = PRIVATE_RANGES, port, udp)
 }
 
 internal fun nasNetwork(cluster: Cluster) =

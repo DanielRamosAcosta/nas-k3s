@@ -8,10 +8,11 @@ interface Reachable {
 
 sealed interface Destination
 
+/** With no [port], every port of the protocol. */
 class IpBlock(
     val ranges: List<String>,
     val except: List<String> = emptyList(),
-    val port: Int,
+    val port: Int? = null,
     val udp: Boolean = false,
 ) : Reachable, Destination {
   override val destination

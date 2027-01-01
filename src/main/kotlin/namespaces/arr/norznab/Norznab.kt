@@ -1,6 +1,7 @@
 package namespaces.arr.norznab
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.tcp
@@ -23,8 +24,8 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
 
   override fun AppScope.declare(cluster: Cluster) {
     Unrestricted()
-    val laliga = LaligaProxy.bypass
     val norznab = Deployment {
+      Reaches(LaligaProxy.proxy, LaligaProxy.advisor)
       strategy = DeploymentStrategy.RECREATE
       Container(Images.NORZNAB) {
         Port(3000)
@@ -32,8 +33,8 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
           SealedSecret(NorznabSecret.entries)
           Variables(
               "DON_TORRENT_BASE_URL" to "https://dontorrent.bargains",
-              "FALLBACK_PROXY_URL" to laliga.proxyUrl,
-              "ROUTE_ADVISOR_URL" to laliga.advisorUrl,
+              "FALLBACK_PROXY_URL" to LaligaProxy.proxy.url,
+              "ROUTE_ADVISOR_URL" to LaligaProxy.advisor.url,
           )
           ValkeyUrls("REDIS_URL" to ValkeyDatabase.NORZNAB)
         }

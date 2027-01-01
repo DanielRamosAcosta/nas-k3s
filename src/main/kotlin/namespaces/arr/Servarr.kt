@@ -1,6 +1,7 @@
 package namespaces.arr
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.PodScope
@@ -9,6 +10,7 @@ import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
 import dsl.sealedsecrets.SharedSealedEntry
 import dsl.workloads.Deployment
+import namespaces.arr.laligaproxy.LaligaProxy
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
 import platform.AppData
@@ -56,6 +58,8 @@ abstract class Servarr(
     val dbPassword = SealedSecret(db.password())
     val postgres = "${prefix}__POSTGRES"
     val servarr = Deployment {
+      // Set as the proxy in the settings of each one, which live in its database.
+      Reaches(LaligaProxy.proxy)
       extra()
       if (library != null) ShareMedia()
       Container(image) {

@@ -17,6 +17,8 @@ class ServiceRef(val name: String, val port: Int, val namespace: String) : Reach
   val url = url("http")
   val localUrl = "http://$name:$port"
 
+  fun onPort(port: Int) = ServiceRef(name, port, namespace)
+
   fun url(scheme: String) = "$scheme://$endpoint"
 }
 
