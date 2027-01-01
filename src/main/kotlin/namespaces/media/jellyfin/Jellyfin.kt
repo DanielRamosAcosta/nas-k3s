@@ -3,6 +3,7 @@ package namespaces.media.jellyfin
 import dsl.AppScope
 import dsl.networking.Service
 import dsl.pod.http
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
@@ -25,6 +26,9 @@ import platform.PublicHost
 import platform.Tmp
 import platform.Variables
 import versions.Images
+
+// Jellyfin cannot turn passwords off. It ignores the case and any repeated or trailing slashes.
+private const val PASSWORD_LOGIN = "(?i)^/+Users/+([^/]+/+)?Authenticate(ByName)?/*$"
 
 object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
   val host = PublicHost("media")
@@ -67,6 +71,6 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
       }
     }
     Service(api, exposing = jellyfin)
-    IngressRoute(api, at = host)
+    IngressRoute(api, at = host, paths = PublishedPaths.allExceptRegexp(PASSWORD_LOGIN))
   }
 }
