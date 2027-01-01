@@ -3,10 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-user-radarr-b7ed4355"
+  name: "postgres-create-user-grafana-043cea41"
   namespace: "databases"
 spec:
   template:
+    metadata:
+      labels:
+        name: "postgres-create-user-grafana"
     spec:
       automountServiceAccountToken: false
       containers:
@@ -15,23 +18,21 @@ spec:
             - "/mnt/scripts/create-user.sh"
           env:
             - name: "USER_NAME"
-              value: "radarr"
-            - name: "DATABASES"
-              value: "radarr radarr_log"
+              value: "grafana"
             - name: "POSTGRES_HOST"
               value: "postgres"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "postgres-create-user-radarr-sealed-secret"
+                  name: "postgres-create-user-grafana-sealed-secret"
             - name: "POSTGRES_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "POSTGRES_PASSWORD"
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
-          name: "create-user-radarr"
+          name: "create-user-grafana"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

@@ -3,10 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-cris-1774a2fe"
+  name: "couchdb-create-user-dani-99c7687c"
   namespace: "databases"
 spec:
   template:
+    metadata:
+      labels:
+        name: "couchdb-create-user-dani"
     spec:
       automountServiceAccountToken: false
       containers:
@@ -27,14 +30,14 @@ spec:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
             - name: "USER_NAME"
-              value: "cris"
+              value: "dani"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "couchdb-create-user-cris-sealed-secret"
+                  name: "couchdb-create-user-dani-sealed-secret"
           image: "docker.io/curlimages/curl:8.24.0"
-          name: "create-user-cris"
+          name: "create-user-dani"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

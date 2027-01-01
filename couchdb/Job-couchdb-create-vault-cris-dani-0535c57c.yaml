@@ -3,10 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-cris-dani-62a21e87"
+  name: "couchdb-create-vault-cris-dani-0535c57c"
   namespace: "databases"
 spec:
   template:
+    metadata:
+      labels:
+        name: "couchdb-create-vault-cris-dani"
     spec:
       automountServiceAccountToken: false
       containers:

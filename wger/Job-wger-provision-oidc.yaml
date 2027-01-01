@@ -10,6 +10,9 @@ metadata:
   namespace: "business"
 spec:
   template:
+    metadata:
+      labels:
+        name: "wger-provision-oidc"
     spec:
       automountServiceAccountToken: false
       containers:

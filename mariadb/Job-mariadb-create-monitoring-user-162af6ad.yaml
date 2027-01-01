@@ -2,34 +2,35 @@ apiVersion: "batch/v1"
 kind: "Job"
 metadata:
   labels:
-    app: "postgres"
-  name: "postgres-create-user-cleanuparr-c6e59f6e"
+    app: "mariadb"
+  name: "mariadb-create-monitoring-user-162af6ad"
   namespace: "databases"
 spec:
   template:
+    metadata:
+      labels:
+        name: "mariadb-create-monitoring-user"
     spec:
       automountServiceAccountToken: false
       containers:
         - command:
             - "/bin/bash"
-            - "/mnt/scripts/create-user.sh"
+            - "/mnt/scripts/create-monitoring-user.sh"
           env:
-            - name: "USER_NAME"
-              value: "cleanuparr"
-            - name: "POSTGRES_HOST"
-              value: "postgres"
+            - name: "MYSQL_HOST"
+              value: "mariadb"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "postgres-create-user-cleanuparr-sealed-secret"
-            - name: "POSTGRES_PASSWORD"
+                  name: "mariadb-monitoring-sealed-secret"
+            - name: "MYSQL_ROOT_PASSWORD"
               valueFrom:
                 secretKeyRef:
-                  key: "POSTGRES_PASSWORD"
-                  name: "postgres-sealed-secret"
-          image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
-          name: "create-user-cleanuparr"
+                  key: "MYSQL_ROOT_PASSWORD"
+                  name: "mariadb-sealed-secret"
+          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
+          name: "create-monitoring-user"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -39,20 +40,20 @@ spec:
           volumeMounts:
             - mountPath: "/tmp"
               name: "tmp"
-            - mountPath: "/mnt/scripts/create-user.sh"
-              name: "postgres-create-user-sh"
-              subPath: "create-user.sh"
+            - mountPath: "/mnt/scripts/create-monitoring-user.sh"
+              name: "mariadb-create-monitoring-user-sh"
+              subPath: "create-monitoring-user.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
       securityContext:
-        runAsGroup: 40046
+        runAsGroup: 40045
         runAsNonRoot: true
-        runAsUser: 40046
+        runAsUser: 40045
         seccompProfile:
           type: "RuntimeDefault"
       volumes:
         - emptyDir: {}
           name: "tmp"
         - configMap:
-            name: "postgres-create-user-sh"
-          name: "postgres-create-user-sh"
+            name: "mariadb-create-monitoring-user-sh"
+          name: "mariadb-create-monitoring-user-sh"

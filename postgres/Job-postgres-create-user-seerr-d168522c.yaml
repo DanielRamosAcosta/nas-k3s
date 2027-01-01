@@ -3,10 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-user-seerr-c6cd6fb2"
+  name: "postgres-create-user-seerr-d168522c"
   namespace: "databases"
 spec:
   template:
+    metadata:
+      labels:
+        name: "postgres-create-user-seerr"
     spec:
       automountServiceAccountToken: false
       containers:

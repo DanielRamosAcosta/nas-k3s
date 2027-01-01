@@ -1,0 +1,61 @@
+apiVersion: "batch/v1"
+kind: "Job"
+metadata:
+  labels:
+    app: "postgres"
+  name: "postgres-create-user-immich-f269c2d4"
+  namespace: "databases"
+spec:
+  template:
+    metadata:
+      labels:
+        name: "postgres-create-user-immich"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - command:
+            - "/bin/bash"
+            - "/mnt/scripts/create-user.sh"
+          env:
+            - name: "USER_NAME"
+              value: "immich"
+            - name: "POSTGRES_HOST"
+              value: "postgres"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "postgres-create-user-immich-sealed-secret"
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "POSTGRES_PASSWORD"
+                  name: "postgres-sealed-secret"
+          image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
+          name: "create-user-immich"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - "ALL"
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: "/tmp"
+              name: "tmp"
+            - mountPath: "/mnt/scripts/create-user.sh"
+              name: "postgres-create-user-sh"
+              subPath: "create-user.sh"
+      enableServiceLinks: false
+      restartPolicy: "OnFailure"
+      securityContext:
+        runAsGroup: 40046
+        runAsNonRoot: true
+        runAsUser: 40046
+        seccompProfile:
+          type: "RuntimeDefault"
+      volumes:
+        - emptyDir: {}
+          name: "tmp"
+        - configMap:
+            name: "postgres-create-user-sh"
+          name: "postgres-create-user-sh"
