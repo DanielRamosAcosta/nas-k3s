@@ -1,5 +1,6 @@
 package namespaces.databases
 
+import dsl.networking.Reachable
 import dsl.networking.ServiceRef
 import dsl.sealedsecrets.SharedSealedEntry
 
@@ -15,7 +16,8 @@ class DatabaseServer<U : DatabaseUser> internal constructor(private val service:
   fun login(user: U) = DatabaseLogin(service, user)
 }
 
-class DatabaseLogin internal constructor(service: ServiceRef, internal val user: DatabaseUser) {
+class DatabaseLogin internal constructor(service: ServiceRef, internal val user: DatabaseUser) :
+    Reachable by service {
   val host = service.host
   val port = service.port
   val name = user.role

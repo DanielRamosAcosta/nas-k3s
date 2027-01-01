@@ -4,8 +4,8 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.get
 import dsl.config.toJson
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.BasicAuth
@@ -16,6 +16,7 @@ import namespaces.databases.postgres.PostgresUser
 import platform.AppData
 import platform.Cluster
 import platform.IngressRoute
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.Port
@@ -34,7 +35,6 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
   private val companion = service(8282, purpose = "companion")
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
     val db = Postgres.login(PostgresUser.INVIDIOUS)
     val dbPassword = SealedSecret(db.password())
     val secret = SealedSecret(InvidiousSecret.entries)
@@ -46,6 +46,7 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
 
     val companionDeployment =
         Deployment("companion") {
+          Reaches(Internet.https)
           Container(Images.INVIDIOUS_COMPANION) {
             Port(8282)
             Env { "SERVER_SECRET_KEY" from secret[InvidiousSecret.INVIDIOUS_COMPANION_KEY] }
@@ -59,6 +60,7 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
     Service(companion, exposing = companionDeployment)
 
     val invidious = Deployment {
+      Reaches(db, companion, Internet.https)
       val rendered =
           RenderTemplates(config) {
             Secret(secret)
