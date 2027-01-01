@@ -1,13 +1,13 @@
 ---
 id: NASKS-206
 title: CrowdSec en su propio user namespace
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T14:41:38Z'
-updated_date: '2027-01-01T14:41:38Z'
+updated_date: '2027-01-01T15:00:36Z'
 field_updated_at:
-  status: '2027-01-01T14:41:38.909Z'
-  content: '2027-01-01T14:41:38.909Z'
+  status: '2027-01-01T15:00:36.495Z'
+  content: '2027-01-01T14:59:53.029Z'
 labels:
   - security
   - crowdsec
@@ -23,6 +23,11 @@ workflow_history:
   - at: '2027-01-01T14:41:38Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T14:58:55Z'
+    checked: {ac: [1, 2, 3], dod: [1]}
+  - at: '2027-01-01T15:00:36Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -45,14 +50,14 @@ El LAPI y el agente de CrowdSec corren como root porque ni la imagen ni el chart
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El root del LAPI y del agente es un uid sin privilegios en el NAS
-- [ ] #2 El LAPI vuelve a arrancar al recrear su sandbox con el mismo emptyDir
-- [ ] #3 El bouncer de Traefik consulta al LAPI y el agente lee los logs de Loki
+- [x] #1 El root del LAPI y del agente es un uid sin privilegios en el NAS
+- [x] #2 El LAPI vuelve a arrancar al recrear su sandbox con el mismo emptyDir
+- [x] #3 El bouncer de Traefik consulta al LAPI y el agente lee los logs de Loki
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 desplegar con /deploy
+- [x] #1 desplegar con /deploy
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -61,3 +66,11 @@ El LAPI y el agente de CrowdSec corren como root porque ni la imagen ni el chart
 1. hostUsers = false en los valores del LAPI y del agente.
 2. Desplegar y comprobar uid_map, el bouncer, Loki y la recreación del sandbox.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Desplegado en la PR #660. El root del LAPI y del agente es un uid por encima de 1.000 millones en el NAS, y el LAPI vuelve a arrancar al recrear su sandbox.
+
+Corrección: los uids no salen de 65536 en adelante, como dicen la descripción y el commit. Kubernetes elige los bloques de un espacio mucho mayor (en la prueba, 2324365312 y 1130299392), así que coincidir con los subuids de los usuarios del NAS es posible, pero muy improbable.
+<!-- SECTION:NOTES:END -->
