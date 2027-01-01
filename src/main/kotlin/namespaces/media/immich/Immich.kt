@@ -17,6 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.postgres.Postgres
@@ -53,7 +54,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
 
   private val oidcClient =
       OidcClient(
-          clientId = "immich",
+          app = SsoApp.IMMICH,
           clientName = "Immich",
           clientSecret = sealed(OidcClientCredential.IMMICH_CLIENT_SECRET_DIGEST),
           consentMode = "implicit",

@@ -9,6 +9,7 @@ import dsl.workloads.Deployment
 import kotlin.time.Duration.Companion.minutes
 import namespaces.auth.authelia.ClaimsPolicy
 import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.databases.mariadb.MariaDb
 import namespaces.databases.mariadb.MariaDbUser
@@ -32,7 +33,7 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = "grimmory",
+              app = SsoApp.GRIMMORY,
               clientName = "Grimmory",
               public = true,
               claimsPolicy =

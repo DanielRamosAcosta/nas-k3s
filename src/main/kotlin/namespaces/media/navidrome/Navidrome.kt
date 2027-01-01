@@ -8,6 +8,7 @@ import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.databases.sqlite.SqliteDatabase
 import namespaces.databases.sqlite.UsesSqlite
@@ -31,7 +32,7 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = "navidrome",
+              app = SsoApp.NAVIDROME,
               clientName = "Navidrome",
               public = true,
               consentMode = "implicit",

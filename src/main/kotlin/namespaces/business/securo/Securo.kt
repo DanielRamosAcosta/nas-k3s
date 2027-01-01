@@ -14,6 +14,7 @@ import namespaces.auth.authelia.ADMINS_GROUP
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
@@ -37,7 +38,6 @@ import platform.Variables
 import versions.Images
 
 object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
-  private const val CLIENT_ID = "securo"
   private val scopes = listOf("openid", "profile", "email", "groups")
 
   private val host = PublicHost("finanzas")
@@ -47,7 +47,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = CLIENT_ID,
+              app = SsoApp.SECURO,
               clientName = "Securo",
               clientSecret = sealed(OidcClientCredential.SECURO_CLIENT_SECRET_DIGEST),
               consentMode = "implicit",
@@ -138,7 +138,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         "OIDC_ENABLED" to "true",
         "OIDC_PROVIDER_NAME" to "Authelia",
         "OIDC_DISCOVERY_URL" to Authelia.provider.discoveryUrl,
-        "OIDC_CLIENT_ID" to CLIENT_ID,
+        "OIDC_CLIENT_ID" to SsoApp.SECURO.clientId,
         "OIDC_SCOPES" to scopes.joinToString(" "),
         "OIDC_SYNC_ROLES" to "true",
         "OIDC_ADMIN_ROLES" to ADMINS_GROUP,

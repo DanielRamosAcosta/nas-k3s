@@ -7,6 +7,7 @@ const val ADMINS_GROUP = "admins"
 
 internal enum class AutheliaUser(
     val displayname: String,
+    val apps: Set<SsoApp>,
     val email: String,
     val familyName: String,
     val givenName: String,
@@ -18,6 +19,15 @@ internal enum class AutheliaUser(
 ) {
   ALEX(
       displayname = "Alex",
+      apps =
+          setOf(
+              SsoApp.FACTURASCRIPTS,
+              SsoApp.GRIMMORY,
+              SsoApp.IMMICH,
+              SsoApp.JELLYFIN,
+              SsoApp.SEERR,
+              SsoApp.SFTPGO,
+          ),
       email = "alexsaxramos@gmail.com",
       familyName = "Ramos García",
       givenName = "Alexander",
@@ -30,6 +40,15 @@ internal enum class AutheliaUser(
   ),
   ANA(
       displayname = "Ana",
+      apps =
+          setOf(
+              SsoApp.FACTURASCRIPTS,
+              SsoApp.GRIMMORY,
+              SsoApp.IMMICH,
+              SsoApp.JELLYFIN,
+              SsoApp.SEERR,
+              SsoApp.SFTPGO,
+          ),
       email = "ana_acosta@live.com",
       familyName = "Acosta García",
       givenName = "Ana",
@@ -42,6 +61,7 @@ internal enum class AutheliaUser(
   ),
   CRIS(
       displayname = "Cris",
+      apps = setOf(SsoApp.GRIMMORY, SsoApp.IMMICH, SsoApp.JELLYFIN, SsoApp.SEERR, SsoApp.SFTPGO),
       email = "ivhcristinaguardia@gmail.com",
       familyName = "Guardia Trujillo",
       givenName = "Cristina",
@@ -54,6 +74,7 @@ internal enum class AutheliaUser(
   ),
   DANI(
       displayname = "Dani",
+      apps = SsoApp.entries.toSet(),
       email = "danielramosacosta1@gmail.com",
       familyName = "Ramos Acosta",
       givenName = "Daniel",
@@ -66,6 +87,7 @@ internal enum class AutheliaUser(
   ),
   GABRIEL(
       displayname = "Gabriel",
+      apps = setOf(SsoApp.GRIMMORY, SsoApp.IMMICH, SsoApp.JELLYFIN, SsoApp.SEERR, SsoApp.SFTPGO),
       email = "gabrielramosacosta1@gmail.com",
       familyName = "Ramos Acosta",
       givenName = "Gabriel",
@@ -78,6 +100,7 @@ internal enum class AutheliaUser(
   ),
   HECTOR(
       displayname = "Héctor",
+      apps = setOf(SsoApp.GRIMMORY, SsoApp.IMMICH, SsoApp.JELLYFIN, SsoApp.SEERR, SsoApp.SFTPGO),
       email = "hector.castro.g13@gmail.com",
       familyName = "Castro Galván",
       givenName = "Héctor",

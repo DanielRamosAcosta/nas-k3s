@@ -13,6 +13,7 @@ import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.Authelia
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
+import namespaces.auth.authelia.SsoApp
 import namespaces.auth.authelia.UsesSso
 import namespaces.auth.authelia.sealed
 import namespaces.databases.DatabaseLogin
@@ -49,7 +50,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
   override val oidcClients =
       listOf(
           OidcClient(
-              clientId = MAS_CLIENT_ID,
+              app = SsoApp.MATRIX,
               clientName = "Matrix Authentication Service",
               clientSecret =
                   sealed(OidcClientCredential.MATRIX_AUTHENTICATION_SERVICE_CLIENT_SECRET_DIGEST),

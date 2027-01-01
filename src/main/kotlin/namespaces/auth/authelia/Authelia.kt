@@ -48,6 +48,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
                     USERS_FILE,
                     jwksKeyFile = "$JWKS_DIR/rsa.2048.key",
                     clients,
+                    grants = AutheliaUser.entries.associate { it.username to it.apps },
                 )
                 .toYaml(),
         )

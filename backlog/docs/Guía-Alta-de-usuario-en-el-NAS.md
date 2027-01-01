@@ -1,9 +1,9 @@
 ---
 id: doc-4
 title: Guía Alta de usuario en el NAS
-created_date: 2026-04-04 20:59
+created_date: '2026-04-04T20:59:00Z'
+updated_date: '2027-01-01T15:18:13Z'
 ---
-
 ## Requisitos previos
 
 - Acceso al cluster k3s (kubectl configurado)
@@ -52,6 +52,7 @@ En `src/main/kotlin/namespaces/auth/authelia/AutheliaUsers.kt`, añadir una entr
 ```kotlin
   NOMBRE_USUARIO(
       displayname = "Nombre",
+      apps = setOf(SsoApp.IMMICH, SsoApp.JELLYFIN),
       email = "email@example.com",
       familyName = "Apellido",
       givenName = "Nombre",
@@ -63,7 +64,9 @@ En `src/main/kotlin/namespaces/auth/authelia/AutheliaUsers.kt`, añadir una entr
   ),
 ```
 
-Comprobar con `scripts/golden-master.sh authelia`: solo deben cambiar el usuario en el ConfigMap y la clave nueva en `authelia-user-passwords-sealed-secret`.
+`apps` son las únicas apps en las que podrá entrar con Authelia. Con `emptySet()` no entra en ninguna. Una app que no esté en la lista le responde `access_denied`.
+
+Comprobar con `scripts/golden-master.sh authelia`: solo deben cambiar el usuario y las políticas de sus apps en el ConfigMap, y la clave nueva en `authelia-user-passwords-sealed-secret`.
 
 ## Paso 5 — Commit, push y deploy
 
@@ -71,7 +74,7 @@ Seguir el flujo GitOps habitual: PR → CI verde → squash merge → ArgoCD sin
 
 ## Servicios y auto-provisioning
 
-Una vez creado el usuario en Authelia, el comportamiento en cada servicio es:
+Una vez creado el usuario en Authelia, el comportamiento en cada servicio que tenga en `apps` es:
 
 | Servicio | Auto-provisioning | Notas |
 |----------|-------------------|-------|
@@ -82,10 +85,23 @@ Una vez creado el usuario en Authelia, el comportamiento en cada servicio es:
 | **Booklore** (books) | No | Crear usuario manualmente desde la UI |
 | **ArgoCD** | Sí | Pero solo usuarios del grupo `admins` deberían tener acceso |
 
+## Dar o retirar el acceso a una app
+
+Añadir o quitar la app de `apps` en `AutheliaUsers.kt` y desplegar.
+
+Authelia solo comprueba el permiso al iniciar sesión. Para retirar un acceso del todo hay que hacer además, en la propia app:
+
+1. Cerrar las sesiones abiertas del usuario.
+2. Desactivar o borrar su cuenta. En Navidrome es imprescindible si tiene contraseña, porque los clientes Subsonic no pasan por Authelia.
+
+Lo que no usa Authelia (Invidious, CouchDB y el mapa de Minecraft) no se controla con `apps`.
+
 ## Grupos disponibles
 
-- `admins` — acceso de administrador en Grafana, ArgoCD, y rol admin en SFTPGo
-- `[]` (sin grupo) — usuario estándar, Viewer en Grafana, rol user en SFTPGo
+Los grupos no dan acceso a ninguna app: solo deciden el rol dentro de ella.
+
+- `admins` — administrador en Grafana y Securo
+- `[]` (sin grupo) — usuario estándar
 
 ## Notas
 
