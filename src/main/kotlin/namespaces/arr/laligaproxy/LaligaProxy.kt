@@ -1,8 +1,8 @@
 package namespaces.arr.laligaproxy
 
 import dsl.AppScope
+import dsl.networking.Reaches
 import dsl.networking.Service
-import dsl.networking.Unrestricted
 import dsl.pod.Mi
 import dsl.pod.http
 import dsl.pod.m
@@ -10,6 +10,7 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.system.gluetun.Gluetun
 import platform.Cluster
+import platform.Internet
 import platform.Namespace
 import platform.NasApp
 import platform.StandardProbes
@@ -19,18 +20,13 @@ import versions.Images
 private const val PROXY_PORT = 8888
 private const val ADVISOR_PORT = 9090
 
-class LaligaBypass internal constructor(host: String) {
-  val proxyUrl = "http://$host:$PROXY_PORT"
-  val advisorUrl = "http://$host:$ADVISOR_PORT"
-}
-
 object LaligaProxy : NasApp("laliga-proxy", Namespace.ARR) {
-  private val api = service(PROXY_PORT)
-  val bypass = LaligaBypass(api.host)
+  val proxy = service(PROXY_PORT)
+  val advisor = proxy.onPort(ADVISOR_PORT)
 
   override fun AppScope.declare(cluster: Cluster) {
-    Unrestricted()
-    val proxy = Deployment {
+    val deployment = Deployment {
+      Reaches(Gluetun.api, Internet.https)
       strategy = DeploymentStrategy.RECREATE
       Container(Images.LALIGA_PROXY) {
         Port("http-proxy", PROXY_PORT)
@@ -47,6 +43,6 @@ object LaligaProxy : NasApp("laliga-proxy", Namespace.ARR) {
         StandardProbes(http("/healthz", port = ADVISOR_PORT))
       }
     }
-    Service(api, exposing = proxy)
+    Service(proxy, exposing = deployment)
   }
 }

@@ -37,7 +37,7 @@ internal class NetworkedPod(
     val scrapedPorts: List<Int>,
 )
 
-private data class Port(val number: Int, val protocol: String = "TCP")
+private data class Port(val number: Int?, val protocol: String = "TCP")
 
 private data class Connection(val from: PodSelector, val to: PodSelector, val port: Port)
 
@@ -178,7 +178,7 @@ private fun IpBlock.peers(): List<NetworkPolicyPeer> = ranges.map {
 private fun policyPort(port: Port): NetworkPolicyPort =
     NetworkPolicyPortBuilder()
         .withProtocol(port.protocol)
-        .withPort(IntOrString(port.number))
+        .withPort(port.number?.let(::IntOrString))
         .build()
 
 private fun labelSelector(labels: Map<String, String>) =

@@ -122,6 +122,37 @@ class NetworkPoliciesTest {
   }
 
   @Test
+  fun `the ports of one server are opened together`() {
+    val admin = server.onPort(9090)
+    val root = synth {
+      App("client", "media") { workload { Reaches(server, admin) } }
+      App("server", "databases") {
+        val pod = Deployment {
+          Container("image") {
+            Port("main", server.port)
+            Port("admin", admin.port)
+          }
+        }
+        Service(server, exposing = pod)
+      }
+    }
+
+    assertEquals(listOf("media/client 5432/TCP 9090/TCP"), root.policy("server").ingress())
+  }
+
+  @Test
+  fun `any port still means one protocol`() {
+    val policy = synth {
+      App("peer", "arr") { workload { Reaches(Internet.anyTcpPort) } }
+    }
+        .policy("peer")
+    val port = policy.spec.egress.last().ports.single()
+
+    assertEquals("TCP", port.protocol)
+    assertEquals(null, port.port)
+  }
+
+  @Test
   fun `naming the service of another app without declaring it fails`() {
     val error =
         assertThrows(IllegalStateException::class.java) {

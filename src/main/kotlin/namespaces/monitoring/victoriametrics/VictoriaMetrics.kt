@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.PodSelector
+import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.Unrestricted
 import dsl.pod.ClusterAccess
@@ -43,6 +44,7 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), Metric
             scrapeConfig(NutExporter.api, BlackboxExporter.api, KubeStateMetrics.api).toYaml(),
         )
     val victoriametrics = StatefulSet {
+      Reaches(BlackboxExporter.api)
       ClusterAccess {
         Allow(
             "",
