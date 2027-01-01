@@ -1,12 +1,13 @@
 ---
 id: NASKS-210
 title: Declarar en el DSL las conexiones de red de cada app
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T17:58:52Z'
-updated_date: '2027-01-01T18:03:47Z'
+updated_date: '2027-01-01T22:50:56Z'
 field_updated_at:
-  content: '2027-01-01T18:03:47.663Z'
+  content: '2027-01-01T22:50:56.352Z'
+  status: '2027-01-01T22:50:56.352Z'
 labels: []
 dependencies: []
 references:
@@ -17,6 +18,12 @@ ordinal: 99000
 workflow_history:
   - at: '2027-01-01T17:58:52Z'
     status: In Progress
+  - at: '2027-01-01T22:21:22Z'
+    checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2027-01-01T22:50:56Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -43,12 +50,12 @@ Una app solo debe ver lo que usa, igual que ya ocurre con sus ficheros, su usuar
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un pod que no declara nada no tiene entrada, ni salida, ni DNS
-- [ ] #2 Cada conexión se declara una sola vez, en quien la inicia
-- [ ] #3 synth falla si una app nombra el Service de otra sin declararlo
-- [ ] #4 Todas las apps están migradas y un test impide usar Unrestricted()
-- [ ] #5 kube-system tiene políticas y el DNS del clúster sigue funcionando
-- [ ] #6 Tras cada PR, el usuario ha probado a mano los servicios afectados antes de seguir
+- [x] #1 Un pod que no declara nada no tiene entrada, ni salida, ni DNS
+- [x] #2 Cada conexión se declara una sola vez, en quien la inicia
+- [x] #3 synth falla si una app nombra el Service de otra sin declararlo
+- [x] #4 Todas las apps están migradas y un test impide usar Unrestricted()
+- [x] #5 kube-system tiene políticas y el DNS del clúster sigue funcionando
+- [x] #6 Tras cada PR, el usuario ha probado a mano los servicios afectados antes de seguir
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -60,3 +67,21 @@ Una app solo debe ver lo que usa, igual que ya ocurre con sus ficheros, su usuar
 4. Charts de Helm y `kube-system`.
 5. Denegación por defecto en cada namespace y test contra `Unrestricted()`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Hecho en las PR #671 a #682, por grupos y con prueba manual entre uno y el siguiente.
+
+- `Reaches`, `ReachableFromAnywhere` y el acceso a la API generan las dos partes de cada política, también en los charts de Helm.
+- Criterio 4: en vez de un test que prohíba `Unrestricted()`, se ha eliminado la función. No queda forma de dejar una app sin políticas.
+- Los pods que despliega k3s se declaran en `platform/K3sNetwork.kt`, junto con la denegación por defecto de cada namespace.
+- Comprobado en cada grupo midiendo desde cada pod las conexiones que deben abrir y las que no, antes y después de desplegar.
+- Un pod nuevo tarda un par de segundos en entrar en las políticas: lo que conecta nada más arrancar puede fallar una vez y reiniciarse.
+
+Cierre (PR #683 y repo `system`):
+
+- Los dos exporters que usan la red del host se limitan en el cortafuegos del NAS, por el número de su usuario; un test fija esos números.
+- Cierre aprobado por el usuario. Tras el último cambio, todas las conexiones medidas (536) son las esperadas, las webs responden y todas las Applications están sanas.
+- Sin comprobar con uso real: el envío de facturas por correo desde FacturaScripts (la conexión sí está comprobada) y los trabajos nocturnos del 02-01-2027.
+<!-- SECTION:NOTES:END -->
