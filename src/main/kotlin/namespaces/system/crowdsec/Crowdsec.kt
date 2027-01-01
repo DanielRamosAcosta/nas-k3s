@@ -34,6 +34,8 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private val bouncerKey = sealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
   val lapi = CrowdsecLapi(lapiService, bouncerKey)
 
+  private val withoutCapabilities = ContainerSecurity(Capabilities(drop = listOf("ALL")))
+
   override fun AppScope.declare(cluster: Cluster) {
     val db = Postgres.login(PostgresUser.CROWDSEC)
     val watched = cluster.all<WatchedByCrowdsec>()
@@ -48,8 +50,8 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
     val values =
         CrowdsecValues(
             auth = Auth(existingSecret = lapiSecret.name),
-            // The LAPI, which only works as root, replaces the credentials file its init container
-            // writes. As another user, the init container could not overwrite it after a reboot.
+            // The LAPI only works as root and leaves its credentials file owned by root. The init
+            // container that writes it must be root too, or it cannot overwrite it after a reboot.
             helperContainers =
                 HelperContainers(
                     HelperSecurity(runAsNonRoot = false, runAsUser = 0, runAsGroup = 0)
@@ -71,7 +73,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     // pile up forever.
                     config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
                     env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
-                    securityContext = ContainerSecurity(Capabilities(drop = listOf("ALL"))),
+                    securityContext = withoutCapabilities,
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(
@@ -94,7 +96,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     files =
                         whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
                             scenarios.filesIn("scenarios") { it.fileName },
-                    securityContext = ContainerSecurity(Capabilities(drop = listOf("ALL"))),
+                    securityContext = withoutCapabilities,
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(
