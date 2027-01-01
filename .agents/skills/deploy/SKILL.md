@@ -28,7 +28,8 @@ Before starting, determine which services are affected by the current changes:
 
 ## Step 3 — Squash merge
 
-- Once CI is green, squash merge: `gh pr merge <number> --squash --delete-branch`
+- Write the commit body to a temporary file: why the change was made, the alternatives discarded and how it was tested, plus the attribution lines. The code carries almost no comments, so this is where the reasons live
+- Once CI is green, squash merge: `gh pr merge <number> --squash --delete-branch --subject "<PR title> (#<number>)" --body-file <file>`
 - Confirm the merge succeeded
 
 ## Step 4 — Watch ArgoCD detect the change

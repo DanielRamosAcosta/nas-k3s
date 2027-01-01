@@ -28,7 +28,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
     val config = ConfigMap("config.alloy", alloyConfig(Loki.pushUrl))
     DaemonSet {
       TolerateNoSchedule()
-      RunAsRoot(because = "the host's logs belong to root and nobody else can read them")
+      RunAsRoot()
       Scrape(PORT)
       ClusterAccess { Allow("", listOf("pods"), "get", "watch", "list") }
       Container(Images.ALLOY) {

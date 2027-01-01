@@ -22,7 +22,7 @@ object Sqlite : NasApp("sqlite", Namespace.DATABASES) {
     NightlyBackup(
         Images.NAVIDROME,
         shell = "/bin/sh",
-        pod = { RunAsRoot(because = "each database belongs to the user of its app") },
+        pod = { RunAsRoot() },
     ) {
       // CHOWN: SQLite gives the files it creates next to a database to the owner of the database.
       Unprivileged("CHOWN", "DAC_OVERRIDE")

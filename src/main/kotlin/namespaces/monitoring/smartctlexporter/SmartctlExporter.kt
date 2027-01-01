@@ -17,7 +17,7 @@ object SmartctlExporter :
         daemonSet = true,
     ) {
   override fun PodScope.pod() {
-    RunAsRoot(because = "it sends raw commands to the disks")
+    RunAsRoot()
     TolerateNoSchedule()
   }
 
