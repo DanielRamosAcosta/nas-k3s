@@ -48,6 +48,12 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
     val values =
         CrowdsecValues(
             auth = Auth(existingSecret = lapiSecret.name),
+            // The LAPI, which only works as root, replaces the credentials file its init container
+            // writes. As another user, the init container could not overwrite it after a reboot.
+            helperContainers =
+                HelperContainers(
+                    HelperSecurity(runAsNonRoot = false, runAsUser = 0, runAsGroup = 0)
+                ),
             lapi =
                 Lapi(
                     database =
@@ -65,11 +71,7 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     // pile up forever.
                     config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
                     env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
-                    securityContext =
-                        ContainerSecurity(
-                            // Its init container leaves it a file of another user.
-                            Capabilities(drop = listOf("ALL"), add = listOf("DAC_OVERRIDE"))
-                        ),
+                    securityContext = ContainerSecurity(Capabilities(drop = listOf("ALL"))),
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
                         Resources(

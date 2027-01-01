@@ -6,7 +6,22 @@ import com.fasterxml.jackson.annotation.JsonProperty
  * The subset of the `crowdsec` chart's values we set; every other one keeps the chart's default.
  * Reference: https://github.com/crowdsecurity/helm-charts/blob/main/charts/crowdsec/values.yaml
  */
-internal data class CrowdsecValues(val auth: Auth, val lapi: Lapi, val agent: Agent)
+internal data class CrowdsecValues(
+    val auth: Auth,
+    val helperContainers: HelperContainers,
+    val lapi: Lapi,
+    val agent: Agent,
+)
+
+/** The init containers of the LAPI and the agents. */
+internal data class HelperContainers(val securityContext: HelperSecurity)
+
+/** Merged over the chart's, which already drops every capability and mounts the root read-only. */
+internal data class HelperSecurity(
+    val runAsNonRoot: Boolean,
+    val runAsUser: Int,
+    val runAsGroup: Int,
+)
 
 /** The Secret with `csLapiSecret` and `registrationToken`. */
 internal data class Auth(val existingSecret: String)
@@ -67,7 +82,7 @@ internal data class Agent(
 /** Merged over the chart's, which already forbids escalating privileges. */
 internal data class ContainerSecurity(val capabilities: Capabilities)
 
-internal data class Capabilities(val drop: List<String>, val add: List<String>? = null)
+internal data class Capabilities(val drop: List<String>)
 
 /** What the agents install from https://app.crowdsec.net/hub when they start. */
 internal data class Hub(val collections: List<String>)
