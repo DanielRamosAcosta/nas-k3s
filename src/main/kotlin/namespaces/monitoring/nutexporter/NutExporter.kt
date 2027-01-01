@@ -4,7 +4,6 @@ import dsl.AppScope
 import dsl.pod.ContainerScope
 import dsl.pod.PodScope
 import dsl.pod.tcp
-import dsl.sealedsecrets.SealedSecret
 import platform.Exporter
 import versions.Images
 
@@ -23,8 +22,5 @@ object NutExporter :
     TolerateNoSchedule()
   }
 
-  override fun AppScope.configure(): ContainerScope.() -> Unit = {
-    Args("--nut.username=monuser")
-    Env { SealedSecret(NutExporterSecret.entries) }
-  }
+  override fun AppScope.configure(): ContainerScope.() -> Unit = {}
 }
