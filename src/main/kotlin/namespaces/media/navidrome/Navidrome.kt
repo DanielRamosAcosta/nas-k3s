@@ -77,6 +77,6 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
       }
     }
     Service(api, exposing = navidrome)
-    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/metrics"))
+    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/metrics", "/auth/login"))
   }
 }

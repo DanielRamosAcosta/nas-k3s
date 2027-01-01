@@ -10,7 +10,8 @@ class PublishedPaths private constructor(internal val conditions: List<String>) 
 
     fun only(vararg prefixes: String) = PublishedPaths(prefixes.map { " && PathPrefix(`$it`)" })
 
-    fun allExcept(prefix: String) = PublishedPaths(listOf(" && !PathPrefix(`$prefix`)"))
+    fun allExcept(vararg prefixes: String) =
+        PublishedPaths(listOf(prefixes.joinToString("") { " && !PathPrefix(`$it`)" }))
 
     fun allExceptRegexp(regex: String) = PublishedPaths(listOf(" && !PathRegexp(`$regex`)"))
   }
