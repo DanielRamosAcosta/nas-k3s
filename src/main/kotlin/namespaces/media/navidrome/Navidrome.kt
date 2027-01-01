@@ -5,6 +5,7 @@ import dsl.networking.Service
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
+import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.OidcClient
@@ -73,6 +74,6 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
       }
     }
     Service(api, exposing = navidrome)
-    IngressRoute(api, at = host)
+    IngressRoute(api, at = host, paths = PublishedPaths.allExcept("/metrics"))
   }
 }
