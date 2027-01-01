@@ -14,6 +14,7 @@ import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import namespaces.auth.authelia.Authelia
+import namespaces.auth.authelia.AutheliaUser
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.SsoApp
@@ -174,7 +175,10 @@ private fun bridgeConfig(database: DatabaseLogin, synapse: ServiceRef, bridge: S
                 "postgres://${database.username}:${templateVar(BRIDGE_DB_PASSWORD)}@" +
                     "${database.host}/${database.name}?sslmode=disable"
             ),
-        bridge = BridgeSettings(permissions = mapOf("@dani:${host.name}" to "admin")),
+        bridge =
+            BridgeSettings(
+                permissions = mapOf("@${AutheliaUser.DANI.username}:${host.name}" to "admin")
+            ),
         backfill = Backfill(enabled = true, maxInitialMessages = 10000, maxCatchupMessages = 10000),
         encryption =
             Encryption(

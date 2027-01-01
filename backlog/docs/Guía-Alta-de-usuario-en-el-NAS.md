@@ -2,7 +2,7 @@
 id: doc-4
 title: Guía Alta de usuario en el NAS
 created_date: '2026-04-04T20:59:00Z'
-updated_date: '2027-01-01T15:33:35Z'
+updated_date: '2027-01-01T23:52:51Z'
 ---
 ## Requisitos previos
 
@@ -24,51 +24,48 @@ Esto devuelve un hash tipo `$argon2id$v=19$m=65536,t=3,p=4$...`. Cópialo.
 >   authelia crypto hash generate argon2 --random --random.length 64 --random.charset alphanumeric
 > ```
 
-## Paso 2 — Encriptar el hash como SealedSecret
+## Paso 2 — Sellar la contraseña y los datos personales
+
+El repositorio es público: el email, los apellidos y la foto van sellados, igual que la contraseña. Cada valor se sella con el nombre de su SealedSecret (scope **strict**):
 
 ```bash
 echo -n '$argon2id$v=19$m=...<hash-completo>' | ./scripts/encrypt-secret.sh auth authelia-user-passwords-sealed-secret
+
+echo -n '<email>'     | ./scripts/encrypt-secret.sh auth authelia-user-profiles-sealed-secret
+echo -n '<apellidos>' | ./scripts/encrypt-secret.sh auth authelia-user-profiles-sealed-secret
+echo -n '<url-foto>'  | ./scripts/encrypt-secret.sh auth authelia-user-profiles-sealed-secret
 ```
 
-Scope **strict** (namespace `auth`, nombre `authelia-user-passwords-sealed-secret`).
+La foto es la de Gravatar, `https://2.gravatar.com/avatar/<sha256-del-email>?size=512&d=initials`. Se sella porque ese hash basta para confirmar de quién es el email:
 
-## Paso 3 — Añadir la contraseña sellada
-
-En `src/main/kotlin/namespaces/auth/authelia/Secrets.kt`, añadir una entrada a `AutheliaUserPassword` con el valor encriptado del paso 2. La convención es `USER_<NOMBRE_EN_MAYUSCULAS>_PASSWORD`:
-
-```kotlin
-internal enum class AutheliaUserPassword(override val ciphertext: String) : SealedKey {
-  // ...
-  USER_NOMBRE_USUARIO_PASSWORD(
-      "<valor-encriptado-del-paso-2>"
-  ),
-}
+```bash
+echo -n '<email>' | shasum -a 256
 ```
 
-## Paso 4 — Añadir el usuario
+## Paso 3 — Añadir el usuario
 
-En `src/main/kotlin/namespaces/auth/authelia/AutheliaUsers.kt`, añadir una entrada a `AutheliaUser`. El nombre de la entrada, en minúsculas, es el nombre de usuario:
+En `src/main/kotlin/namespaces/auth/authelia/AutheliaUser.kt`, añadir una entrada con todo lo de esa persona. El nombre de la entrada, en minúsculas, es el nombre de usuario:
 
 ```kotlin
   NOMBRE_USUARIO(
       displayname = "Nombre",
-      apps = setOf(SsoApp.IMMICH, SsoApp.JELLYFIN),
-      email = "email@example.com",
-      familyName = "Apellido",
       givenName = "Nombre",
+      apps = setOf(SsoApp.IMMICH, SsoApp.JELLYFIN),
       groups = listOf(),          // o listOf(ADMINS_GROUP) si es administrador
       locale = "es-ES",
-      password = AutheliaUserPassword.USER_NOMBRE_USUARIO_PASSWORD,
-      picture = "https://2.gravatar.com/avatar/<sha256-del-email>?size=512&d=initials",
       zoneinfo = "Europe/Madrid",
+      sealedPassword = "<valor sellado>",
+      sealedEmail = "<valor sellado>",
+      sealedFamilyName = "<valor sellado>",
+      sealedPicture = "<valor sellado>",
   ),
 ```
 
 `apps` son las únicas apps en las que podrá entrar con Authelia. Con `emptySet()` no entra en ninguna. Una app que no esté en la lista le responde `access_denied`.
 
-Comprobar con `scripts/golden-master.sh authelia`: solo deben cambiar el usuario y las políticas de sus apps en el ConfigMap, y la clave nueva en `authelia-user-passwords-sealed-secret`.
+Comprobar con `scripts/golden-master.sh authelia`: solo deben cambiar el usuario y las políticas de sus apps en el ConfigMap, y sus claves nuevas en `authelia-user-passwords-sealed-secret` y `authelia-user-profiles-sealed-secret`.
 
-## Paso 5 — Commit, push y deploy
+## Paso 4 — Commit, push y deploy
 
 Seguir el flujo GitOps habitual: PR → CI verde → squash merge → ArgoCD sincroniza.
 
@@ -87,7 +84,7 @@ Una vez creado el usuario en Authelia, el comportamiento en cada servicio que te
 
 ## Dar o retirar el acceso a una app
 
-Añadir o quitar la app de `apps` en `AutheliaUsers.kt` y desplegar.
+Añadir o quitar la app de `apps` en `AutheliaUser.kt` y desplegar.
 
 Authelia solo comprueba el permiso al iniciar sesión. Para retirar un acceso del todo hay que hacer además, en la propia app:
 
@@ -105,7 +102,5 @@ Los grupos no dan acceso a ninguna app: solo deciden el rol dentro de ella.
 
 ## Notas
 
-- El `picture` se genera con Gravatar: `https://2.gravatar.com/avatar/<md5-del-email>?size=512&d=initials`
-- Para calcular el md5: `echo -n 'email@example.com' | md5`
 - Los passwords se almacenan como hashes argon2id — Authelia nunca ve la contraseña en texto plano
-- El ConfigMap (`users_database.yml`) es público en git; solo los hashes están encriptados como SealedSecret
+- El ConfigMap (`users_database.yml`) es público: solo lleva el usuario, el nombre de pila, los grupos, el idioma y la zona horaria. El CI falla si aparece un email personal

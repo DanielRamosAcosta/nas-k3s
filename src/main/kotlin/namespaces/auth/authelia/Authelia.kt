@@ -42,7 +42,10 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
     val dbPassword = SealedSecret(db.password())
     val clients = cluster.all<UsesSso>().flatMap { it.oidcClients }.sortedBy { it.clientName }
     val jwksKey = SealedSecret(AutheliaJwksKey.entries, purpose = "rsa-2048-key")
-    val userPasswords = SealedSecret(AutheliaUserPassword.entries, purpose = "user-passwords")
+    val userPasswords =
+        SealedSecret(AutheliaUser.entries.map { it.password }, purpose = "user-passwords")
+    val userProfiles =
+        SealedSecret(AutheliaUser.entries.flatMap { it.profile }, purpose = "user-profiles")
     val config =
         ConfigMap(
             "configuration.yml",
@@ -61,7 +64,11 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
 
     val authelia = Deployment {
       Reaches(db, SmtpRelay.mailer, Internet.udp(NTP_PORT))
-      val rendered = RenderTemplates(users) { Secret(userPasswords) }
+      val rendered =
+          RenderTemplates(users) {
+            Secret(userPasswords)
+            Secret(userProfiles)
+          }
       Container(Images.AUTHELIA) {
         Port(9091)
         MetricsPort(9959)

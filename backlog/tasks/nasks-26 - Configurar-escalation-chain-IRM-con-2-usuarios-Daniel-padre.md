@@ -3,7 +3,10 @@ id: NASKS-26
 title: Configurar escalation chain IRM con 2 usuarios (Daniel + padre)
 status: Done
 assignee: []
-created_date: 2026-03-18 08:20
+created_date: '2026-03-18T08:20:00Z'
+updated_date: '2027-01-01T23:52:19Z'
+field_updated_at:
+  content: '2027-01-01T23:52:19.680Z'
 labels:
   - infrastructure
   - monitoring
@@ -20,7 +23,7 @@ Configurar IRM en Grafana Cloud con escalation chains para 2 usuarios (Daniel + 
 
 ## Usuarios
 - **Daniel** (danielramosacosta) — ya configurado, notificaciones siempre en modo Important (push agresivo + email)
-- **Alexander** (alexsaxramos@gmail.com) — ya invitado y registrado, solo email
+- **Alexander** — ya invitado y registrado, solo email
 
 ## Escalation Chains
 
