@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - "websecure"
   routes:
-    - match: "Host(`music.danielramos.me`)"
+    - match: "Host(`music.danielramos.me`) && !PathPrefix(`/metrics`)"
       kind: "Rule"
       services:
         - name: "navidrome"

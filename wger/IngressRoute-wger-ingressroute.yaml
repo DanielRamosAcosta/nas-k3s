@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - "websecure"
   routes:
-    - match: "Host(`gym.danielramos.me`)"
+    - match: "Host(`gym.danielramos.me`) && !PathPrefix(`/prometheus/metrics`)"
       kind: "Rule"
       services:
         - name: "wger"
