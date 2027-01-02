@@ -52,6 +52,13 @@
   ],
   "packageRules": [
     {
+      "description": "Images keep their digest next to the tag: without it, whoever publishes one can change what a tag means",
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": true
+    },
+    {
       "description": "Automerge digest and patch bumps once CI passes",
       "matchUpdateTypes": [
         "digest",
@@ -187,7 +194,6 @@
         "ghcr.io/immich-app/postgres"
       ],
       "versioning": "regex:^(?<compatibility>\\d+)-vectorchord(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-pgvector0\\.(?<build>\\d+)\\.(?<revision>\\d+)$",
-      "pinDigests": true,
       "automerge": false
     },
     {
