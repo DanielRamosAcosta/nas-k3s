@@ -27,6 +27,7 @@ import platform.Port
 import platform.ProbesWithStartup
 import platform.SELECTOR_LABEL
 import platform.Tmp
+import platform.kubelet
 import versions.Images
 
 object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), MetricsCollector {
@@ -46,15 +47,16 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), Metric
             scrapeConfig(NutExporter.api, BlackboxExporter.api, KubeStateMetrics.api).toYaml(),
         )
     val victoriametrics = StatefulSet {
-      Reaches(BlackboxExporter.api, KubeStateMetrics.api, NutExporter.api, CoreDns.metrics)
+      Reaches(BlackboxExporter.api, KubeStateMetrics.api, NutExporter.api, CoreDns.metrics, kubelet)
       ClusterAccess {
         Allow(
             "",
-            listOf("nodes", "nodes/proxy", "services", "endpoints", "pods"),
+            listOf("nodes", "services", "endpoints", "pods"),
             "get",
             "watch",
             "list",
         )
+        Allow("", listOf("nodes/metrics"), "get")
         AllowUrls(listOf("/metrics"), "get")
       }
       Container(Images.VICTORIAMETRICS) {

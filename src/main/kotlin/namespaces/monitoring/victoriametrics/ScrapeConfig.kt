@@ -14,9 +14,9 @@ internal fun scrapeConfig(nut: ServiceRef, blackbox: ServiceRef, kubeStateMetric
             listOf(
                 // No kubernetes-apiservers job: on k3s every component shares one metrics registry,
                 // so it would scrape exactly the same series as kubernetes-nodes.
-                nodesThroughApiServer("kubernetes-nodes", "metrics"),
+                kubelet("kubernetes-nodes", "/metrics"),
                 annotatedPods(),
-                nodesThroughApiServer("kubernetes-cadvisor", "metrics/cadvisor"),
+                kubelet("kubernetes-cadvisor", "/metrics/cadvisor"),
                 clusterState(kubeStateMetrics),
                 annotatedServices(),
                 ups(nut),
@@ -132,23 +132,17 @@ private fun ups(nut: ServiceRef) =
         params = mapOf("ups" to listOf("salicru")),
     )
 
-private fun nodesThroughApiServer(jobName: String, path: String) =
+private fun kubelet(jobName: String, metricsPath: String) =
     ScrapeJob(
         jobName = jobName,
         scheme = "https",
+        metricsPath = metricsPath,
         tlsConfig = clusterCa,
         bearerTokenFile = TOKEN,
         kubernetesSdConfigs = listOf(KubernetesSdConfig(role = "node")),
         relabelConfigs =
             listOf(
                 Relabel(action = "labelmap", regex = "__meta_kubernetes_node_label_(.+)"),
-                Relabel(targetLabel = "__address__", replacement = "kubernetes.default.svc:443"),
-                Relabel(
-                    sourceLabels = listOf("__meta_kubernetes_node_name"),
-                    regex = "(.+)",
-                    targetLabel = "__metrics_path__",
-                    replacement = "/api/v1/nodes/\${1}/proxy/$path",
-                ),
             ),
     )
 
