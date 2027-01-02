@@ -111,7 +111,7 @@ spec:
                 secretKeyRef:
                   key: "API_KEY"
                   name: "seerr-sonarr-api-key-sealed-secret"
-          image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
+          image: "docker.io/nginx:1.31.11-alpine"
           name: "render-config"
           securityContext:
             allowPrivilegeEscalation: false
