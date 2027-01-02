@@ -24,7 +24,7 @@ spec:
             - "-downsampling.period=90d:1m"
             - "-downsampling.period=360d:5m"
             - "-licenseFile=/etc/vm-license/vm-license"
-          image: "victoriametrics/victoria-metrics:v1.159.0-enterprise"
+          image: "victoriametrics/victoria-metrics:v1.159.0-enterprise@sha256:830198bfce4ca3fce651fcfb045f4251002e5bdb111605a1dff6035d08cdb7b6"
           livenessProbe:
             failureThreshold: 3
             httpGet:

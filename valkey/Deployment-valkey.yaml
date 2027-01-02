@@ -22,7 +22,7 @@ spec:
         - args:
             - "--aclfile"
             - "/etc/valkey/users.acl"
-          image: "valkey/valkey:9.2.2-alpine"
+          image: "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
           name: "valkey"
           ports:
             - containerPort: 6379
@@ -95,7 +95,7 @@ spec:
                 secretKeyRef:
                   key: "REDIS_PASSWORD"
                   name: "valkey-exporter-sealed-secret"
-          image: "docker.io/nginx:1.31.11-alpine"
+          image: "docker.io/nginx:1.31.11-alpine@sha256:05bbdd396baa23e1a0d84ea5d8794b5fc2ff3f1039570159041fd859d7fec96e"
           name: "render-config"
           resources:
             limits:

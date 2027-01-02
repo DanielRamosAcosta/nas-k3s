@@ -60,7 +60,7 @@ spec:
                     secretKeyRef:
                       key: "RCON_PASSWORD"
                       name: "minecraft-rcon-sealed-secret"
-              image: "docker.io/itzg/mc-backup:2026.12.4"
+              image: "docker.io/itzg/mc-backup:2026.12.4@sha256:afd3af84dc7a9b7095687d2403898837088601f737323bbf10e0864ea3aa12b3"
               name: "backup"
               resources:
                 limits:

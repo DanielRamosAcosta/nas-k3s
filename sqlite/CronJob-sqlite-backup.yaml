@@ -33,7 +33,7 @@ spec:
                     secretKeyRef:
                       key: "RESTIC_PASSWORD"
                       name: "sqlite-restic-sealed-secret"
-              image: "docker.io/restic/restic:0.20.0"
+              image: "docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a"
               name: "backup"
               resources:
                 limits:
@@ -68,7 +68,7 @@ spec:
                   value: "/databases"
                 - name: "DUMPS_DIR"
                   value: "/dumps"
-              image: "docker.io/deluan/navidrome:0.66.0"
+              image: "docker.io/deluan/navidrome:0.66.0@sha256:3df0fca81d2b81d3ccff31ab654dff091f87925aaf88ff1724fc4a6baed2e04f"
               name: "dump"
               resources:
                 limits:

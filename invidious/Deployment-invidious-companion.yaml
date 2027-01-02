@@ -25,7 +25,7 @@ spec:
                 secretKeyRef:
                   key: "INVIDIOUS_COMPANION_KEY"
                   name: "invidious-sealed-secret"
-          image: "quay.io/invidious/invidious-companion:2026.11.27-2476628"
+          image: "quay.io/invidious/invidious-companion:2026.11.27-2476628@sha256:1af9181595a226338ee3133cce04b34af4fd6491de12928496ec4df3067a181a"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15

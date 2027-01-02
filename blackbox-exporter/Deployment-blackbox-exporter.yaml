@@ -19,7 +19,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: "quay.io/prometheus/blackbox-exporter:v0.30.0"
+        - image: "quay.io/prometheus/blackbox-exporter:v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95"
           livenessProbe:
             failureThreshold: 3
             httpGet:

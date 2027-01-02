@@ -81,7 +81,7 @@ spec:
                   name: "radarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/hotio/radarr:release-7.1.2.11103"
+          image: "ghcr.io/hotio/radarr:release-7.1.2.11103@sha256:046c4bd676454fdca55d3f92dc905d5ef19008afe15bac76ef079ccff266287f"
           livenessProbe:
             failureThreshold: 3
             httpGet:

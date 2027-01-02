@@ -27,7 +27,7 @@ spec:
                 secretKeyRef:
                   key: "RELAYHOST_PASSWORD"
                   name: "smtp-relay-sealed-secret"
-          image: "docker.io/foxcpp/maddy:0.9.8"
+          image: "docker.io/foxcpp/maddy:0.9.8@sha256:f2396d08bad7cc3e2ec76422530a6310644ac03d435093991150486a791b08a2"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15

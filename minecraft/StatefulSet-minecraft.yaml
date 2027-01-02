@@ -92,7 +92,7 @@ spec:
                   name: "minecraft-whitelist-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "docker.io/itzg/minecraft-server:java25"
+          image: "docker.io/itzg/minecraft-server:java25@sha256:3b2a8e7e59baa266f1b3622efcefbbdff11999c42c303d7951c66b8e32513135"
           lifecycle:
             postStart:
               exec:

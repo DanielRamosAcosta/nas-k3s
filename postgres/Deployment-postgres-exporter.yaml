@@ -35,7 +35,7 @@ spec:
                 secretKeyRef:
                   key: "DATA_SOURCE_PASS"
                   name: "postgres-exporter-sealed-secret"
-          image: "quay.io/prometheuscommunity/postgres-exporter:v0.21.1"
+          image: "quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615"
           livenessProbe:
             failureThreshold: 3
             httpGet:

@@ -35,7 +35,7 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_USER"
                   name: "couchdb-sealed-secret"
-          image: "docker.io/apache/couchdb:3.5.4"
+          image: "docker.io/apache/couchdb:3.5.4@sha256:6cb63898552342c82e4d15f2cd9a567bb79f6c45c12154959aad881766c71dc5"
           name: "couchdb"
           ports:
             - containerPort: 5984

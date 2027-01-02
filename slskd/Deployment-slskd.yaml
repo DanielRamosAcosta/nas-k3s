@@ -59,7 +59,7 @@ spec:
                   name: "slskd-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "slskd/slskd:0.26.2"
+          image: "slskd/slskd:0.26.2@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843"
           livenessProbe:
             failureThreshold: 3
             httpGet:

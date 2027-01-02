@@ -24,7 +24,7 @@ spec:
         - command:
             - "/usr/bin/mautrix-whatsapp"
             - "-n"
-          image: "dock.mau.dev/mautrix/whatsapp:v0.2612.0"
+          image: "dock.mau.dev/mautrix/whatsapp:v0.2612.0@sha256:c67e6a70c020a17a5802befbddf3dd86d7a76741e4ee0a3d7b76aed834e812d8"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15
@@ -88,7 +88,7 @@ spec:
                 secretKeyRef:
                   key: "HS_TOKEN"
                   name: "matrix-whatsapp-appservice-sealed-secret"
-          image: "docker.io/nginx:1.31.11-alpine"
+          image: "docker.io/nginx:1.31.11-alpine@sha256:05bbdd396baa23e1a0d84ea5d8794b5fc2ff3f1039570159041fd859d7fec96e"
           name: "render-config"
           resources:
             limits:

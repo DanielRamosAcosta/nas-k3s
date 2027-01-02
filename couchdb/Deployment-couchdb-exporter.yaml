@@ -35,7 +35,7 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
-          image: "docker.io/gesellix/couchdb-prometheus-exporter:v30.17.0"
+          image: "docker.io/gesellix/couchdb-prometheus-exporter:v30.17.0@sha256:c052e8f29fe420544cb535161777dc05e38aa661e0a299946cdedad628180557"
           livenessProbe:
             failureThreshold: 3
             httpGet:

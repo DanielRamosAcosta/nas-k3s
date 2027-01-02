@@ -25,7 +25,7 @@ spec:
             - "{\"groups\":[{\"count\":10,\"paths\":[{\"path\":\"/dev/dri/renderD128\"}]}],\"name\":\"dri\"}"
             - "--device"
             - "{\"groups\":[{\"count\":1,\"paths\":[{\"path\":\"/dev/sda\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdb\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdc\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/sdd\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/nvme0\",\"permissions\":\"r\",\"optional\":true},{\"path\":\"/dev/nvme1\",\"permissions\":\"r\",\"optional\":true}]}],\"name\":\"disks\"}"
-          image: "ghcr.io/squat/generic-device-plugin:0.3.0"
+          image: "ghcr.io/squat/generic-device-plugin:0.3.0@sha256:6c3365006b4319e95ee76fd3bf0fab3230262843d4b6643575533b407756c598"
           name: "generic-device-plugin"
           resources:
             limits:

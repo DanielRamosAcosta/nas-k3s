@@ -49,7 +49,7 @@ spec:
                   name: "norznab-valkey-sealed-secret"
             - name: "REDIS_URL"
               value: "redis://norznab:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/5"
-          image: "ghcr.io/danielramosacosta/norznab:main-6508067"
+          image: "ghcr.io/danielramosacosta/norznab:main-6508067@sha256:f2fc8406d19d7562b1a7c499308cb8078f033cd2e85afe75e506194e486aa2f8"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15

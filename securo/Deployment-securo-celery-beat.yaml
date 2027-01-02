@@ -115,7 +115,7 @@ spec:
               value: "redis://securo:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/6"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/securo-finance/securo-backend:0.29.0"
+          image: "ghcr.io/securo-finance/securo-backend:0.29.0@sha256:17f8778c0a28a6f0af4510d495115af6fe444de4ea84407dbc731860c617793d"
           name: "securo-celery-beat"
           resources:
             limits:
@@ -224,7 +224,7 @@ spec:
               value: "redis://securo:$(VALKEY_PASSWORD)@valkey.databases.svc.cluster.local:6379/6"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/securo-finance/securo-backend:0.29.0"
+          image: "ghcr.io/securo-finance/securo-backend:0.29.0@sha256:17f8778c0a28a6f0af4510d495115af6fe444de4ea84407dbc731860c617793d"
           name: "wait-for-schema"
           resources:
             limits:

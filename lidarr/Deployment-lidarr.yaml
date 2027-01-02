@@ -81,7 +81,7 @@ spec:
                   name: "lidarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/hotio/lidarr:release-3.1.6.5079"
+          image: "ghcr.io/hotio/lidarr:release-3.1.6.5079@sha256:b42de4fad70771133180518c34e80bd0372d7c763a2d369df4c32c309c4d14df"
           livenessProbe:
             failureThreshold: 3
             httpGet:

@@ -33,7 +33,7 @@ spec:
                     secretKeyRef:
                       key: "RESTIC_PASSWORD"
                       name: "mariadb-restic-sealed-secret"
-              image: "docker.io/restic/restic:0.20.0"
+              image: "docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a"
               name: "backup"
               resources:
                 limits:
@@ -71,7 +71,7 @@ spec:
                       name: "mariadb-sealed-secret"
                 - name: "DUMPS_DIR"
                   value: "/dumps"
-              image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
+              image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246@sha256:b08af57f55bc978acbbe211f82c6b343aaa4756a21caaea454efa9694b8dfa0d"
               name: "dump"
               resources:
                 limits:

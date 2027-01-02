@@ -54,7 +54,7 @@ spec:
                   name: "grimmory-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "grimmory/grimmory:v3.7.0"
+          image: "grimmory/grimmory:v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241"
           livenessProbe:
             failureThreshold: 3
             httpGet:

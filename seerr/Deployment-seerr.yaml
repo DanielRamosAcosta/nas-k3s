@@ -42,7 +42,7 @@ spec:
                   name: "seerr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/danielramosacosta/seerr:sha-7f5fa8d"
+          image: "ghcr.io/danielramosacosta/seerr:sha-7f5fa8d@sha256:961d7c66b7d0521c71f71ca3a1cd70197a27f9a94e210acc2f76c280f6c981fe"
           livenessProbe:
             failureThreshold: 3
             httpGet:
@@ -116,7 +116,7 @@ spec:
                 secretKeyRef:
                   key: "API_KEY"
                   name: "seerr-sonarr-api-key-sealed-secret"
-          image: "docker.io/nginx:1.31.11-alpine"
+          image: "docker.io/nginx:1.31.11-alpine@sha256:05bbdd396baa23e1a0d84ea5d8794b5fc2ff3f1039570159041fd859d7fec96e"
           name: "render-config"
           resources:
             limits:
@@ -139,7 +139,7 @@ spec:
             - "sh"
             - "-c"
             - "[ -e /config/settings.json ] || cp /seed/settings.json /config/"
-          image: "busybox:1.38.0"
+          image: "busybox:1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d"
           name: "seed-settings"
           resources:
             limits:

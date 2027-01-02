@@ -3,36 +3,34 @@ kind: "Job"
 metadata:
   labels:
     app: "mariadb"
-  name: "mariadb-create-user-grimmory-9a9b2102"
+  name: "mariadb-create-monitoring-user-0ab3f542"
   namespace: "databases"
 spec:
   template:
     metadata:
       labels:
-        name: "mariadb-create-user-grimmory"
+        name: "mariadb-create-monitoring-user"
     spec:
       automountServiceAccountToken: false
       containers:
         - command:
             - "/bin/bash"
-            - "/mnt/scripts/create-user.sh"
+            - "/mnt/scripts/create-monitoring-user.sh"
           env:
-            - name: "USER_NAME"
-              value: "grimmory"
             - name: "MYSQL_HOST"
               value: "mariadb"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "mariadb-create-user-grimmory-sealed-secret"
+                  name: "mariadb-monitoring-sealed-secret"
             - name: "MYSQL_ROOT_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "MYSQL_ROOT_PASSWORD"
                   name: "mariadb-sealed-secret"
-          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
-          name: "create-user-grimmory"
+          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246@sha256:b08af57f55bc978acbbe211f82c6b343aaa4756a21caaea454efa9694b8dfa0d"
+          name: "create-monitoring-user"
           resources:
             limits:
               memory: "256Mi"
@@ -47,9 +45,9 @@ spec:
           volumeMounts:
             - mountPath: "/tmp"
               name: "tmp"
-            - mountPath: "/mnt/scripts/create-user.sh"
-              name: "mariadb-create-user-sh"
-              subPath: "create-user.sh"
+            - mountPath: "/mnt/scripts/create-monitoring-user.sh"
+              name: "mariadb-create-monitoring-user-sh"
+              subPath: "create-monitoring-user.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
       securityContext:
@@ -62,5 +60,5 @@ spec:
         - emptyDir: {}
           name: "tmp"
         - configMap:
-            name: "mariadb-create-user-sh"
-          name: "mariadb-create-user-sh"
+            name: "mariadb-create-monitoring-user-sh"
+          name: "mariadb-create-monitoring-user-sh"

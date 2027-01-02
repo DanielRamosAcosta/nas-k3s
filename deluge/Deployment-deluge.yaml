@@ -30,7 +30,7 @@ spec:
               value: "/tmp"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1"
+          image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1@sha256:a4ebfdf6aefa4975c3d615a214f7d24255cd1fe3d62134281e50e807b421b5d6"
           livenessProbe:
             failureThreshold: 3
             httpGet:
@@ -78,7 +78,7 @@ spec:
               value: "/tmp"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1"
+          image: "docker.io/linuxserver/deluge:2.2.0-libtorrentv1@sha256:a4ebfdf6aefa4975c3d615a214f7d24255cd1fe3d62134281e50e807b421b5d6"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15

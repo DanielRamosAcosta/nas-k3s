@@ -81,7 +81,7 @@ spec:
                   name: "prowlarr-shared-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/hotio/prowlarr:release-3.2.1.5871"
+          image: "ghcr.io/hotio/prowlarr:release-3.2.1.5871@sha256:765ab0a24e7d8751758f31b53ee1930017a744b31fca4fc28ef1888ae569df3f"
           livenessProbe:
             failureThreshold: 3
             httpGet:
@@ -132,7 +132,7 @@ spec:
             - "sh"
             - "-c"
             - "mkdir -p /config/Definitions/Custom && cp /src/torrentio.yml /config/Definitions/Custom/torrentio.yml"
-          image: "busybox:1.38.0"
+          image: "busybox:1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d"
           name: "install-definitions"
           resources:
             limits:

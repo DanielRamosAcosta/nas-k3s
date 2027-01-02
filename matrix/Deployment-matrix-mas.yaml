@@ -24,7 +24,7 @@ spec:
           env:
             - name: "MAS_CONFIG"
               value: "/config/mas.yaml"
-          image: "ghcr.io/element-hq/matrix-authentication-service:1.31.1"
+          image: "ghcr.io/element-hq/matrix-authentication-service:1.31.1@sha256:35d46757d2f2848c648c497ad0ad1a3bbb34e21034d6fd49a8e75046e63c6255"
           livenessProbe:
             failureThreshold: 3
             httpGet:

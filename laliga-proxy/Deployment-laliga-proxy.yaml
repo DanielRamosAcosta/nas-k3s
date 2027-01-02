@@ -37,7 +37,7 @@ spec:
                 configMapKeyRef:
                   key: "LALIGA_PROXY_UPSTREAM"
                   name: "laliga-proxy-config-env"
-          image: "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7"
+          image: "ghcr.io/danielramosacosta/laliga-proxy:main-26782b7@sha256:83d6bb3b37ba5b47c394da0c7ee0dfebd28d3f659760c636069bd3f648bba076"
           livenessProbe:
             failureThreshold: 3
             httpGet:

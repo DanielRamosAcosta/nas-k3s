@@ -47,7 +47,7 @@ spec:
                 configMapKeyRef:
                   key: "VPN_SERVICE_PROVIDER"
                   name: "gluetun-config-env"
-          image: "ghcr.io/qdm12/gluetun:v3.41.4"
+          image: "ghcr.io/qdm12/gluetun:v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 15

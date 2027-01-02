@@ -136,7 +136,7 @@ spec:
                   name: "bazarr-sealed-secret"
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "ghcr.io/hotio/bazarr:release-1.6.3"
+          image: "ghcr.io/hotio/bazarr:release-1.6.3@sha256:26ce6ff55d57246edf047e1e767d84153dff0c47c349e557314a84780d54045c"
           livenessProbe:
             failureThreshold: 3
             httpGet:

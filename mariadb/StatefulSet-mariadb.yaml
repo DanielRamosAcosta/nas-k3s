@@ -27,7 +27,7 @@ spec:
           env:
             - name: "TZ"
               value: "Atlantic/Canary"
-          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
+          image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246@sha256:b08af57f55bc978acbbe211f82c6b343aaa4756a21caaea454efa9694b8dfa0d"
           name: "mariadb"
           ports:
             - containerPort: 3306

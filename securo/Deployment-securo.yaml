@@ -23,7 +23,7 @@ spec:
             - "nginx"
             - "-g"
             - "daemon off;"
-          image: "ghcr.io/securo-finance/securo-frontend:0.29.0"
+          image: "ghcr.io/securo-finance/securo-frontend:0.29.0@sha256:71216d5f185c940724069b6713e80a65701f2a85e0ce719fe451edd776a3d8cc"
           livenessProbe:
             failureThreshold: 3
             httpGet:
@@ -75,7 +75,7 @@ spec:
                 configMapKeyRef:
                   key: "BACKEND_URL"
                   name: "securo-config-env"
-          image: "ghcr.io/securo-finance/securo-frontend:0.29.0"
+          image: "ghcr.io/securo-finance/securo-frontend:0.29.0@sha256:71216d5f185c940724069b6713e80a65701f2a85e0ce719fe451edd776a3d8cc"
           name: "render-config"
           resources:
             limits:

@@ -80,7 +80,7 @@ spec:
                 secretKeyRef:
                   key: "API_KEY"
                   name: "scraparr-lidarr-api-key-sealed-secret"
-          image: "ghcr.io/thecfu/scraparr:3.2.1"
+          image: "ghcr.io/thecfu/scraparr:3.2.1@sha256:eb351ea056f3e97e47c738f0f3942d0c5e5510207fc61d989dd3458180cbaf8d"
           livenessProbe:
             failureThreshold: 3
             httpGet:

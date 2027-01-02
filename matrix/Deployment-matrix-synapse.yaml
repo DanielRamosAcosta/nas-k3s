@@ -29,7 +29,7 @@ spec:
                 secretKeyRef:
                   key: "USER_PASSWORD"
                   name: "matrix-synapse-shared-sealed-secret"
-          image: "ghcr.io/element-hq/synapse:v1.167.1"
+          image: "ghcr.io/element-hq/synapse:v1.167.1@sha256:7349ce7195d8154b9aa1ba683cbae695d94b8eae172819bd3b372b94f2eb0550"
           livenessProbe:
             failureThreshold: 3
             httpGet:
@@ -111,7 +111,7 @@ spec:
                 secretKeyRef:
                   key: "HS_TOKEN"
                   name: "matrix-whatsapp-appservice-sealed-secret"
-          image: "docker.io/nginx:1.31.11-alpine"
+          image: "docker.io/nginx:1.31.11-alpine@sha256:05bbdd396baa23e1a0d84ea5d8794b5fc2ff3f1039570159041fd859d7fec96e"
           name: "render-config"
           resources:
             limits:

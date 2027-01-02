@@ -21,7 +21,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: "ghcr.io/immich-app/immich-machine-learning:v4.0.1"
+        - image: "ghcr.io/immich-app/immich-machine-learning:v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5"
           livenessProbe:
             failureThreshold: 3
             httpGet:
