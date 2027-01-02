@@ -1,13 +1,13 @@
 ---
 id: NASKS-216
 title: SFTPGo en su propio user namespace (piloto)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-02T11:44:34Z'
-updated_date: '2027-01-02T12:15:41Z'
+updated_date: '2027-01-02T12:46:39Z'
 field_updated_at:
-  status: '2027-01-02T11:44:35.332Z'
-  content: '2027-01-02T12:15:41.240Z'
+  status: '2027-01-02T12:46:39.608Z'
+  content: '2027-01-02T12:46:24.728Z'
 labels:
   - security
   - sftpgo
@@ -28,6 +28,9 @@ workflow_history:
     checked: {ac: [1, 2]}
   - at: '2027-01-02T12:15:41Z'
     checked: {ac: [3]}
+  - at: '2027-01-02T12:46:39Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -78,4 +81,6 @@ SFTPGo corre como root y está publicado en internet. Con `hostUsers: false`, es
 - Falta: prueba real por la web y por Samba, y revisar Loki unas horas después.
 
 - Prueba real del usuario por la web y por Samba, correcta. En Loki constan la subida y el borrado por la web; sobrescribir y renombrar desde el pod un fichero creado en el NAS por su dueño, comprobado aparte. Dueño y permisos correctos en todos los casos.
+
+- Cerrada por decisión del usuario el 2027-01-02, con los criterios sin marcar pendientes de comprobar con el uso.
 <!-- SECTION:NOTES:END -->
