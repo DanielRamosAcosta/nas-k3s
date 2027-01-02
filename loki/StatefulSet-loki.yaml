@@ -70,6 +70,7 @@ spec:
               name: "loki-local-config-yaml"
               subPath: "local-config.yaml"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40038
         runAsNonRoot: true

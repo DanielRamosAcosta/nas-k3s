@@ -129,6 +129,7 @@ spec:
             - mountPath: "/data/movies"
               name: "movies"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40021
         runAsNonRoot: true

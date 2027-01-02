@@ -59,6 +59,7 @@ spec:
               readOnly: true
               subPath: "users.acl"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "sh"

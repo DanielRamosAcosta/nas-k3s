@@ -132,6 +132,7 @@ spec:
             - mountPath: "/tmp"
               name: "tmp"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "sh"

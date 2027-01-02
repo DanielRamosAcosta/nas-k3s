@@ -139,7 +139,6 @@ spec:
             - mountPath: "/run/crowdsec"
               name: "run"
       enableServiceLinks: false
-      hostUsers: false
       initContainers:
         - command:
             - "/bin/sh"
@@ -183,3 +182,4 @@ spec:
           name: "data"
         - emptyDir: {}
           name: "run"
+      hostUsers: false

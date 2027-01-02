@@ -73,6 +73,7 @@ spec:
               name: "beets-config-yaml"
               subPath: "config.yaml"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40015
         runAsNonRoot: true

@@ -111,3 +111,4 @@ spec:
       volumes:
         - emptyDir: {}
           name: "tmp-volume"
+      hostUsers: false

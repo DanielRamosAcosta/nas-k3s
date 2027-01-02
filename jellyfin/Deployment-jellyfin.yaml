@@ -87,6 +87,7 @@ spec:
               name: "videos"
               readOnly: true
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40028
         runAsNonRoot: true

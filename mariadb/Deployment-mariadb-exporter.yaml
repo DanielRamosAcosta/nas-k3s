@@ -60,6 +60,7 @@ spec:
               name: "mariadb-exporter-my-cnf-sealed-secret"
               subPath: "my.cnf"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40045
         runAsNonRoot: true

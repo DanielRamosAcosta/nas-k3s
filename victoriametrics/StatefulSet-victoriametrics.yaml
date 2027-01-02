@@ -78,6 +78,7 @@ spec:
               name: "victoriametrics-license-sealed-secret"
               subPath: "vm-license"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40042
         runAsNonRoot: true

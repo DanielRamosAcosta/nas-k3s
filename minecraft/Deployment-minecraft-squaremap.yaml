@@ -65,6 +65,7 @@ spec:
             - mountPath: "/var/cache/nginx"
               name: "nginx-cache"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40030
         runAsNonRoot: true

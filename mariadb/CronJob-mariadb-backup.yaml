@@ -57,6 +57,7 @@ spec:
                   name: "mariadb-backup-sh"
                   subPath: "backup.sh"
           enableServiceLinks: false
+          hostUsers: false
           initContainers:
             - command:
                 - "/bin/bash"

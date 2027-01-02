@@ -133,6 +133,7 @@ spec:
               name: "authelia-rsa-2048-key-sealed-secret"
               subPath: "rsa.2048.key"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "sh"

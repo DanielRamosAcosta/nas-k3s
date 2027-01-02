@@ -53,6 +53,7 @@ spec:
                   name: "postgres-restore-sh"
                   subPath: "restore.sh"
           enableServiceLinks: false
+          hostUsers: false
           initContainers:
             - command:
                 - "/bin/bash"

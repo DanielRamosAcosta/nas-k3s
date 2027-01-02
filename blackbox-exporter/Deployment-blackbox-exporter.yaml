@@ -58,6 +58,7 @@ spec:
               name: "blackbox-exporter-config-yml"
               subPath: "config.yml"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40002
         runAsNonRoot: true

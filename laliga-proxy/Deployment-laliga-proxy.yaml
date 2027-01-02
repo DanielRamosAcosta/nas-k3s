@@ -76,6 +76,7 @@ spec:
                 - "ALL"
             readOnlyRootFilesystem: true
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40007
         runAsNonRoot: true

@@ -58,6 +58,7 @@ spec:
                   name: "couchdb-backup-sh"
                   subPath: "backup.sh"
           enableServiceLinks: false
+          hostUsers: false
           restartPolicy: "Never"
           securityContext:
             runAsGroup: 40043

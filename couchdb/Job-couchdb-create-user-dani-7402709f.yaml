@@ -3,13 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-cris-fe6f79b0"
+  name: "couchdb-create-user-dani-7402709f"
   namespace: "databases"
 spec:
   template:
     metadata:
       labels:
-        name: "couchdb-create-vault-cris"
+        name: "couchdb-create-user-dani"
     spec:
       automountServiceAccountToken: false
       containers:
@@ -29,12 +29,15 @@ spec:
                 secretKeyRef:
                   key: "COUCHDB_PASSWORD"
                   name: "couchdb-sealed-secret"
-            - name: "DB_NAME"
-              value: "vault-cris"
-            - name: "MEMBERS"
-              value: "[\"cris\"]"
+            - name: "USER_NAME"
+              value: "dani"
+            - name: "USER_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_PASSWORD"
+                  name: "couchdb-create-user-dani-sealed-secret"
           image: "docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
-          name: "create-vault-cris"
+          name: "create-user-dani"
           resources:
             limits:
               memory: "256Mi"
@@ -51,6 +54,7 @@ spec:
               name: "couchdb-provision-sh"
               subPath: "provision.sh"
       enableServiceLinks: false
+      hostUsers: false
       restartPolicy: "OnFailure"
       securityContext:
         runAsGroup: 40043

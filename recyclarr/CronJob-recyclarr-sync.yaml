@@ -90,6 +90,7 @@ spec:
                   name: "recyclarr-nas-sonarr-720p-json"
                   subPath: "nas-sonarr-720p.json"
           enableServiceLinks: false
+          hostUsers: false
           restartPolicy: "OnFailure"
           securityContext:
             runAsGroup: 40011

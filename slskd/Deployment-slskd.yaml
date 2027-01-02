@@ -122,6 +122,7 @@ spec:
               name: "slskd-slskd-yml"
               subPath: "slskd.yml"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40022
         runAsNonRoot: true

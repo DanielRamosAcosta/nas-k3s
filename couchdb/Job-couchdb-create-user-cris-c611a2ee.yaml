@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-cris-63fcba4f"
+  name: "couchdb-create-user-cris-c611a2ee"
   namespace: "databases"
 spec:
   template:
@@ -54,6 +54,7 @@ spec:
               name: "couchdb-provision-sh"
               subPath: "provision.sh"
       enableServiceLinks: false
+      hostUsers: false
       restartPolicy: "OnFailure"
       securityContext:
         runAsGroup: 40043

@@ -75,6 +75,7 @@ spec:
               name: "couchdb-config-ini"
               subPath: "config.ini"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40043
         runAsNonRoot: true

@@ -104,3 +104,4 @@ spec:
             items:
               - key: "online_api_credentials.yaml"
                 path: "online_api_credentials.yaml"
+      hostUsers: false

@@ -468,3 +468,4 @@ spec:
             name: "argocd-tls-certs-cm"
             optional: true
       dnsPolicy: "ClusterFirst"
+      hostUsers: false

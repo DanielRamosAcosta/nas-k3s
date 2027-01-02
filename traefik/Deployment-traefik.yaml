@@ -179,3 +179,4 @@ spec:
             secretName: "crowdsec-bouncer-key-sealed-secret"
         - emptyDir: {}
           name: "plugins"
+      hostUsers: false

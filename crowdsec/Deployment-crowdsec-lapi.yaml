@@ -118,7 +118,6 @@ spec:
               name: "capi-credentials"
               readOnly: true
       enableServiceLinks: false
-      hostUsers: false
       initContainers:
         - command:
             - "/bin/bash"
@@ -213,3 +212,4 @@ spec:
               - key: "online_api_credentials.yaml"
                 path: "online_api_credentials.yaml"
             secretName: "crowdsec-capi-credentials"
+      hostUsers: false

@@ -123,6 +123,7 @@ spec:
               readOnly: true
               subPath: "immich.json"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "sh"

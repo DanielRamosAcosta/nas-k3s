@@ -103,6 +103,7 @@ spec:
             - mountPath: "/output"
               name: "output"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 0
         runAsUser: 0

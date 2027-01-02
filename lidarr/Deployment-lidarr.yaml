@@ -129,6 +129,7 @@ spec:
             - mountPath: "/data/music"
               name: "music"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40019
         runAsNonRoot: true

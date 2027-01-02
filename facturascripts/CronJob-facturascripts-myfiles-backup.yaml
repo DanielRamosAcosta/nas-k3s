@@ -47,6 +47,7 @@ spec:
                 - mountPath: "/mnt/dest"
                   name: "dest"
           enableServiceLinks: false
+          hostUsers: false
           restartPolicy: "OnFailure"
           securityContext:
             runAsGroup: 40024

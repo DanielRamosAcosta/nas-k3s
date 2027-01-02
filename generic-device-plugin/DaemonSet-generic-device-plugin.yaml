@@ -46,6 +46,7 @@ spec:
               name: "dev"
               readOnly: true
       enableServiceLinks: false
+      hostUsers: true
       securityContext:
         runAsGroup: 0
         runAsUser: 0

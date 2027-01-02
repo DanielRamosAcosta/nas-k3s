@@ -91,6 +91,7 @@ spec:
           - name: "ndots"
             value: "1"
       enableServiceLinks: false
+      hostUsers: true
       securityContext:
         runAsGroup: 0
         runAsUser: 0

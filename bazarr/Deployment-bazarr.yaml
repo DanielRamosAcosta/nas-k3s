@@ -186,6 +186,7 @@ spec:
             - mountPath: "/data/tv/library"
               name: "tv-library"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40014
         runAsNonRoot: true

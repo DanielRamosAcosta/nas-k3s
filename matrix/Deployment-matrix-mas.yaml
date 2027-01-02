@@ -71,6 +71,7 @@ spec:
               name: "matrix-mas-shared-sealed-secret"
               subPath: "USER_PASSWORD"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40029
         runAsNonRoot: true

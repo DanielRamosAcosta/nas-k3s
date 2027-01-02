@@ -61,6 +61,7 @@ spec:
             - mountPath: "/tmp"
               name: "tmp"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40027
         runAsNonRoot: true

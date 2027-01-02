@@ -82,6 +82,7 @@ spec:
                 - mountPath: "/tmp"
                   name: "tmp"
           enableServiceLinks: false
+          hostUsers: false
           restartPolicy: "OnFailure"
           securityContext:
             runAsGroup: 40030

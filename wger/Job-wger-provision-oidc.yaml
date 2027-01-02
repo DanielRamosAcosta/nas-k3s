@@ -272,6 +272,7 @@ spec:
               name: "wger-wger-sso-adapter-py"
               subPath: "wger_sso_adapter.py"
       enableServiceLinks: false
+      hostUsers: false
       restartPolicy: "OnFailure"
       securityContext:
         runAsGroup: 40034

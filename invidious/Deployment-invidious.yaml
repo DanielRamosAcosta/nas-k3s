@@ -55,6 +55,7 @@ spec:
               readOnly: true
               subPath: "config.json"
       enableServiceLinks: false
+      hostUsers: false
       initContainers:
         - command:
             - "sh"

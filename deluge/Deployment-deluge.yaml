@@ -125,6 +125,7 @@ spec:
             - mountPath: "/data/tv/torrents"
               name: "tv-torrents"
       enableServiceLinks: false
+      hostUsers: false
       securityContext:
         runAsGroup: 40017
         runAsNonRoot: true

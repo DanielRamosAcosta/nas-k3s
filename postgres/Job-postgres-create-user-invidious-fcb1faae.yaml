@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-user-invidious-651f342b"
+  name: "postgres-create-user-invidious-fcb1faae"
   namespace: "databases"
 spec:
   template:
@@ -51,6 +51,7 @@ spec:
               name: "postgres-create-user-sh"
               subPath: "create-user.sh"
       enableServiceLinks: false
+      hostUsers: false
       restartPolicy: "OnFailure"
       securityContext:
         runAsGroup: 40046
