@@ -28,6 +28,8 @@ object CoreDns {
   val metrics = PodPort(pods, 9153)
 }
 
+val kubelet = IpBlock("$NODE/32", port = 10250)
+
 internal fun nasNetwork(cluster: Cluster) =
     ClusterNetwork(
         dns = CoreDns.pods,
