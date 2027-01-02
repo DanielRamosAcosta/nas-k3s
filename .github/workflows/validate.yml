@@ -27,8 +27,20 @@ env:
   KUBERNETES_VERSION: 1.35.10
 
 jobs:
+  # Only for pull requests: in main, a push waiting in the queue is replaced by the next one, which
+  # has to publish the changes of both.
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
+    uses: $/.github/workflows/changes.yml
+
+  # A required check counts as passed when its job is skipped, but not when its workflow is.
   manifests:
     name: Manifests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.build != 'false' }}
     runs-on: ubuntu-latest
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
@@ -139,6 +151,8 @@ jobs:
 
   kotlin:
     name: Kotlin
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.build != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

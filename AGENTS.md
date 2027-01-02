@@ -188,7 +188,7 @@ Las capacidades transversales son interfaces que la app implementa y que otra ap
 
 Las reglas de arquitectura (capas `dsl` → `versions` → `platform` → `namespaces`, toda app en `Main.kt` y en su propio paquete, `Secrets.kt` solo con enums de `SealedKey`) están en tests de Konsist (`src/test/kotlin`). Si uno falla, corrige el código; no relajes el test sin hablarlo.
 
-El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van en `.trivyignore.yaml`, cada una con su motivo), Pluto, gitleaks, zizmor y CodeQL, y comenta en la PR el diff de los manifiestos.
+El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van en `.trivyignore.yaml`, cada una con su motivo), Pluto, gitleaks, zizmor y CodeQL, y comenta en la PR el diff de los manifiestos. Si la PR solo toca `backlog/` o el Markdown de la raíz, se salta lo que compila.
 
 **Tras cualquier cambio, ejecuta `scripts/golden-master.sh`**: un refactor debe dejar todas las apps ✅; un cambio de comportamiento debe mostrar diff solo en las apps esperadas.
 
