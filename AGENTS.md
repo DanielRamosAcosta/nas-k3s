@@ -112,6 +112,9 @@ echo -n 'value' | ./scripts/encrypt-secret.sh --cluster-wide                    
 ./gradlew spotlessApply                                # Formatea (ktfmt); el CI exige spotlessCheck
 ./gradlew detekt test                                  # Análisis estático y tests de arquitectura (Konsist), como el CI
 
+# Tras cambiar una dependencia o un plugin de Gradle: anota sus huellas (gradle/verification-metadata.xml) y revisa el diff
+./gradlew --write-verification-metadata sha256 dependencies synth spotlessCheck detekt test
+
 # Golden master: diff, app a app, de lo generado contra lo desplegado (rama manifests)
 scripts/golden-master.sh                               # Todas las apps
 scripts/golden-master.sh <app> ...                     # Solo las indicadas
