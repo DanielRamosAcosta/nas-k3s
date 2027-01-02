@@ -24,7 +24,7 @@ env:
   # renovate: datasource=github-releases depName=gitleaks/gitleaks
   GITLEAKS_VERSION: v8.30.1
   # The cluster's Kubernetes version, for the schemas and the deprecated APIs.
-  KUBERNETES_VERSION: 1.34.0
+  KUBERNETES_VERSION: 1.35.10
 
 jobs:
   manifests:
