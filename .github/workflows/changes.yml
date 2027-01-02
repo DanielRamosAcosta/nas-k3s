@@ -1,0 +1,31 @@
+name: Changes
+
+on:
+  workflow_call:
+    outputs:
+      build:
+        description: "'false' if the pull request only touches the backlog or the documentation"
+        value: ${{ jobs.files.outputs.build }}
+
+permissions: {}
+
+jobs:
+  files:
+    name: Files
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.files.outputs.build }}
+    permissions:
+      pull-requests: read
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' >files
+          cat files
+          if [[ -s files ]] && ! grep -qvE '^(backlog/|[^/]+\.md$)' files; then
+            echo "build=false" >>"$GITHUB_OUTPUT"
+          fi
