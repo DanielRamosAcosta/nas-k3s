@@ -173,7 +173,7 @@ private class PolicyGenerator(
 
 private fun AppScope.servicesByHost() =
     (objects.filterIsInstance<Service>() + chartServices).associateBy {
-      "${it.metadata.name}.$namespace.svc.cluster.local"
+      "${it.metadata.name}.${it.metadata.namespace ?: namespace}.svc.cluster.local"
     }
 
 private fun AppScope.mentionedHosts() =

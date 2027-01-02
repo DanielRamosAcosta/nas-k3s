@@ -17,12 +17,19 @@ fun SealedSecret(
 internal fun sealedSecretName(app: String, purpose: String?) =
     listOfNotNull(app, purpose, "sealed-secret").joinToString("-")
 
-context(_: AppScope)
+context(scope: AppScope)
 fun SealedSecret(
     keys: Collection<SealedKey>,
     purpose: String? = null,
     clusterWide: Boolean = false,
-): SecretRef = SealedSecret(keys.encryptedData(), purpose, clusterWide)
+    namespace: String? = null,
+): SecretRef =
+    declareSealedSecret(
+        sealedSecretName(scope.name, purpose),
+        keys.encryptedData(),
+        clusterWide,
+        namespace = namespace,
+    )
 
 private fun Collection<SealedKey>.encryptedData() = associate { it.key to it.ciphertext }
 
@@ -68,6 +75,7 @@ private fun declareSealedSecret(
     encryptedData: Map<String, String>,
     clusterWide: Boolean,
     labels: Map<String, String> = emptyMap(),
+    namespace: String? = null,
 ): SecretRef {
   val (data, ref) =
       scope.once("sealedsecret:$name") {
@@ -76,11 +84,12 @@ private fun declareSealedSecret(
                 "bitnami.com/v1alpha1",
                 "SealedSecret",
                 objectMeta(
-                    name,
-                    labels,
-                    if (clusterWide) mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true")
-                    else emptyMap(),
-                ),
+                        name,
+                        labels,
+                        if (clusterWide) mapOf("sealedsecrets.bitnami.com/cluster-wide" to "true")
+                        else emptyMap(),
+                    )
+                    .apply { this.namespace = namespace },
                 listOfNotNull(
                         "encryptedData" to encryptedData,
                         labels

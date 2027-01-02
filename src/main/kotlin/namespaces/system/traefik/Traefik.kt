@@ -1,7 +1,6 @@
 package namespaces.system.traefik
 
 import dsl.AppScope
-import dsl.CustomResource
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.networking.PodSelector
@@ -11,6 +10,10 @@ import dsl.pod.Mi
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.ClientAuth
 import dsl.traefik.DefaultTlsOption
+import dsl.traefik.DefaultTlsStore
+import dsl.traefik.INGRESS_NAMESPACE
+import dsl.traefik.IngressNamespace
+import dsl.traefik.IngressSecret
 import namespaces.system.crowdsec.Crowdsec
 import platform.CLOUDFLARE_EDGES
 import platform.Cluster
@@ -30,6 +33,9 @@ private const val HTTP_PORT = 8000
 private const val HTTPS_PORT = 8443
 private const val DNS_PORT = 53
 
+/** Without it, Traefik waits forever for the nodes, which it may not list. */
+private const val WITHOUT_NODES = "--providers.kubernetescrd.disableClusterScopeResources=true"
+
 object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
   private const val ACME_EMAIL = "danielramosacosta1@gmail.com"
 
@@ -40,6 +46,16 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
               "app.kubernetes.io/name" to "traefik",
               "app.kubernetes.io/instance" to "traefik-system",
           ),
+      )
+
+  private val onlyTheIngressNamespace =
+      Providers(
+          kubernetesCRD =
+              KubernetesCrd(
+                  namespaces = listOf(INGRESS_NAMESPACE),
+                  allowExternalNameServices = true,
+              ),
+          kubernetesIngress = KubernetesIngress(enabled = false),
       )
 
   private val onTheControlPlane =
@@ -91,6 +107,10 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
         VolumeMount(bouncerKey.secret.name, mountPath = bouncerKey.directory, readOnly = true)
     val values =
         TraefikValues(
+            // Its namespaced mode would also let it read the Secrets of this namespace.
+            rbac = Rbac(enabled = false),
+            providers = onlyTheIngressNamespace,
+            additionalArguments = listOf(WITHOUT_NODES),
             priorityClassName = "system-cluster-critical",
             tolerations = onTheControlPlane,
             certificatesResolvers = acmeResolver,
@@ -140,26 +160,19 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
       }
     }
 
+    IngressNamespace(traefikServiceAccount = "traefik")
+    DefaultTls()
+  }
+
+  context(_: AppScope)
+  private fun DefaultTls() {
     DefaultTlsStore(resolver = ACME_RESOLVER, main = DOMAIN, sans = listOf("*.$DOMAIN"))
 
     // Cloudflare's Authenticated Origin Pulls. The certificate expires on 2031-12-29: without a
     // valid one, no proxied host answers.
     DefaultTlsOption(
         ClientAuth.REQUIRE,
-        ca = SealedSecret(TraefikOriginPullCa.entries, purpose = "origin-pull-ca"),
+        ca = IngressSecret(TraefikOriginPullCa.entries, purpose = "origin-pull-ca"),
     )
   }
-}
-
-context(_: AppScope)
-private fun DefaultTlsStore(resolver: String, main: String, sans: List<String>) {
-  CustomResource(
-      "traefik.io/v1alpha1",
-      "TLSStore",
-      "default",
-      mapOf(
-          "defaultGeneratedCert" to
-              mapOf("resolver" to resolver, "domain" to mapOf("main" to main, "sans" to sans))
-      ),
-  )
 }

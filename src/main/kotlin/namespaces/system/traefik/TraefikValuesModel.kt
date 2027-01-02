@@ -1,6 +1,9 @@
 package namespaces.system.traefik
 
 internal data class TraefikValues(
+    val rbac: Rbac,
+    val providers: Providers,
+    val additionalArguments: List<String>,
     val priorityClassName: String,
     val tolerations: List<Toleration>,
     val certificatesResolvers: Map<String, CertificatesResolver>,
@@ -13,6 +16,20 @@ internal data class TraefikValues(
     val accessLog: AccessLogs,
     val service: ChartService,
 )
+
+internal data class Rbac(val enabled: Boolean)
+
+internal data class Providers(
+    val kubernetesCRD: KubernetesCrd,
+    val kubernetesIngress: KubernetesIngress,
+)
+
+internal data class KubernetesCrd(
+    val namespaces: List<String>,
+    val allowExternalNameServices: Boolean,
+)
+
+internal data class KubernetesIngress(val enabled: Boolean)
 
 internal data class Toleration(val key: String, val operator: String, val effect: String? = null)
 

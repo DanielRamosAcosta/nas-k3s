@@ -1,7 +1,6 @@
 package dsl.traefik
 
 import dsl.AppScope
-import dsl.CustomResource
 import dsl.K8sDsl
 import dsl.networking.ServiceRef
 
@@ -11,6 +10,7 @@ internal constructor(
     private val host: String,
     private val service: ServiceRef,
     private val guards: List<MiddlewareRef>,
+    private val backend: (ServiceRef) -> String,
 ) {
   internal val services = mutableSetOf(service)
   internal val routes = mutableListOf<Map<String, Any>>()
@@ -31,7 +31,7 @@ internal constructor(
   ): Map<String, Any> = buildMap {
     put("match", match)
     put("kind", "Rule")
-    put("services", listOf(mapOf("name" to service.name, "port" to service.port)))
+    put("services", listOf(mapOf("name" to backend(service), "port" to service.port)))
     val chain = guards + middlewares
     if (chain.isNotEmpty()) put("middlewares", chain.map { mapOf("name" to it.name) })
   }
@@ -51,13 +51,12 @@ fun IngressRoute(
     paths: PublishedPaths = PublishedPaths.All,
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
-  val routes = IngressRouteScope(at, service, guards)
+  val routes = IngressRouteScope(at, service, guards) { backendOf(it) }
   val hostRoutes = paths.conditions.map { routes.route("Host(`$at`)$it", middlewares) }
   routes.extraRoutes()
   scope.routed += routes.services
 
-  CustomResource(
-      "traefik.io/v1alpha1",
+  TraefikResource(
       "IngressRoute",
       "${service.name}-ingressroute",
       mapOf(
