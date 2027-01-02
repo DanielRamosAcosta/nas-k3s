@@ -32,7 +32,7 @@ object Images {
   const val EXTERNAL_DNS =
       "registry.k8s.io/external-dns/external-dns:v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9"
   const val FACTURASCRIPTS =
-      "docker.io/facturascripts/facturascripts:2026.85@sha256:45ecea3db0ad9a706ca0224d2b409c70e0fe0ac8942e4344ab3285591fc8f4dd"
+      "docker.io/facturascripts/facturascripts:2026.95@sha256:f67d3ba75b57adb2086a7d85ec9bb209eac2c57413eb2a5df1cdceff53defcf7"
   const val GENERIC_DEVICE_PLUGIN =
       "ghcr.io/squat/generic-device-plugin:0.3.0@sha256:6c3365006b4319e95ee76fd3bf0fab3230262843d4b6643575533b407756c598"
   const val GLUETUN =
