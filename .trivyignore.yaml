@@ -57,12 +57,15 @@ misconfigurations:
       - node-exporter/DaemonSet-node-exporter.yaml
 
   - id: KSV-0041
-    statement: Their job is reading or writing Secrets (unsealing, reloading, TLS certificates, metrics).
+    statement: Their job is reading or writing Secrets (unsealing, reloading, metrics).
     paths:
       - kube-state-metrics/ClusterRole-kube-state-metrics.yaml
       - reloader/ClusterRole-reloader-reloader-role.yaml
       - sealed-secrets/ClusterRole-secrets-unsealer.yaml
-      - traefik/ClusterRole-traefik-system.yaml
+  - id: KSV-0108
+    statement: They name Services of the cluster, for Traefik to reach them without reading their namespaces.
+    paths:
+      - "*/Service-to-*.yaml"
   - id: KSV-0044
     statement: Argo CD's controller manages every resource of the cluster by design.
     paths:

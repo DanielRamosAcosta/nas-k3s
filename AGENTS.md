@@ -96,7 +96,7 @@ Flujo típico:
 3. Si no estás seguro de las etiquetas, usa `list_loki_label_values` (p. ej. `labelName: namespace`) antes de consultar.
 4. Para flujos ruidosos, prefiere `query_loki_patterns` o `find_error_pattern_logs` para agrupar errores.
 
-Chuleta de namespaces: `argocd`, `arr`, `business`, `communications`, `databases`, `kube-system`, `media`, `monitoring`, `system`. (Las apps se agrupan por categoría, no por namespace propio de cada app — p. ej. immich vive en `media`, no en `immich`.)
+Chuleta de namespaces: `argocd`, `arr`, `business`, `communications`, `databases`, `ingress` (solo configuración de Traefik, sin pods), `kube-system`, `media`, `monitoring`, `system`. (Las apps se agrupan por categoría, no por namespace propio de cada app — p. ej. immich vive en `media`, no en `immich`.)
 
 `kubectl logs` solo es aceptable como último recurso cuando el propio Loki/Alloy está roto.
 
@@ -194,6 +194,7 @@ El CI de cada PR también pasa kubeconform, Trivy (las excepciones aceptadas van
 
 ### Red y autenticación
 - **Traefik** como ingress controller con CRDs IngressRoute y TLS de Let's Encrypt
+- **Traefik solo ve el namespace `ingress`**, porque lee todos los Secrets de los namespaces que vigila. El DSL emite ahí las rutas, los middlewares, las opciones TLS y un Service `ExternalName` (`to-<service>`) hacia cada app. Un Secret que lea Traefik se declara con `IngressSecret(XSecret.entries, purpose = "…")` y se cifra para el namespace `ingress`; si sobra alguno, `synth` falla.
 - **Authelia** proporciona OIDC/forward-auth; cada app declara sus clientes OIDC implementando `UsesSso`
 - Los servicios se comunican internamente vía DNS de Kubernetes (`svc.cluster.local`)
 

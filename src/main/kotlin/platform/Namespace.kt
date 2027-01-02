@@ -2,6 +2,7 @@ package platform
 
 import dsl.AppScope
 import dsl.RootScope
+import dsl.traefik.INGRESS_NAMESPACE
 
 enum class Namespace(val value: String) {
   ARGOCD("argocd"),
@@ -11,6 +12,7 @@ enum class Namespace(val value: String) {
   COMMUNICATIONS("communications"),
   DATABASES("databases"),
   GAMES("games"),
+  INGRESS(INGRESS_NAMESPACE),
   KUBE_SYSTEM("kube-system"),
   MEDIA("media"),
   MONITORING("monitoring"),

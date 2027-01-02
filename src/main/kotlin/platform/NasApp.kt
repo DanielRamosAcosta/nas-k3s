@@ -9,6 +9,7 @@ import dsl.pod.RequireMemoryLimits
 import dsl.render
 import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecretRef
+import dsl.traefik.RequireOnlyIngressSecrets
 
 /**
  * Other apps are only referenced inside [declare]: reading their members outside it would tie the
@@ -65,6 +66,7 @@ fun Nas(vararg apps: NasApp) =
           apps.flatMap { it.declaredServices }.filterNot { (it.namespace to it.name) in emitted }
       check(missing.isEmpty()) { "Services declared but never emitted: ${missing.map { it.name }}" }
       RequireMemoryLimits()
+      RequireOnlyIngressSecrets()
       K3sNetwork()
       NetworkPolicies(nasNetwork(cluster))
       Applications(
