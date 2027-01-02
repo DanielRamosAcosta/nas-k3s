@@ -1,13 +1,13 @@
 ---
 id: NASKS-217
 title: User namespace propio por defecto en todos los pods
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-02T11:44:34Z'
-updated_date: '2027-01-02T12:28:11Z'
+updated_date: '2027-01-02T12:46:39Z'
 field_updated_at:
-  status: '2027-01-02T12:17:01.866Z'
-  content: '2027-01-02T12:28:11.384Z'
+  status: '2027-01-02T12:46:39.839Z'
+  content: '2027-01-02T12:46:25.072Z'
 labels:
   - security
   - dsl
@@ -26,6 +26,9 @@ workflow_history:
     checked: {ac: [1, 2]}
   - at: '2027-01-02T12:28:11Z'
     checked: {ac: [3]}
+  - at: '2027-01-02T12:46:39Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -79,4 +82,9 @@ Hoy, quien se escape de un contenedor tiene en el NAS el uid de esa app, o root 
 - Grafana perdió el plugin de Loki: Postgres se reinició mientras validaba su firma. Resuelto recreando el pod.
 - La Application de CrowdSec se queda en Unknown: el Job de su chart lleva un nombre que no cambia con `hostUsers`, y un Job es inmutable. Arreglo en la rama `fix/chart-job-names`: los Jobs de los charts también llevan la huella de su contenido.
 - Falta: desplegar ese arreglo, transcodificar en Jellyfin y mirar Loki unas horas después.
+
+- #707 (`358297b9`) desplegado: CrowdSec vuelve a estar Synced y su Job se completó. Las 52 Applications, Synced y Healthy.
+- Falta: transcodificar en Jellyfin y mirar Loki unas horas después.
+
+- Cerrada por decisión del usuario el 2027-01-02, con los criterios sin marcar pendientes de comprobar con el uso.
 <!-- SECTION:NOTES:END -->
