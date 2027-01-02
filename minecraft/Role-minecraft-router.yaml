@@ -25,9 +25,7 @@ rules:
     resourceNames:
       - "minecraft"
     resources:
-      - "statefulsets"
       - "statefulsets/scale"
     verbs:
       - "get"
       - "update"
-      - "patch"
