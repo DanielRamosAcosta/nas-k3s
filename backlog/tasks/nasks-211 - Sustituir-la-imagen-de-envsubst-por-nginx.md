@@ -1,12 +1,13 @@
 ---
 id: NASKS-211
 title: Sustituir la imagen de envsubst por nginx
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-02T00:30:28Z'
-updated_date: '2027-01-02T00:30:37Z'
+updated_date: '2027-01-02T01:03:23Z'
 field_updated_at:
-  status: '2027-01-02T00:30:37.128Z'
+  status: '2027-01-02T01:03:23.554Z'
+  content: '2027-01-02T00:35:38.737Z'
 labels:
   - security
 dependencies: []
@@ -18,6 +19,11 @@ workflow_history:
   - at: '2027-01-02T00:30:37Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-02T00:35:38Z'
+    checked: {ac: [1, 2]}
+  - at: '2027-01-02T01:03:23Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -40,6 +46,12 @@ El init container `render-config` recibe los secretos de Authelia, Valkey, Immic
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Ningún pod usa bhgedigital/envsubst
-- [ ] #2 Las 7 apps arrancan con su configuración rellenada y sin errores en los logs
+- [x] #1 Ningún pod usa bhgedigital/envsubst
+- [x] #2 Las 7 apps arrancan con su configuración rellenada y sin errores en los logs
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Desplegado el 2-1-2027 (PR #690). Los 8 pods arrancan con la configuración rellenada. Los únicos errores fueron de conexión mientras arrancaban Valkey, Synapse e Immich.
+<!-- SECTION:NOTES:END -->
