@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.config.get
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.exec
 import dsl.sealedsecrets.SealedSecret
@@ -52,6 +54,7 @@ object MariaDb : NasApp("mariadb", Namespace.DATABASES) {
           Tmp()
         }
         // A TCP probe opens and drops 3306 without a handshake every 10s; MariaDB counts each one
+        Memory(typical = 128.Mi, max = 512.Mi)
         // as a connection error and ends up blocking the node's own IP (max_connect_errors).
         StatefulProbes(exec("mariadb-admin", "ping", "--silent"))
       }

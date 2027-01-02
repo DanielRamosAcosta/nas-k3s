@@ -4,6 +4,9 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.PublishedPaths
@@ -87,6 +90,7 @@ object Grimmory : NasApp("grimmory", Namespace.MEDIA), UsesSso {
           Tmp()
         }
         ProbesWithStartup(http("/api/v1/healthcheck"), startupTimeout = 10.minutes)
+        Memory(typical = 384.Mi, max = 3.Gi)
       }
     }
     Service(api, exposing = grimmory)

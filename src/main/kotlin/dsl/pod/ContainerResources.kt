@@ -26,3 +26,9 @@ fun ContainerScope.Limits(cpu: Quantity? = null, memory: Quantity? = null) {
 fun ContainerScope.Limit(resource: String, quantity: Any) {
   resources.limits[resource] = Quantity(quantity.toString())
 }
+
+/** Without a request, Kubernetes reserves the whole limit. */
+fun ContainerScope.Memory(typical: Quantity, max: Quantity) {
+  Requests(memory = typical)
+  Limits(memory = max)
+}

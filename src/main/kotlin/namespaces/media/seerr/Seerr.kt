@@ -5,6 +5,9 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -110,6 +113,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
           AppData() at "/config"
           rendered[settings] at "/seed/settings.json"
         }
+        Memory(typical = 32.Mi, max = 256.Mi)
       }
       Container(Images.SEERR) {
         Port(5055)
@@ -123,6 +127,7 @@ object Seerr : NasApp("seerr", Namespace.MEDIA), UsesSso, WatchedByCrowdsec {
           Tmp()
         }
         ProbesWithStartup(http("/api/v1/settings/public"))
+        Memory(typical = 256.Mi, max = 1.Gi)
       }
     }
     Service(api, exposing = seerr)

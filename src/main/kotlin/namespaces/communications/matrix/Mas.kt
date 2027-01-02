@@ -6,6 +6,8 @@ import dsl.config.SecretRef
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.ServiceRef
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -53,6 +55,7 @@ internal fun MasDeployment(
         synapseSecret at SYNAPSE_SECRET_DIR
         databasePassword at DATABASE_SECRET_DIR
       }
+      Memory(typical = 64.Mi, max = 256.Mi)
       StandardProbes(http("/.well-known/openid-configuration"))
     }
   }

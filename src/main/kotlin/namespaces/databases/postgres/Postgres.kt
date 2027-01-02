@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.config.get
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
 import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -41,6 +43,7 @@ object Postgres : NasApp("postgres", Namespace.DATABASES) {
           emptyDir("run") at "/var/run/postgresql"
           Tmp()
         }
+        Memory(typical = 1.Gi, max = 4.Gi)
         StatefulProbes(tcp())
       }
     }

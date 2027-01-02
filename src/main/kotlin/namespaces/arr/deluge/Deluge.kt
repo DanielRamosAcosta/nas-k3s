@@ -4,6 +4,9 @@ import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.ContainerScope
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -46,6 +49,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
           AppData() at CONFIG_DIR
           Tmp()
         }
+        Memory(typical = 384.Mi, max = 2.Gi)
         StandardProbes(http("/"))
       }
       Container("daemon", Images.DELUGE) {
@@ -63,6 +67,7 @@ object Deluge : NasApp("deluge", Namespace.ARR) {
             MediaLibrary("$part/torrents", name = "$part-torrents") at "/data/$part/torrents"
           }
         }
+        Memory(typical = 128.Mi, max = 512.Mi)
         StandardProbes(tcp())
       }
     }

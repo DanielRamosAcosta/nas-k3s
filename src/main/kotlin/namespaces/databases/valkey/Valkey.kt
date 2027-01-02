@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -49,6 +51,7 @@ object Valkey : NasApp("valkey", Namespace.DATABASES) {
           emptyDir() at "/data"
           rendered[acl] at ACL_FILE
         }
+        Memory(typical = 32.Mi, max = 512.Mi)
         StatefulProbes(tcp())
       }
     }

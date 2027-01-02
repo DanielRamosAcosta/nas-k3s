@@ -3,6 +3,7 @@ package namespaces.system.reloader
 import dsl.AppScope
 import dsl.config.toValues
 import dsl.helm.HelmChart
+import dsl.pod.Mi
 import platform.Cluster
 import platform.Namespace
 import platform.NasApp
@@ -24,6 +25,8 @@ object Reloader : NasApp("reloader", Namespace.KUBE_SYSTEM) {
                     ),
             )
         )
-    HelmChart(Charts.RELOADER, values = values.toValues()) {}
+    HelmChart(Charts.RELOADER, values = values.toValues()) {
+      Memory("reloader-reloader", typical = 32.Mi, max = 256.Mi)
+    }
   }
 }

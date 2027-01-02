@@ -7,6 +7,7 @@ import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.Gi
 import dsl.pod.Limits
+import dsl.pod.Memory
 import dsl.pod.Requests
 import dsl.pod.cores
 import dsl.pod.http
@@ -111,6 +112,7 @@ object Immich : NasApp("immich", Namespace.MEDIA), UsesSso {
           rendered[config] at CONFIG_FILE
         }
         ProbesWithStartup(http("/api/server/ping"), startupTimeout = 30.minutes)
+        Memory(typical = 1.Gi, max = 4.Gi)
       }
     }
     Service(api, exposing = immich)

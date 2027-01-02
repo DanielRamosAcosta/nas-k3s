@@ -5,6 +5,9 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -109,6 +112,7 @@ object Grafana : NasApp("grafana", Namespace.MONITORING), UsesSso {
           emptyDir() at "/var/lib/grafana"
           emptyDir() at "/tmp"
         }
+        Memory(typical = 256.Mi, max = 2.Gi)
         StandardProbes(http("/api/health"))
       }
     }

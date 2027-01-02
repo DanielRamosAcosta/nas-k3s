@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.networking.Reaches
 import dsl.pod.ClusterAccess
 import dsl.pod.HostPathType
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.RunAsRoot
 import dsl.pod.http
 import dsl.prometheus.Scrape
@@ -53,6 +55,7 @@ object Alloy : NasApp("alloy", Namespace.MONITORING) {
               readOnly = true,
           )
         }
+        Memory(typical = 192.Mi, max = 512.Mi)
         StandardProbes(http("/-/ready", port = PORT))
       }
     }

@@ -3,6 +3,9 @@ package namespaces.monitoring.scraparr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.pod.ContainerScope
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -27,6 +30,7 @@ object Scraparr : Exporter("scraparr", Images.SCRAPARR, port = 7100, probe = htt
           "${it.name.uppercase()}_API_KEY" to SealedSecret(it.apiKey)
         }
     return {
+      Memory(typical = 384.Mi, max = 2.Gi)
       Env {
         Variables(
             "JELLYFIN_URL" to Jellyfin.api.url,

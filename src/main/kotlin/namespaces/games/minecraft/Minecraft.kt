@@ -10,6 +10,8 @@ import dsl.networking.Service
 import dsl.networking.ServiceType
 import dsl.pod.Gi
 import dsl.pod.Limits
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.NamespaceAccess
 import dsl.pod.PostStart
 import dsl.pod.PreStop
@@ -140,6 +142,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
                 "--auto-scale-loading-motd=Arrancando el servidor, reconéctate en unos segundos",
             )
             Env { PodNamespace("KUBE_NAMESPACE") }
+            Memory(typical = 32.Mi, max = 256.Mi)
             StandardProbes(tcp())
           }
         }
@@ -170,6 +173,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
           ColdData() at "/backups"
           Tmp()
         }
+        Memory(typical = 64.Mi, max = 1.Gi)
       }
     }
   }
@@ -185,6 +189,7 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
               nginxConfig at "/etc/nginx/conf.d"
               NginxScratch()
             }
+            Memory(typical = 32.Mi, max = 256.Mi)
             StandardProbes(http("/"))
           }
         }

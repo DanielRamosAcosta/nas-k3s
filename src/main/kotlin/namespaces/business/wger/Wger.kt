@@ -10,6 +10,9 @@ import dsl.config.get
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.EnvScope
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
 import dsl.pod.SupplementalGroups
@@ -105,6 +108,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           Mount(static, at = "/wger/static", readOnly = true)
           Mount(ColdData("media"), at = "/wger/media", readOnly = true)
         }
+        Memory(typical = 32.Mi, max = 256.Mi)
         StandardProbes(http("/"))
       }
       Container(Images.WGER) {
@@ -120,6 +124,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           django.settings(this)
         }
         ProbesWithStartup(http("/api/v2/version/"))
+        Memory(typical = 256.Mi, max = 1.Gi)
       }
     }
     Service(api, exposing = web)
@@ -139,6 +144,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           ColdData("media") at "/home/wger/media"
           django.settings(this)
         }
+        Memory(typical = 128.Mi, max = 1.Gi)
       }
     }
     Deployment("celery-beat") {
@@ -153,6 +159,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           AppData("celery-beat") at "/home/wger/beat"
           django.settings(this)
         }
+        Memory(typical = 128.Mi, max = 512.Mi)
       }
     }
   }
@@ -174,6 +181,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
           Tmp()
           django.settings(this)
         }
+        Memory(typical = 128.Mi, max = 512.Mi)
       }
     }
   }

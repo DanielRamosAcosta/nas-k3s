@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.networking.Service
 import dsl.networking.UndeclaredService
 import dsl.pod.ContainerScope
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import dsl.pod.ProbeAction
 import dsl.pod.http
@@ -68,6 +70,7 @@ private fun exporterWorkload(
   val podContent: PodScope.() -> Unit = {
     pod()
     Container(image) {
+      Memory(typical = 32.Mi, max = 256.Mi)
       if (scrape) MetricsPort(port) else Port("metrics", port)
       content()
       StandardProbes(probe)

@@ -3,6 +3,9 @@ package namespaces.arr.bazarr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -69,6 +72,7 @@ object Bazarr : NasApp("bazarr", Namespace.ARR) {
             MediaLibrary(app.rootFolder, name = "${app.library}-library") at app.rootFolderPath
           }
         }
+        Memory(typical = 256.Mi, max = 2.Gi)
         // Allowed hosts rejects the kubelet's probes, which arrive with the pod IP as Host.
         StandardProbes(http("/api/system/ping", host = "localhost"))
       }

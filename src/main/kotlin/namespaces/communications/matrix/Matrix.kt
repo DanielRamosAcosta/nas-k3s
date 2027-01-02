@@ -7,6 +7,9 @@ import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.networking.ServiceRef
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
@@ -120,6 +123,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               Tmp()
             }
             ProbesWithStartup(http("/_matrix/client/versions"))
+            Memory(typical = 192.Mi, max = 1.Gi)
           }
         }
     Service(synapse, exposing = deployment)
@@ -151,6 +155,7 @@ object Matrix : NasApp("matrix", Namespace.COMMUNICATIONS), UsesSso {
               rendered[config] at "/data/config.yaml"
               Tmp()
             }
+            Memory(typical = 32.Mi, max = 512.Mi)
             StandardProbes(tcp())
           }
         }

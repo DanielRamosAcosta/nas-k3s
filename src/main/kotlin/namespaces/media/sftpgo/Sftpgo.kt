@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.RunAsRoot
 import dsl.pod.Unprivileged
 import dsl.pod.emptyDir
@@ -84,6 +86,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
           Tmp()
         }
         Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER")
+        Memory(typical = 64.Mi, max = 256.Mi)
         StandardProbes(http("/healthz"))
       }
     }

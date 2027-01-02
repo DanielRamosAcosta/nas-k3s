@@ -3,6 +3,9 @@ package namespaces.arr.jdownloader
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.RunAsRoot
 import dsl.pod.Unprivileged
 import dsl.pod.WritableRootFilesystem
@@ -51,6 +54,8 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
               "SUP_GROUP_IDS" to MEDIA_GROUP,
               "UMASK" to "0002",
               "KEEP_APP_RUNNING" to 1,
+              // Java would only use a quarter of the limit.
+              "JDOWNLOADER_MAX_MEM" to "2G",
           )
           Timezone()
         }
@@ -58,6 +63,7 @@ object JDownloader : NasApp("jdownloader", Namespace.ARR) {
           AppData("config") at "/config"
           SharedFolder("downloads", "jdownloader") at "/output"
         }
+        Memory(typical = 512.Mi, max = 3.Gi)
         StandardProbes(http("/"))
       }
     }

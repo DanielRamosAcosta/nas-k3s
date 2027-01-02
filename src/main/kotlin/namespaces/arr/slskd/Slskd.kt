@@ -5,6 +5,9 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -62,6 +65,7 @@ object Slskd : NasApp("slskd", Namespace.ARR) {
           config at "/app"
         }
         ProbesWithStartup(http("/health"))
+        Memory(typical = 192.Mi, max = 1.Gi)
       }
     }
     Service(api, exposing = slskd)

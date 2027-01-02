@@ -6,6 +6,9 @@ import dsl.config.get
 import dsl.config.toIni
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.pod.tcp
@@ -72,6 +75,7 @@ object CouchDb : NasApp("couchdb", Namespace.DATABASES), WatchedByCrowdsec {
           emptyDir("local-d") at "/opt/couchdb/etc/local.d"
           config at "/opt/couchdb/etc/local.d"
         }
+        Memory(typical = 128.Mi, max = 1.Gi)
         // require_valid_user answers 401 to an anonymous /_up, so the probe is TCP.
         StatefulProbes(tcp())
       }

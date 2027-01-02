@@ -167,6 +167,7 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
           SealedSecret(NavidromeSecret.entries)
         }
         Mounts { AppData("data") at "/data" }
+        Memory(typical = 64.Mi, max = 512.Mi)
         StandardProbes(http("/ping"))
       }
     }
@@ -177,6 +178,8 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA) {
 ```
 
 Para añadir una app: créala, fija su imagen en `Versions.kt` y añádela a `Main.kt`. Los nombres (workloads, Services, SealedSecrets, ConfigMaps), la etiqueta `app` y las políticas comunes los deriva el DSL; no los escribas a mano salvo que algo externo exija un nombre concreto.
+
+Todo contenedor declara `Memory(typical, max)`, o `synth` falla; en un chart, `Memory("<workload>", …)` dentro de `HelmChart`. `max` es más o menos el doble del pico de `container_memory_rss`, no de `working_set`, que incluye caché de disco. Java, Node y .NET calculan su heap a partir de `max`.
 
 Las capacidades transversales son interfaces que la app implementa y que otra app recoge con `cluster.all<T>()`: p. ej. `UsesSso` (Authelia reúne los `oidcClients`) o `WatchedByCrowdsec`.
 
