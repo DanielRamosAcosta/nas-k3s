@@ -23,7 +23,6 @@ internal data class Lapi(
     val database: LapiDatabase,
     val onlineAPI: OnlineApi,
     val config: LapiConfig,
-    val podSpec: PodSettings,
     val securityContext: ContainerSecurity,
     val env: List<ChartEnvVar>,
     val podAnnotations: Map<String, String>,
@@ -56,13 +55,10 @@ internal data class Agent(
     val hub: Hub,
     val acquisition: List<Acquisition>,
     val files: Map<String, String>,
-    val podSpec: PodSettings,
     val securityContext: ContainerSecurity,
     val podAnnotations: Map<String, String>,
     val resources: Resources,
 )
-
-internal data class PodSettings(val hostUsers: Boolean)
 
 internal data class ContainerSecurity(val capabilities: Capabilities)
 

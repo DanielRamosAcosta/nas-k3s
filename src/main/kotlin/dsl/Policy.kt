@@ -20,6 +20,7 @@ internal constructor(val app: String, val kind: WorkloadKind, val name: String) 
   var nameByContent = true
   var user: Int? = null
   var restricted = false
+  var ownUserNamespace = false
 
   internal val selector
     get() = mapOf(selectorLabel to name)

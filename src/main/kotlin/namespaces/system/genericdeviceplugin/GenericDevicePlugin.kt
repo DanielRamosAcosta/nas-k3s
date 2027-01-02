@@ -46,6 +46,7 @@ object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
     DaemonSet {
       TolerateNoSchedule()
       RunAsRoot()
+      HostUsers()
       Container(Images.GENERIC_DEVICE_PLUGIN) {
         Args(
             "--domain",

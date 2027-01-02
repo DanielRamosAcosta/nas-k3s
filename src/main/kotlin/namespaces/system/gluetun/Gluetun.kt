@@ -32,6 +32,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
       // every external lookup first waits out three 2s timeouts on *.cluster.local.
       DnsOptions(ndots = 1)
       RunAsRoot()
+      HostUsers()
       Container(Images.GLUETUN) {
         Port("http-proxy", 8888)
         Env {

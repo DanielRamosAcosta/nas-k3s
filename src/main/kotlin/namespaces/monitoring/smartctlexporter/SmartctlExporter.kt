@@ -20,6 +20,7 @@ object SmartctlExporter :
     ) {
   override fun PodScope.pod() {
     RunAsRoot()
+    HostUsers()
     TolerateNoSchedule()
   }
 

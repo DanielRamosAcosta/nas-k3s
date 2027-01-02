@@ -1,9 +1,13 @@
 ---
 id: NASKS-217
 title: User namespace propio por defecto en todos los pods
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2027-01-02T11:44:34Z'
+updated_date: '2027-01-02T12:17:01Z'
+field_updated_at:
+  status: '2027-01-02T12:17:01.866Z'
+  content: '2027-01-02T12:17:01.866Z'
 labels:
   - security
   - dsl
@@ -16,6 +20,10 @@ ordinal: 106000
 workflow_history:
   - at: '2027-01-02T11:44:35Z'
     status: To Do
+  - at: '2027-01-02T12:17:01Z'
+    from: To Do
+    status: In Progress
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -42,9 +50,25 @@ Hoy, quien se escape de un contenedor tiene en el NAS el uid de esa app, o root 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Todo pod del DSL y de los charts lo tiene sin declararlo; quedarse fuera se declara en el código
-- [ ] #2 synth o los tests fallan si un pod se queda fuera sin declararlo
+- [x] #1 Todo pod del DSL y de los charts lo tiene sin declararlo; quedarse fuera se declara en el código
+- [x] #2 synth o los tests fallan si un pod se queda fuera sin declararlo
 - [ ] #3 Cada excepción tiene su motivo en el commit
 - [ ] #4 Las apps con dispositivos (GPU, VPN, discos) siguen funcionando
 - [ ] #5 Todas las apps quedan sanas y sin errores de permisos en Loki, con copia previa de las bases de datos
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Política `OwnUserNamespace` en `NasPolicies`, también para los charts; `HostUsers()` para quedarse fuera.
+2. `RequireOwnUserNamespace` en synth, con tests.
+3. Copia de Postgres, MariaDB, CouchDB y SQLite, y desplegar.
+4. Comprobar todos los pods, los dispositivos (Jellyfin, Gluetun, discos), los Jobs y Loki.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Excepciones: node-exporter y nut-exporter (red o procesos del host), gluetun y generic-device-plugin (montan `/dev`, que es devtmpfs) y smartctl-exporter (`SYS_ADMIN` real).
+- Golden master: el único cambio es `hostUsers`, y 27 Jobs cambian de nombre por su huella.
+<!-- SECTION:NOTES:END -->

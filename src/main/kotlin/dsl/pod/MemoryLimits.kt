@@ -1,17 +1,7 @@
 package dsl.pod
 
 import dsl.RootScope
-import dsl.manifestTree
 import tools.jackson.databind.JsonNode
-
-private val podSpecs =
-    mapOf(
-        "Deployment" to "/spec/template/spec",
-        "StatefulSet" to "/spec/template/spec",
-        "DaemonSet" to "/spec/template/spec",
-        "Job" to "/spec/template/spec",
-        "CronJob" to "/spec/jobTemplate/spec/template/spec",
-    )
 
 context(root: RootScope)
 fun RequireMemoryLimits() {
@@ -19,8 +9,7 @@ fun RequireMemoryLimits() {
       root.apps
           .flatMap { it.objects }
           .flatMap { workload ->
-            val podSpec = podSpecs[workload.kind]?.let { manifestTree(workload).at(it) }
-            podSpec?.containers().orEmpty().filterNot(::hasMemoryLimit).map {
+            podSpec(workload)?.containers().orEmpty().filterNot(::hasMemoryLimit).map {
               "${workload.metadata.name}/${it.path("name").asString()}"
             }
           }
