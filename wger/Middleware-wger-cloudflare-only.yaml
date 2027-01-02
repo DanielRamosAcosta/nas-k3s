@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "wger"
   name: "wger-cloudflare-only"
-  namespace: "business"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

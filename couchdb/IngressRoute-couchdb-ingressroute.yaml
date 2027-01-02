@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "couchdb"
   name: "couchdb-ingressroute"
-  namespace: "databases"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`couchdb.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "couchdb"
+        - name: "to-couchdb"
           port: 5984
       middlewares:
         - name: "couchdb-cloudflare-only"

@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "invidious"
   name: "invidious-basic-auth"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   basicAuth:
     secret: "invidious-basic-auth-sealed-secret"

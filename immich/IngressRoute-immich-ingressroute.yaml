@@ -7,7 +7,7 @@ metadata:
   labels:
     app: "immich"
   name: "immich-ingressroute"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -15,7 +15,7 @@ spec:
     - match: "Host(`photos.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "immich"
+        - name: "to-immich"
           port: 2283
       middlewares:
         - name: "immich-geoblock-es-cu"
@@ -23,7 +23,7 @@ spec:
     - match: "Host(`photos.danielramos.me`) && PathPrefix(`/api/auth`)"
       kind: "Rule"
       services:
-        - name: "immich"
+        - name: "to-immich"
           port: 2283
       middlewares:
         - name: "immich-geoblock-es-cu"
@@ -34,4 +34,4 @@ spec:
       name: "default"
     options:
       name: "immich-no-client-cert"
-      namespace: "media"
+      namespace: "ingress"

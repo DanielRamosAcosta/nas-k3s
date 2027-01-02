@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "jellyfin"
   name: "jellyfin-ingressroute"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`media.danielramos.me`) && !PathRegexp(`(?i)^/+Users/+([^/]+/+)?Authenticate(ByName)?/*$`)"
       kind: "Rule"
       services:
-        - name: "jellyfin"
+        - name: "to-jellyfin"
           port: 8096
       middlewares:
         - name: "jellyfin-cloudflare-only"

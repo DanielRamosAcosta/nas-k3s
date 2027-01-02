@@ -1,0 +1,10 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    app: "securo"
+  name: "to-securo"
+  namespace: "ingress"
+spec:
+  externalName: "securo.business.svc.cluster.local"
+  type: "ExternalName"

@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "navidrome"
   name: "navidrome-ingressroute"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`music.danielramos.me`) && !PathPrefix(`/metrics`) && !PathPrefix(`/auth/login`)"
       kind: "Rule"
       services:
-        - name: "navidrome"
+        - name: "to-navidrome"
           port: 4533
       middlewares:
         - name: "navidrome-cloudflare-only"

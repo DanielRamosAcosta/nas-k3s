@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "minecraft"
   name: "minecraft-squaremap-ingressroute"
-  namespace: "games"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`mcmap.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "minecraft-squaremap"
+        - name: "to-minecraft-squaremap"
           port: 80
       middlewares:
         - name: "minecraft-cloudflare-only"

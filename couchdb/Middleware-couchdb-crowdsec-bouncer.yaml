@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "couchdb"
   name: "couchdb-crowdsec-bouncer"
-  namespace: "databases"
+  namespace: "ingress"
 spec:
   plugin:
     bouncer:

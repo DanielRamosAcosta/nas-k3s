@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "securo"
   name: "securo-ingressroute"
-  namespace: "business"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`finanzas.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "securo"
+        - name: "to-securo"
           port: 8080
       middlewares:
         - name: "securo-cloudflare-only"

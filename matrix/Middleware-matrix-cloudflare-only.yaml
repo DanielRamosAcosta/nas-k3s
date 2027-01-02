@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "matrix"
   name: "matrix-cloudflare-only"
-  namespace: "communications"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

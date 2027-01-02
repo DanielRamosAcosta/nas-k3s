@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "grimmory"
   name: "grimmory-ingressroute"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`books.danielramos.me`) && !PathPrefix(`/api/v1/auth/login`)"
       kind: "Rule"
       services:
-        - name: "grimmory"
+        - name: "to-grimmory"
           port: 6060
       middlewares:
         - name: "grimmory-cloudflare-only"

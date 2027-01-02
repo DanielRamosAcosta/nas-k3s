@@ -1,0 +1,10 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    app: "seerr"
+  name: "to-seerr"
+  namespace: "ingress"
+spec:
+  externalName: "seerr.media.svc.cluster.local"
+  type: "ExternalName"

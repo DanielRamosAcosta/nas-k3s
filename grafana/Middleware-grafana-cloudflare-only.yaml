@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "grafana"
   name: "grafana-cloudflare-only"
-  namespace: "monitoring"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

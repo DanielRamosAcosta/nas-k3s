@@ -1,0 +1,10 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    app: "matrix"
+  name: "to-matrix-mas"
+  namespace: "ingress"
+spec:
+  externalName: "matrix-mas.communications.svc.cluster.local"
+  type: "ExternalName"

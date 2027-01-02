@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "authelia"
   name: "authelia-ingressroute"
-  namespace: "auth"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`auth.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "authelia"
+        - name: "to-authelia"
           port: 9091
       middlewares:
         - name: "authelia-cloudflare-only"

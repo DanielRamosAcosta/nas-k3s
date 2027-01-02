@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "grimmory"
   name: "grimmory-cloudflare-only"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

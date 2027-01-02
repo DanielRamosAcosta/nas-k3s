@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "traefik"
   name: "default"
-  namespace: "system"
+  namespace: "ingress"
 spec:
   clientAuth:
     clientAuthType: "RequireAndVerifyClientCert"

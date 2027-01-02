@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "authelia"
   name: "authelia-cloudflare-only"
-  namespace: "auth"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

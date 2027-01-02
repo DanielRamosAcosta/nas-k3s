@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "facturascripts"
   name: "facturascripts-ingressroute"
-  namespace: "business"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`facturas.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "facturascripts"
+        - name: "to-facturascripts"
           port: 80
       middlewares:
         - name: "facturascripts-cloudflare-only"

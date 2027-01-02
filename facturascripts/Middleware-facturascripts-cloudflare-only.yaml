@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "facturascripts"
   name: "facturascripts-cloudflare-only"
-  namespace: "business"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

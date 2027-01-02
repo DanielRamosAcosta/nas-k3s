@@ -51,10 +51,9 @@ spec:
             - "--experimental.plugins.geoblock.moduleName=github.com/PascalMinder/geoblock"
             - "--experimental.plugins.geoblock.version=v0.3.9"
             - "--providers.kubernetescrd"
+            - "--providers.kubernetescrd.allowExternalNameServices=true"
             - "--providers.kubernetescrd.allowEmptyServices=true"
-            - "--providers.kubernetesingress"
-            - "--providers.kubernetesingress.allowEmptyServices=true"
-            - "--providers.kubernetesingress.ingressendpoint.publishedservice=system/traefik"
+            - "--providers.kubernetescrd.namespaces=ingress"
             - "--entryPoints.web.http.redirections.entryPoint.to=:443"
             - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
             - "--entryPoints.web.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32"
@@ -71,6 +70,7 @@ spec:
             - "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=cloudflare"
             - "--certificatesresolvers.letsencrypt.acme.email=danielramosacosta1@gmail.com"
             - "--certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json"
+            - "--providers.kubernetescrd.disableClusterScopeResources=true"
           env:
             - name: "POD_NAME"
               valueFrom:

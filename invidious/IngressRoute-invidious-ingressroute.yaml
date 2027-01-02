@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "invidious"
   name: "invidious-ingressroute"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`invidious.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "invidious"
+        - name: "to-invidious"
           port: 3000
       middlewares:
         - name: "invidious-cloudflare-only"

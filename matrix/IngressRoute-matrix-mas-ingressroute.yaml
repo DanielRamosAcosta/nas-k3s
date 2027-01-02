@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "matrix"
   name: "matrix-mas-ingressroute"
-  namespace: "communications"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`matrix-auth.danielramos.me`)"
       kind: "Rule"
       services:
-        - name: "matrix-mas"
+        - name: "to-matrix-mas"
           port: 8080
       middlewares:
         - name: "matrix-cloudflare-only"

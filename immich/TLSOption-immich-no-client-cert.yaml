@@ -4,5 +4,5 @@ metadata:
   labels:
     app: "immich"
   name: "immich-no-client-cert"
-  namespace: "media"
+  namespace: "ingress"
 spec: {}

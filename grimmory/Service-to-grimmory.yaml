@@ -1,0 +1,10 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    app: "grimmory"
+  name: "to-grimmory"
+  namespace: "ingress"
+spec:
+  externalName: "grimmory.media.svc.cluster.local"
+  type: "ExternalName"

@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "wger"
   name: "wger-ingressroute"
-  namespace: "business"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`gym.danielramos.me`) && !PathPrefix(`/prometheus/metrics`)"
       kind: "Rule"
       services:
-        - name: "wger"
+        - name: "to-wger"
           port: 80
       middlewares:
         - name: "wger-cloudflare-only"

@@ -1,0 +1,10 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  labels:
+    app: "jellyfin"
+  name: "to-jellyfin"
+  namespace: "ingress"
+spec:
+  externalName: "jellyfin.media.svc.cluster.local"
+  type: "ExternalName"

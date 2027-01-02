@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "jellyfin"
   name: "jellyfin-cloudflare-only"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   ipAllowList:
     sourceRange:

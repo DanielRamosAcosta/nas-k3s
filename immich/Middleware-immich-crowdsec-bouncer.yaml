@@ -4,7 +4,7 @@ metadata:
   labels:
     app: "immich"
   name: "immich-crowdsec-bouncer"
-  namespace: "media"
+  namespace: "ingress"
 spec:
   plugin:
     bouncer:

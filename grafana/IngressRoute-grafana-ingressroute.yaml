@@ -6,7 +6,7 @@ metadata:
   labels:
     app: "grafana"
   name: "grafana-ingressroute"
-  namespace: "monitoring"
+  namespace: "ingress"
 spec:
   entryPoints:
     - "websecure"
@@ -14,7 +14,7 @@ spec:
     - match: "Host(`grafana.danielramos.me`) && !PathPrefix(`/metrics`)"
       kind: "Rule"
       services:
-        - name: "grafana"
+        - name: "to-grafana"
           port: 3000
       middlewares:
         - name: "grafana-cloudflare-only"
