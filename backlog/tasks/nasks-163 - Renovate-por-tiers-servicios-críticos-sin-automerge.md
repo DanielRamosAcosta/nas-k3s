@@ -4,10 +4,10 @@ title: Renovate por tiers - servicios críticos sin automerge
 status: In Progress
 assignee: []
 created_date: '2026-12-14T00:05:00Z'
-updated_date: '2027-01-02T00:25:55Z'
+updated_date: '2027-01-02T00:35:38Z'
 field_updated_at:
   status: '2027-01-02T00:11:03.830Z'
-  content: '2027-01-02T00:25:55.256Z'
+  content: '2027-01-02T00:35:38.856Z'
 labels:
   - renovate
   - reliability
@@ -59,4 +59,6 @@ Hoy Renovate fusiona solo los updates de digest y patch de **todo**, Authelia y 
 
 <!-- SECTION:NOTES:BEGIN -->
 Además de los críticos, todo lo que se fusiona solo espera ahora 3 días. Renovate no conoce la fecha de las imágenes de GHCR, Quay, lscr.io, registry.k8s.io y dock.mau.dev, ni la de las de Docker Hub con más de 1000 etiquetas: esas abren la PR sin espera y se fusionan a mano. Le pasa a Postgres, así que el criterio 3 no se puede cumplir para él. Las fechas de Authelia se leen de Docker Hub, que publica las mismas versiones. Probado con Renovate en local simulando versiones antiguas; falta verlo en el Renovate alojado.
+
+Fusionado el 2-1-2027 (PR #689). El Renovate alojado ya lo aplica: retiene argo-cd 10.21.2 por no tener 7 días. Falta ver un parche de Authelia fusionarse solo (criterio 5).
 <!-- SECTION:NOTES:END -->
