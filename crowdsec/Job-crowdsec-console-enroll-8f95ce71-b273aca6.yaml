@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "crowdsec"
     app: "crowdsec"
-  name: "crowdsec-console-enroll-8f95ce71"
+  name: "crowdsec-console-enroll-8f95ce71-b273aca6"
   namespace: "system"
 spec:
   backoffLimit: 1
