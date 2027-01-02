@@ -106,9 +106,9 @@ object Images {
   const val SCRAPARR =
       "ghcr.io/thecfu/scraparr:3.2.1@sha256:eb351ea056f3e97e47c738f0f3942d0c5e5510207fc61d989dd3458180cbaf8d"
   const val SECURO_BACKEND =
-      "ghcr.io/securo-finance/securo-backend:0.29.0@sha256:17f8778c0a28a6f0af4510d495115af6fe444de4ea84407dbc731860c617793d"
+      "ghcr.io/securo-finance/securo-backend:0.30.0@sha256:e8be4b7641f9aac9bb3af4466b33543f097b09d392bc0aba686837a5c9c86f21"
   const val SECURO_FRONTEND =
-      "ghcr.io/securo-finance/securo-frontend:0.29.0@sha256:71216d5f185c940724069b6713e80a65701f2a85e0ce719fe451edd776a3d8cc"
+      "ghcr.io/securo-finance/securo-frontend:0.30.0@sha256:7d68b68f1b3b6aebcdc6b9b7307f547868b981480eff3b6ed7294e0de963d631"
   const val SEERR =
       "ghcr.io/danielramosacosta/seerr:sha-7f5fa8d@sha256:961d7c66b7d0521c71f71ca3a1cd70197a27f9a94e210acc2f76c280f6c981fe"
   const val SFTPGO =
