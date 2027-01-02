@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-user-cris-3fd17fa7"
+  name: "couchdb-create-user-cris-c555bfc0"
   namespace: "databases"
 spec:
   template:
@@ -38,6 +38,11 @@ spec:
                   name: "couchdb-create-user-cris-sealed-secret"
           image: "docker.io/curlimages/curl:8.24.0"
           name: "create-user-cris"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

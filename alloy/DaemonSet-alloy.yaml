@@ -48,6 +48,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "192Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

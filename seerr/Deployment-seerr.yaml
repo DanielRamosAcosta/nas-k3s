@@ -65,6 +65,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "1Gi"
+            requests:
+              memory: "256Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -113,6 +118,11 @@ spec:
                   name: "seerr-sonarr-api-key-sealed-secret"
           image: "docker.io/nginx:1.31.11-alpine"
           name: "render-config"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -131,6 +141,11 @@ spec:
             - "[ -e /config/settings.json ] || cp /seed/settings.json /config/"
           image: "busybox:1.38.0"
           name: "seed-settings"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

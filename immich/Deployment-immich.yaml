@@ -92,6 +92,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "4Gi"
+            requests:
+              memory: "1Gi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -131,6 +136,11 @@ spec:
                   name: "immich-sealed-secret"
           image: "docker.io/nginx:1.31.11-alpine"
           name: "render-config"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

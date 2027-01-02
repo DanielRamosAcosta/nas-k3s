@@ -224,6 +224,11 @@ spec:
               value: "Atlantic/Canary"
           image: "docker.io/wger/server:2.7"
           name: "wger-celery-beat"
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

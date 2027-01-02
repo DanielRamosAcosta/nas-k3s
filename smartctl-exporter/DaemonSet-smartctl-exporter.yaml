@@ -39,7 +39,10 @@ spec:
             timeoutSeconds: 5
           resources:
             limits:
+              memory: "256Mi"
               squat.ai/disks: "1"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

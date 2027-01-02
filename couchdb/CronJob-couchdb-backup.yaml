@@ -35,6 +35,11 @@ spec:
                   value: "/data"
               image: "docker.io/restic/restic:0.20.0"
               name: "backup"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

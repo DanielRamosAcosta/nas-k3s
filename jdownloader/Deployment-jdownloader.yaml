@@ -27,6 +27,11 @@ spec:
                 configMapKeyRef:
                   key: "GROUP_ID"
                   name: "jdownloader-config-env"
+            - name: "JDOWNLOADER_MAX_MEM"
+              valueFrom:
+                configMapKeyRef:
+                  key: "JDOWNLOADER_MAX_MEM"
+                  name: "jdownloader-config-env"
             - name: "KEEP_APP_RUNNING"
               valueFrom:
                 configMapKeyRef:
@@ -74,6 +79,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "3Gi"
+            requests:
+              memory: "512Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

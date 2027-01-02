@@ -37,6 +37,11 @@ spec:
             tcpSocket:
               port: 9199
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

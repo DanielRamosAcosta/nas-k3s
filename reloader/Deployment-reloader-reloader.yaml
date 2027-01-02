@@ -97,6 +97,11 @@ spec:
               name: "tmp-volume"
           args:
             - "--log-level=info"
+          resources:
+            requests:
+              memory: "32Mi"
+            limits:
+              memory: "256Mi"
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534

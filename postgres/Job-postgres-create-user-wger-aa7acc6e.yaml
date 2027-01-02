@@ -3,34 +3,41 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-monitoring-user-c63633f3"
+  name: "postgres-create-user-wger-aa7acc6e"
   namespace: "databases"
 spec:
   template:
     metadata:
       labels:
-        name: "postgres-create-monitoring-user"
+        name: "postgres-create-user-wger"
     spec:
       automountServiceAccountToken: false
       containers:
         - command:
             - "/bin/bash"
-            - "/mnt/scripts/create-monitoring-user.sh"
+            - "/mnt/scripts/create-user.sh"
           env:
+            - name: "USER_NAME"
+              value: "wger"
             - name: "POSTGRES_HOST"
               value: "postgres"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "postgres-monitoring-sealed-secret"
+                  name: "postgres-create-user-wger-sealed-secret"
             - name: "POSTGRES_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "POSTGRES_PASSWORD"
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
-          name: "create-monitoring-user"
+          name: "create-user-wger"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -40,9 +47,9 @@ spec:
           volumeMounts:
             - mountPath: "/tmp"
               name: "tmp"
-            - mountPath: "/mnt/scripts/create-monitoring-user.sh"
-              name: "postgres-create-monitoring-user-sh"
-              subPath: "create-monitoring-user.sh"
+            - mountPath: "/mnt/scripts/create-user.sh"
+              name: "postgres-create-user-sh"
+              subPath: "create-user.sh"
       enableServiceLinks: false
       restartPolicy: "OnFailure"
       securityContext:
@@ -55,5 +62,5 @@ spec:
         - emptyDir: {}
           name: "tmp"
         - configMap:
-            name: "postgres-create-monitoring-user-sh"
-          name: "postgres-create-monitoring-user-sh"
+            name: "postgres-create-user-sh"
+          name: "postgres-create-user-sh"

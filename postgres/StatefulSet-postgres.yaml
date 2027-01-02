@@ -37,6 +37,11 @@ spec:
             tcpSocket:
               port: 5432
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "4Gi"
+            requests:
+              memory: "1Gi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

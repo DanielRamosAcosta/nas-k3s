@@ -53,6 +53,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "2Gi"
+            requests:
+              memory: "384Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -97,6 +102,11 @@ spec:
             tcpSocket:
               port: 58846
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

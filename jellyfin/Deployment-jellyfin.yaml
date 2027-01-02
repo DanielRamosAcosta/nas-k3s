@@ -53,6 +53,9 @@ spec:
           resources:
             limits:
               squat.ai/dri: "1"
+              memory: "4Gi"
+            requests:
+              memory: "512Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

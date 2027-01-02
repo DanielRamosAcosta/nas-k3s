@@ -266,7 +266,11 @@ spec:
             - name: "webhook"
               containerPort: 7000
               protocol: "TCP"
-          resources: {}
+          resources:
+            requests:
+              memory: "32Mi"
+            limits:
+              memory: "256Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

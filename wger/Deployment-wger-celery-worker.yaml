@@ -222,6 +222,11 @@ spec:
               value: "Atlantic/Canary"
           image: "docker.io/wger/server:2.7"
           name: "wger-celery-worker"
+          resources:
+            limits:
+              memory: "1Gi"
+            requests:
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

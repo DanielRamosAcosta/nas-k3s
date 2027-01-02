@@ -29,6 +29,11 @@ spec:
                     /mnt/source/ /mnt/dest/
               image: "instrumentisto/rsync-ssh:alpine3.23-r3"
               name: "myfiles-backup"
+              resources:
+                limits:
+                  memory: "256Mi"
+                requests:
+                  memory: "32Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

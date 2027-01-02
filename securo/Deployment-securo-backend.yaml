@@ -129,6 +129,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "1Gi"
+            requests:
+              memory: "256Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -245,6 +250,11 @@ spec:
               value: "Atlantic/Canary"
           image: "ghcr.io/securo-finance/securo-backend:0.29.0"
           name: "migrate"
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

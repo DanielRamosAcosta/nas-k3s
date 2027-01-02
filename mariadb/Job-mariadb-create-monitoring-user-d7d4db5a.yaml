@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "mariadb"
-  name: "mariadb-create-monitoring-user-162af6ad"
+  name: "mariadb-create-monitoring-user-d7d4db5a"
   namespace: "databases"
 spec:
   template:
@@ -31,6 +31,11 @@ spec:
                   name: "mariadb-sealed-secret"
           image: "lscr.io/linuxserver/mariadb:11.8.10-r0-ls246"
           name: "create-monitoring-user"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

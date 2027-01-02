@@ -126,7 +126,11 @@ spec:
             periodSeconds: 10
             successThreshold: 1
             timeoutSeconds: 2
-          resources: null
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "512Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

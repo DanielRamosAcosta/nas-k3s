@@ -3,13 +3,13 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-user-mas-9c6e2c7e"
+  name: "postgres-create-user-bazarr-4c7970c5"
   namespace: "databases"
 spec:
   template:
     metadata:
       labels:
-        name: "postgres-create-user-mas"
+        name: "postgres-create-user-bazarr"
     spec:
       automountServiceAccountToken: false
       containers:
@@ -18,21 +18,26 @@ spec:
             - "/mnt/scripts/create-user.sh"
           env:
             - name: "USER_NAME"
-              value: "mas"
+              value: "bazarr"
             - name: "POSTGRES_HOST"
               value: "postgres"
             - name: "USER_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "USER_PASSWORD"
-                  name: "postgres-create-user-mas-sealed-secret"
+                  name: "postgres-create-user-bazarr-sealed-secret"
             - name: "POSTGRES_PASSWORD"
               valueFrom:
                 secretKeyRef:
                   key: "POSTGRES_PASSWORD"
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
-          name: "create-user-mas"
+          name: "create-user-bazarr"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

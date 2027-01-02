@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "couchdb"
-  name: "couchdb-create-vault-dani-0bacda85"
+  name: "couchdb-create-vault-dani-bd9e94b4"
   namespace: "databases"
 spec:
   template:
@@ -35,6 +35,11 @@ spec:
               value: "[\"dani\"]"
           image: "docker.io/curlimages/curl:8.24.0"
           name: "create-vault-dani"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

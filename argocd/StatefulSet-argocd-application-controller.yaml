@@ -403,7 +403,11 @@ spec:
             timeoutSeconds: 1
             successThreshold: 1
             failureThreshold: 3
-          resources: {}
+          resources:
+            requests:
+              memory: "256Mi"
+            limits:
+              memory: "1Gi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

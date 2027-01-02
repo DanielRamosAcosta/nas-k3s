@@ -33,6 +33,11 @@ spec:
                   value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
               name: "restore"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
@@ -68,6 +73,11 @@ spec:
                   value: "/dumps"
               image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
               name: "pre-restore"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
@@ -99,6 +109,11 @@ spec:
                       name: "postgres-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "fetch-dump"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

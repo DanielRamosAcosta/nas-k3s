@@ -3,7 +3,7 @@ kind: "Job"
 metadata:
   labels:
     app: "postgres"
-  name: "postgres-create-user-radarr-c72fcb50"
+  name: "postgres-create-user-radarr-96675eab"
   namespace: "databases"
 spec:
   template:
@@ -35,6 +35,11 @@ spec:
                   name: "postgres-sealed-secret"
           image: "ghcr.io/immich-app/postgres:17-vectorchord1.5.0-pgvector0.8.7@sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556"
           name: "create-user-radarr"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

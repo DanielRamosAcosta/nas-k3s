@@ -110,6 +110,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "1Gi"
+            requests:
+              memory: "256Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -129,6 +134,11 @@ spec:
             - "mkdir -p /config/Definitions/Custom && cp /src/torrentio.yml /config/Definitions/Custom/torrentio.yml"
           image: "busybox:1.38.0"
           name: "install-definitions"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

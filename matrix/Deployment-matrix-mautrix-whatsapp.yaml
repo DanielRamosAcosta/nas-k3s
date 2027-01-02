@@ -43,6 +43,11 @@ spec:
             tcpSocket:
               port: 29318
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -85,6 +90,11 @@ spec:
                   name: "matrix-whatsapp-appservice-sealed-secret"
           image: "docker.io/nginx:1.31.11-alpine"
           name: "render-config"
+          resources:
+            limits:
+              memory: "256Mi"
+            requests:
+              memory: "32Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

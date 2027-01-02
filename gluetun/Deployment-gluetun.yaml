@@ -66,6 +66,11 @@ spec:
             tcpSocket:
               port: 8888
             timeoutSeconds: 5
+          resources:
+            limits:
+              memory: "512Mi"
+            requests:
+              memory: "64Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

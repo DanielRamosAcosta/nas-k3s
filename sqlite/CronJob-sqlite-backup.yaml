@@ -35,6 +35,11 @@ spec:
                       name: "sqlite-restic-sealed-secret"
               image: "docker.io/restic/restic:0.20.0"
               name: "backup"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
@@ -65,6 +70,11 @@ spec:
                   value: "/dumps"
               image: "docker.io/deluan/navidrome:0.66.0"
               name: "dump"
+              resources:
+                limits:
+                  memory: "1Gi"
+                requests:
+                  memory: "64Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

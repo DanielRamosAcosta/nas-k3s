@@ -386,7 +386,11 @@ spec:
             timeoutSeconds: 1
             successThreshold: 1
             failureThreshold: 3
-          resources: {}
+          resources:
+            requests:
+              memory: "64Mi"
+            limits:
+              memory: "512Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -405,7 +409,11 @@ spec:
           image: "quay.io/argoproj/argocd:v3.6.7"
           imagePullPolicy: "IfNotPresent"
           name: "copyutil"
-          resources: {}
+          resources:
+            requests:
+              memory: "64Mi"
+            limits:
+              memory: "512Mi"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
