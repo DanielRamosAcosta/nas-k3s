@@ -78,7 +78,7 @@ object Images {
   const val MINECRAFT_EXPORTER =
       "docker.io/itzg/mc-monitor:1.22.0@sha256:29ddb820b944a606aabc2dc73bcff52e9870c4d245f4ff58448cd4032f1d06dc"
   const val MINECRAFT_ROUTER =
-      "docker.io/itzg/mc-router:1.58.10@sha256:a337437f92718ec91e2707ca91182135500b17de0b125751e647957df57845ca"
+      "docker.io/itzg/mc-router:1.59.1@sha256:7fa34e497a7e48a6fd5ca4e85779997491a5cfddafcc9e751362b61c9977b0ba"
   const val NAVIDROME =
       "docker.io/deluan/navidrome:0.66.0@sha256:3df0fca81d2b81d3ccff31ab654dff091f87925aaf88ff1724fc4a6baed2e04f"
   const val NGINX =
