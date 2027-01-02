@@ -6,6 +6,9 @@ import dsl.config.get
 import dsl.config.toJson
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.BasicAuth
@@ -54,6 +57,7 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
               AppData("companion-cache") at "/var/tmp/youtubei.js"
               Tmp()
             }
+            Memory(typical = 256.Mi, max = 2.Gi)
             StandardProbes(tcp())
           }
         }
@@ -69,6 +73,7 @@ object Invidious : NasApp("invidious", Namespace.MEDIA) {
       Container(Images.INVIDIOUS) {
         Port(3000)
         Mounts { rendered[config] at "/invidious/config/config.yml" }
+        Memory(typical = 64.Mi, max = 1.Gi)
         StandardProbes(tcp())
       }
     }

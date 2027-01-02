@@ -3,6 +3,8 @@ package namespaces.media.navidrome
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
@@ -73,6 +75,7 @@ object Navidrome : NasApp("navidrome", Namespace.MEDIA), UsesSso, UsesSqlite {
           AppData("data") at "/data"
           Tmp()
         }
+        Memory(typical = 64.Mi, max = 512.Mi)
         StandardProbes(http("/ping"))
       }
     }

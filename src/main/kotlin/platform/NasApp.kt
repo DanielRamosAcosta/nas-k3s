@@ -5,6 +5,7 @@ import dsl.argocd.Applications
 import dsl.networking.NetworkPolicies
 import dsl.networking.PodSelector
 import dsl.networking.ServiceRef
+import dsl.pod.RequireMemoryLimits
 import dsl.render
 import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecretRef
@@ -63,6 +64,7 @@ fun Nas(vararg apps: NasApp) =
       val missing =
           apps.flatMap { it.declaredServices }.filterNot { (it.namespace to it.name) in emitted }
       check(missing.isEmpty()) { "Services declared but never emitted: ${missing.map { it.name }}" }
+      RequireMemoryLimits()
       K3sNetwork()
       NetworkPolicies(nasNetwork(cluster))
       Applications(

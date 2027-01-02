@@ -3,6 +3,9 @@ package namespaces.media.jellyfin
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.traefik.PublishedPaths
 import dsl.workloads.Deployment
@@ -71,6 +74,7 @@ object Jellyfin : NasApp("jellyfin", Namespace.MEDIA), UsesSso, UsesSqlite {
         }
         Gpu()
         ProbesWithStartup(http("/health"))
+        Memory(typical = 512.Mi, max = 4.Gi)
       }
     }
     Service(api, exposing = jellyfin)

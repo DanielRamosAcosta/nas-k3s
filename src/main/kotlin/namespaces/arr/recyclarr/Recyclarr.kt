@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.toJson
 import dsl.config.toYaml
 import dsl.networking.Reaches
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.CronJob
@@ -42,6 +44,7 @@ object Recyclarr : NasApp("recyclarr", Namespace.ARR) {
           settings at CONFIG_DIR
           formats.forEach { (format, dir) -> format at dir }
         }
+        Memory(typical = 128.Mi, max = 512.Mi)
       }
     }
   }

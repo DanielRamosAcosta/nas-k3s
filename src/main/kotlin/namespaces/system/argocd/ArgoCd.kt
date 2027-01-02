@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.config.toValues
 import dsl.helm.HelmChart
 import dsl.networking.Reaches
+import dsl.pod.Gi
+import dsl.pod.Mi
 import dsl.sealedsecrets.NamedSealedSecret
 import dsl.sealedsecrets.SealedSecret
 import namespaces.databases.valkey.Valkey
@@ -51,6 +53,9 @@ object ArgoCd : NasApp("argocd", Namespace.ARGOCD), AppOfApps {
 
     HelmChart(Charts.ARGO_CD, values = values.toValues()) {
       Renders(repoServer)
+      Memory("argocd-application-controller", typical = 256.Mi, max = 1.Gi)
+      Memory("argocd-applicationset-controller", typical = 32.Mi, max = 256.Mi)
+      Memory("argocd-repo-server", typical = 64.Mi, max = 512.Mi)
       PodsOf("argocd-application-controller") { Reaches(redis, repoServer) }
       PodsOf("argocd-repo-server") { Reaches(redis, Internet.https) }
     }

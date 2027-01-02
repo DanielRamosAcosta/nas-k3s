@@ -3,6 +3,9 @@ package namespaces.arr.norznab
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.tcp
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -40,6 +43,7 @@ object Norznab : NasApp("norznab", Namespace.ARR) {
           )
           ValkeyUrls("REDIS_URL" to ValkeyDatabase.NORZNAB)
         }
+        Memory(typical = 128.Mi, max = 1.Gi)
         StandardProbes(tcp())
       }
     }

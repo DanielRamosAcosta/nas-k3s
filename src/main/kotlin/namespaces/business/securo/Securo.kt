@@ -5,6 +5,9 @@ import dsl.config.SecretRef
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.EnvScope
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
 import dsl.pod.emptyDir
@@ -83,12 +86,14 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
           InitContainer("migrate", Images.SECURO_BACKEND) {
             Command("alembic", "upgrade", "head")
             Env(backendEnv)
+            Memory(typical = 128.Mi, max = 512.Mi)
           }
           Container(Images.SECURO_BACKEND) {
             Port(8000)
             Env(backendEnv)
             Mounts(backendData)
             ProbesWithStartup(http("/api/health"))
+            Memory(typical = 256.Mi, max = 1.Gi)
           }
         }
     Service(api, exposing = backend)
@@ -103,6 +108,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         Command("celery", "-A", "app.worker", "worker", "--loglevel=info", "--concurrency=2")
         Env(backendEnv)
         Mounts(backendData)
+        Memory(typical = 384.Mi, max = 1.Gi)
       }
     }
     Deployment("celery-beat") {
@@ -120,6 +126,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         )
         Env(backendEnv)
         Mounts { Tmp() }
+        Memory(typical = 128.Mi, max = 512.Mi)
       }
     }
   }
@@ -134,6 +141,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         config at NGINX_CONFIG_DIR
         Tmp()
       }
+      Memory(typical = 32.Mi, max = 256.Mi)
     }
     Container(Images.SECURO_FRONTEND) {
       Port(8080)
@@ -142,6 +150,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
         Mount(config, at = NGINX_CONFIG_DIR, readOnly = true)
         Tmp()
       }
+      Memory(typical = 32.Mi, max = 256.Mi)
       StandardProbes(http("/"))
     }
   }
@@ -150,6 +159,7 @@ object Securo : NasApp("securo", Namespace.BUSINESS), UsesSso {
       InitContainer("wait-for-schema", Images.SECURO_BACKEND) {
         Command("sh", "-c", "until alembic current --check-heads; do sleep 5; done")
         Env(env)
+        Memory(typical = 128.Mi, max = 512.Mi)
       }
 
   private fun EnvScope.BackendEnv(db: DatabaseLogin, secret: SecretRef, dbPassword: SecretRef) {

@@ -14,6 +14,7 @@ import dsl.networking.ServiceRef
 import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.IntOrString
+import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.ServiceBuilder
 import io.fabric8.kubernetes.api.model.ServicePort
@@ -83,6 +84,24 @@ internal constructor(
   fun Annotate(kind: String, name: String, annotations: Map<String, String>) {
     val metadata = find(kind, name).metadata
     metadata.annotations = metadata.annotations.orEmpty() + annotations
+  }
+
+  /** For every container of the workload whose memory the values of the chart leave open. */
+  fun Memory(workload: String, typical: Quantity, max: Quantity) {
+    val rendered =
+        checkNotNull(workloads.singleOrNull { it.metadata.name == workload }) {
+          "Chart of '${scope.name}' renders no workload '$workload'"
+        }
+    listOf("containers", "initContainers")
+        .flatMap { rendered.maps("spec", "template", "spec", it) }
+        .filter { it.at("resources", "limits", "memory") == null }
+        .forEach { container ->
+          (container as MutableMap<String, Any?>)["resources"] =
+              mapOf(
+                  "requests" to mapOf("memory" to typical.toString()),
+                  "limits" to mapOf("memory" to max.toString()),
+              )
+        }
   }
 
   fun Without(kind: String, name: String) {

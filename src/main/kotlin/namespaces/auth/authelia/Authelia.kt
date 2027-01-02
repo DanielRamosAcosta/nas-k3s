@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -82,6 +84,7 @@ object Authelia : NasApp("authelia", Namespace.AUTH) {
           rendered[users] at USERS_FILE
           jwksKey at JWKS_DIR
         }
+        Memory(typical = 64.Mi, max = 512.Mi)
         StandardProbes(http("/api/health"))
       }
     }

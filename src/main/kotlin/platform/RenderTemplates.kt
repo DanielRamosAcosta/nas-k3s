@@ -4,6 +4,8 @@ import dsl.config.ConfigMapRef
 import dsl.pod.ContainerScope
 import dsl.pod.EmptyDirVolume
 import dsl.pod.EnvScope
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.MountsScope
 import dsl.pod.PodScope
 import dsl.pod.emptyDir
@@ -64,6 +66,6 @@ private class Renderer(val container: ContainerScope) {
 
 private fun PodScope.renderer(): Renderer =
     extensions.getOrPut(Renderer::class) {
-      InitContainer("render-config", Images.NGINX)
+      InitContainer("render-config", Images.NGINX) { Memory(typical = 32.Mi, max = 256.Mi) }
       Renderer(initContainers.last())
     } as Renderer

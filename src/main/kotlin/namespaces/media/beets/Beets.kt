@@ -5,6 +5,9 @@ import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
@@ -48,6 +51,7 @@ object Beets : NasApp("beets", Namespace.MEDIA), UsesSqlite {
           MediaLibrary("music/library/all") at MUSIC_DIR
           config at CONFIG_DIR
         }
+        Memory(typical = 64.Mi, max = 1.Gi)
         StandardProbes(http("/"))
       }
     }

@@ -3,12 +3,16 @@ package namespaces.arr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import dsl.pod.http
 import dsl.sealedsecrets.SealedKey
 import dsl.sealedsecrets.SealedSecret
 import dsl.sealedsecrets.SharedSealedEntry
 import dsl.workloads.Deployment
+import io.fabric8.kubernetes.api.model.Quantity
 import namespaces.arr.laligaproxy.LaligaProxy
 import namespaces.databases.postgres.Postgres
 import namespaces.databases.postgres.PostgresUser
@@ -32,6 +36,7 @@ abstract class Servarr(
     private val database: PostgresUser,
     apiKey: SealedKey,
     private val library: String? = null,
+    private val maxMemory: Quantity = 1.Gi,
 ) : NasApp(name, Namespace.ARR) {
   val api = service(port)
   val apiKey =
@@ -88,6 +93,7 @@ abstract class Servarr(
           // Deluge mounts its downloads at the very same path, so imports are hardlinks.
           if (library != null) MediaLibrary(library) at "/data/$library"
         }
+        Memory(typical = 256.Mi, max = maxMemory)
         // Allowed Hosts rejects the kubelet's probes, which arrive with the pod IP as Host.
         StandardProbes(http("/ping", host = "localhost"))
       }

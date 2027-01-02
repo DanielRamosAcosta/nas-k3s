@@ -3,6 +3,8 @@ package namespaces.system.externaldns
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.pod.ClusterAccess
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -36,6 +38,7 @@ object ExternalDns : NasApp("external-dns", Namespace.SYSTEM) {
         )
         Port(7979)
         Env { SealedSecret(ExternalDnsSecret.entries) }
+        Memory(typical = 32.Mi, max = 256.Mi)
         StandardProbes(http("/healthz"))
       }
     }

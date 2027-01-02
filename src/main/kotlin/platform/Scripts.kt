@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.ConfigMapRef
 import dsl.pod.ContainerScope
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import dsl.workloads.CronJob
 import dsl.workloads.Job
@@ -47,6 +49,7 @@ private fun ContainerScope.runningScript(
     shell: String = "/bin/bash",
     content: ContainerScope.() -> Unit,
 ) {
+  Memory(typical = 32.Mi, max = 256.Mi)
   content()
   RunScript(script, shell)
 }

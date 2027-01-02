@@ -3,6 +3,8 @@ package namespaces.arr.cleanuparr
 import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
 import dsl.workloads.Deployment
@@ -50,6 +52,7 @@ object Cleanuparr : NasApp("cleanuparr", Namespace.ARR) {
           AppData() at "/config"
           Tmp()
         }
+        Memory(typical = 192.Mi, max = 512.Mi)
         StandardProbes(http("/health"))
       }
     }

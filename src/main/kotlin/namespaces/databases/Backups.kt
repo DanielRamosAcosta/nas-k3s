@@ -6,6 +6,9 @@ import dsl.networking.Reaches
 import dsl.networking.ServiceRef
 import dsl.pod.ContainerScope
 import dsl.pod.EnvScope
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import dsl.pod.emptyDir
 import dsl.sealedsecrets.SealedSecret
@@ -42,16 +45,19 @@ internal fun ServerBackups(image: String, server: ServiceRef, connection: EnvSco
       }
       Dumps()
       RunScript(preRestore)
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
     InitContainer("fetch-dump", Images.RESTIC) {
       Dumps()
       ResticRepository()
       RunScript(fetch, shell = "/bin/sh")
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
     Container(image) {
       Env(connection)
       Dumps()
       RunScript(restore)
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
   }
 }
@@ -74,11 +80,13 @@ internal fun NightlyBackup(
       content()
       Dumps()
       RunScript(dump, shell)
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
     Container(Images.RESTIC) {
       Dumps()
       ResticRepository()
       RunScript(backup, shell = "/bin/sh")
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
   }
 }
@@ -99,6 +107,7 @@ internal fun DirectoryBackup() {
         Tmp()
       }
       RunScript(backup, shell = "/bin/sh")
+      Memory(typical = 64.Mi, max = 1.Gi)
     }
   }
 }

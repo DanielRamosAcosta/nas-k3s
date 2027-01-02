@@ -7,6 +7,7 @@ import io.fabric8.kubernetes.api.model.LabelSelectorBuilder
 import io.fabric8.kubernetes.api.model.ObjectMeta
 import io.fabric8.kubernetes.api.model.ObjectMetaBuilder
 import java.security.MessageDigest
+import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.dataformat.yaml.YAMLFactory
 import tools.jackson.dataformat.yaml.YAMLMapper
@@ -28,6 +29,8 @@ private val manifestYaml: ObjectMapper =
         .build()
 
 internal fun toManifest(obj: HasMetadata): String = manifestYaml.writeValueAsString(obj)
+
+internal fun manifestTree(obj: HasMetadata): JsonNode = manifestYaml.valueToTree(obj)
 
 private const val HASH_LENGTH = 8
 

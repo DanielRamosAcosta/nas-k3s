@@ -7,6 +7,9 @@ import dsl.networking.PodSelector
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.ClusterAccess
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.sealedsecrets.SealedSecret
@@ -71,6 +74,7 @@ object VictoriaMetrics : NasApp("victoriametrics", Namespace.MONITORING), Metric
           license at LICENSE_DIR
         }
         ProbesWithStartup(http("/-/healthy"))
+        Memory(typical = 512.Mi, max = 3.Gi)
       }
     }
     Service(api, exposing = victoriametrics)

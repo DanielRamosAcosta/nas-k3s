@@ -7,6 +7,7 @@ import dsl.helm.HelmChart
 import dsl.networking.PodSelector
 import dsl.networking.ReachableFromAnywhere
 import dsl.networking.Reaches
+import dsl.pod.Mi
 import dsl.sealedsecrets.SealedSecret
 import dsl.traefik.ClientAuth
 import dsl.traefik.DefaultTlsOption
@@ -130,6 +131,7 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
         )
 
     HelmChart(Charts.TRAEFIK, values = values.toValues()) {
+      Memory("traefik", typical = 128.Mi, max = 512.Mi)
       PodsOf("traefik") {
         ReachableFromAnywhere(HTTP_PORT, HTTPS_PORT)
         Reaches(Crowdsec.lapi, Internet.https)

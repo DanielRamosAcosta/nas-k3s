@@ -5,6 +5,8 @@ import dsl.config.ConfigMap
 import dsl.config.Resource
 import dsl.networking.Reaches
 import dsl.networking.Service
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.emptyDir
 import dsl.pod.http
 import dsl.sealedsecrets.SealedSecret
@@ -90,6 +92,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
         }
         // Not /deploy, which the startup script replaces.
         ProbesWithStartup(http("/login"))
+        Memory(typical = 64.Mi, max = 512.Mi)
       }
     }
     Service(api, exposing = facturascripts)
@@ -102,6 +105,7 @@ object FacturaScripts : NasApp("facturascripts", Namespace.BUSINESS), UsesSso {
           Mount(AppData("myfiles"), at = "/mnt/source", readOnly = true)
           ColdData("contabilidad") at "/mnt/dest"
         }
+        Memory(typical = 32.Mi, max = 256.Mi)
       }
     }
   }

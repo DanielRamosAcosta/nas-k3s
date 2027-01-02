@@ -3,6 +3,8 @@ package namespaces.arr.prowlarr
 import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.networking.Reaches
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.PodScope
 import namespaces.arr.Servarr
 import namespaces.arr.radarr.Radarr
@@ -34,6 +36,7 @@ object Prowlarr :
           AppData() at "/config"
           definitions at "/src"
         }
+        Memory(typical = 32.Mi, max = 256.Mi)
       }
     }
   }

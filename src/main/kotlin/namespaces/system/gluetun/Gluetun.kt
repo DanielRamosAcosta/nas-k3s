@@ -4,6 +4,8 @@ import dsl.AppScope
 import dsl.networking.Reaches
 import dsl.networking.Service
 import dsl.pod.HostPathType
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.RunAsRoot
 import dsl.pod.Unprivileged
 import dsl.pod.WritableRootFilesystem
@@ -43,6 +45,7 @@ object Gluetun : NasApp("gluetun", Namespace.SYSTEM) {
         Mounts { HostPath("/dev/net/tun", type = HostPathType.CHAR_DEVICE) at "/dev/net/tun" }
         Unprivileged("CHOWN", "DAC_OVERRIDE", "FOWNER", "NET_ADMIN", "SETGID", "SETUID")
         WritableRootFilesystem()
+        Memory(typical = 64.Mi, max = 512.Mi)
         StandardProbes(tcp())
       }
     }

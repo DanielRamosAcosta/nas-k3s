@@ -4,6 +4,9 @@ import dsl.AppScope
 import dsl.config.ConfigMap
 import dsl.config.toYaml
 import dsl.networking.Service
+import dsl.pod.Gi
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.http
 import dsl.prometheus.Scrape
 import dsl.workloads.StatefulSet
@@ -34,6 +37,7 @@ object Loki : NasApp("loki", Namespace.MONITORING) {
           config at "/etc/loki"
         }
         ProbesWithStartup(http("/ready"))
+        Memory(typical = 256.Mi, max = 2.Gi)
       }
     }
     Service(api, exposing = loki)

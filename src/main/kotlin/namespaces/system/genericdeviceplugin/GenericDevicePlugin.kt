@@ -3,6 +3,8 @@ package namespaces.system.genericdeviceplugin
 import dsl.AppScope
 import dsl.config.toCompactJson
 import dsl.pod.HostPathType
+import dsl.pod.Memory
+import dsl.pod.Mi
 import dsl.pod.RunAsRoot
 import dsl.workloads.DaemonSet
 import platform.Cluster
@@ -57,6 +59,7 @@ object GenericDevicePlugin : NasApp("generic-device-plugin", Namespace.SYSTEM) {
               "/var/lib/kubelet/device-plugins"
           Mount(HostPath("/dev", type = HostPathType.DIRECTORY), at = "/dev", readOnly = true)
         }
+        Memory(typical = 32.Mi, max = 256.Mi)
       }
     }
   }
