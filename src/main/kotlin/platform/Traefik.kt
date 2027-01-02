@@ -20,7 +20,8 @@ enum class TraefikPlugin(val moduleName: String, val version: String) {
 
 /**
  * Only Cloudflare has the client certificate that Traefik's default TLS options check, so the hosts
- * it does not proxy opt out of it.
+ * it does not proxy opt out of it. Those reject Cloudflare instead: Traefik would believe the
+ * client IP that anyone's Worker claims.
  */
 context(scope: AppScope)
 fun IngressRoute(
@@ -31,12 +32,14 @@ fun IngressRoute(
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
   val guards = if (at.proxied) listOf(scope.cloudflareOnly()) else emptyList()
+  val rejecting = if (at.proxied) emptyList() else CLOUDFLARE_EDGES
   val tlsOption = if (at.proxied) null else TlsOption("no-client-cert")
   IngressRoute(
       service,
       at.name,
       middlewares,
       guards,
+      rejecting,
       tlsOption,
       at.dnsAnnotations(),
       paths,
