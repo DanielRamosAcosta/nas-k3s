@@ -34,7 +34,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: read
-    uses: ./.github/workflows/changes.yml
+    uses: $/.github/workflows/changes.yml
 
   # A required check counts as passed when its job is skipped, but not when its workflow is.
   manifests:

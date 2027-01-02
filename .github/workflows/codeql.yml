@@ -20,7 +20,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: read
-    uses: ./.github/workflows/changes.yml
+    uses: $/.github/workflows/changes.yml
 
   # Not a matrix: skipped as a whole, it would not report the checks that main requires.
   actions:
