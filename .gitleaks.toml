@@ -11,3 +11,13 @@ regexes = ['''Ag[A-Za-z0-9+/]{300,}={0,2}''']
 description = "Helm checksum annotations: hashes of ConfigMaps and Secrets, not their values"
 regexTarget = "line"
 regexes = ['''checksum/''']
+
+# This repository is public. The owner's address is already in every commit.
+[[rules]]
+id = "personal-email"
+description = "Personal email address: seal it, as in AutheliaUser"
+regex = '''(?i)[a-z0-9._%+-]+@(?:gmail|googlemail|live|hotmail|outlook|yahoo|icloud|proton|protonmail|msn)\.[a-z]{2,}'''
+keywords = ["@"]
+
+[[rules.allowlists]]
+regexes = ['''^danielramosacosta1@gmail\.com$''']

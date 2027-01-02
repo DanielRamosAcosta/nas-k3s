@@ -22,6 +22,7 @@ import dsl.workloads.Deployment
 import dsl.workloads.DeploymentStrategy
 import dsl.workloads.Job
 import namespaces.auth.authelia.Authelia
+import namespaces.auth.authelia.AutheliaUser
 import namespaces.auth.authelia.OidcClient
 import namespaces.auth.authelia.OidcClientCredential
 import namespaces.auth.authelia.SsoApp
@@ -214,7 +215,7 @@ object Wger : NasApp("wger", Namespace.BUSINESS), UsesSso {
         "OIDC_SERVER_URL" to Authelia.provider.issuerUrl,
         // Opens only the social sign-up; the local one stays closed.
         "DJANGO_SETTINGS_MODULE" to "settings.custom",
-        "OIDC_ADMIN_USERNAME" to "dani",
+        "OIDC_ADMIN_USERNAME" to AutheliaUser.DANI.username,
         "ENABLE_EMAIL" to "True",
         "EMAIL_HOST" to mail.host,
         "EMAIL_PORT" to mail.port,

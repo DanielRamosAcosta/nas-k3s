@@ -1,6 +1,7 @@
 package namespaces.media.invidious
 
 import dsl.networking.ServiceRef
+import namespaces.auth.authelia.AutheliaUser
 import namespaces.databases.DatabaseLogin
 import platform.PublicHost
 import platform.templateVar
@@ -30,7 +31,7 @@ internal fun invidiousConfig(
         // serving them for hours every day, apparently because of a daily quota.
         channelRefreshInterval = "2h",
         registrationEnabled = false,
-        admins = listOf("dani"),
+        admins = listOf(AutheliaUser.DANI.username),
         defaultUserPreferences =
             UserPreferences(
                 locale = "es",
