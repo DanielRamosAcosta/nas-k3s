@@ -42,6 +42,26 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
           ),
       )
 
+  // It reads every Secret of these namespaces, so never kube-system: it holds the key that decrypts
+  // the SealedSecrets.
+  override val routedNamespaces =
+      setOf(
+          Namespace.AUTH,
+          Namespace.BUSINESS,
+          Namespace.COMMUNICATIONS,
+          Namespace.DATABASES,
+          Namespace.GAMES,
+          Namespace.MEDIA,
+          Namespace.MONITORING,
+          Namespace.SYSTEM,
+      )
+
+  private val providers =
+      Providers(
+          kubernetesCRD = CrdProvider(routedNamespaces.map { it.value }),
+          kubernetesIngress = IngressProvider(enabled = false),
+      )
+
   private val onTheControlPlane =
       listOf(
           Toleration(key = "CriticalAddonsOnly", operator = "Exists"),
@@ -51,6 +71,12 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
               effect = "NoSchedule",
           ),
       )
+
+  private val plugins =
+      Experimental(TraefikPlugin.entries.associate { it.key to Plugin(it.moduleName, it.version) })
+
+  // The new pod cannot start until the old one frees the host ports.
+  private val oldPodFirst = UpdateStrategy(RollingUpdate(maxUnavailable = 1, maxSurge = 0))
 
   private val acmeResolver =
       mapOf(
@@ -92,14 +118,11 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
     val values =
         TraefikValues(
             priorityClassName = "system-cluster-critical",
+            rbac = Rbac(namespaced = true),
+            providers = providers,
             tolerations = onTheControlPlane,
             certificatesResolvers = acmeResolver,
-            experimental =
-                Experimental(
-                    TraefikPlugin.entries.associate {
-                      it.key to Plugin(it.moduleName, it.version)
-                    }
-                ),
+            experimental = plugins,
             env =
                 listOf(
                     EnvVar(
@@ -121,8 +144,7 @@ object Traefik : NasApp("traefik", Namespace.SYSTEM), IngressController {
                     VolumeMount("acme", mountPath = ACME_DIR),
                     bouncerKeyVolumeMount,
                 ),
-            // The new pod cannot start until the old one frees the host ports.
-            updateStrategy = UpdateStrategy(RollingUpdate(maxUnavailable = 1, maxSurge = 0)),
+            updateStrategy = oldPodFirst,
             // Not a LoadBalancer: its k3s svclb hides the client IP from GeoBlock and CrowdSec.
             ports = entryPoints,
             accessLog = AccessLogs(enabled = true, format = "json"),

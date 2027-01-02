@@ -33,10 +33,18 @@ internal constructor(
   internal fun <T : Any> once(key: Any, declare: () -> T): T = declared.getOrPut(key, declare) as T
 
   internal fun add(obj: HasMetadata) {
-    check(objects.none { it.kind == obj.kind && it.metadata.name == obj.metadata.name }) {
+    check(objects.none { it.isNamedLike(obj) && namespaceOf(it) == namespaceOf(obj) }) {
       "App '$name' declares ${obj.kind} '${obj.metadata.name}' twice"
     }
     objects += obj
+  }
+
+  internal fun namespaceOf(obj: HasMetadata) = obj.metadata.namespace ?: namespace
+
+  internal fun fileName(obj: HasMetadata): String {
+    val repeated = objects.count { it.isNamedLike(obj) } > 1
+    return listOfNotNull(obj.kind, namespaceOf(obj).takeIf { repeated }, obj.metadata.name)
+        .joinToString("-", postfix = ".yaml")
   }
 }
 
@@ -47,7 +55,7 @@ fun render(policies: List<WorkloadPolicy> = emptyList(), content: RootScope.() -
   root.apps.forEach { app ->
     app.objects.forEach { obj ->
       app.place(obj)
-      val file = dist.resolve("${app.name}/${obj.kind}-${obj.metadata.name}.yaml")
+      val file = dist.resolve("${app.name}/${app.fileName(obj)}")
       file.parentFile.mkdirs()
       file.writeText(toManifest(obj))
     }
@@ -66,6 +74,9 @@ fun <T> App(
   root.apps += app
   return app.content()
 }
+
+private fun HasMetadata.isNamedLike(other: HasMetadata) =
+    kind == other.kind && metadata.name == other.metadata.name
 
 private val clusterScopedKinds =
     setOf(

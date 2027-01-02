@@ -38,6 +38,7 @@ interface AppOfApps
 
 interface IngressController {
   val ingressPods: PodSelector
+  val routedNamespaces: Set<Namespace>
 }
 
 interface MetricsCollector {
@@ -52,6 +53,11 @@ fun Nas(vararg apps: NasApp) =
           with(app) { declare(cluster) }
           this
         }
+      }
+      val routed = cluster.all<IngressController>().single().routedNamespaces.map { it.value }
+      val unreachable = scopes.filter { it.routed.isNotEmpty() && it.namespace !in routed }
+      check(unreachable.isEmpty()) {
+        "Routes in namespaces the ingress controller cannot read: ${unreachable.map { it.name }}"
       }
       val emitted =
           scopes
