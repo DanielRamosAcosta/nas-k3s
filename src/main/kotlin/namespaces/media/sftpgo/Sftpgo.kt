@@ -72,6 +72,7 @@ object Sftpgo : NasApp("sftpgo", Namespace.MEDIA), UsesSso {
     val sftpgo = Deployment {
       Reaches(db, Internet.https)
       RunAsRoot()
+      OwnUserNamespace()
       Container(Images.SFTPGO) {
         Port(8080)
         MetricsPort(settings.telemetry.bindPort)
