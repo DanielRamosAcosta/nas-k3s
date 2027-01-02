@@ -30,8 +30,10 @@ jobs:
   manifests:
     name: Manifests
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     permissions:
-      contents: write # publish to the manifests branch
+      contents: read
       pull-requests: write # comment the diff of the manifests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,13 +64,15 @@ jobs:
           fi
 
       # Before the checks below, so that a new Trivy rule never holds a deployment back.
-      - name: Publish to manifests branch
+      - name: Hand the manifests over to the publish job
+        id: upload
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: manifests
+          name: manifests
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Install the tools
         env:
@@ -111,6 +115,27 @@ jobs:
             cp diff.md comment.md
           fi
           gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
+
+  # Apart from the job that runs the code of the pull requests: only this one, and only from main,
+  # gets the key that the manifests branch accepts.
+  publish:
+    name: Publish
+    needs: manifests
+    if: ${{ !cancelled() && needs.manifests.outputs.artifact != '' }}
+    runs-on: ubuntu-latest
+    environment: manifests
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifests
+          path: dist
+
+      - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          deploy_key: ${{ secrets.MANIFESTS_DEPLOY_KEY }}
+          publish_dir: ./dist
+          publish_branch: manifests
 
   kotlin:
     name: Kotlin
