@@ -18,6 +18,7 @@ internal data class DataProvider(
 internal data class Httpd(val bindings: List<HttpBinding>)
 
 internal data class HttpBinding(
+    val enableRestApi: Boolean,
     /**
      * Bitmask: 1 OIDC on the WebAdmin UI, 2 OIDC on the WebClient UI, 4 login form on the WebAdmin
      * UI, 8 login form on the WebClient UI.

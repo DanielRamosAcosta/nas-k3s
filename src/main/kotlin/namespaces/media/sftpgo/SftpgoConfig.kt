@@ -23,6 +23,8 @@ internal fun sftpgoConfig(
             Httpd(
                 listOf(
                     HttpBinding(
+                        // It takes passwords whatever the login methods below say.
+                        enableRestApi = false,
                         enabledLoginMethods = 3,
                         renderOpenapi = false,
                         oidc =
