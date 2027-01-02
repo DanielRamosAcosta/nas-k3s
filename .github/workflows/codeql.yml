@@ -15,46 +15,65 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: Analyze (${{ matrix.language }})
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
+    uses: ./.github/workflows/changes.yml
+
+  # Not a matrix: skipped as a whole, it would not report the checks that main requires.
+  actions:
+    name: Analyze (actions)
     runs-on: ubuntu-latest
     permissions:
       contents: read
       security-events: write # upload the results to code scanning
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - language: actions
-            build-mode: none
-          - language: java-kotlin
-            build-mode: manual
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: actions
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:actions
+
+  java-kotlin:
+    name: Analyze (java-kotlin)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.build != 'false' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # upload the results to code scanning
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: matrix.language == 'java-kotlin'
         with:
           distribution: temurin
           java-version: "25"
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        if: matrix.language == 'java-kotlin'
         with:
           cache-disabled: true
 
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
+          languages: java-kotlin
+          build-mode: manual
 
       # CodeQL extracts Kotlin while it compiles, so nothing may come from a cache.
       - name: Compile
-        if: matrix.language == 'java-kotlin'
         run: ./gradlew --no-daemon --no-build-cache --rerun-tasks testClasses
 
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          category: /language:${{ matrix.language }}
+          category: /language:java-kotlin
