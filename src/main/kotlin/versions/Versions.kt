@@ -126,7 +126,7 @@ object Images {
   const val VALKEY =
       "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
   const val VALKEY_EXPORTER =
-      "docker.io/oliver006/redis_exporter:v1.100.0@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9"
+      "docker.io/oliver006/redis_exporter:v1.101.1@sha256:fc7bcb37a53b0e2d29f5714d7fb7bc34a6fc43384e47dd2a9e3d85a14777806c"
   const val VICTORIAMETRICS =
       "victoriametrics/victoria-metrics:v1.159.0-enterprise@sha256:830198bfce4ca3fce651fcfb045f4251002e5bdb111605a1dff6035d08cdb7b6"
   const val WGER =
