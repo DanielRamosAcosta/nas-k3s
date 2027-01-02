@@ -5,15 +5,12 @@ import dsl.RootScope
 import dsl.networking.ApiServer
 import dsl.networking.DenyByDefault
 import dsl.networking.ForeignPods
-import dsl.networking.IpBlock
 import dsl.networking.PodSelector
 import dsl.networking.ReachableFromAnywhere
 import dsl.networking.Reaches
 import dsl.networking.ServiceRef
 
 private const val DNS_PORT = 53
-
-internal val kubelet = IpBlock("$NODE/32", port = 10250)
 
 /** The network of the pods that k3s deploys by itself, and of those that nobody declares. */
 context(_: RootScope)
