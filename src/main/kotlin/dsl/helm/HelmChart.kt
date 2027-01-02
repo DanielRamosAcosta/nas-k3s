@@ -4,6 +4,7 @@ import dsl.AppScope
 import dsl.K8sDsl
 import dsl.WorkloadKind
 import dsl.config.toCompactJson
+import dsl.contentHash
 import dsl.defaultsFor
 import dsl.networking.ApiServer
 import dsl.networking.NetworkedPod
@@ -173,6 +174,7 @@ fun <T> HelmChart(
   rendered.forEach { obj ->
     obj.addPolicyPodAnnotations()
     obj.addPolicyUserNamespace()
+    obj.nameJobByContent()
     scope.add(obj)
   }
   val release = HelmChartScope(scope, rendered)
@@ -262,4 +264,10 @@ private fun GenericKubernetesResource.addPolicyUserNamespace() {
   val job = if (workload == WorkloadKind.CRON_JOB) arrayOf("spec", "jobTemplate") else emptyArray()
   val podSpec = additionalProperties.at(*job, "spec", "template", "spec")
   (podSpec as MutableMap<String, Any?>).putIfAbsent("hostUsers", false)
+}
+
+/** A chart may name its Job by its own values, which do not know what the policies add to it. */
+private fun GenericKubernetesResource.nameJobByContent() {
+  if (kind != "Job") return
+  metadata.name += "-${contentHash(additionalProperties)}"
 }

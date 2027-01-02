@@ -4,10 +4,10 @@ title: User namespace propio por defecto en todos los pods
 status: In Progress
 assignee: []
 created_date: '2027-01-02T11:44:34Z'
-updated_date: '2027-01-02T12:17:01Z'
+updated_date: '2027-01-02T12:28:11Z'
 field_updated_at:
   status: '2027-01-02T12:17:01.866Z'
-  content: '2027-01-02T12:17:01.866Z'
+  content: '2027-01-02T12:28:11.384Z'
 labels:
   - security
   - dsl
@@ -24,6 +24,8 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2]}
+  - at: '2027-01-02T12:28:11Z'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -52,7 +54,7 @@ Hoy, quien se escape de un contenedor tiene en el NAS el uid de esa app, o root 
 <!-- AC:BEGIN -->
 - [x] #1 Todo pod del DSL y de los charts lo tiene sin declararlo; quedarse fuera se declara en el código
 - [x] #2 synth o los tests fallan si un pod se queda fuera sin declararlo
-- [ ] #3 Cada excepción tiene su motivo en el commit
+- [x] #3 Cada excepción tiene su motivo en el commit
 - [ ] #4 Las apps con dispositivos (GPU, VPN, discos) siguen funcionando
 - [ ] #5 Todas las apps quedan sanas y sin errores de permisos en Loki, con copia previa de las bases de datos
 <!-- AC:END -->
@@ -71,4 +73,10 @@ Hoy, quien se escape de un contenedor tiene en el NAS el uid de esa app, o root 
 <!-- SECTION:NOTES:BEGIN -->
 - Excepciones: node-exporter y nut-exporter (red o procesos del host), gluetun y generic-device-plugin (montan `/dev`, que es devtmpfs) y smartctl-exporter (`SYS_ADMIN` real).
 - Golden master: el único cambio es `hostUsers`, y 27 Jobs cambian de nombre por su huella.
+
+- #706 (`7b1b8775`), desplegado el 2027-01-02. Sin copia previa manual, por decisión del usuario; la última es la nocturna de ese día.
+- Todos los pods sanos en unos 3 minutos y los 28 Jobs nuevos completados. Sin errores de permisos atribuibles al cambio en Loki. Jellyfin abre la GPU, Gluetun sale por la VPN y smartctl lee los 6 discos.
+- Grafana perdió el plugin de Loki: Postgres se reinició mientras validaba su firma. Resuelto recreando el pod.
+- La Application de CrowdSec se queda en Unknown: el Job de su chart lleva un nombre que no cambia con `hostUsers`, y un Job es inmutable. Arreglo en la rama `fix/chart-job-names`: los Jobs de los charts también llevan la huella de su contenido.
+- Falta: desplegar ese arreglo, transcodificar en Jellyfin y mirar Loki unas horas después.
 <!-- SECTION:NOTES:END -->
