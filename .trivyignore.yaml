@@ -71,7 +71,3 @@ misconfigurations:
     statement: Argo CD manages every resource of the cluster by design.
     paths:
       - argocd/ClusterRole-argocd-application-controller.yaml
-  - id: KSV-0047
-    statement: VictoriaMetrics scrapes the kubelets through nodes/proxy.
-    paths:
-      - victoriametrics/ClusterRole-victoriametrics.yaml

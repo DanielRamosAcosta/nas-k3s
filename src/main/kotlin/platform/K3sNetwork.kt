@@ -13,7 +13,7 @@ import dsl.networking.ServiceRef
 
 private const val DNS_PORT = 53
 
-private val kubelet = IpBlock("$NODE/32", port = 10250)
+internal val kubelet = IpBlock("$NODE/32", port = 10250)
 
 /** The network of the pods that k3s deploys by itself, and of those that nobody declares. */
 context(_: RootScope)
