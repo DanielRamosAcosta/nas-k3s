@@ -16,6 +16,7 @@ data:
       },
       "httpd" : {
         "bindings" : [ {
+          "enable_rest_api" : false,
           "enabled_login_methods" : 3,
           "render_openapi" : false,
           "oidc" : {
