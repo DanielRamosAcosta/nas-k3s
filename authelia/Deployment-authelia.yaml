@@ -164,6 +164,96 @@ spec:
                 secretKeyRef:
                   key: "USER_HECTOR_PASSWORD"
                   name: "authelia-user-passwords-sealed-secret"
+            - name: "USER_ALEX_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ALEX_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_ALEX_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ALEX_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_ALEX_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ALEX_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_ANA_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ANA_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_ANA_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ANA_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_ANA_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_ANA_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_CRIS_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_CRIS_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_CRIS_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_CRIS_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_CRIS_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_CRIS_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_DANI_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_DANI_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_DANI_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_DANI_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_DANI_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_DANI_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_GABRIEL_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_GABRIEL_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_GABRIEL_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_GABRIEL_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_GABRIEL_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_GABRIEL_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_HECTOR_EMAIL"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_HECTOR_EMAIL"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_HECTOR_FAMILY_NAME"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_HECTOR_FAMILY_NAME"
+                  name: "authelia-user-profiles-sealed-secret"
+            - name: "USER_HECTOR_PICTURE"
+              valueFrom:
+                secretKeyRef:
+                  key: "USER_HECTOR_PICTURE"
+                  name: "authelia-user-profiles-sealed-secret"
           image: "docker.io/bhgedigital/envsubst:v1.0-alpine3.6"
           name: "render-config"
           securityContext:
