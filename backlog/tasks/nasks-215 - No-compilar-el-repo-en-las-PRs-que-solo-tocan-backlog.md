@@ -1,12 +1,13 @@
 ---
 id: NASKS-215
 title: No compilar el repo en las PRs que solo tocan backlog
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-02T03:03:34Z'
-updated_date: '2027-01-02T03:03:45Z'
+updated_date: '2027-01-02T03:12:49Z'
 field_updated_at:
-  status: '2027-01-02T03:03:45.425Z'
+  status: '2027-01-02T03:12:49.662Z'
+  content: '2027-01-02T03:12:49.662Z'
 labels:
   - ci
 dependencies: []
@@ -18,6 +19,10 @@ workflow_history:
   - at: '2027-01-02T03:03:45Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-02T03:12:49Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -35,8 +40,14 @@ Un trabajo previo mira los ficheros de la PR y, si todos son de `backlog/` o Mar
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una PR que solo toca backlog o documentación no compila y se puede fusionar
-- [ ] #2 La detección de secretos corre en todas las PRs
-- [ ] #3 Una PR con cualquier otro fichero ejecuta todos los checks
-- [ ] #4 En main se ejecuta siempre todo
+- [x] #1 Una PR que solo toca backlog o documentación no compila y se puede fusionar
+- [x] #2 La detección de secretos corre en todas las PRs
+- [x] #3 Una PR con cualquier otro fichero ejecuta todos los checks
+- [x] #4 En main se ejecuta siempre todo
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Hecho en la PR #703, que ejecutó todos los checks por tocar los workflows. La #702, que solo toca backlog, se saltó la compilación: 45 s en vez de unos 4 minutos.
+<!-- SECTION:NOTES:END -->
