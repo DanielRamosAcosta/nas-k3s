@@ -35,7 +35,7 @@ internal constructor(
 
   var hostPID: Boolean? = null
   private var hostNetwork: Boolean? = null
-  private var hostUsers: Boolean? = if (defaults.ownUserNamespace) false else null
+  private var hostUsers = defaults.hostUsers
   private var dnsPolicy: String? = null
   private var dnsConfig: PodDNSConfig? = null
   private var tolerations: List<Toleration>? = null

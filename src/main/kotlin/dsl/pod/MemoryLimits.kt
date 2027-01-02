@@ -6,13 +6,11 @@ import tools.jackson.databind.JsonNode
 context(root: RootScope)
 fun RequireMemoryLimits() {
   val unlimited =
-      root.apps
-          .flatMap { it.objects }
-          .flatMap { workload ->
-            podSpec(workload)?.containers().orEmpty().filterNot(::hasMemoryLimit).map {
-              "${workload.metadata.name}/${it.path("name").asString()}"
-            }
-          }
+      root.podSpecs().flatMap { (workload, pod) ->
+        pod.containers().filterNot(::hasMemoryLimit).map {
+          "$workload/${it.path("name").asString()}"
+        }
+      }
   check(unlimited.isEmpty()) { "Containers without Memory(typical, max): $unlimited" }
 }
 

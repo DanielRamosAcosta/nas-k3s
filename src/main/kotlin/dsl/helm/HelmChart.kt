@@ -12,6 +12,7 @@ import dsl.networking.PodNetwork
 import dsl.networking.PodSelector
 import dsl.networking.Reaches
 import dsl.networking.ServiceRef
+import dsl.pod.podTemplatePath
 import dsl.prometheus.scrapedPort
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.IntOrString
@@ -54,9 +55,11 @@ private val workloadKinds =
         "Deployment" to WorkloadKind.DEPLOYMENT,
         "StatefulSet" to WorkloadKind.STATEFUL_SET,
         "DaemonSet" to WorkloadKind.DAEMON_SET,
+        "Job" to WorkloadKind.JOB,
+        "CronJob" to WorkloadKind.CRON_JOB,
     )
 
-private val jobKinds = mapOf("Job" to WorkloadKind.JOB, "CronJob" to WorkloadKind.CRON_JOB)
+private val longRunningKinds = setOf("Deployment", "StatefulSet", "DaemonSet")
 
 @K8sDsl
 class HelmChartScope
@@ -64,7 +67,7 @@ internal constructor(
     private val scope: AppScope,
     private val rendered: List<GenericKubernetesResource>,
 ) {
-  private val workloads = rendered.filter { it.kind in workloadKinds }
+  private val workloads = rendered.filter { it.kind in longRunningKinds }
 
   private val networks = workloads.associate { workload ->
     workload.metadata.name to PodNetwork().apply { if (workload.mountsToken()) Reaches(ApiServer) }
@@ -172,13 +175,12 @@ fun <T> HelmChart(
 ): T {
   val rendered = helmTemplate(chart, values)
   rendered.forEach { obj ->
-    obj.addPolicyPodAnnotations()
-    obj.addPolicyUserNamespace()
-    obj.nameJobByContent()
+    obj.applyPolicies()
     scope.add(obj)
   }
   val release = HelmChartScope(scope, rendered)
   val result = release.content()
+  rendered.forEach { it.nameJobByContent() }
   scope.pods += release.networkedPods()
   scope.chartServices += release.services()
   return result
@@ -246,24 +248,19 @@ private fun helmTemplate(chart: Chart, values: Map<String, Any>): List<GenericKu
 
 context(scope: AppScope)
 @Suppress("UNCHECKED_CAST")
-private fun GenericKubernetesResource.addPolicyPodAnnotations() {
-  val kind = workloadKinds[kind] ?: return
-  val annotations = scope.defaultsFor(kind, metadata.name).podAnnotations
-  if (annotations.isEmpty()) return
-  val template = (additionalProperties["spec"] as Map<String, Any?>)["template"]
-  val metadata = (template as MutableMap<String, Any?>)["metadata"] as MutableMap<String, Any?>
-  metadata["annotations"] =
-      (metadata["annotations"] as? Map<String, String>).orEmpty() + annotations
-}
-
-context(scope: AppScope)
-@Suppress("UNCHECKED_CAST")
-private fun GenericKubernetesResource.addPolicyUserNamespace() {
-  val workload = (workloadKinds + jobKinds)[kind] ?: return
-  if (!scope.defaultsFor(workload, metadata.name).ownUserNamespace) return
-  val job = if (workload == WorkloadKind.CRON_JOB) arrayOf("spec", "jobTemplate") else emptyArray()
-  val podSpec = additionalProperties.at(*job, "spec", "template", "spec")
-  (podSpec as MutableMap<String, Any?>).putIfAbsent("hostUsers", false)
+private fun GenericKubernetesResource.applyPolicies() {
+  val defaults = scope.defaultsFor(workloadKinds[kind] ?: return, metadata.name)
+  val path = podTemplatePath(kind).orEmpty().toTypedArray()
+  val template = additionalProperties.at(*path) as MutableMap<String, Any?>
+  if (defaults.podAnnotations.isNotEmpty()) {
+    val metadata =
+        template.getOrPut("metadata") { mutableMapOf<String, Any?>() } as MutableMap<String, Any?>
+    metadata["annotations"] =
+        (metadata["annotations"] as? Map<String, String>).orEmpty() + defaults.podAnnotations
+  }
+  val pod = template["spec"] as MutableMap<String, Any?>
+  val sharesHost = pod["hostNetwork"] == true || pod["hostPID"] == true
+  if (!sharesHost) defaults.hostUsers?.let { pod.putIfAbsent("hostUsers", it) }
 }
 
 /** A chart may name its Job by its own values, which do not know what the policies add to it. */
