@@ -124,10 +124,9 @@ object Minecraft : NasApp("minecraft", Namespace.GAMES) {
             ListWatch("apps", "statefulsets")
             Allow(
                 "apps",
-                listOf("statefulsets", "statefulsets/scale"),
+                listOf("statefulsets/scale"),
                 "get",
                 "update",
-                "patch",
                 names = listOf(server.name),
             )
           }
