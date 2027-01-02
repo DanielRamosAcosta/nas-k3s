@@ -9,7 +9,6 @@ rules:
       - ""
     resources:
       - "nodes"
-      - "nodes/proxy"
       - "services"
       - "endpoints"
       - "pods"
@@ -17,6 +16,12 @@ rules:
       - "get"
       - "watch"
       - "list"
+  - apiGroups:
+      - ""
+    resources:
+      - "nodes/metrics"
+    verbs:
+      - "get"
   - nonResourceURLs:
       - "/metrics"
     verbs:
