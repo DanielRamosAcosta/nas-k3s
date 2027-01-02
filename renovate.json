@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "minimumReleaseAge": "3 days",
   "customManagers": [
     {
       "customType": "regex",
@@ -58,6 +59,89 @@
       ],
       "automerge": true,
       "platformAutomerge": true
+    },
+    {
+      "description": "Registries that do not say when a version came out, so its age cannot be checked: by hand",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchDepNames": [
+        "ghcr.io/**",
+        "quay.io/**",
+        "lscr.io/**",
+        "registry.k8s.io/**",
+        "dock.mau.dev/**"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Docker Hub images with more than 1000 tags: it refuses to list the rest, and Renovate then drops all their dates. By hand",
+      "matchDepNames": [
+        "docker.io/deluan/navidrome",
+        "docker.io/favonia/cloudflare-ddns",
+        "docker.io/grafana/grafana",
+        "docker.io/grafana/loki",
+        "docker.io/jellyfin/jellyfin",
+        "docker.io/linuxserver/deluge",
+        "docker.io/nginx",
+        "slskd/slskd",
+        "victoriametrics/victoria-metrics"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Critical services: by hand, a week after the release",
+      "matchDepNames": [
+        "ghcr.io/authelia/authelia",
+        "ghcr.io/immich-app/postgres",
+        "argo-cd",
+        "crowdsec",
+        "sealed-secrets",
+        "traefik"
+      ],
+      "minimumReleaseAge": "7 days",
+      "automerge": false,
+      "labels": [
+        "critical"
+      ]
+    },
+    {
+      "description": "Majors of the critical services: with their own label",
+      "matchDepNames": [
+        "ghcr.io/authelia/authelia",
+        "ghcr.io/immich-app/postgres",
+        "argo-cd",
+        "crowdsec",
+        "sealed-secrets",
+        "traefik"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "major"
+      ]
+    },
+    {
+      "description": "Authelia: its dates come from Docker Hub, which gets the same versions as GHCR",
+      "matchDepNames": [
+        "ghcr.io/authelia/authelia"
+      ],
+      "overridePackageName": "docker.io/authelia/authelia",
+      "minimumReleaseAgeBehaviour": "timestamp-required"
+    },
+    {
+      "description": "Authelia patches: on their own, as its security fixes should not wait for anyone",
+      "matchDepNames": [
+        "ghcr.io/authelia/authelia"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
     },
     {
       "description": "Group immich server and ML images",
