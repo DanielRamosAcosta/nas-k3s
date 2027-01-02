@@ -1,17 +1,27 @@
 package dsl.pod
 
+import dsl.RootScope
 import dsl.manifestTree
-import io.fabric8.kubernetes.api.model.HasMetadata
 import tools.jackson.databind.JsonNode
 
-private val podSpecs =
+private val podTemplate = listOf("spec", "template")
+
+private val podTemplatePaths =
     mapOf(
-        "Deployment" to "/spec/template/spec",
-        "StatefulSet" to "/spec/template/spec",
-        "DaemonSet" to "/spec/template/spec",
-        "Job" to "/spec/template/spec",
-        "CronJob" to "/spec/jobTemplate/spec/template/spec",
+        "Deployment" to podTemplate,
+        "StatefulSet" to podTemplate,
+        "DaemonSet" to podTemplate,
+        "Job" to podTemplate,
+        "CronJob" to listOf("spec", "jobTemplate") + podTemplate,
     )
 
-internal fun podSpec(workload: HasMetadata): JsonNode? =
-    podSpecs[workload.kind]?.let { manifestTree(workload).at(it) }
+internal fun podTemplatePath(kind: String): List<String>? = podTemplatePaths[kind]
+
+internal fun RootScope.podSpecs(): List<Pair<String, JsonNode>> =
+    apps
+        .flatMap { it.objects }
+        .mapNotNull { workload ->
+          podTemplatePath(workload.kind)?.let { path ->
+            workload.metadata.name to manifestTree(workload).at("/${path.joinToString("/")}/spec")
+          }
+        }

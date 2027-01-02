@@ -2,14 +2,13 @@ import dsl.App
 import dsl.AppScope
 import dsl.RootScope
 import dsl.WorkloadPolicy
-import dsl.manifestTree
 import dsl.pod.PodScope
 import dsl.pod.RequireOwnUserNamespace
+import dsl.pod.podSpecs
 import dsl.workloads.CronJob
 import dsl.workloads.Deployment
 import dsl.workloads.Schedule
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import platform.NasPolicies
@@ -23,8 +22,7 @@ class UserNamespacesTest {
   @Test
   fun `a cron job gets its own too`() {
     val root = nas { CronJob("nightly", Schedule.daily(1)) { Container("image") } }
-    val spec = manifestTree(root.apps.single().objects.single())
-    assertFalse(spec.at("/spec/jobTemplate/spec/template/spec/hostUsers").asBoolean(true))
+    assertEquals("false", hostUsersOf(root))
   }
 
   @Test
@@ -56,11 +54,11 @@ class UserNamespacesTest {
   }
 }
 
-private fun hostUsersOf(pod: PodScope.() -> Unit): String {
-  val root = nas { Deployment { pod() } }
-  return manifestTree(root.apps.single().objects.single())
-      .at("/spec/template/spec/hostUsers")
-      .asString("")
+private fun hostUsersOf(pod: PodScope.() -> Unit) = hostUsersOf(nas { Deployment { pod() } })
+
+private fun hostUsersOf(root: RootScope): String {
+  val (_, pod) = root.podSpecs().single()
+  return pod.path("hostUsers").asString("")
 }
 
 private fun nas(

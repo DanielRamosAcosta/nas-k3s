@@ -30,7 +30,7 @@ val LeastPrivilege = WorkloadPolicy {
 }
 
 /** Whoever escapes from a pod is nobody on the host, and owns nothing there. */
-val OwnUserNamespace = WorkloadPolicy { ownUserNamespace = true }
+val OwnUserNamespace = WorkloadPolicy { hostUsers = false }
 
 val NasPolicies =
     listOf(
