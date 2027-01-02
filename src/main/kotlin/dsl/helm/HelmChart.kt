@@ -55,6 +55,8 @@ private val workloadKinds =
         "DaemonSet" to WorkloadKind.DAEMON_SET,
     )
 
+private val jobKinds = mapOf("Job" to WorkloadKind.JOB, "CronJob" to WorkloadKind.CRON_JOB)
+
 @K8sDsl
 class HelmChartScope
 internal constructor(
@@ -170,6 +172,7 @@ fun <T> HelmChart(
   val rendered = helmTemplate(chart, values)
   rendered.forEach { obj ->
     obj.addPolicyPodAnnotations()
+    obj.addPolicyUserNamespace()
     scope.add(obj)
   }
   val release = HelmChartScope(scope, rendered)
@@ -249,4 +252,14 @@ private fun GenericKubernetesResource.addPolicyPodAnnotations() {
   val metadata = (template as MutableMap<String, Any?>)["metadata"] as MutableMap<String, Any?>
   metadata["annotations"] =
       (metadata["annotations"] as? Map<String, String>).orEmpty() + annotations
+}
+
+context(scope: AppScope)
+@Suppress("UNCHECKED_CAST")
+private fun GenericKubernetesResource.addPolicyUserNamespace() {
+  val workload = (workloadKinds + jobKinds)[kind] ?: return
+  if (!scope.defaultsFor(workload, metadata.name).ownUserNamespace) return
+  val job = if (workload == WorkloadKind.CRON_JOB) arrayOf("spec", "jobTemplate") else emptyArray()
+  val podSpec = additionalProperties.at(*job, "spec", "template", "spec")
+  (podSpec as MutableMap<String, Any?>).putIfAbsent("hostUsers", false)
 }

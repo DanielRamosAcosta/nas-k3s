@@ -35,7 +35,7 @@ internal constructor(
 
   var hostPID: Boolean? = null
   private var hostNetwork: Boolean? = null
-  private var hostUsers: Boolean? = null
+  private var hostUsers: Boolean? = if (defaults.ownUserNamespace) false else null
   private var dnsPolicy: String? = null
   private var dnsConfig: PodDNSConfig? = null
   private var tolerations: List<Toleration>? = null
@@ -49,8 +49,8 @@ internal constructor(
     if (clusterDns) dnsPolicy = "ClusterFirstWithHostNet"
   }
 
-  fun OwnUserNamespace() {
-    hostUsers = false
+  fun HostUsers() {
+    hostUsers = true
   }
 
   fun DnsOptions(ndots: Int) {
@@ -94,7 +94,7 @@ internal constructor(
         .withSecurityContext(security.build())
         .withHostNetwork(hostNetwork)
         .withHostPID(hostPID)
-        .withHostUsers(hostUsers)
+        .withHostUsers(hostUsers.takeUnless { hostNetwork == true || hostPID == true })
         .withDnsPolicy(dnsPolicy)
         .withDnsConfig(dnsConfig)
         .withTolerations(tolerations)

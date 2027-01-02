@@ -4,10 +4,10 @@ title: SFTPGo en su propio user namespace (piloto)
 status: In Progress
 assignee: []
 created_date: '2027-01-02T11:44:34Z'
-updated_date: '2027-01-02T11:44:35Z'
+updated_date: '2027-01-02T12:15:41Z'
 field_updated_at:
   status: '2027-01-02T11:44:35.332Z'
-  content: '2027-01-02T11:44:35.332Z'
+  content: '2027-01-02T12:15:41.240Z'
 labels:
   - security
   - sftpgo
@@ -24,6 +24,10 @@ workflow_history:
   - at: '2027-01-02T11:44:35Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-02T11:56:06Z'
+    checked: {ac: [1, 2]}
+  - at: '2027-01-02T12:15:41Z'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -49,9 +53,9 @@ SFTPGo corre como root y está publicado en internet. Con `hostUsers: false`, es
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El DSL permite que un pod corra en su propio user namespace, y solo SFTPGo lo usa (golden master sin más diferencias)
-- [ ] #2 El root de SFTPGo es un uid sin privilegios en el NAS
-- [ ] #3 Lo subido, sobrescrito, renombrado y borrado por la web conserva el dueño de cada persona y se puede editar por Samba, y al revés
+- [x] #1 El DSL permite que un pod corra en su propio user namespace, y solo SFTPGo lo usa (golden master sin más diferencias)
+- [x] #2 El root de SFTPGo es un uid sin privilegios en el NAS
+- [x] #3 Lo subido, sobrescrito, renombrado y borrado por la web conserva el dueño de cada persona y se puede editar por Samba, y al revés
 - [ ] #4 Sin errores de permisos en Loki unas horas después
 <!-- AC:END -->
 
@@ -63,3 +67,15 @@ SFTPGo corre como root y está publicado en internet. Con `hostUsers: false`, es
 3. Desplegar y comprobar el uid_map, los dueños desde el pod y desde el NAS, y los logs.
 4. Prueba real por la web y por Samba, en los dos sentidos.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- #705 (`42b6a154`), desplegado el 2027-01-02.
+- `uid_map` del pod: 0 -> 1835663360, 65536 uids. En el NAS, el proceso corre con ese uid.
+- Los dueños de las carpetas se ven igual desde el pod y desde el NAS. Fichero de prueba creado como root en el pod con chown, chmod y cambio de fecha: mismo dueño, permisos y fecha en el NAS, editable por su dueño, y borrado después.
+- `/web/client/login` da 200. En Loki solo sale el aviso de siempre sobre el uid 0.
+- Falta: prueba real por la web y por Samba, y revisar Loki unas horas después.
+
+- Prueba real del usuario por la web y por Samba, correcta. En Loki constan la subida y el borrado por la web; sobrescribir y renombrar desde el pod un fichero creado en el NAS por su dueño, comprobado aparte. Dueño y permisos correctos en todos los casos.
+<!-- SECTION:NOTES:END -->

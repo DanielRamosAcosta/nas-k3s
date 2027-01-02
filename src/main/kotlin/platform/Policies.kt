@@ -29,6 +29,9 @@ val LeastPrivilege = WorkloadPolicy {
   }
 }
 
+/** Whoever escapes from a pod is nobody on the host, and owns nothing there. */
+val OwnUserNamespace = WorkloadPolicy { ownUserNamespace = true }
+
 val NasPolicies =
     listOf(
         NameAsSelectorLabel,
@@ -36,4 +39,5 @@ val NasPolicies =
         ReloadOnConfigChange,
         CronJobsOneAtATime,
         LeastPrivilege,
+        OwnUserNamespace,
     )

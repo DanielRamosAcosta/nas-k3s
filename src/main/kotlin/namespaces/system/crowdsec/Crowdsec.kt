@@ -31,8 +31,6 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
   private val bouncerKey = sealedSecret(CrowdsecBouncerKey.entries, purpose = "bouncer-key")
   val lapi = CrowdsecLapi(lapiService, bouncerKey)
 
-  private val inItsOwnUserNamespace = PodSettings(hostUsers = false)
-
   private val withoutCapabilities = ContainerSecurity(Capabilities(drop = listOf("ALL")))
 
   override fun AppScope.declare(cluster: Cluster) {
@@ -67,7 +65,6 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
                     onlineAPI = OnlineApi(existingSecret = CENTRAL_API_CREDENTIALS),
                     config = LapiConfig(DbConfig(Flush(BouncersAutodelete(apiKey = "7d")))),
                     env = listOf(secretEnv("BOUNCER_KEY_traefik", bouncerKey.single)),
-                    podSpec = inItsOwnUserNamespace,
                     securityContext = withoutCapabilities,
                     podAnnotations = podScrapeAnnotations(METRICS_PORT),
                     resources =
@@ -104,7 +101,6 @@ object Crowdsec : NasApp("crowdsec", Namespace.SYSTEM) {
         files =
             whitelists.filesIn("parsers/s02-enrich") { it.fileName } +
                 scenarios.filesIn("scenarios") { it.fileName },
-        podSpec = inItsOwnUserNamespace,
         securityContext = withoutCapabilities,
         podAnnotations = podScrapeAnnotations(METRICS_PORT),
         resources =
