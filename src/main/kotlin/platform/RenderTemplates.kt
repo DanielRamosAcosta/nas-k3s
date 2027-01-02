@@ -64,6 +64,6 @@ private class Renderer(val container: ContainerScope) {
 
 private fun PodScope.renderer(): Renderer =
     extensions.getOrPut(Renderer::class) {
-      InitContainer("render-config", Images.ENVSUBST)
+      InitContainer("render-config", Images.NGINX)
       Renderer(initContainers.last())
     } as Renderer
