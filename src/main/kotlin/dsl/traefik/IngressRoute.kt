@@ -10,6 +10,7 @@ internal constructor(
     private val host: String,
     private val service: ServiceRef,
     private val guards: List<MiddlewareRef>,
+    private val rejecting: List<String>,
     private val backend: (ServiceRef) -> String,
 ) {
   internal val services = mutableSetOf(service)
@@ -29,7 +30,7 @@ internal constructor(
       middlewares: List<MiddlewareRef>,
       service: ServiceRef = this.service,
   ): Map<String, Any> = buildMap {
-    put("match", match)
+    put("match", match + rejecting.joinToString("") { " && !ClientIP(`$it`)" })
     put("kind", "Rule")
     put("services", listOf(mapOf("name" to backend(service), "port" to service.port)))
     val chain = guards + middlewares
@@ -46,12 +47,13 @@ fun IngressRoute(
     at: String,
     middlewares: List<MiddlewareRef> = emptyList(),
     guards: List<MiddlewareRef> = emptyList(),
+    rejecting: List<String> = emptyList(),
     tlsOption: TlsOptionRef? = null,
     annotations: Map<String, String> = emptyMap(),
     paths: PublishedPaths = PublishedPaths.All,
     extraRoutes: IngressRouteScope.() -> Unit = {},
 ) {
-  val routes = IngressRouteScope(at, service, guards) { backendOf(it) }
+  val routes = IngressRouteScope(at, service, guards, rejecting) { backendOf(it) }
   val hostRoutes = paths.conditions.map { routes.route("Host(`$at`)$it", middlewares) }
   routes.extraRoutes()
   scope.routed += routes.services

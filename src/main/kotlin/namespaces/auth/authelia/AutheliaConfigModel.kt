@@ -10,6 +10,7 @@ internal data class AutheliaConfig(
     val authenticationBackend: AuthenticationBackend,
     val storage: Storage,
     val accessControl: AccessControl,
+    val regulation: Regulation,
     val webauthn: Webauthn,
     val session: Session,
     val notifier: Notifier,
@@ -43,6 +44,8 @@ internal data class Postgres(
 )
 
 internal data class AccessControl(val defaultPolicy: String)
+
+internal data class Regulation(val modes: List<String>)
 
 internal data class Webauthn(
     val enablePasskeyLogin: Boolean,

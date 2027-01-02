@@ -33,6 +33,7 @@ internal fun autheliaConfig(
                 )
             ),
         accessControl = AccessControl(defaultPolicy = "two_factor"),
+        regulation = Regulation(modes = listOf("ip")),
         webauthn =
             Webauthn(enablePasskeyLogin = true, experimentalEnablePasskeyUvTwoFactors = true),
         session =
